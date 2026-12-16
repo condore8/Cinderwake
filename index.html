@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cinderwake • Field Kit</title>
+<title>Cinderwake • Kin of the Rift</title>
 <style>:root{color-scheme:dark;--gold:#e0bb78;--parch:#faeccf;--edge:#8b714b;--slate:#99afbd;--dark:#0e141e;--ui:clamp(.78px,min(.086vw,.138vh),1.45px)}
 *{box-sizing:border-box}
 html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:#070c15;color:var(--parch);font:15px Georgia,'Times New Roman',serif;user-select:none}
@@ -317,6 +317,13 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
  #skills{font-size:.86em}
  .withSheet #objective{right:11em;top:5em}
 }
+
+.riftGuide{display:grid;grid-template-columns:1.15fr 1fr;gap:1.35em;align-items:center}
+.riftGuide #large{width:100%;max-width:54vh}
+.family .specimen{display:flex;gap:12px;align-items:center;padding:7px 0;border-top:1px solid #36414b}
+.specimen img{width:52px;height:52px;image-rendering:pixelated;outline:1px solid #52616e}
+.specimen small{display:block;font:13px/1.28 "Segoe UI",Arial,sans-serif;color:#c3cfd7}
+@media(max-width:680px){.riftGuide{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -485,6 +492,7 @@ function attemptResource(j){
  if(lv(id)===99)lootGood(isOre?'seal':'dust',1);
  const item=r[0]+(isOre?n.grade===3?'':' ore':' log');
  floating(hero,'+1 '+item,isOre?'#c7f2ff':'#d2fca4',true);
+ if(isOre)gemDrop(n,true);
  xp(id,r[2]);log('+1 '+item+' · +'+r[2]+' '+disciplines[id]+' XP',isOre?'#89daff':'#b9e888');
  if(n.left===0){
   n.spent=true;n.ready=Date.now()+respawnDelay(n)*1000;
@@ -562,6 +570,25 @@ const itemKind=g=>g.s===0?'Blade':g.s===4?'Bow':g.s===SHIELD?'Shield':slotNames[
 const armorSlots=[5,1,6,2,7,8,13,SHIELD],jewelSlots=[9,10,11,12];
 const smithNames=['Blade','Chestplate','Boots','','','Helm','Greaves','Gauntlets','Cape','','','','','Belt','Shield'];
 const slotNames=['Weapon','Chest','Boots','Relic','Shield','Head','Legs','Hands','Cape','Ring I','Ring II','Neck','Ear','Belt'];
+// Gem index matches its metal tier. The last column sets the minimum monster tier.
+const gems=[
+ ['Amber','#ffb743',1],['Sapphire','#579eff',2],['Emerald','#47e5a5',4],
+ ['Ruby','#ff5965',6],['Diamond','#defaff',9],['Amethyst','#c893ff',12],['Star opal','#ff92ce',16]
+];
+const gemXP=[780,3100,10500,22000,52000,75500,110000];
+const gemChance={kill:1/80,ore:1/400};
+const gemTierFor=tier=>gems.reduce((best,g,j)=>tier>=g[2]?j:best,0);
+function gemDrop(o,isOre=false,roll=Math.random()){
+ if(roll>=(isOre?gemChance.ore:gemChance.kill))return;
+ const tier=isOre?max(0,o.grade-1):gemTierFor(o.wild!=null?species[o.wild][4]:o.sovereign!=null?bosses[o.sovereign].tier:run.tier);
+ const [name,k]=gems[tier];
+ lootGood('gem'+tier,1);log('Rare find · '+name,k);
+ floating(o,'✦ '+name,k,true);burst(o.x,o.y,k,17,68,18);sound('level')
+}
+function jewel(s,i){
+ return {s,gem:i,q:[0,0,1,1,2,2,2][i],il:[2,5,9,14,21,30,42][i],p:-1,r:0,
+ name:gems[i][0]+[' Ring',' Ward Band',' Pendant',' Earring'][s-9]}
+}
 const styles=['Melee','Ranged','Magic'],meleeFocus=['Attack','Strength','Defense'];
 const spells=[
  // Element, invocation, level, color, ingredients, yield, base area, damage, effect.
@@ -604,6 +631,7 @@ function migrateHands(d){
  d.equipmentVersion=2
 }
 function gate(g){
+ if(g.gem!=null)return [14,metals[g.gem][1]];
  const i=g.s===4?11:g.s===0?8:g.s===3||jewelSlots.includes(g.s)?0:10;
  const l=g.material!=null?metals[g.material][1]:i===0?1:g.il<=3?1:g.il<=6?10:g.il<=11?20:g.il<=17?35:g.il<=24?50:g.il<=34?70:85;
  return [i,l]
@@ -624,8 +652,11 @@ function upgradeTraining(d){
   }
   d.training=newTraining()
  }
+ // The former account-wide combat track becomes Hitpoints in place.
+ if(d.skills.length===14){d.skills.push({l:1,x:0});d.gems=Array(7).fill(0)}
 }
 function itemOrigin(g){
+ if(g.gem!=null)return "Crafting";
  if(g.trophy!=null)return 'Exclusive · '+bosses[g.trophy].name;
  if(g.prize!=null)return 'Exclusive · '+aspects[g.prize][0]+' captains';
  const j=species.findIndex(s=>s[9]===g.name);
@@ -638,10 +669,17 @@ function tierGear(s,i){
  name:s===4?timbers[i][0]+' Bow':metals[i][0]+' '+smithNames[s]}
 }
 function currentFocus(){const t=data.training;return [8+t.stance,11,13][t.style]}
-function recordDamage(skill,n){
- if(n>0)xp(skill,Math.max(1,Math.round(n*(skill===13||skill===11?.34:.56))))
+function recordDamage(e,skill,n){
+ if(n<=0)return;
+ const points=max(1,round(n*([11,13].includes(skill)?.34:.56)));
+ xp(skill,points);
+ // Delayed shots and spells carry their original skill even after switching styles.
+ const credit=e.credit??={};
+ credit[skill]=(credit[skill]||0)+points;
+ if(n>=e.hp)xp(0,credit[skill]/4)
 }
 function addSupplies(goods){
+ gems.forEach(([name,col,tier],i)=>goods['gem'+i]=[name,'gems.'+i,true,'Craft jewelry with a '+metals[i][0].toLowerCase()+' bar at Crafting '+metals[i][1]+'. Found on tier '+tier+' monsters and in '+(i?minerals[i+1][0]:'copper or tin')+' deposits.']);
  goods.arr0=['Wooden arrows','training.arrows.0',true,'Use with a bow or add metal tips in Fletching.'];
  metals.forEach(([name],i)=>{
   goods['head'+i]=[name+' heads','training.heads.'+i,true,'Combine with wooden arrows in Fletching.'];
@@ -652,6 +690,9 @@ function addSupplies(goods){
 const barCost=[2,3,1,1,0,2,2,1,1,0,0,0,0,1,2];
 function recipesFor(page,i){
  const m=metals[i],w=timbers[i],b='b'+i,h='head'+i;
+ if(page===7&&m)return [...jewelSlots.map(s=>({
+  skill:14,level:m[1],cost:{[b]:1,['gem'+i]:1},xp:gemXP[i],gear:jewel(s,i)
+ })),{skill:14,level:m[1],cost:{[b]:1},id:'ore',n:m[4],xp:round(gemXP[i]/10),practice:true}];
  if(page===4&&m)return [0,5,1,6,2,7,8,13,3,SHIELD].map(j=>({
   skill:2,level:m[1],cost:{[b]:barCost[j]},xp:m[3]*barCost[j],...(j===3?{id:h,n:40}:{gear:tierGear(j,i)})
  }));
@@ -809,9 +850,9 @@ const powers=[
 ];
 const affixes=['+15% damage against elites and wardens','+8% damage reduction','+2 life per kill','+18% Vortex damage','+2 fury per cleave hit','+9% critical damage'];
 const runes=[['Ember','+12% damage',1],['Tide','Cleave restores 1% life on hit',4],['Gale','+18% attack speed',8],['Eclipse','Nova costs 60 fury',15]];
-const disciplines=['Warfare','Mining','Smithing','Runecrafting','Woodcutting','Fishing','Farming','Cooking',...meleeFocus,'Ranged','Fletching','Magic'];
+const disciplines=['Hitpoints','Mining','Smithing','Runecrafting','Woodcutting','Fishing','Farming','Cooking',...meleeFocus,'Ranged','Fletching','Magic','Crafting'];
 const skillInfo=[
- ['Defeat monsters. Each level adds 2% base damage and 3 life.',[[3,'Cleave reaches 12% farther'],[8,'Each kill restores 2 fury'],[20,'Vortex strikes 25% harder'],[50,'+15% critical chance'],[99,'Double Nova damage']]],
+ ['A kill grants one quarter of the XP earned on that monster with the finishing skill. Each level adds 3 maximum life.',[[1,'140 base life'],[10,'167 base life'],[25,'212 base life'],[50,'287 base life'],[75,'362 base life'],[99,'434 base life']]],
  ['Work rocks in marked mines. Each swing rolls for one ore. Higher Mining and better picks improve the odds.',[[1,'Copper and tin · Crown Quarry'],[10,'Iron · Redbank'],[20,'Coal · Cinder Pit'],[35,'Mithril · Frostcut'],[50,'Adamant · Green Hollow'],[70,'Runite · Runefall'],[85,'Starstone · Sunspire'],[99,'One seal per ore']]],
  ['Smelt ore into bars in Forge → Smelting. Each metal makes stronger tools. Every level raises the gear tempering limit.',[[1,'Bronze · armor, shields, blades and arrowheads'],[3,'Forge named mythics'],[8,'20% lower gold cost'],[10,'Iron'],[20,'Steel · New mythics gain 3 ranks'],[35,'Mithril'],[50,'Adamant · Double salvage shards'],[70,'Rune'],[85,'Starsteel'],[99,'Temper without shards']]],
  ['Bind spells in Forge → Runecrafting or inscribe passive runes. Each level adds 0.25% Nova damage.',[...spells.map(m=>[m[2],m[0]+' runes']),[4,'Unlock Tide'],[8,'Unlock Gale'],[15,'Unlock Eclipse'],[25,'Inscriptions cost 1 dust'],[50,'Double rune damage bonus'],[99,'All four passive runes active']].sort((a,b)=>a[0]-b[0])],
@@ -819,12 +860,13 @@ const skillInfo=[
  ['Cast from a jetty or a marked bank. River fish can be sold or cooked into a rift meal.',[[3,'+1 fish per cast'],[8,'25% quicker fishing'],[20,'+2 fish per cast'],[50,'Double catch'],[99,'One dust per cast']]],
  ['Plant free grain seed in tilled soil, then return to harvest. Crops grow even when the game is closed.',[[3,'+1 grain at harvest'],[8,'New crops grow in 25 seconds'],[20,'+2 grain per harvest'],[50,'Double harvest'],[99,'New crops grow in 10 seconds']]],
  ['Use logs to cook fish and grain at the town hearth. A meal lasts for your next rift or private boss fight.',[[2,'Unlock the harvest feast'],[5,'Meals grant 5% more power'],[12,'Cooking no longer consumes logs'],[25,'Meals grant another 5% power'],[99,'Meals grant another 10% power']]]
- ,['Choose Attack in Combat and deal melee damage to unlock blades.',metals.map(m=>[m[1],m[0]+' blade'])],
- ['Choose Strength in Combat. Each level adds 1.25% melee damage.',[[10,'+11.25% melee damage'],[41,'+50% melee damage'],[81,'+100% melee damage']]],
- ['Choose Defense in Combat. Every level reduces incoming damage and unlocks stronger armor.',metals.map(m=>[m[1],m[0]+' armor and shields'])],
- ['Land arrows for XP. Gain 1.2% more bow damage each level.',timbers.map((m,i)=>[m[1],m[0]+' bow and '+metals[i][0]+' arrows'])],
+ ,['Choose Attack in Combat and deal melee damage to unlock blades.',[...metals.map(m=>[m[1],m[0]+' blade']),[3,'Longer Cleave reach'],[50,'+15% critical chance']].sort((a,b)=>a[0]-b[0])],
+ ['Choose Strength in Combat. Each level adds 3.25% melee damage.',[[10,'+29.25% melee damage'],[20,'Vortex strikes 25% harder'],[41,'+130% melee damage'],[99,'Double Nova damage']]],
+ ['Choose Defense in Combat. Every level reduces incoming damage and unlocks stronger armor.',[...metals.map(m=>[m[1],m[0]+' armor and shields']),[8,'Restore 2 fury on each kill']].sort((a,b)=>a[0]-b[0])],
+ ['Land arrows for XP. Gain 3.2% more bow damage each level.',timbers.map((m,i)=>[m[1],m[0]+' bow and '+metals[i][0]+' arrows'])],
  ['Turn logs into bows or wooden arrows. Add heads made under Smithing.',timbers.map((m,i)=>[m[1],m[0]+' and '+metals[i][0]+' tips'])],
- ['Deal magic damage to strengthen your free Arc Bolt and unlock invocations. Make runes in the Forge.',spells.map(m=>[m[2],m[0]+' · '+m[1]])]
+ ['Deal magic damage to strengthen your free Arc Bolt and unlock invocations. Make runes in the Forge.',spells.map(m=>[m[2],m[0]+' · '+m[1]])],
+ ['Open Forge → Crafting. Set gems into bars to make rings, pendants and earrings. Practice with spare bars for shards and XP.',gems.map((g,i)=>[metals[i][1],g[0]+' jewelry · '+metals[i][0]+' bar'])]
 ];
 function need(l){return round(50*pow(l,1.36)*pow(1.022,l-1))}
 function newEstate(){return {wood:0,fish:0,grain:0,tools:0,meal:-1,plots:{},rest:{}}}
@@ -849,13 +891,13 @@ function validEstate(e){
  &&[e.plots,e.rest].every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length<3000&&Object.entries(o).every(([id,t])=>/^n[0-9]{1,4}$/.test(id)&&Number.isSafeInteger(t)&&t>=0))
 }
 function fresh(){return {v:1,equipmentVersion:2,journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
- training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
+ gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
- if(!d||d.v!==1||d.equipmentVersion!==2||!['gold','ore','dust','seal','kills','clears','best','high','rune'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=(k==='rune'?-1:0))||d.high<1||d.high>100||d.best>100||d.rune>3||!Array.isArray(d.gear)||d.gear.length!==slots.length||!validTraining(d.training)||!Array.isArray(d.bag)||d.bag.length>1000||!Array.isArray(d.skills)||d.skills.length!==disciplines.length||!validEstate(d.estate)||!validStock(d)||!validJourney(d.journey)||!Array.isArray(d.seen))return false;
+ if(!d||d.v!==1||d.equipmentVersion!==2||!['gold','ore','dust','seal','kills','clears','best','high','rune'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=(k==='rune'?-1:0))||d.high<1||d.high>100||d.best>100||d.rune>3||!Array.isArray(d.gear)||d.gear.length!==slots.length||!validTraining(d.training)||!Array.isArray(d.gems)||d.gems.length!==7||!d.gems.every(nonnegative)||!Array.isArray(d.bag)||d.bag.length>1000||!Array.isArray(d.skills)||d.skills.length!==disciplines.length||!validEstate(d.estate)||!validStock(d)||!validJourney(d.journey)||!Array.isArray(d.seen))return false;
  if(d.training.style===2&&d.skills[13]?.l<spells[d.training.element][2])return false;
  if(!d.seen.every(n=>Number.isInteger(n)&&n>=0&&n<8)||!d.skills.every(s=>s&&Number.isInteger(s.l)&&s.l>=1&&s.l<=99&&Number.isFinite(s.x)&&s.x>=0))return false;
  return [...d.gear,...d.bag,...d.journey.vault.gear].every((g,i)=>g&&[g.s,g.q,g.il,g.r,g.p].every(Number.isInteger)&&g.s>=0&&g.s<=SHIELD&&(i>=slots.length||i===slotFor(g))
- &&(!jewelSlots.includes(g.s)||g.empty===true)
+ &&(jewelSlots.includes(g.s)?g.empty===true?g.gem==null:nonnegative(g.gem)&&g.gem<7&&g.p===-1&&g.affix==null&&g.material==null:g.gem==null)
  &&(g.empty===undefined||g.empty===true&&i<slots.length&&g.s!==4&&g.p===-1&&g.r===0&&g.affix==null&&g.prize==null&&g.trophy==null)
  &&(g.starter===undefined||g.starter===true&&g.s===0&&g.p===-1)
  &&(g.material===undefined||nonnegative(g.material)&&g.material<7&&(armorSlots.includes(g.s)||g.s===0||g.s===4))
@@ -871,10 +913,10 @@ function save(){settlePack(data);dirty=false;try{localStorage.setItem(saveKey,JS
 function lv(i){return data.skills[i].l}
 function xp(i,n){
  let s=data.skills[i];dirty=true;if(s.l>=99)return;
- s.x+=round(n);let before=s.l;
+ s.x+=i===0?n:round(n);let before=s.l;
  while(s.l<99&&s.x>=need(s.l)){s.x-=need(s.l);s.l++}
  if(s.l===99)s.x=0;
- if(s.l>before){log(disciplines[i]+' advanced to '+s.l,'#ffe39c');sound('level');if(i===0&&hero)hero.hp+=3*(s.l-before)}
+ if(s.l>before){log(disciplines[i]+' advanced to '+s.l,'#ffe39c');sound('level');if(i===0&&hero)hero.hp=min(stats().hp,hero.hp+3*(s.l-before))}
 }
 function makeItem(s,q,il,p=-1){
  if(q===3&&p<0&&s<4){let v=2*s+(Math.random()<.5?1:0);p=!data.seen.includes(v)?v:!data.seen.includes(v^1)?v^1:v}
@@ -884,22 +926,26 @@ function makeItem(s,q,il,p=-1){
 function value(g){
  if(g.empty)return 0;
  if(g.starter)return 16+g.r;
+ if(g.gem!=null){
+  const v=g.gem+1;
+  return [num(v+g.r*.1),num(v+g.r*.1),10*v+2*g.r,num(v*1.5+g.r*.1)][g.s-9]
+ }
  const n=g.il-1+g.r;
  const weight=[1,1,1.12,1.22][g.q];
  return [round(17*weight*(1+.22*g.q+.135*n)),round(30*weight*(1+.5*g.q+.39*n)),num((3+2*g.q+.45*n)*weight),num((4+3*g.q+.42*n)*weight),round(18*weight*(1+.22*g.q+.135*n)),round(10*weight*(1+.13*n)),round(15*weight*(1+.22*n)),num((2+g.q+.34*n)*weight),num((2+g.q+.28*n)*weight),0,0,0,0,round(7*weight*(1+.14*n)),min(28,num((4+.42*n+g.q)*weight))][g.s]
 }
-function describe(g){return g.empty?'Empty':'+'+value(g)+[' damage',' life','% speed','% crit',' bow damage',' life',' life','% damage','% evade','','','','',' life','% damage reduction'][g.s]}
+function describe(g){return g.empty?'Empty':'+'+value(g)+[' damage',' life','% speed','% crit',' bow damage',' life',' life','% damage','% evade','% crit','% damage reduction',' life','% damage',' life','% damage reduction'][g.s]}
 function stats(){
  const t=data.training,g=data.gear.map(value),worn=data.gear.filter(g=>!g.empty&&(g.s===0?t.style===0:g.s!==4||t.style===1)),p=worn.map(g=>g.p),r=i=>data.rune===i||lv(3)>=99;
  const aff=i=>worn.reduce((n,item)=>n+Number(item.affix===i),0);
  const relic=i=>worn.some(g=>g.trophy===i);
  const prize=i=>worn.some(g=>g.prize===i);
  const bow=data.gear[0].s===4;
- const base=[(bow||data.gear[0].empty?5:g[0])*(1+.0125*(lv(9)-1)),bow?(g[0]+arrowBonus[t.ammo])*(1+.012*(lv(11)-1)):0,19+1.6*(lv(13)-1)][t.style];
- return {prize,evade:min(22,g[8]),elite:(1+aff(0)*.15)*(relic(0)?1.45:1),armor:(1-g[4]/100)*(1-aff(1)*.08)*(prize(1)?.85:1)/(1+.004*(lv(10)-1))*(relic(1)?.72:1),leech:2*aff(2),vortex:(1+aff(3)*.18)*(relic(2)?1.85:1),fury:aff(4)*2+(relic(2)?4:0),critical:1.85+aff(5)*.09,
- hp:round((140+g[1]+g[5]+g[6]+g[13]+(lv(0)-1)*3)*(1+(run?.foodLife||0))),dmg:base*(1+g[7]/100)*(1+(run?.foodPower||0))*(1+.02*(lv(0)-1))*(r(0)?lv(3)>=50?1.24:1.12:1)*(run?.boons.includes(0)?1.3:1),
- speed:(run?.world?178:142)*(1+g[2]/100),crit:min(100,g[3]+(lv(0)>=50?15:0)+(run?.boons.includes(2)?24:0)),p,has:i=>p.includes(i),
- cd:(r(2)?.85:1)*[.29,.32,.36][t.style],tide:r(1),cost:t.style?65:r(3)?60:100,reach:t.style?265:lv(0)>=3?64:57}
+ const base=[(bow||data.gear[0].empty?5:g[0])*(1+.0325*(lv(9)-1)),bow?(g[0]+arrowBonus[t.ammo])*(1+.032*(lv(11)-1)):0,19+2*(lv(13)-1)][t.style];
+ return {prize,evade:min(22,g[8]),elite:(1+aff(0)*.15)*(relic(0)?1.45:1),armor:(1-g[10]/100)*(1-g[4]/100)*(1-aff(1)*.08)*(prize(1)?.85:1)/(1+.004*(lv(10)-1))*(relic(1)?.72:1),leech:2*aff(2),vortex:(1+aff(3)*.18)*(relic(2)?1.85:1),fury:aff(4)*2+(relic(2)?4:0),critical:1.85+aff(5)*.09,
+ hp:round((140+g[11]+g[1]+g[5]+g[6]+g[13]+(lv(0)-1)*3)*(1+(run?.foodLife||0))),dmg:base*(1+(g[7]+g[12])/100)*(1+(run?.foodPower||0))*(r(0)?lv(3)>=50?1.24:1.12:1)*(run?.boons.includes(0)?1.3:1),
+ speed:(run?.world?178:142)*(1+g[2]/100),crit:min(100,g[3]+g[9]+(lv(8)>=50?15:0)+(run?.boons.includes(2)?24:0)),p,has:i=>p.includes(i),
+ cd:(r(2)?.85:1)*[.29,.32,.36][t.style],tide:r(1),cost:t.style?65:r(3)?60:100,reach:t.style?265:lv(8)>=3?64:57}
 }
 function salvage(g){
  const ore=(g.q+1)*(lv(2)>=50?2:1),dust=max(1,g.q);
@@ -1362,7 +1408,7 @@ function drawMonster(e){
  else if(e.breed){
   const r=riftBreeds[e.breed],z=e.radius/12;
   if(e.rush>0)line('#ff7656',4,x,y-14,x-17*cos(e.lock),y-14-17*sin(e.lock)*Y);
-  at(x,y,()=>critter(r[1],r[2],time+e.id*.35,e.warn>0?1-e.warn/e.wind:0),e.face*z,z)
+  at(x,y,()=>{critter(r[1],r[2],time+e.id*.35,e.warn>0?1-e.warn/e.wind:0);familyMark(e)},e.face*z,z)
  }else demon(e,x,y);
  if(e.hit>0)lit(x,y-14,22,'#ffce90',e.hit*4.7);
  if((e.hp<e.max||e===override||e===tracking)&&e.type!==3){
@@ -1389,16 +1435,20 @@ function paint(){
  if(e===tracking||e===override){oval(e.x,e.y*Y,18,11,'#ff7558',1.25)}
  if(e.warn<=0)continue;
  let x=e.x,y=e.y*Y,n=e.warn/e.wind;
- if(e.breed==='seer'){
+ if(e.tactic==='blink'&&e.kind===3){
+  const p=e.target,k=riftBreeds[e.breed][2];line(k,1.4,x,y,p.x,p.y*Y);oval(p.x,p.y*Y,31,31*Y,k,1.5)
+ }else if(e.tactic==='orb'||e.tactic==='web'){
   const p=e.target;oval(p.x,p.y*Y,44,44*Y,'#77fff63d');oval(p.x,p.y*Y,44,44*Y,'#91fff6',1);
   lit(x,y-23,29,'#59fffb',1-n)
  }else if(e.kind===3){
   at(x,y,()=>{c.rotate(e.lock);box(0,-10,142,20,'#ff4e353e');box(0,-1,142*(1-n),2,'#ff7842');
    line('#ffa15b',1,0,-10,132,-10,145,0,132,10,0,10)},1,Y)
  }else if(e.type===1){
-  const drake=e.breed==='drake';
-  for(let a of drake?[-.29,0,.29]:[0])line(drake?'#ff8844a0':'#ff4cce80',1.1,x,y-9,x+cos(e.lock+a)*183,y-9+sin(e.lock+a)*183*Y);
-  lit(x,y-20,24,drake?'#ff8033':'#ff36fc',1-n)
+  const col=riftBreeds[e.breed]?.[2]||'#ff4cce';
+  for(const off of e.tactic==='fan'?[-.29,0,.29]:e.tactic==='split'?[-.15,.15]:[0]){
+   const a=e.lock+off;line(col+'98',1.1,x,y-9,x+cos(a)*183,y-9+sin(a)*183*Y)
+  }
+  lit(x,y-20,24,col,1-n)
  }
  else {
  let k=e.kind===2?'#c753ff':'#ff5637';
@@ -1542,9 +1592,9 @@ function wildProps(R){
 const names=['The Hollow Vale','Violet Wilds','Cinder March'];
 const wardens=['Mordren, the Bellkeeper','Vael, the Starved','Orrik, King of Cinders'];
 const grid=24;
-let N,center,limit,solid,flow,sees;
+let N,center,limit,solid,flow,sees,trunkBins,groundMask;
 function resizeGrid(side){
- N=side;center=(N-1)/2;limit=center*grid;
+ trunkBins=null;groundMask=null;N=side;center=(N-1)/2;limit=center*grid;
  dirs=[1,-1,N,-N,N+1,N-1,-N+1,-N-1];
  solid=new Uint8Array(N*N);flow=new Int32Array(N*N);sees=new Uint8Array(N*N);flowStart=-1
 }
@@ -1552,15 +1602,32 @@ let hazards=[],terrainMap,tracking=null,pathTarget=null,interacting=null,flowSta
 let dirs;
 function cell(x,y){return (round(y/grid)+center)*N+round(x/grid)+center}
 function spot(i){return {x:(i%N-center)*grid,y:(floor(i/N)-center)*grid}}
-function walkable(x,y){return abs(x)<limit&&abs(y)<limit&&!solid[cell(x,y)]}
+// Use coarse cells for long paths, and the actual foot of each tree for contact.
+function trunkAt(x,y,r=12){
+ const trees=trunkBins?.get(cell(x,y));
+ if(trees)for(const t of trees)if((x-t.x)**2+(y-t.y)**2<r*r)return t
+}
+function walkable(x,y,r=12){
+ if(abs(x)>=limit||abs(y)>=limit)return false;
+ const i=cell(x,y);
+ return trunkBins?!groundMask[i]&&!trunkAt(x,y,r):!solid[i]
+}
 function move(o,dx,dy){
- if(walkable(o.x+dx,o.y+dy)){o.x+=dx;o.y+=dy}
- else if(walkable(o.x+dx,o.y))o.x+=dx;
- else if(walkable(o.x,o.y+dy))o.y+=dy
+ const r=o.wild!=null?16:12,x=o.x+dx,y=o.y+dy;
+ if(walkable(x,y,r)){o.x=x;o.y=y;return}
+ const t=trunkBins&&trunkAt(x,y,r);
+ if(t){
+  // Deflect a glancing movement along the trunk instead of catching its corner.
+  const a=angle(t,o),tx=-sin(a),ty=cos(a);
+  const v=dx*tx+dy*ty;
+  if(abs(v)>.01&&walkable(o.x+tx*v,o.y+ty*v,r)){o.x+=tx*v;o.y+=ty*v;return}
+ }
+ if(walkable(x,o.y,r))o.x=x;
+ else if(walkable(o.x,y,r))o.y=y
 }
 function lineOpen(a,b){
- const n=Math.ceil(dist(a,b)/11);
- for(let i=1;i<=n;i++)if(!walkable(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;
+ const n=Math.ceil(dist(a,b)/(trunkBins?6:11)),r=a.wild!=null?16:12;
+ for(let i=1;i<=n;i++)if(!walkable(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,r))return false;
  return true
 }
 function flood(start){
@@ -1585,7 +1652,7 @@ function route(x,y){
  // Local steering should not need a flood fill of the entire continent.
  if(run.world&&walkable(x,y)&&lineOpen(hero,{x,y})){pathTarget={x,y};waypoints=[];return}
  flood(cell(hero.x,hero.y));let i=cell(x,y);
- if(!walkable(x,y)||flow[i]===-1){
+ if(!walkable(x,y)||flow[i]===-1||solid[i]){
  let best=Infinity;for(let j=0;j<flow.length;j++){if(flow[j]===-1)continue;let q=spot(j),d=hypot(q.x-x,q.y-y);if(d<best){best=d;i=j}}
  if(best===Infinity)return;({x,y}=spot(i))
  }
@@ -1601,7 +1668,7 @@ function begin(tier=1,world=false,zone=null){
  const meal=world?-1:data.estate.meal;
  if(!world&&meal>=0){data.estate.meal=-1;save()}
  clearTimeout(guideTime);override=null;
- run={world,home,instance,lair:instance?zone:-1,meal,...mealStats(meal),tier,theme:(tier-1)%3,kills:0,boons:[],gold:0,ore:0,items:0,elapsed:0,complete:false,won:false,essence:0,goal:essenceGoal(tier),summoned:false};
+ run={world,home,instance,engaged:new Set(),lair:instance?zone:-1,meal,...mealStats(meal),tier,theme:(tier-1)%3,kills:0,boons:[],gold:0,ore:0,items:0,elapsed:0,complete:false,won:false,essence:0,goal:essenceGoal(tier),summoned:false};
  hazards=[];active=[];hero={x:0,y:12,hp:stats().hp,mp:60,pots:3,face:1,a:0,walk:false,swing:0,cd:0,dash:0,dashCd:0,spin:0,spinCd:0,spinTick:0,combo:0,inv:0,ward:0,regen:0,chain:0,charge:0};
  cam={x:0,y:-3};fx=[];numbers=[];effects=[];shots=[];enemies=[];drops=[];flash=0;shake=0;started=false;keys={};mouse.active=false;clearTarget();
  $('feed').innerHTML='';$('notice').textContent='';$('guide').hidden=!data.guide;
@@ -1671,33 +1738,34 @@ function generate(){
   }
   return p
  };
- for(let j=0;j<14;j++){
-  const a=j*TAU/14+phase,r=rangeR(144,212),x=cos(a)*r,y=sin(a)*r;
-  const offset=(j+layout*3)%14;
-  const ranged=offset===3||offset===10;
-  const breed=ranged?(offset===3?'':layout%2?'drake':'seer'):
-   offset===2||offset===8?'hound':offset===5||offset===12&&layout>2?'beetle':'';
-  spawn(ranged?1:0,x,y,0,breed)
- }
+ // Leave the landing clear. The first patrol waits down an open branch.
+ run.clan=previousClan=previousClan<0?floor(R()*lineages.length):(previousClan+1+floor(R()*(lineages.length-1)))%lineages.length;
+ run.family=lineages[run.clan][0];
+ const first=open.filter(p=>dist(hero,p)>415&&dist(hero,p)<473&&lineOpen(hero,p));
  const anchors=[];
- for(let i=0;i<1800&&anchors.length<58;i++){
-  const p=choose(open);if(hypot(p.x,p.y)<420||anchors.some(a=>dist(a,p)<289))continue;
+ for(let i=0;i<2200&&anchors.length<58;i++){
+  const p=!i&&first.length?choose(first):choose(open);
+  if(dist(hero,p)<(anchors.length?520:415)||anchors.some(a=>dist(a,p)<310))continue;
   anchors.push(p);
-  const count=13+floor(5*R())+min(5,floor(run.tier/3));
-  const index=anchors.length,clan=(layout+index)%5;
-  // Distribute both ranks and all three elements throughout every expedition.
-  const rank=index%7===0?2:index%3===1?1:0;
+  const index=anchors.length,count=(index===1?11:13)+floor(5*R())+min(5,floor(run.tier/3));
+  const rank=index===1?0:index%7===0?2:index%3===1?1:0;
   const aspect=(floor(index/(rank===2?7:3))+layout)%3;
+  const placed=[];
   for(let j=0;j<count;j++){
-   const q=scatter(p,101),elite=j===0||j===10&&R()<.23;
-   const type=elite?2:j%4===1?1:0;
-   const kinds=[['hound','beetle','','hound',''],['seer','drake','seer','','drake'],['','titan','','titan','']][type];
-   const breed=R()<.6?kinds[clan]:choose(kinds);
+   const type=j===0||j===10&&R()<.23?2:j%4===1?1:0;
+   const breed=familyBreed(type,R);
+   let q=p;
+   for(let z=0;z<24&&j;z++){
+    q=scatter(p,99);
+    if(dist(hero,q)>320&&placed.every(other=>dist(other,q)>23))break
+   }
+   if(dist(hero,q)<=320)q=p;
+   placed.push(q);
    const e=spawn(type,q.x,q.y,index,breed);
    if(rank)empower(e,rank,aspect,j===0,j)
   }
  }
- run.packCount=anchors.length+1;
+ run.packCount=anchors.length;
  nodes=[{x:111,y:89,kind:'ore',grade:0},{x:177,y:100,kind:'ore',grade:1},{x:218,y:46,kind:'ore',grade:2},{x:-367,y:86,kind:'shrine'},{x:369,y:-118,kind:'shrine'}];
  for(const n of nodes)if(!walkable(n.x,n.y)){
   const q=open.reduce((a,b)=>dist(a,n)<dist(b,n)?a:b);
@@ -1729,17 +1797,64 @@ function reveal(){
  if(run.revealed===id)return;run.revealed=id;
  for(let y=-12;y<=12;y++)for(let x=-15;x<=15;x++)if(hypot(x,y*1.25)<15.4)sees[id+x+y*N]=1
 }
-const riftBreeds={
- hound:['Rift hound','wolf','#fb7654','Dashes down the marked lane.',.85,105,11],
- beetle:['Blight scarab','beetle','#beee5b','Bursts a moment after death.',1.15,58,11],
- drake:['Ember drake','drake','#ff9144','Fires three spreading bolts.',1.15,54,14],
- seer:['Veil seer','wisp','#86f1f2','Casts a delayed blast under you.',.96,56,10],
- titan:['Grave titan','golem','#e8b2ff','Slams twice. Evade the aftershock.',1.21,51,19]
+// Every expedition draws one lineage. Each has two front lines, two ranged
+// attacks and a heavyweight. Rank and elemental affixes roll independently.
+const tactics={
+ bite:'Bites in close quarters.',pounce:'Rushes down the marked lane.',burst:'Explodes shortly after death.',
+ blink:'Phases forward, leaving a volatile echo.',fan:'Fires three spreading bolts.',dart:'Fires a fast, narrow dart.',
+ orb:'Marks a delayed blast underfoot.',web:'Casts a slowing web across your path.',split:'Fires two bolts with a gap between.',
+ blaze:'Ignites a line of three eruptions.',slam:'Slams twice. Evade the aftershock.',howl:'Releases a ring of bolts on impact.',
+ fissure:'Splits the ground in a cross.',bind:'A chilling slam leaves a frost trap.'
 };
+const lineages=[
+ ['Emberfang','wolf',[
+  ['runner','Cinder pup','#e89d6d','bite'],['hound','Emberfang hunter','#ff6038','pounce'],
+  ['quill','Quillback','#faf08b','dart'],['moonfang','Moonfang','#81bbfa','split'],['alpha','Ashmane alpha','#ffce56','howl']]],
+ ['Chitin brood','beetle',[
+  ['scarab','Thorn scarab','#9acc65','bite'],['beetle','Blight scarab','#e7ff63','burst'],
+  ['spitter','Jade spitter','#4bd8a8','fan'],['husk','Needle husk','#efbf47','dart'],['crusher','Carapace crusher','#ff8351','fissure']]],
+ ['Pyrewing','drake',[
+  ['hatch','Pyre hatchling','#fa9a71','bite'],['wing','Lancewing','#f4d85e','pounce'],
+  ['drake','Ember drake','#ff9144','fan'],['cinder','Cinder throat','#fd5169','blaze'],['wyrm','Basalt wyrm','#ffca64','slam']]],
+ ['Veilborn','wisp',[
+  ['mote','Veil mote','#7bbed6','bite'],['shade','Flickering shade','#d59cff','blink'],
+  ['seer','Veil seer','#86f1f2','orb'],['mirror','Mirror wight','#ac97ff','split'],['beacon','Rift beacon','#ff87ef','howl']]],
+ ['Shardbound','golem',[
+  ['shard','Shardling','#a7d0dc','bite'],['coreling','Unstable core','#eac469','burst'],
+  ['flint','Flint thrower','#70e4ca','dart'],['fault','Fault caller','#fd8b5b','blaze'],['titan','Grave titan','#e8b2ff','slam']]],
+ ['Silkweaver','spider',[
+  ['skitter','Tunnel skitter','#ab91cc','bite'],['strider','Night strider','#ff6995','blink'],
+  ['widow','Hoarfrost widow','#6ee4ff','web'],['fang','Spindlefang','#f3b4ff','fan'],['matron','Winter matron','#a39bff','bind']]]
+];
+const riftBreeds={};
+lineages.forEach(([family,shape,rows],clan)=>rows.forEach(([key,name,col,tactic],role)=>{
+ const [hp,speed,radius]=[[.88,81,9],[.97,93,11],[1,56,11],[1.04,60,12],[1.16,52,16]][role];
+ riftBreeds[key]=[name,shape,col,tactics[tactic],hp,speed,radius,tactic,role,clan]
+}));
+let previousClan=-1;
+function familyBreed(type,random=Math.random){
+ const role=type===2?4:type*2+(random()<.4?1:0);
+ return lineages[run.clan][2][role][0]
+}
+function familyMark(e){
+ const r=riftBreeds[e.breed],k=r[2],role=r[8],y=r[1]==='wolf'?-26:r[1]==='drake'||r[1]==='golem'?-44:-33;
+ if(role===1)for(let j=0;j<3;j++)line(k,1.4,-8-j*3,y+7,-12-j*4,y+1);
+ if(role===2||role===3){
+  const a=time*2+e.id;
+  for(let j=0;j<role;j++){
+   const x=11*cos(a+j*TAU/role),z=y+3*sin(a+j*TAU/role);
+   diamond(x,z,3,k);diamond(x,z,1.35,ivory)
+  }
+ }
+ if(role===4){
+  poly('#191829',-10,y-4,-5,y,0,y-7,5,y,10,y-4,7,y+5,-7,y+5);
+  line(k,1.7,-9,y-3,-5,y+1,0,y-5,5,y+1,9,y-3);diamond(0,y+1,2,ivory)
+ }
+}
 function spawn(type,x,y,pack=-1,breed=''){
  const a=1+(run.tier-1)*.275+pow(run.tier-1,1.5)*.038,r=riftBreeds[breed];
  const hp=round([39,58,158,1490][type]*a*(r?r[4]:1));
- const e={id:++serial,type,breed,x,y,hp,max:hp,face:x>hero.x?-1:1,
+ const e={id:++serial,type,breed,tactic:r?.[7],x,y,hp,max:hp,face:x>hero.x?-1:1,
  speed:(r?r[5]:[range(67,90),51,49,70][type])+min(run.tier,11),
  radius:r?r[6]:[9,10,14,23][type],delay:range(.31,.86),warn:0,hit:0,stun:0,attack:0,kind:0,kx:0,ky:0,pack,awake:pack<0};
  e.origin={x,y};e.region=region(x,y);e.special=range(1.3,2.1);enemies.push(e);return e
@@ -1748,7 +1863,7 @@ function awardGold(n){lootGood('gold',n);run.gold+=n;dirty=true}
 function awardOre(n){lootGood('ore',n);run.ore+=n;dirty=true}
 function onKill(e){
  run.kills++;data.kills++;if(e.minion)return;
- if(e.breed==='beetle')warningAt(e,48,.92,'#c0fc52',19);
+ if(e.tactic==='burst')warningAt(e,44,1.04,riftBreeds[e.breed][2],16);
  let was=run.essence;run.essence=min(run.goal,run.essence+[1,2,6,0][e.type]);
  if(e.type===2){awardOre(1);heal(5);if(!e.rank&&e.region===2)warningAt(e,56,.88,traits[2][1],21)}
  if(floor(run.essence/45)>floor(was/45)){
@@ -2308,7 +2423,11 @@ function burst(x,y,k,n=8,v=60,z=8){
  }
 }
 function floating(o,txt,col,big=false){numbers.push({x:o.x+range(-7,7),y:o.y,z:29+range(0,12),txt,col,big,t:.74})}
-function effect(kind,o,duration,k,size=1,a=0,extra=null){effects.push({kind,x:o.x,y:o.y,t:duration,d:duration,k,size,a,extra})}
+function effect(kind,o,duration,k,size=1,a=0,extra=null){
+ const v={kind,x:o.x,y:o.y,t:duration,d:duration,k,size,a,extra};
+ if(kind==='star'||kind==='echo'){v.source=cached;v.focus=currentFocus()}
+ effects.push(v)
+}
 function shock(n){if(!data.calm)shake=max(shake,n)}
 function heal(amount){hero.hp=min(stats().hp,hero.hp+amount)}
 function hurt(n){
@@ -2327,8 +2446,9 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached){
  let critical=crit&&Math.random()*100<source.crit;
  const n=max(1,round(dmg*range(.94,1.08)*(critical?source.critical:1)*(e.type>=2||e.rank?source.elite:1)));
  if(e.wild!=null&&inSafeZone(hero))return false;
- recordDamage(focus,min(n,e.hp));
+ recordDamage(e,focus,min(n,e.hp));
  e.hp-=n;e.hit=.115;e.awake=true;
+ if(!run.world&&e.pack>0)run.engaged.add(e.pack);
  if(e.type!==3){
  e.kx+=cos(a)*push;e.ky+=sin(a)*push;
  if(!e.warn&&push)e.stun=max(e.stun,.075)
@@ -2337,20 +2457,21 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached){
  floating(e,n,critical?'#ffdd61':'#fff3d9',critical);
  if(e.hp<=0){
  if(source.leech)heal(source.leech);
+ if(!e.minion)gemDrop(e);
  if(e.wild!=null||e.sovereign!=null){
   if(e.wild!=null)wildKill(e);else bossReward(e.sovereign);
-  if(lv(0)>=8)hero.mp=min(100,hero.mp+2);
+  if(lv(10)>=8)hero.mp=min(100,hero.mp+2);
   burst(e.x,e.y,'#f78e54',21,71);effect('smoke',e,.5,'#c93e49',22);
-  if(source.has(7))effects.push({kind:'pyre',x:e.x,y:e.y,t:.14,d:.14,k:'#ff7936',size:47});
+  if(source.has(7))effects.push({kind:'pyre',focus,source,x:e.x,y:e.y,t:.14,d:.14,k:'#ff7936',size:47});
   return true
  }
  onKill(e);
- xp(0,[5,8,13,60][e.type]+floor(run.tier/2));
+
  awardGold(e.type===3?32+run.tier:1+(Math.random()<.15?1:0));
- if(lv(0)>=8)hero.mp=min(100,hero.mp+2);
+ if(lv(10)>=8)hero.mp=min(100,hero.mp+2);
  burst(e.x,e.y,'#ee5945',14,72);
  effect('smoke',e,.5,'#c93e49',22);
- if(source.has(7))effects.push({kind:'pyre',x:e.x,y:e.y,t:.14,d:.14,k:'#ff7936',size:47});
+ if(source.has(7))effects.push({kind:'pyre',focus,source,x:e.x,y:e.y,t:.14,d:.14,k:'#ff7936',size:47});
  rollRiftGear(e);
  if(e.type===3)save();
  if(Math.random()<.042){heal(5);burst(e.x,e.y,'#6df399',5)}
@@ -2360,9 +2481,10 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached){
 }
 let cached;
 function nova(o,mul,r,col,stun=true){
+ const source=o.source||cached,skill=o.focus??currentFocus();
  effect('wave',o,.45,col,r);burst(o.x,o.y,col,26,r*1.75);shock(2.2);
  for(let e of enemies)if(e.hp>0&&dist(e,o)<r+e.radius&&lineOpen(e,o)){
- hit(e,cached.dmg*mul,angle(o,e),115);
+ hit(e,source.dmg*mul,angle(o,e),115,true,skill,source);
  if(stun&&e.type!==3){e.warn=0;e.stun=.61;e.delay=.21}
  }
 }
@@ -2432,7 +2554,7 @@ function cast(i){
  if(i===3){
  if(hero.mp<s.cost){log('Need '+s.cost+' fury • land a cleave','#a3dcff');return}
  hero.mp-=s.cost;hero.inv=max(hero.inv,.4);sound('nova');
- nova(hero,4*(1+.0025*lv(3))*(lv(0)>=99?2:1),134,'#d798ff');
+ nova(hero,4*(1+.0025*lv(3))*(lv(9)>=99?2:1),134,'#d798ff');
  if(s.has(6))effect('echo',hero,.52,'#d798ff',134)
  }
  if(i===4){
@@ -2514,12 +2636,60 @@ function playerTick(dt){
  if(attack&&!run.home)primaryAttack();
  if(hero.spin>0&&hero.spinTick<=0){
  hero.spinTick=.15;let n=0;
- for(let e of enemies)if(dist(hero,e)<73+e.radius&&e.hp>0&&lineOpen(hero,e)){hit(e,cached.dmg*cached.vortex*(lv(0)>=20?.85:.68),angle(hero,e),19);n++}
+ for(let e of enemies)if(dist(hero,e)<73+e.radius&&e.hp>0&&lineOpen(hero,e)){hit(e,cached.dmg*cached.vortex*(lv(9)>=20?.85:.68),angle(hero,e),19);n++}
  if(n){sound('hit');hero.mp=min(100,hero.mp+2)}
  }
 }
 function fire(e,a,speed,damage){
- shots.push({x:e.x,y:e.y,a,speed,t:3.4,damage,col:e.breed==='drake'?'#ffa230':e.type===1?'#ff70ed':e.type===2?'#e696ff':'#ff7445'})
+ shots.push({x:e.x,y:e.y,a,speed,t:3.4,damage,col:riftBreeds[e.breed]?.[2]||(e.type===1?'#ff70ed':e.type===2?'#e696ff':'#ff7445')})
+}
+function rangedTactic(e){
+ const k=riftBreeds[e.breed][2],t=e.tactic;
+ if(t==='orb')warningAt(e.target,44,.63,k,20);
+ else if(t==='web'){
+  for(const n of [-42,0,42]){
+   const p={x:e.target.x-n*sin(e.lock),y:e.target.y+n*cos(e.lock)};
+   if(lineOpen(e,p)){warningAt(p,27,.85,k,12);hazards[hazards.length-1].element=1}
+  }
+ }else if(t==='blaze'){
+  for(const n of [62,119,176]){
+   const p={x:e.x+n*cos(e.lock),y:e.y+n*sin(e.lock)};
+   if(lineOpen(e,p))warningAt(p,33,.23+n/255,k,16)
+  }
+ }else for(const off of t==='fan'?[-.29,0,.29]:t==='split'?[-.15,.15]:[0])
+  fire(e,e.lock+off,t==='dart'?225:161,t==='dart'?16:13)
+}
+function bruteTactic(e){
+ const k=riftBreeds[e.breed][2];
+ if(e.tactic==='slam')warningAt(hero,55,.92,k,21);
+ if(e.tactic==='howl')for(let j=0;j<8;j++)fire(e,e.lock+TAU*j/8,107,15);
+ if(e.tactic==='bind'){
+  warningAt(hero,51,.96,k,19);hazards[hazards.length-1].element=1
+ }
+ if(e.tactic==='fissure')for(let j=0;j<4;j++){
+  const a=e.lock+PI*j/2,p={x:e.x+65*cos(a),y:e.y+65*sin(a)};
+  if(lineOpen(e,p))warningAt(p,36,.77,k,19)
+ }
+}
+// Pulling several packs should not compare every monster against every other one.
+let neighbors=null;
+function groupByPosition(){
+ neighbors=null;
+ if(active.length<=48)return;
+ neighbors=new Map();
+ for(const e of active){
+  const id=floor(e.x/64)+floor(e.y/64)*256;
+  const group=neighbors.get(id);
+  if(group)group.push(e);else neighbors.set(id,[e])
+ }
+}
+function closeCreatures(e){
+ if(!neighbors||run.world)return active;
+ const id=floor(e.x/64)+floor(e.y/64)*256,local=[];
+ for(const offset of [-257,-256,-255,-1,0,1,255,256,257]){
+  const group=neighbors.get(id+offset);if(group)local.push(...group)
+ }
+ return local
 }
 function monsterTick(e,dt){
  if(e.sovereign!=null){bossTick(e,dt);return}
@@ -2538,9 +2708,14 @@ function monsterTick(e,dt){
  if(e.warn>0){
  e.warn-=dt;
  if(e.warn<=0){
- if(e.breed==='hound'&&e.kind===3){e.rush=.35;effect('trail',e,.23,'#ff7834',12)}
- else if(e.breed==='seer')warningAt(e.target,44,.63,'#66ffed',22);
- else if(e.breed==='drake')for(const offset of [-.29,0,.29])fire(e,e.lock+offset,161,14);
+ if(e.kind===3&&e.tactic==='blink'){
+  const k=riftBreeds[e.breed][2];
+  warningAt(e,37,.7,k,14);burst(e.x,e.y,k,8);
+  if(lineOpen(e,e.target)){e.x=e.target.x;e.y=e.target.y}
+  burst(e.x,e.y,k,12);warningAt(e,31,.51,k,15)
+ }
+ else if(e.kind===3){e.rush=.35;effect('trail',e,.23,'#ff7834',12)}
+ else if(t===1&&e.breed)rangedTactic(e);
  else if(t===1)fire(e,e.lock,(e.wild!=null?111:151)+run.tier*.7,e.wild!=null?12:15);
  else if(b&&e.kind===1){
  for(let j=0;j<14;j++)fire(e,e.lock+j*TAU/14,119,21);
@@ -2550,33 +2725,34 @@ function monsterTick(e,dt){
  sound('boss')
  }else if(b&&e.kind===2){
  for(let j=-1;j<=1;j++){
- let m=spawn(j===0?1:0,e.x+cos(j*2)*19,e.y+sin(j*2)*19);if(!walkable(m.x,m.y)){m.x=e.x;m.y=e.y}m.minion=true
+ let m=spawn(j===0?1:0,e.x+cos(j*2)*19,e.y+sin(j*2)*19,-1,familyBreed(j===0?1:0));if(!walkable(m.x,m.y)){m.x=e.x;m.y=e.y}m.minion=true
  }
  }else {
  if(d<e.rad+4)hurt(e.wild!=null?[10,12,18][t]*(1+species[e.wild][4]*.1):[13,15,23,36][t]);
- if(e.breed==='titan')warningAt(hero,59,.81,'#d899ff',23);
+ if(t===2&&e.breed)bruteTactic(e);
  effect('wave',e,.27,'#ff4b25',e.rad);
  if(b&&run.theme===2)warningAt(hero,59,1.15,'#ff9b3c',25);
  if(t>=2){shock(2);sound('hit');burst(e.x,e.y,'#ff643d',13,e.rad*1.4)}
  }
- e.delay=e.wild!=null?[.9,1.9,1.18][t]:b?(e.hp<e.max*.5?.53:.72):e.breed==='hound'?1.34:[.77,1.65,1.05][t]
+ e.delay=e.wild!=null?[.9,1.9,1.18][t]:b?(e.hp<e.max*.5?.53:.72):e.kind===3?1.34:[.77,1.65,1.05][t]
  }
  return
  }
  e.face=hero.x>=e.x?1:-1;e.delay-=dt;
- if(see&&e.delay<=0&&e.breed==='hound'&&d>54&&d<152){
+ if(see&&e.delay<=0&&(e.tactic==='pounce'||e.tactic==='blink')&&d>54&&d<152){
+  if(e.tactic==='blink')e.target={x:hero.x,y:hero.y};
   e.kind=3;e.rad=17;e.lock=a;e.warn=e.wind=.56;return
  }
  const kind=b?[0,1,0,2,1][e.attack%5]:0;
  if(see&&e.delay<=0&&(d<([24,181,42,67][t])||b&&kind)){
- if(e.breed==='seer')e.target={x:hero.x,y:hero.y};
+ if(e.tactic==='orb'||e.tactic==='web')e.target={x:hero.x,y:hero.y};
  e.lock=a;e.kind=kind;e.attack++;e.rad=[32,0,56,kind?36:87][t];
  e.warn=e.wind=e.wild!=null?[.36,.72,.71][t]:[.32,.63,.65,kind===1?.83:.73][t];return
  }
  e.chill=max(0,(e.chill||0)-dt);
  let speed=e.speed*(e.chill?.35:1)*(!see?1:t===1?(d<77?-.74:d<146?0:1):d<e.radius+10?0:1);
  let vx=cos(a)*speed,vy=sin(a)*speed;
- for(let j of active){
+ for(let j of closeCreatures(e)){
  if(j===e||j.hp<=0)continue;let dx=e.x-j.x,dy=e.y-j.y,m=e.radius+j.radius+2;
  if(abs(dx)>m||abs(dy)>m)continue;
  let q=max(.01,hypot(dx,dy));if(q<m){let force=(m-q)*(b?1:4.5);vx+=dx/q*force;vy+=dy/q*force}
@@ -2593,17 +2769,17 @@ function tick(dt){
  else if(started){
  run.elapsed+=dt;playerTick(dt);if(mode)return;
  flood(cell(hero.x,hero.y));
- let alarm=new Set();
- for(let e of enemies)if(!e.awake&&abs(e.x-hero.x)<228&&abs(e.y-hero.y)<228&&dist(e,hero)<228&&lineOpen(e,hero))alarm.add(e.pack);
+ // An alerted pack keeps following the player through the corridor network.
+ const alarm=run.engaged;
+ for(let e of enemies)if(!e.awake&&!alarm.has(e.pack)&&abs(e.x-hero.x)<240&&abs(e.y-hero.y)<240&&dist(e,hero)<240&&lineOpen(e,hero))alarm.add(e.pack);
  active=[];
  for(let e of enemies){
  if(e.hp<=0)continue;
  if(!e.awake&&!alarm.has(e.pack)&&(abs(e.x-hero.x)>520||abs(e.y-hero.y)>520))continue;
- let d=dist(e,hero);
  if(alarm.has(e.pack))e.awake=true;
- if(d>626&&e.type!==3){e.awake=false;e.warn=0}
  if(e.awake){active.push(e);if(e.rank)packTick(e,dt);else if(e.type===2&&e.hp>0)eliteTick(e,dt)}else roam(e,dt)
  }
+ groupByPosition();
  for(let e of active){monsterTick(e,dt);if(mode)return}
  }
  if(started&&!run.won)tickCasts(dt);
@@ -2624,7 +2800,7 @@ function tick(dt){
  o.t-=dt;if(o.t<=0){
  if(o.kind==='pyre')nova(o,.8,47,o.k,false);
  if(o.kind==='star')nova(o,4,75,o.k);
- if(o.kind==='echo')nova(o,4*(1+.0025*lv(3))*(lv(0)>=99?2:1),134,o.k)
+ if(o.kind==='echo')nova(o,4*(1+.0025*lv(3))*(lv(9)>=99?2:1),134,o.k)
  }}
  effects=effects.filter(o=>o.t>0);
  for(let o of fx){o.x+=o.dx*dt;o.y+=o.dy*dt;o.z+=o.dz*dt;o.dz-=212*dt;if(o.z<0){o.z=0;o.dz*=-.35}o.t-=dt}
@@ -2981,16 +3157,18 @@ function makeBorough(){
  decor=decor.filter(p=>!blocked(p));
  forest=trees.slice();
  for(let p of frontDecor)if(p.area==='Pale Expanse'&&p.v<.54&&nodes.every(n=>abs(n.x-p.x)>56||dist(n,p)>56))forest.push({...p,pine:true});
- // Grid squares intersecting the trunk are impassable, including after it becomes a stump.
- for(let t of forest){
-  const bx=round(t.x/grid)*grid,by=round(t.y/grid)*grid;
-  for(let dx=-24;dx<=24;dx+=24)for(let dy=-24;dy<=24;dy+=24){
-   const x=bx+dx,y=by+dy;
-   if(hypot(max(0,abs(t.x-x)-12),max(0,abs(t.y-y)-12))<16)solid[cell(x,y)]=1
+ // The pathfinder avoids trunk centers. Its cells never become square physical walls.
+ groundMask=solid.slice();trunkBins=new Map();
+ for(const t of forest){
+  const base=cell(t.x,t.y);
+  for(const i of [base,...dirs.map(d=>base+d)]){
+   if(!trunkBins.has(i))trunkBins.set(i,[]);
+   trunkBins.get(i).push(t);
+   if(dist(spot(i),t)<18)solid[i]=1
   }
  }
  flood(cell(0,0));
- for(let i=0;i<solid.length;i++)if(flow[i]<0)solid[i]=1
+ for(let i=0;i<solid.length;i++)if(flow[i]<0&&!solid[i])solid[i]=groundMask[i]=1
 }
 let forest=[];
 function approach(n){
@@ -2999,7 +3177,7 @@ function approach(n){
  let best,score=Infinity;
  for(let dx=-48;dx<=48;dx+=24)for(let dy=-48;dy<=48;dy+=24){
   const p={x:x+dx,y:y+dy};
-  if(!walkable(p.x,p.y)||dist(p,n)>44)continue;
+  if(solid[cell(p.x,p.y)]||!walkable(p.x,p.y)||dist(p,n)>44)continue;
   const s=dist(p,hero);if(s<score){best=p;score=s}
  }
  return best||n
@@ -3063,8 +3241,8 @@ function fieldTarget(n){return n&&['wood','ore','fish','farm'].includes(n.kind)}
 function busyFighting(){return active.length>0||hero.spin>0||hero.swing>0||!!tracking||!!keys.KeyJ||!!keys.Mouse0&&!mouseMoves()}
 // Only flood a neighbourhood for wilderness pursuit. The full map route cache is independent.
 let pursuit=null;
-function pursuitField(){
- const start=cell(hero.x,hero.y);
+function pursuitField(target=hero){
+ const start=cell(target.x,target.y);
  if(pursuit?.grid===solid&&pursuit.start===start)return;
  const prev=new Map([[start,start]]),list=[start];
  for(let i=0;i<list.length;i++){
@@ -3079,14 +3257,17 @@ function pursuitField(){
  }
  pursuit={grid:solid,start,prev}
 }
-function wildStep(e){
- if(lineOpen(e,hero))return hero;
- pursuitField();
+function wildStep(e,dest=hero){
+ if(lineOpen(e,dest))return dest;
+ pursuitField(dest);
  let k=cell(e.x,e.y),target=e;
  for(let j=0;j<6;j++){
   const next=pursuit.prev.get(k);
   if(next===undefined||next===k)break;
-  const p=spot(next);if(!lineOpen(e,p))break;
+  const p=spot(next);if(!lineOpen(e,p)){
+   if(target===e&&lineOpen(e,spot(k)))target=spot(k);
+   break
+  }
   target=p;k=next
  }
  return target
@@ -4261,10 +4442,12 @@ function gatherPurse(){
  return [['raw',rawCount()],['logs',a.wood],['fish',a.fish],['grain',a.grain]].map(([k,v])=>supplyIcon(k)+'<span>'+fmt(v)+'</span>').join('')
 }
 // Map shortcuts use the full destination order, even when a building has no text label.
-let destinations=[];
+let destinations=[],labelScene;
 function stationLabels(){
  const root=$('villageLabels');
  root.hidden=!run.world;
+ if(labelScene===run)return;
+ labelScene=run;
  if(!run.world)return;
  destinations=run.home?[nodes[0]]:[...nodes.slice(0,4),...nodes.filter(n=>['vault','deed','herbs','mill','lodge'].includes(n.kind))];
  root.innerHTML=destinations.map((n,i)=>n.hall?'':'<span class="landmark" id="place'+i+'">'+stations[n.kind]+'</span>').join('')
@@ -4280,7 +4463,7 @@ function moveLabels(){
   if(!button)continue;
   const x=(.5+(n.x-cam.x)/W)*innerWidth;
   const y=(.535+((n.y-cam.y)*Y+(i===0?10:7))/H)*innerHeight;
-  const alpha=busyFighting()?0:min(clamp((hypot(n.x-hero.x,n.y-hero.y)-30)/17,0,1),clamp((y/innerHeight-.095)*18,0,1),clamp((.87-y/innerHeight)*16,0,1),clamp((min(x,innerWidth-x)-12)/42,0,1));
+  const alpha=min(clamp((hypot(n.x-hero.x,n.y-hero.y)-30)/17,0,1),clamp((y/innerHeight-.095)*18,0,1),clamp((.87-y/innerHeight)*16,0,1),clamp((min(x,innerWidth-x)-12)/42,0,1));
   button.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
   button.style.opacity=alpha;
   button.style.pointerEvents='none'
@@ -4347,7 +4530,7 @@ function cookView(){
  '<p class="hint">Find trees to the west, fish to the east and farmland to the south. Walk to cancel cooking and keep the ingredients.</p>'
 }
 function portalView(){
- return '<h2>Rift gate</h2>'+statRow([['Warfare',lv(0)],['Slain',fmt(data.kills)],['Rifts sealed',data.clears],['Best tier',roman(data.best)]])+
+ return '<h2>Rift gate</h2>'+statRow([['Hitpoints',lv(0)],['Slain',fmt(data.kills)],['Rifts sealed',data.clears],['Best tier',roman(data.best)]])+
  '<div class="info center"><div class="label">Choose difficulty</div><div class="rTier">'+action('down','−',chosen>1)+' Tier '+roman(chosen)+' '+action('up','+',chosen<data.high)+'</div><h3>Uncharted rift</h3><p>Gather '+essenceGoal(chosen)+' essence and defeat the warden. Each clear awards a seal and rare or mythic gear. The first clear guarantees a mythic.</p><p class="positive">'+mealText(data.estate.meal)+'</p>'+action('launch','Enter rift',true,true)+'</div><p class="hint">Follow connecting passages. Dodge fire, ice and lightning from crowned packs for a better chance at rare gear. After victory, mine the revealed veins and take the green portal home. Your crops will continue growing.</p>'
 }
 function worldMapView(){
@@ -4508,7 +4691,41 @@ function materialsCommand(k){
 
 let inventoryFocus='',bankAmount=1,bankTab=0;
 const flavor={balm:'#ff5358',spark:'#4fceff',hide:'#dc8952',bloom:'#ffaffe',resin:'#ffcc59',core:'#3ee6c4',ember:'#ff6936'};
+function gemArt(i,slot=-1){
+ const key='stone-'+i+'-'+slot,k=gems[i][1];
+ if(!icons[key])icons[key]=cacheArt(buffer(40,40,()=>{
+  box(0,0,40,40,'#101924');glow(20,20,24,k,.44);
+  function stone(r){
+   at(0,0,()=>{
+    poly('#090e19',-15,-4,-8,-13,8,-13,15,-4,0,14);
+    poly(k,-13,-4,-7,-11,7,-11,13,-4,0,12);
+    poly('#07071e59',-13,-4,13,-4,0,12);
+    poly(k,-6,-4,6,-4,0,11);poly('#ffffff8a',-12,-4,-6,-11,0,-10,-6,-4);
+    poly('#ffffff52',-6,-4,0,-10,6,-4);
+    line(ivory,1.3,-12,-4,12,-4);box(-8,-9,3,3,ivory);lit(-6,-7,9,k,.6)
+   },r,r)
+  }
+  if(slot===-1)at(20,21,()=>stone(1.12));
+  else{
+   const metal=metals[i][5];
+   if(slot===9||slot===10){
+    oval(20,23,11,11,'#1b1117',6);oval(20,23,11,11,metal,3.6);
+    line('#fff4c7',1.2,10,26,13,31,17,33);
+    if(slot===10)for(const x of [10,30])diamond(x,18,3.8,k);
+    at(20,12,()=>stone(slot===10?.54:.68))
+   }else if(slot===11){
+    line(metal,2.8,3,5,8,14,20,23,32,14,37,5);
+    for(const d of [-1,1])for(let n=0;n<3;n++)diamond(20+d*(5+4*n),20-n*3,2,'#fff1ba');
+    diamond(20,26,11,metal);at(20,25,()=>stone(.71))
+   }else{
+    oval(20,11,6,7,metal,2.5);diamond(20,18,4,ivory);diamond(20,27,10,metal);at(20,26,()=>stone(.62))
+   }
+  }
+ }));
+ return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
+}
 function itemArt(id){
+ if(id.startsWith('gem'))return gemArt(+id[3]);
  if(/^(cast|head|arr)\d$/.test(id))return icon(id.slice(0,-1),+id.slice(-1));
  if(['gold','ore','dust','seal'].includes(id))return icon(id);
  if(id==='fish'||id==='grain')return supplyIcon(id);
@@ -4597,6 +4814,7 @@ function inventoryCommand(k){
 
 // Relics retain their own silhouettes in the pack, comparison view, bank and journal.
 function gearArt(g){
+ if(g.gem!=null)return gemArt(g.gem,g.s);
  if(g.trophy==null)return icon(g.starter?'Wood':itemKind(g),g.material==null?g.q:g.material+4);
  const i=g.trophy,key='prize'+i,k=bosses[i].tint;
  if(!icons[key])icons[key]=cacheArt(buffer(40,40,()=>{
@@ -4873,9 +5091,21 @@ function populateFrontier(){
   camp(s,x,y)
  }
 }
+function disengage(e){
+ e.awake=false;e.returning=true;e.warn=e.rush=e.kx=e.ky=e.hit=0;
+ e.delay=.4;e.retreat=null
+}
+function returnToCamp(e,dt){
+ const home=e.origin;
+ if(dist(e,home)<6){e.returning=false;e.retreat=null;return}
+ // Remember the next bend so different retreating packs don't rebuild a field every frame.
+ if(!e.retreat||dist(e,e.retreat)<3||!lineOpen(e,e.retreat))e.retreat=wildStep(e,home);
+ const a=angle(e,e.retreat),v=dt*85;
+ e.face=cos(a)>0?1:-1;move(e,cos(a)*v,sin(a)*v)
+}
 function resetWild(){
  if(!run.world||run.home)return;
- for(let e of active){Object.assign(e,e.origin);e.hp=e.max;e.awake=false;e.warn=0;e.kx=e.ky=0}
+ for(const e of enemies)if(e.awake&&e.hp>0)disengage(e)
  clearCasts();active=[];shots=[];hazards=[];effects=[];hero.pots=3;hero.hp=stats().hp;hero.inv=.6
 }
 function wildernessTick(dt){
@@ -4888,17 +5118,22 @@ function wildernessTick(dt){
  const safe=inSafeZone(hero),alarmed=new Set();
  for(let e of enemies){
   if(e.hp<=0)continue;
-  if(!safe&&abs(e.x-hero.x)<161&&dist(e,hero)<138&&lineOpen(hero,e))alarmed.add(e.pack)
+  if(!safe&&!e.returning&&dist(hero,e.origin)<330&&
+    (e.awake&&dist(e,hero)<270||abs(e.x-hero.x)<161&&dist(e,hero)<138&&lineOpen(hero,e)))alarmed.add(e.pack)
  }
  for(let e of enemies){
   if(e.hp<=0)continue;
-  if(alarmed.has(e.pack))e.awake=true;
   const d=dist(e,hero);
-  if(e.awake&&(safe||d>395||dist(e,e.origin)>357)){
-   e.awake=false;e.warn=0;e.hp=e.max;e.kx=e.ky=0
+  if(e.returning){
+   if(!safe&&dist(hero,e.origin)<255&&(e.awake||alarmed.has(e.pack)||d<95&&lineOpen(e,hero)))e.returning=false;
+   else{e.awake=false;returnToCamp(e,dt);continue}
+  }
+  if(alarmed.has(e.pack)&&dist(hero,e.origin)<330)e.awake=true;
+  if(e.awake&&(safe||d>395||dist(e,e.origin)>357||dist(hero,e.origin)>410)){
+   disengage(e);continue
   }
   if(e.awake)active.push(e);
-  else if(dist(e,e.origin)>30){const a=angle(e,e.origin);move(e,cos(a)*dt*85,sin(a)*dt*85)}
+  else if(dist(e,e.origin)>30)disengage(e);
   else if(d<510)roam(e,dt)
  }
  for(let e of active){monsterTick(e,dt);if(mode)return}
@@ -4908,7 +5143,7 @@ function wildernessTick(dt){
 function wildKill(e){
  const i=e.wild,r=species[i],s=speciesSlots[i];
  data.journey.records[i]++;run.kills++;data.kills++;e.returnTime=run.elapsed+22+i*2;wildDead.push(e);
- awardGold(2+r[4]);xp(0,5+3*r[4]);
+ awardGold(2+r[4]);
  for(let [id,p] of r[11])if(Math.random()<p){
   lootGood(id,1);floating(e,'+ '+goods[id][0],'#aaf1b2')
  }
@@ -4921,7 +5156,7 @@ function bossReward(i,roll=Math.random()){
  if(run.won||!run.instance||run.lair!==i)return;
  const b=bosses[i],j=data.journey;
  j.records[9+i]++;run.kills++;data.kills++;
- xp(0,250+b.tier*40);awardGold(60+10*b.tier);lootGood('ember',1);lootGood('core',2);
+ awardGold(60+10*b.tier);lootGood('ember',1);lootGood('core',2);
  clearHunt(run.enemy);
  if(roll<1/b.odds){
   const relic=makeItem(b.slot,3,Math.max(25,b.tier+8),b.p);
@@ -5004,17 +5239,21 @@ function wildHud(){
  else if(!pin&&dist(hero,{x:0,y:0})<245)dom('goal','L · Hunts &nbsp; M · Map &nbsp; T · Recall')
  if(pin?.kind==='hunt'&&dist(hero,pin)<88)pin=null
 }
+function gemRecord(tier){
+ const id=gemTierFor(tier),g=gems[id];
+ return '<div class="card">'+itemArt('gem'+id)+'<span class="flex" style="color:'+g[1]+'">'+g[0]+'<small>Crafting '+metals[id][1]+'</small></span>1 in '+round(1/gemChance.kill)+'</div>'
+}
 function bossPanel(i){
  const b=bosses[i],j=data.journey;
  return '<h3 style="color:'+b.tint+'">'+b.name+'</h3><p class="subtle">'+b.place+' · Suggested gear tier '+b.tier+' · '+fmt(b.hp)+' life</p><p>'+b.tactic+'</p>'+
  '<div class="card">'+gearArt({trophy:i})+'<div><b>'+b.prize+' · 1 in '+b.odds+'</b><small>'+b.effect+' '+powers[b.p][1]+'</small></div></div><p class="subtle">Each victory awards 1 sovereign ember, 2 elder cores and '+(60+b.tier*10)+' coins. If no exclusive relic drops, there is a 28% chance of rare gear.</p>'+
- statRow([['Victories',j.records[9+i]],['Relics',j.finds[i]]])
+ gemRecord(b.tier)+statRow([['Victories',j.records[9+i]],['Relics',j.finds[i]]])
 }
 function journalView(){
  const i=journalIndex,r=species[i];
  const sidebar=species.map((m,j)=>'<button data-do="read'+j+'" class="record '+(i===j?'selected':'')+'"><span style="color:'+m[7]+'">◆</span> '+m[0]+' <small>Lv '+m[4]+'</small></button>').join('');
  const details=i<9?'<h3 style="color:'+r[7]+'">'+r[0]+'</h3><p>'+r[1]+' · Level '+r[4]+' · '+r[6]+' life</p><div class="card">'+icon(slots[speciesSlots[i]],2)+'<div><b>'+r[9]+'</b><small>Tier '+r[4]+' rare · '+num(r[10]*100)+'% per kill</small></div></div>'+
- r[11].map(([k,p])=>'<div class="card">'+itemArt(k)+'<span class="flex">'+goods[k][0]+'</span>'+round(p*100)+'%</div>').join('')+'<p class="subtle">'+(r[4]+2)+' coins guaranteed. Each listed drop rolls separately.</p><p>Defeated · '+fmt(data.journey.records[i])+'</p>':bossPanel(i-9);
+ gemRecord(r[4])+r[11].map(([k,p])=>'<div class="card">'+itemArt(k)+'<span class="flex">'+goods[k][0]+'</span>'+round(p*100)+'%</div>').join('')+'<p class="subtle">'+(r[4]+2)+' coins guaranteed. Each listed drop rolls separately.</p><p>Defeated · '+fmt(data.journey.records[i])+'</p>':bossPanel(i-9);
  return '<div class="columns journal"><section><h3>Hunting grounds</h3>'+sidebar+'<h3>Private lairs</h3>'+bosses.map((m,j)=>'<button data-do="read'+(9+j)+'" class="record '+(i===j+9?'selected':'')+'"><span style="color:'+m.tint+'">✦</span> '+m.place+'<small>Tier '+m.tier+'</small></button>').join('')+'</section><section>'+huntPortrait(i)+details+'<div class="actions">'+action('routeHunt'+i,mouseMoves()?'Travel to '+(i<9?'habitat':'lair'):'Mark on map',true,true)+'</div><p class="hint">The town center is safe. Press T in the wild to return. Use G for bloodroot or X for a cordial.</p></section></div>'
 }
 function challengeView(){
@@ -5212,7 +5451,7 @@ function arenaLand(){
 }
 
 // The same commands are used by the combat panel and the two in-play shortcuts.
-const benchIndex={4:0,5:0,6:0};
+const benchIndex={4:0,5:0,6:0,7:0};
 function styleSummary(){
  const t=data.training;
  return [meleeFocus[t.stance]+' · '+lv(8+t.stance),goods['arr'+t.ammo][0].split(' ')[0]+' × '+fmt(t.arrows[t.ammo]),spells[t.element][0]+' × '+fmt(t.runes[t.element])][t.style]
@@ -5319,7 +5558,7 @@ function combatView(){
   const desc=v===0?['Wield better blades','Hit harder with melee attacks','Wear armor and resist damage'][i]:v===1?'Ranged '+l+' · +'+row+' damage':row[0]+' · Magic '+l;
   return '<button class="entry '+(on?'chosen':'')+'" data-do="focus'+i+'" '+(lock?'disabled':'')+'>'+art+'<span class="flex"><b>'+name+'</b><small>'+desc+'</small></span><small class="end">'+(lock?'Locked':v?fmt(carry(id))+' left':on?'Active':'')+'</small></button>'
  }).join('');
- let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Switch with Y to work toward a different upgrade.</p><p class="subtle">Attack unlocks blades. Strength adds 1.25% melee damage per level. Defense unlocks armor and shields.</p>':
+ let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Switch with Y to work toward a different upgrade.</p><p class="subtle">Attack unlocks blades. Strength adds 3.25% melee damage per level. Defense unlocks armor and shields.</p>':
  v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p><p class="subtle">Fletch 2 logs into a bow and another log into arrows. Click the bow in Inventory to equip it. Smith arrowheads from bars and add them in Fletching.</p>':
  '<p style="color:'+sp[3]+'">'+sp[1]+' · '+sp[0]+'</p><p>'+sp[8]+'</p><p class="subtle">Arc Bolt is free. Make '+sp[0]+' runes in Runecrafting for powerful spells.</p>';
  const keyRows=currentBar().map((name,i)=>[name,i]).filter(([n,i])=>[0,1,3].includes(i)).map(([n,i])=>'<div class="tech">'+skillTile(i)+'<span><b>'+n+'</b><small>'+([['Build fury','Spin through enemies','','Spend '+s.cost+' fury'],['1 arrow','5 arrows · Pierces','','8 arrows + 65 fury'],['Free · Pierces','1 rune','','3 runes + 65 fury']][v][i])+'</small></span><kbd>'+buttons[i]+'</kbd></div>').join('');
@@ -5327,18 +5566,18 @@ function combatView(){
  (styleFailure()?'<div class="negative">'+styleFailure()+'</div>':'')+'<div class="actions compact">'+action('bench'+(4+v),['Smith gear','Fletch','Make runes'][v])+action('gear','Equipment')+'</div></section></div><p class="hint">Z · Switch combat style &nbsp; ◆ &nbsp; Y · Cycle focus, arrows or spell</p>'
 }
 function benchView(){
- const i=benchIndex[craft],smith=craft===4,wood=craft===5,skill=smith?2:wood?12:3;
- const rows=smith?metals:wood?timbers:spells;
+ const i=benchIndex[craft],smith=craft===4,wood=craft===5,jewels=craft===7,skill=jewels?14:smith?2:wood?12:3;
+ const rows=jewels?gems:smith?metals:wood?timbers:spells;
  let list=rows.map((m,j)=>{
-  const id=(smith?'b':wood?'l':'cast')+j,l=m[wood||smith?1:2];
-  return '<button class="entry '+(i===j?'chosen':'')+'" data-do="tier'+j+'">'+itemArt(id)+'<span class="flex"><b>'+m[0]+'</b><small>'+disciplines[skill]+' '+l+'</small></span><small class="end">'+fmt(carry(id))+' '+(smith?'bars':wood?'logs':'runes')+'</small></button>'
+  const id=(jewels?'gem':smith?'b':wood?'l':'cast')+j,l=jewels?metals[j][1]:m[wood||smith?1:2];
+  return '<button class="entry '+(i===j?'chosen':'')+'" data-do="tier'+j+'">'+itemArt(id)+'<span class="flex"><b>'+m[0]+'</b><small>'+disciplines[skill]+' '+l+'</small></span><small class="end">'+fmt(carry(id))+' '+(jewels?'gems':smith?'bars':wood?'logs':'runes')+'</small></button>'
  }).join('');
  const pieces=recipesFor(craft,i).map((r,j)=>{
   const price=Object.entries(r.cost).map(([k,n])=>'<span class="'+(carry(k)>=n?'positive':'negative')+'">'+goods[k][0]+' '+carry(k)+' / '+n+'</span>').join(' + ');
   const g=r.gear;
-  return '<button class="entry" '+(canMake(r)?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?describe(g)+' · '+requiredLevel(g):'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:'Make')+'</small></button>'
+  return '<button class="entry" '+(canMake(r)?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?describe(g)+' · '+(jewels?slots[g.s]+' · +'+fmt(r.xp)+' XP':requiredLevel(g)):'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:'Make')+'</small></button>'
  }).join('');
- const hint=smith?'Smelt ore into bars first. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
+ const hint=jewels?'Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smelt ore into bars first. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
  return '<div class="columns"><section>'+skillMeter(skill)+'<p class="subtle">'+hint+'</p><div class="scrollBox">'+list+'</div></section><section>'+(craft===6?'<h3 style="color:'+spells[i][3]+'">'+spells[i][1]+' · Magic '+spells[i][2]+'</h3><p>'+spells[i][8]+'</p>':'')+
  '<div class="scrollBox" id="recipes">'+pieces+'</div><div class="actions compact">'+action('gear','Equipment')+action('combat','Combat')+'</div></section></div>'
 }
@@ -5375,12 +5614,12 @@ function removeWorn(index=wornIndex){
 }
 function loadoutGrid(){
  return '<div class="loadout">'+bodyMap.map(([i,col,row])=>{
-  const g=data.gear[i],reserved=jewelSlots.includes(i);
-  const actionId=g.empty?(i===3?'bench1':'bench4'):'worn'+i;
-  return '<button style="grid-column:'+col+';grid-row:'+row+'" class="slot '+(g.empty?'open':wornIndex===i?'selected':'')+'" '+(reserved?'disabled':'data-do="'+actionId+'"')+' title="'+(g.empty?slots[i]:g.name+' · '+describe(g))+'">'+gearArt(g)+'<small>'+slots[i]+'</small><b style="color:'+(g.empty?'#91a4b4':colors[g.q])+'">'+(reserved?'Reserved':g.empty?'Empty':nameOf(g))+'</b></button>'
+  const g=data.gear[i];
+  const actionId=g.empty?(i===3?'bench1':jewelSlots.includes(i)?'bench7':'bench4'):'worn'+i;
+  return '<button style="grid-column:'+col+';grid-row:'+row+'" class="slot '+(g.empty?'open':wornIndex===i?'selected':'')+'" '+('data-do="'+actionId+'"')+' title="'+(g.empty?slots[i]:g.name+' · '+describe(g))+'">'+gearArt(g)+'<small>'+slots[i]+'</small><b style="color:'+(g.empty?'#91a4b4':colors[g.q])+'">'+(g.empty?'Empty':nameOf(g))+'</b></button>'
  }).join('')+'</div>'
 }
-function equipmentTint(g){return g.material!=null?(g.s===4?timbers[g.material][3]:metals[g.material][5]):g.prize!=null?aspects[g.prize][1]:colors[g.q]}
+function equipmentTint(g){return g.gem!=null?gems[g.gem][1]:g.material!=null?(g.s===4?timbers[g.material][3]:metals[g.material][5]):g.prize!=null?aspects[g.prize][1]:colors[g.q]}
 function bowArt(x,y,k,draw=0){
  at(x,y,()=>{
   line(ink,5,-5,-17,2,-12,6,-4,6,4,2,12,-5,17);
@@ -5562,7 +5801,7 @@ function hud(force=false){
  updateDock(force);
  const s=stats(),boss=enemies.find(e=>e.type===3&&e.hp>0);
  if(force){
- dom('depth',(run.instance?'Private lair · Tier ':'Rift ')+roman(run.tier)+' &nbsp; ✦ &nbsp; Cinderwake');
+ dom('depth',(run.instance?'Private lair · Tier ':'Rift ')+roman(run.tier)+' &nbsp; ✦ &nbsp; '+(run.family||'Cinderwake'));
  updateControlHud();
  if(run.home)dom('guide','<kbd>H</kbd> Build &nbsp; <kbd>E</kbd> Interact &nbsp; <kbd>T</kbd> Town');
  else if(run.world)dom('guide','<span><kbd>E</kbd> Interact</span><span><kbd>Alt + click</kbd> Gather</span><span><kbd>M</kbd> Map</span><span><kbd>T</kbd> Town</span>');
@@ -5623,9 +5862,9 @@ function tooltip(key){
  if(key==='Supplies')return (run.world?'Gold · Shards · Raw ore · Logs · Fish · Grain':'Gold · Shards')+'. Open I for individual materials.';
 
  if(run.world&&(key==='Rift map'||key==='Map'))return 'Press M for the full map. Use 1–5 to find gathering locations.';
- return styleTip(key)||({Knight:'Warfare '+lv(0)+' • '+data.skills[0].x+' / '+need(lv(0))+' XP. Deal damage to build fury for your ultimate.',
+ return styleTip(key)||({Knight:'Hitpoints '+lv(0)+' • '+data.skills[0].x+' / '+need(lv(0))+' XP. Kills grant 25% of the finishing skill’s XP. Each level adds 3 life.',
  'Rift map':'Red marks enemies, blue marks ore, gold marks shrines. Press M for the full map.',
- Backpack:'Inspect supplies and gear, use remedies or craft field items. [I]',Masteries:'Track fourteen permanent skills and their next unlocks. [K]',Forge:'Smelt ore, smith equipment, fletch bows and make runes. [B]',
+ Backpack:'Inspect supplies and gear, use remedies or craft field items. [I]',Masteries:'Track fifteen permanent skills and their next unlocks. [K]',Forge:'Smelt ore, smith equipment, fletch bows and make runes. [B]',
  Map:'Show the explored world. [M]',Pause:'Controls, town and save files. [Esc]',Sound:'Turn sound '+(data.sound?'off':'on')+'.',Fullscreen:'Toggle fullscreen.',
  Movement:mouseMoves()?'Mouse movement active. Click the ground to move or an enemy to chase. Press V for WASD movement.':'WASD movement active. Left-click aims and swings without moving you. Press V for mouse movement.',
  Zoom:'Scroll up to zoom in or down for a wider view. Click here or press 0 to reset.',
@@ -5672,7 +5911,7 @@ function back(){
  if(run.complete)menu('results');else closeMenu()
 }
 function renderMenu(){
- let panel=$('panel'),wide=['combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&run.world);
+ let panel=$('panel'),wide=['combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
  panel.className=wide?'':'narrow';
  let close=mode==='results'?'':`<button data-do="back" aria-label="Close" class="close">×</button>`;
  let head=`<div class="title-row"><span class="label">✦ &nbsp;Cinderwake</span>${wide?'<div class="wallet">'+purse(true)+'</div>':'<span class="label">'+(run.home?'Willowgate':run.world?'The Green March':run.instance?bosses[run.lair].place:'Rift '+roman(run.tier))+'</span>'}${close}</div>`;
@@ -5689,7 +5928,7 @@ function renderMenu(){
  }
  panel.scrollTop=0
 }
-function qualityName(g){return g.starter?'Starter':g.material!=null?'Crafted':qualities[g.q]}
+function qualityName(g){return g.starter?'Starter':g.material!=null||g.gem!=null?'Crafted':qualities[g.q]}
 function nameOf(g){return g.name+(g.r?' +'+g.r:'')}
 function itemRow(g,key=null,on=false,comparison=false){
  let a=key?'button':'div',old=equippedFor(g),d=num(value(g)-value(old));
@@ -5709,7 +5948,7 @@ function equipment(){
  ${confirmAction==='salvage'?`<p>Destroy this item for ${salvageText(g)}?</p><div class="actions">${action('yes','Salvage item')+action('cancel','Cancel')}</div>`:`<div class="actions">${action('equip',wearable(g)?'Equip':'Needs '+requiredLevel(g),wearable(g),true)+action('lock',g.lock?'Unlock':'Lock')+action('salvage','Salvage',!g.lock)}</div>`}</div>`:'';
  return statRow([['Damage',num(s.dmg)],['Max life',s.hp],['Critical chance',num(s.crit)+'%'],['Move speed','+'+value(data.gear[2])+'%']])+
  `<div class="columns"><section><h3>Equipped</h3>${loadoutGrid()}
- <p class="subtle">Bound rune · ${data.rune<0?'None':runes[data.rune][0]}<br>Select gear to inspect, temper or remove it. Jewelry slots are reserved for future crafting.</p>
+ <p class="subtle">Bound rune · ${data.rune<0?'None':runes[data.rune][0]}<br>Select gear to inspect, temper or remove it. Craft jewelry from bars and gems under Forge → Crafting.</p>
  ${junk.length?(confirmAction==='junk'?`<p>Salvage ${junk.length} unlocked, lower or equal stat Worn and Tempered items?</p><div class="compact">${action('yes','Confirm')+action('cancel','Cancel')}</div>`:action('junk','Salvage lesser gear ('+junk.length+')')):''}
  </section><section>${inspectWorn()}<h3>Pack &nbsp; <span class="desc">${used()} / 28</span></h3>
  ${bag.length?`<div class="pack">${bag.map((g,i)=>itemRow(g,'select'+i,i===selection,true)).join('')}</div>${wornIndex<0?focus:''}`:
@@ -5720,7 +5959,7 @@ function skillsView(){
  let d=discipline,l=lv(d);
  return `<div class="columns"><div class="scrollBox"><h3>Permanent skills</h3>${data.skills.map((v,i)=>`
  <button class="entry ${d===i?'chosen':''}" data-do="disc${i}">
- <span class="skillNum">${v.l}</span><span class="flex"><b>${disciplines[i]}</b><small>${v.l===99?'Mastered':fmt(v.x)+' / '+fmt(need(v.l))+' XP'}</small>
+ <span class="skillNum">${v.l}</span><span class="flex"><b>${disciplines[i]}</b><small>${v.l===99?'Mastered':v.x.toLocaleString('en-US')+' / '+fmt(need(v.l))+' XP'}</small>
  <div class="track"><i style="width:${v.l===99?100:v.x/need(v.l)*100}%"></i></div></span></button>`).join('')}
  <p class="subtle">Skills persist through every rift, including defeats. Each caps at level 99.</p></div>
  <div><h3>${disciplines[d]} &nbsp;·&nbsp; Level ${l}</h3><p>${skillInfo[d][0]}</p>
@@ -5750,7 +5989,7 @@ function forgeView(){
  body=`<p class="hint">Bind one rune to your character. Each inscription costs ${dust} dust and grants 65 Runecrafting XP. Salvage gear for dust.</p>
  ${runes.map(([t,desc,l],i)=>`<div class="card">${iconRune(i)}<span class="flex"><b>${t}</b><small>${desc}</small></span>${action('rune'+i,data.rune===i?'Bound':lv(3)<l?'Runecrafting '+l:'Bind rune',data.rune!==i&&lv(3)>=l&&data.dust>=dust)}</div>`).join('')}`
  }
- return tabs(['Temper','Mythics','Inscribe','Smelting','Smithing','Fletching','Runecrafting'],craft,'craft')+'<canvas id="forgeMotion" width="246" height="54" aria-hidden="true"></canvas>'+body
+ return tabs(['Temper','Mythics','Inscribe','Smelting','Smithing','Fletching','Runecrafting','Crafting'],craft,'craft')+'<canvas id="forgeMotion" width="246" height="54" aria-hidden="true"></canvas>'+body
 }
 function iconRune(i){return '<div style="width:38px;height:38px">'+icon([0,1,2,3][i])+'</div>'}
 function resultsView(){
@@ -5765,7 +6004,7 @@ function resultsView(){
 function saves(){
  return `<p class="hint">${saveOK?'Gear, skills and resources autosave in this browser.':'Autosave unavailable. Export your character to keep progress.'} Reloading returns you to town.</p>
  <div class="actions compact">${action('export','Export character')+action('import','Import character')+action('calm',data.calm?'Enable shake':'Disable shake')}</div><input hidden type="file" id="loadFile" accept=".json,application/json">
- ${confirmAction==='import'?`<div class="info">Replace your character and return to town? Imported Warfare level ${importCandidate.skills[0].l} · best tier ${importCandidate.best}.<div class="actions">${action('yes','Replace character')+action('cancel','Cancel')}</div></div>`:''}`
+ ${confirmAction==='import'?`<div class="info">Replace your character and return to town? Imported Hitpoints level ${importCandidate.skills[0].l} · best tier ${importCandidate.best}.<div class="actions">${action('yes','Replace character')+action('cancel','Cancel')}</div></div>`:''}`
 }
 function pauseView(){
  const common=`<h2>${run.home?'Willowgate':run.world?'Overworld':run.instance?'Hunt':'Rift'} paused</h2>
@@ -5791,12 +6030,24 @@ function pauseView(){
  `<div class="actions">${action('back','Resume',true,true)+action('gear','Equipment')+action('retire','Return to town')}</div>`}
  ${saves()}`
 }
+function familyGuide(){
+ if(!run.family)return '';
+ return '<section class="family"><h3>'+run.family+' · Field guide</h3><p class="subtle">'+gems[gemTierFor(run.tier)][0]+' · 1 in '+round(1/gemChance.kill)+' per kill</p>'+lineages[run.clan][2].map(([key,name,col])=>{
+  const r=riftBreeds[key],id='breed-'+key;
+  if(!icons[id])icons[id]=cacheArt(buffer(62,62,()=>{
+   box(0,0,62,62,'#0b1320');glow(31,30,32,col,.21);
+   const z=r[1]==='drake'?.73:r[1]==='golem'?1.04:1.09;
+   at(31,54,()=>{critter(r[1],col,.27);familyMark({breed:key,id:1})},z,z)
+  }));
+  return '<div class="specimen"><img alt="" src="'+icons[id]+'"><div><b style="color:'+col+'">'+name+'</b><small>'+r[3]+'</small></div></div>'
+ }).join('')+'</section>'
+}
 function mapView(){
  if(run.world)return worldMapView();
  const title=run.instance?bosses[run.lair].place:riftShapes[run.layout];
  const hint=run.won?'Green ring · Town portal &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Colored diamonds · Gear':
  run.instance?bosses[run.lair].tactic:'Ivory · You &nbsp; / &nbsp; Red · Monsters &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Gold · Shrines';
- return '<h2>'+title+'</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">'+hint+'</p><p class="hint">'+(run.won?'You can keep mining. Uncollected gear goes to your bank when you leave.':'Crowned packs drop better gear. Inferno captains can drop Ashen Covenant, Rime captains Glasswinter and Tempest captains Tempest Lens.')+'</p><div class="actions">'+action('back','Close map')+(run.won&&mouseMoves()?action('findExit','Walk to portal'):'')+'</div>'
+ return '<h2>'+title+'</h2><div class="'+(run.family?'riftGuide':'')+'"><div><canvas id="large" width="530" height="530"></canvas><p class="hint">'+hint+'</p></div>'+familyGuide()+'</div><p class="hint">'+(run.won?'You can keep mining. Uncollected gear goes to your bank when you leave.':'Crowned packs drop better gear. Inferno captains can drop Ashen Covenant, Rime captains Glasswinter and Tempest captains Tempest Lens.')+'</p><div class="actions">'+action('back','Close map')+(run.won&&mouseMoves()?action('findExit','Walk to portal'):'')+'</div>'
 }
 function shrineView(){
  return `<h2>Choose a blessing</h2><p class="hint">Each shrine grants one gift for this rift.</p>
@@ -5950,6 +6201,7 @@ function useDock(id,inspect=false){
  if(dockTabs.some(a=>a[0]===id)){sound('click');toggleDock(id);return}
  if(!pocket)return;
  if(id==='close'){toggleDock('');return}
+ if(id==='craft'){menu('forge');craft=7;renderMenu();return}
  if(id==='more'){menu(pocket);return}
  const j=Number(id.slice(1));
  if(id[0]==='d'&&pocket==='skill'&&data.skills[j]){
@@ -5957,10 +6209,9 @@ function useDock(id,inspect=false){
  }
  if(id[0]==='w'&&pocket==='gear'&&data.gear[j]){
   const g=data.gear[j];
-  if(jewelSlots.includes(j)){log('Reserved for jewelry crafting.');return}
   if(g.empty){
    if(j===0){toggleDock('pack');return}
-   menu('forge');craft=j===3?1:4;renderMenu();return
+   menu('forge');craft=j===3?1:jewelSlots.includes(j)?7:4;renderMenu();return
   }
   if(inspect){menu('gear');wornIndex=j;renderMenu();return}
   if(!removeWorn(j))log(used()>=packSize?'Pack full · free a slot first.':'Finish Vortex first.');
@@ -5993,7 +6244,7 @@ function useDock(id,inspect=false){
 function updateDock(force=false){
  const t=data.training;
  const s=pocket==='gear'?stats():null;
- const state=pocket==='pack'?[goodIds.map(id=>carry(id)),data.bag,data.gear,t.ammo,t.element,t.style,lv(8),lv(10),lv(11)]:
+ const state=pocket==='pack'?[goodIds.map(id=>carry(id)),data.bag,data.gear,t.ammo,t.element,t.style,lv(8),lv(10),lv(11),lv(14)]:
   pocket==='skill'?[data.skills,currentFocus()]:pocket==='gear'?[data.gear,t.style,s.hp,num(s.dmg),s.armor,lv(10)]:'';
  const stamp=pocket+JSON.stringify(state);
  if(!force&&stamp===dockStamp)return;
@@ -6014,17 +6265,18 @@ function updateDock(force=false){
   }
   if(pocket==='gear')for(const [i,col,row] of bodyMap){
    const g=data.gear[i],name=slots[i];
-   const help=jewelSlots.includes(i)?'Reserved for future jewelry crafting.':i===0?'Choose a weapon in your inventory.':i===3?'Open the mythic forge.':i===4?'Optional off hand. Smith a shield from two bars.':'Open Smithing for this armor slot.';
+   const help=jewelSlots.includes(i)?'Set gems into bars in Crafting. Click to see the recipes.':i===0?'Choose a weapon in your inventory.':i===3?'Open the mythic forge.':i===4?'Optional off hand. Smith a shield from two bars.':'Open Smithing for this armor slot.';
    keys+=dockKey('w'+i,20+(col-1)*93,47+(row-1)*55,74,51,g.empty?name:name+' · '+nameOf(g),g.empty?help:gearHint(g,true))
   }
-  if(pocket==='skill')for(let j=0;j<14;j++){
+  if(pocket==='skill')keys+=dockKey('craft',153,364,133,42,'Craft jewelry','Open the Crafting workbench.');
+  if(pocket==='skill')for(let j=0;j<skillOrder.length;j++){
    const i=skillOrder[j],s=data.skills[i],next=skillInfo[i][1].find(([level])=>level>s.l);
-   keys+=dockKey('d'+i,14+j%2*139,49+floor(j/2)*52,133,47,disciplines[i]+' · '+s.l,(s.l===99?'Mastered':fmt(s.x)+' / '+fmt(need(s.l))+' XP')+(next?'<br>Level '+next[0]+' · '+next[1]:'')+'<br>Click for all milestones.')
+   keys+=dockKey('d'+i,14+j%2*139,49+floor(j/2)*45,133,42,disciplines[i]+' · '+s.l,(s.l===99?'Mastered':s.x.toLocaleString('en-US')+' / '+fmt(need(s.l))+' XP')+(next?'<br>Level '+next[0]+' · '+next[1]:'')+'<br>Click for all milestones.')
   }
  }
  dom('sheetKeys',keys);paintDock()
 }
-const skillOrder=[8,9,10,0,11,13,1,2,4,12,5,7,6,3];
+const skillOrder=[8,9,10,0,11,13,1,2,4,12,5,7,6,3,14];
 const dockGold='#e6c281',dockPale='#faeaca',dockMint='#7ae0ce';
 function dockText(str,x,y,size,k=dockPale,align='left',width=255,face='Georgia,serif',bold=false){
  c.font=(bold?'bold ':'')+size+'px '+face;c.textAlign=align;c.textBaseline='middle';
@@ -6119,10 +6371,10 @@ function paintEquipment(){
  }
  for(const [i,col,row] of bodyMap){
   const g=data.gear[i],x=20+(col-1)*93,y=47+(row-1)*55;
-  const dim=g.empty,lock=jewelSlots.includes(i),tint=dim?'#5d5d5d':equipmentTint(g);
-  dockSlot(x,y,74,51,dim?lock?'#354052':'#615948':tint,!dim);
-  dockIcon(gearArt(g),x+37,y+20,32,dim?lock ? .26 : .53:1);
-  dockText(slots[i],x+37,y+42.2,12.5,dim?lock?'#92a0b0':'#c6c4b7':dockPale,'center',68);
+  const dim=g.empty,tint=dim?'#5d5d5d':equipmentTint(g);
+  dockSlot(x,y,74,51,dim?'#615948':tint,!dim);
+  dockIcon(gearArt(g),x+37,y+20,32,dim ? .53 : 1);
+  dockText(slots[i],x+37,y+42.2,12.5,dim?'#c6c4b7':dockPale,'center',68);
   if(!dim){diamond(x+9,y+10,3,tint);if(g.r)dockText('+'+g.r,x+66,y+10,10,dockMint,'right',22,'Arial')}
  }
  const s=stats();
@@ -6133,7 +6385,15 @@ function paintEquipment(){
  })
 }
 function drawSkillMark(i,x,y){
- if(i===0){at(x,y,()=>{blade(-4,4,.75,0,.59);blade(4,4,-.75,2,.59)});return}
+ if(i===0){
+  at(x,y,()=>{
+   glow(0,0,19,'#fa455b',.37);
+   poly('#6b1b35',-13,-4,-9,-10,-5,-10,0,-7,5,-10,10,-10,13,-4,12,1,0,13,-12,1);
+   poly('#f34e54',-12,-5,-9,-10,-4,-10,0,-6,5,-10,9,-10,12,-5,11,0,0,10,-11,0);
+   line('#ffcfba',2,-9,-4,-7,-7,-4,-7);box(-2,-4,4,10,ivory);box(-5,-1,10,4,ivory)
+  });return
+ }
+ if(i===14){dockIcon(gemArt(5),x,y,30);return}
  if(i===2){
   at(x,y,()=>{
    poly('#708699',-11,-4,11,-4,9,1,5,2,4,7,8,9,-8,9,-4,7,-5,1,-9,0);
@@ -6145,15 +6405,17 @@ function drawSkillMark(i,x,y){
 }
 function paintSkills(){
  skillOrder.forEach((i,j)=>{
-  const s=data.skills[i],x=14+139*(j%2),y=49+floor(j/2)*52,active=i===currentFocus();
-  dockSlot(x,y,133,47,active?'#a28a55':'#3a4a5a',true);
-  drawSkillMark(i,x+20,y+22);
-  dockText(disciplines[i],x+39,y+14,13,active?'#ffdf90':dockPale,'left',89);
-  dockText('Lv '+s.l,x+39,y+29,11.5,dockGold,'left',47,'Arial,sans-serif',true);
+  const s=data.skills[i],x=14+139*(j%2),y=49+floor(j/2)*45,active=i===currentFocus();
+  dockSlot(x,y,133,42,active?'#a28a55':'#3a4a5a',true);
+  drawSkillMark(i,x+20,y+20);
+  dockText(disciplines[i],x+39,y+12,13,active?'#ffdf90':dockPale,'left',89);
+  dockText('Lv '+s.l,x+39,y+26,11.5,dockGold,'left',47,'Arial,sans-serif',true);
   const f=s.l>=99?1:clamp(s.x/need(s.l),0,1);
-  dockText(round(f*100)+'%',x+124,y+29,10.5,'#a5c5c9','right',40,'Arial,sans-serif');
-  box(x+7,y+39,119,3,'#080f19');box(x+7,y+39,119*f,3,active?dockGold:dockMint)
+  dockText(round(f*100)+'%',x+124,y+26,10.5,'#a5c5c9','right',40,'Arial,sans-serif');
+  box(x+7,y+35,119,3,'#080f19');box(x+7,y+35,119*f,3,active?dockGold:dockMint)
  })
+ dockSlot(153,364,133,42,'#95794c',true);
+ dockText('Craft jewelry  ›',220,384,14,dockGold,'center',125)
 }
 // Render at twice the logical resolution. Only repaint after a data change.
 function paintDock(){
