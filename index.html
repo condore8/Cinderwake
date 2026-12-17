@@ -56,6 +56,10 @@ canvas{display:block}
 #meter i{background:#e0b666}
 #boss{top:5.65em;left:50%;width:20em;transform:translateX(-50%);text-align:center}
 #boss .bar{height:.61em;clip-path:none;margin-top:.25em}
+#boss.vortex span{color:#ffe7ff;font-weight:bold;text-shadow:0 1px 3px #000,0 0 6px #391341}
+#boss.vortex .bar{height:.92em;box-shadow:0 1px 5px #11091e}
+#boss.vortex i{background:linear-gradient(#f6ceff,#c57aff 31%,#7335c4 79%,#b568d5);box-shadow:inset -2px 0 #ffe2ff}
+#boss.vortex .bar:after{content:"";position:absolute;inset:2px 33.333%;border-inline:2px solid #241333ad}
 #purse,#menus,#skills,#options{display:flex;align-items:center;gap:.53em}
 #purse{left:1.7em;bottom:5.6em;gap:.4em;font-size:.93em;font-family:Georgia;color:#f5d190}
 #purse .sprite{width:1.48em;height:1.48em}
@@ -590,6 +594,25 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .bagPeek b{color:#b6ebdc;font-variant-numeric:tabular-nums}
 .bagShortcut{display:block;color:#e6c281;margin-top:6px;border-top:1px solid #5e5344;padding-top:5px}
 .bagReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Surveyor and ladder fit in one small dialog. */
+#panel.minePanel{width:min(392px,94vw);padding:14px 17px 16px;font-size:14px;outline-offset:2px}
+#panel.minePanel .title-row{margin-bottom:12px;padding-bottom:8px}
+.mineContact{display:flex;align-items:center;gap:11px;color:#b8c8d5;font-size:13px}
+.mineContact .sprite{flex:none;width:44px;height:44px;border:1px solid #96744c;border-radius:50%;background:#101a24}
+#panel .mineContact h3{font-size:19px;margin:0 0 2px}
+.mineContact b{margin-left:auto;color:#9be8d7;white-space:nowrap}
+#panel.minePanel p{margin:13px 0 15px}
+#panel.minePanel h2{font-size:22px;text-align:left;margin:0}
+.minePanel strong{color:#f1d499}
+.minePanel .action{width:100%;padding:9px 5px}
+
+#panel.minePanel .surveyReady,#surveyStatus{display:block;color:#96eec3;margin-top:13px}
+.surveyWait,.giftWarning{background:#2d231a;border:1px solid #785b35;padding:9px 13px;color:#ffdfa2;border-radius:4px}
+.surveyWait{display:flex;align-items:center;justify-content:space-between}
+#surveyClock{font: bold 20px/1.1 monospace;letter-spacing:.05em}
+.giftWarning{margin:12px 0}
+.giftWarning span{display:block;color:#ffefcb;font-weight:bold}
 </style>
 </head>
 <body>
@@ -728,7 +751,7 @@ function resourceName(n){return resource(n)[0]+(n.kind==='wood'?(n.grade?' tree'
 function resourceHint(n){
  let r=resource(n),d=tradeId(n);
  if(!trained(n))return resourceName(n)+' · Requires '+disciplines[d]+' '+r[1];
- return (n.kind==='ore'?'Mine ':'Chop ')+r[0]+' · Lv '+r[1]
+ return (n.kind==='ore'?'Mine ':'Chop ')+r[0]+' · Lv '+r[1]+(run.mine?' · Noted':'')
 }
 function dropChance(n,level=lv(tradeId(n)),bonus=data.estate.tools,tool=n.kind==='ore'?data.stock.pick:data.stock.axe){
  const gate=resource(n)[1];
@@ -738,7 +761,7 @@ function dropChance(n,level=lv(tradeId(n)),bonus=data.estate.tools,tool=n.kind==
  return min(.97,base+.006*(level-gate)+.017*bonus+.032*tool)
 }
 function newSwing(j){
- j.duration=range(1.04,1.48)/(1+.025*data.estate.tools);
+ j.duration=range(1.04,1.48)/(data.surveys.until[11]>Date.now()?1.4:1)/(1+.025*data.estate.tools);
  j.t=0;j.phase=0;j.beats=0
 }
 function rawCount(){return bagCount('ore')+data.stock.raw.reduce((total,count)=>total+count,0)}
@@ -751,8 +774,15 @@ function attemptResource(j){
  // A small boost after a dry streak keeps a long miss streak from feeling stuck.
  if(Math.random()>=min(.985,chance+.048*max(0,j.misses-3))){j.misses++;return}
  j.misses=0;j.collected++;
- const packed=bagSpace(n.kind)>0;
- if(packed)data.gatherBags[n.kind][n.grade]++;
+ const packed=!run.mine&&bagSpace(n.kind)>0;
+ if(run.mine){
+  adjust(caveNote(n),1);
+  if(n.elitePack)run.mine.mined[n.elitePack-1]++;
+  if(n.key){
+   const taken=run.mine.taken??={};
+   taken[n.key]=(taken[n.key]||0)+1
+  }
+ }else if(packed)data.gatherBags[n.kind][n.grade]++;
  else adjust((isOre?'m':'l')+n.grade,1);
  if(!n.left)n.left=(run.world?s.left[n.id]:0)||3+floor(Math.random()*4)+floor(r[1]/30);
  n.left--;
@@ -762,15 +792,15 @@ function attemptResource(j){
  }
  const id=tradeId(n);
  if(lv(id)===99)lootGood(isOre?'seal':'dust',1);
- const item=r[0]+(isOre?n.grade===3?'':' ore':' log');
+ const item=r[0]+(isOre?n.grade===3?'':' ore':' log')+(run.mine?' (noted)':'');
  floating(hero,'+1 '+item,isOre?'#c7f2ff':'#d2fca4',true);
  if(isOre)gemDrop(n,true);
- xp(id,r[2]);log('+1 '+item+(packed?' · Bag '+bagCount(n.kind)+'/'+bagLimit:'')+' · +'+r[2]+' '+disciplines[id]+' XP',isOre?'#89daff':'#b9e888');
+ xp(id,r[2]);log('+1 '+item+(packed?' · Bag '+bagCount(n.kind)+'/'+bagLimit:'')+' · +'+round(r[2]*surveyXpMultiplier(id))+' '+disciplines[id]+' XP',isOre?'#89daff':'#b9e888');
  if(n.left===0){
   n.spent=true;n.ready=Date.now()+respawnDelay(n)*1000;
   if(run.world)data.estate.rest[n.id]=n.ready;
   burst(n.x,n.y,isOre?r[3]:'#d19752',20,69,isOre?5:32);
-  cancelWork();log(r[0]+' depleted · '+respawnDelay(n)+'s to return')
+  cancelWork();if(run.mine){log(r[0]+' depleted');save();return}log(r[0]+' depleted · '+respawnDelay(n)+'s to return')
  }else if(!canGather(n)){cancelWork();log('Pack full · visit the bank in town')}
  save()
 }
@@ -862,7 +892,7 @@ function smelt(i,amount){
  if(!Number.isSafeInteger(amount)||amount<=0||smeltLimit(i)<amount)return false;
  for(let [id,cost] of r[2])spendMaterial('m'+id,amount*cost);
  adjust('b'+i,amount);xp(2,r[3]*amount);
- feedback='Smelted '+amount+' × '+r[0]+' · +'+fmt(r[3]*amount)+' Smithing XP';
+ feedback='Smelted '+amount+' × '+r[0]+' · +'+fmt(r[3]*amount*surveyXpMultiplier(2))+' Smithing XP';
  return true
 }
 function makeTool(i,type){
@@ -890,9 +920,13 @@ const gems=[
 const gemXP=[780,3100,10500,22000,52000,75500,110000];
 const gemChance={kill:1/80,ore:1/400};
 const gemTierFor=tier=>gems.reduce((best,g,j)=>tier>=g[2]?j:best,0);
+function oreGemOdds(n){
+ const base=n.colossus?(run.mine?.mega ? .08 : .05):gemChance.ore;
+ return base*(data.surveys.until[12]>Date.now()?3:1)
+}
 function gemDrop(o,isOre=false,roll=Math.random()){
- if(roll>=(isOre?gemChance.ore:gemChance.kill))return;
- const tier=isOre?max(0,o.grade-1):gemTierFor(o.wild!=null?species[o.wild][4]:o.sovereign!=null?bosses[o.sovereign].tier:inRift()?riftLootLevel(run.tier):run.tier);
+ if(roll>=(isOre?oreGemOdds(o):gemChance.kill))return;
+ const tier=isOre?max(0,o.grade-1):gemTierFor(o.wild!=null?(o.eventTier??species[o.wild][4]):o.sovereign!=null?bosses[o.sovereign].tier:inRift()?riftLootLevel(run.tier):run.tier);
  const [name,k]=gems[tier];
  lootGood('uncut'+tier,1);log('Rare find · Uncut '+name,k);
  floating(o,'✦ '+name,k,true);burst(o.x,o.y,k,17,68,18);sound('level')
@@ -1026,9 +1060,10 @@ function canMake(r){return r&&lv(r.skill)>=r.level&&Object.entries(r.cost).every
 function manufacture(r){
  if(!canMake(r))return false;
  for(const [id,n] of Object.entries(r.cost))spendMaterial(id,n);
- if(r.gear)give(rollGear({...r.gear},r.gear.kit));
+ if(r.gear)give(blessPiece(rollGear({...r.gear},r.gear.kit)));
  else{
-  lootGood(r.id,r.n);
+  const twice=r.skill===12&&r.id.startsWith('arr')&&data.surveys.until[14]>Date.now()||r.skill===15&&data.surveys.until[15]>Date.now();
+  lootGood(r.id,r.n*(twice?2:1));
   const t=data.training;
   if(r.id.startsWith('arr')&&!t.arrows[t.ammo]&&lv(11)>=r.level)t.ammo=Number(r.id.slice(3))
  }
@@ -1045,9 +1080,12 @@ const fishBook=[
  ['Rock bass',15,0,35,'#9ea5d8'],['Pearl skate',26,3,39,'#dcc4ff'],['Bluefin tuna',32,4,41,'#70a9ff'],
  ['Reed bream',22,1,38,'#a9d575'],['Orchid salmon',38,2,43,'#ea89cd'],['Saffron ray',45,3,46,'#f29b46'],
  ['Sun marlin',55,4,49,'#ffd567'],['Frost cod',61,3,51,'#9ee4f5'],['Glacier halibut',72,4,54,'#96b3ee'],
- ['Twilight squid',79,3,56,'#cbaaef'],['Eclipse shark',90,4,62,'#ef84bf'],['Mirror koi',48,1,47,'#ff8660']
+ ['Twilight squid',79,3,56,'#cbaaef'],['Eclipse shark',90,4,62,'#ef84bf'],['Mirror koi',48,1,47,'#ff8660'],
+ ['Lantern dace',1,0,30,'#9effe1'],['Grotto eel',15,1,39,'#f2b75c'],['Opal char',35,2,47,'#dfabff'],
+ ['Moonfin ray',60,3,56,'#a1ceff'],['Starjaw',85,4,65,'#ffda73']
 ].map(([name,level,method,heal,color],i)=>({name,level,method,heal,color,id:i?'catch'+i:'fish',food:i?'food'+(19+i):'food13',xp:55+Math.round(3.6*level+level*level*.16)}));
 fishBook[0].xp=55;
+for(const f of fishBook.slice(21)){f.cavern=true;f.xp=Math.round(f.xp*1.35)}
 const waters=[
  ['Stillwater',0,1,0,2],['Alder Pool',0,3,4],['Dusk Tarn',0,5,9],['Lake Rime',0,6,17],
  ['Sunmere',0,7,20],['Honeywater',0,8,2],['March River',0,0,4],
@@ -1056,7 +1094,7 @@ const waters=[
 ].map(([name,land,...list])=>({name,land,stock:list.map(i=>fishBook[i])}));
 function addSeafood(add){
  for(const f of fishBook.slice(1)){
-  add(f.id,f.name,'Cook at a fire or range. Fishing '+f.level+' · '+fishMethods[f.method]+'.');
+  add(f.id,f.name,(f.cavern?'Found in sinkhole pools. ':'')+'Cook at a fire or range. Fishing '+f.level+' · '+fishMethods[f.method]+'.');
   add(f.food,'Grilled '+f.name.toLowerCase(),'Eat to restore '+f.heal+'% of maximum life.');
   cookbook.push({id:f.food,skill:7,level:f.level,cost:{[f.id]:1},xp:f.xp+24,heal:f.heal,n:1,seafood:f})
  }
@@ -1076,7 +1114,7 @@ function fishingGuide(){
    (local?action('shore'+i,here?'Locate':'Resting',!!here,true):action('atlas','Travel atlas'))+'</div>'+
    w.stock.map(f=>'<div class="row"><span>'+f.name+'</span><small class="'+(lv(5)>=f.level?'positive':'negative')+'">'+fishMethods[f.method]+' · Lv '+f.level+'</small></div>').join('')+'</section>'
  }).map((html,i)=>({html,local:waters[i].land===run.land}));
- return '<h2>Fishing waters</h2>'+skillMeter(5)+'<p>Choose a local shore to track. Press E at the ripples to choose tackle. Each cast lands one noted fish. Sell notes directly or deposit them and withdraw Items to cook. New stacks go to the bank if your pack is full. A school moves on after 30–60 seconds. Fresh ripples return 15 seconds later.</p><div class="waters">'+rows.sort((a,b)=>b.local-a.local).map(a=>a.html).join('')+'</div>'
+ return '<h2>Fishing waters</h2>'+skillMeter(5)+'<p>Choose a local shore to track. Five additional species live only in sinkhole pools. Press E at the ripples to choose tackle. Each cast lands one noted fish. Sell notes directly or deposit them and withdraw Items to cook. New stacks go to the bank if your pack is full. A school moves on after 30–60 seconds. Fresh ripples return 15 seconds later.</p><div class="waters">'+rows.sort((a,b)=>b.local-a.local).map(a=>a.html).join('')+'</div>'
 }
 function fishingView(){
  const w=waters[run.station.waterId],skill=data.skills[5],level=skill.l;
@@ -1117,7 +1155,7 @@ function reelCatch(j){
  const f=pick(j.pool),note='note_'+f.id,where=roomFor(note)?' (noted)':' (banked)';
  lootGood(note,1);xp(5,f.xp);j.collected++;
  floating(hero,'+1 '+f.name+where,'#94ecff',true);sound('loot');
- log('+1 '+f.name+where+' · +'+f.xp+' Fishing XP','#8de2fd');
+ log('+1 '+f.name+where+' · +'+round(f.xp*surveyXpMultiplier(5))+' Fishing XP','#8de2fd');
  j.phase=j.beats=j.t=0;hero.charge=.01;
  save()
 }
@@ -1240,7 +1278,7 @@ function foodHint(){
 }
 function spoilNotes(e,roll){
  if(roll>=.045)return;
- const tier=gemTierFor(e.wild!=null?species[e.wild][4]:e.sovereign!=null?bosses[e.sovereign].tier:run.tier);
+ const tier=gemTierFor(e.wild!=null?(e.eventTier??species[e.wild][4]):e.sovereign!=null?bosses[e.sovereign].tier:run.tier);
  const id='note_'+(roll<.032?'herb'+tier:roll<.04?'fish':'l'+tier),n=2+Math.floor(roll*1000)%4;
  lootGood(id,n);log('+'+n+' '+goods[id][0],'#abdac7')
 }
@@ -1545,16 +1583,18 @@ function validSlayer(s){
  const t=s.task;if(t===null)return true;
  if(!t||!nonnegative(t.master)||t.master>5||!nonnegative(t.target))return false;
  const base=t.master?9+5*(t.master-1):0;
+ if(t.vortex!=null)return t.vortex===true&&t.target===base+(t.master?4:3)&&t.count===1&&(t.done===0||t.done===1);
  return t.target>=base&&t.target<base+(t.master?5:9)&&nonnegative(t.count)&&nonnegative(t.done)&&t.done<=t.count&&t.count>=8+6*t.master&&t.count<=12+6*t.master
 }
 function slayerRewards(t){
  const rank=t.master,il=species[t.target][4];
+ if(t.vortex)return {gold:180+rank*170,marks:6+rank*3,dust:5+rank,il:il+3+rank,per:250+rank*500,bonus:850+rank*rank*1100};
  return {gold:60+rank*110+il*10,marks:2+rank*2,dust:2+rank,il:il+1+rank,
   per:48+rank*rank*41+il*8,bonus:350+rank*rank*720}
 }
 function slayerKill(e){
  const t=data.slayer.task;
- if(!t||!run.world||run.home||t.master!==run.land||t.target!==e.wild||t.done>=t.count)return;
+ if(!t||t.vortex||!run.world||run.home||t.master!==run.land||t.target!==e.wild||t.done>=t.count)return;
  t.done++;const pay=slayerRewards(t);xp(16,pay.per);
  floating(e,'+'+pay.per+' Slayer','#ffc178');
  if(t.done===t.count){if(pin?.kind==='hunt'&&pin.s===t.target)pin=null;notice('Assignment complete · Return to '+masters[t.master].name);sound('level')}
@@ -1570,6 +1610,7 @@ function slayerDestination(){
  const t=data.slayer.task;
  if(!t||!run.world||run.home||run.land!==t.master)return null;
  if(t.done===t.count)return masterNPC();
+ if(t.vortex)return run.vortexBoss||run.vortex;
  let best=null,score=Infinity;
  for(const e of enemies){
   if(e.wild!==t.target||e.hp<=0||e.king!=null)continue;
@@ -1626,6 +1667,11 @@ function slayerArrow(){
 function slayerTracker(){
  const t=data.slayer.task;
  if(!t||pin&&pin.kind!=='hunt')return;
+ if(t.vortex&&t.done===0){
+  const dest=slayerDestination();
+  dom('task','Slayer · Monster vortex');
+  dom('goal',(dest?round(dist(hero,dest)/10)+' m · ':'')+masters[t.master].city+' · L for details');return
+ }
  const done=t.done===t.count;
  dom('task',done?'Slayer · Return to '+masters[t.master].name:species[t.target][0]+' · '+t.done+' / '+t.count);
  const p=slayerDestination(),area=done||t.master!==run.land?realms[t.master].city:species[t.target][1];
@@ -1634,6 +1680,7 @@ function slayerTracker(){
 function assignmentCard(){
  const t=data.slayer.task;
  if(!t)return '';
+ if(t.vortex)return vortexContract(t);
  const r=species[t.target],m=masters[t.master],pay=slayerRewards(t),ready=t.done===t.count;
  const here=run.world&&!run.home&&run.land===t.master;
  return '<div class="contract"><div class="row"><b>'+r[0]+' · Lv '+huntLevel(r[4])+'</b><span>'+t.done+' / '+t.count+'</span></div>'+
@@ -1642,33 +1689,73 @@ function assignmentCard(){
  '<small>Turn in for '+fmt(pay.bonus)+' XP · '+pay.gold+' coins · '+pay.marks+' marks · '+pay.dust+' dust · tier '+pay.il+' rare gear</small>'+
  '<div class="actions compact">'+(here?(ready&&masterNearby()?action('claimHunt','Collect rewards',true,true):action(ready?'masterRoute':'taskRoute',ready?'Find '+m.name:'Track '+r[1],true,true)):run.world&&!run.home?action('atlas','Travel atlas'):'')+'</div></div>'
 }
+const standardCancelFee=20;
+function cancelFee(t){return t.vortex?0:standardCancelFee}
+function cancelTaskView(t){
+ if(t.done===t.count)return '';
+ const fee=cancelFee(t),marks=data.slayer.marks;
+ const price=fee?fee+' Slayer marks':'Free';
+ if(confirmAction==='abandon'){
+  return '<div class="info">'+(fee?'You’ll lose assignment progress and keep earned XP.':'The vortex will stay open. You’ll keep all your marks.')+
+   '<div class="actions compact">'+action('keepTask','Keep assignment')+action('confirmLeave','Confirm cancellation · '+price,marks>=fee)+'</div></div>'
+ }
+ return action('leaveTask','Cancel assignment · '+price,marks>=fee)+
+  (marks<fee?'<p class="hint">You need '+(fee-marks)+' more Slayer marks to cancel.</p>':'')
+}
+function vortexOfferView(){
+ const v=run.vortex;
+ const objective=run.vortexBoss?'The world boss has emerged. Defeat it to seal the vortex.':
+  (v?'A vortex is already open. ':'Accept to open a vortex in the wild. ')+
+  'Kill '+(vortexGoal()-(v?.kills||0))+' vortex monsters and defeat their world boss.';
+ return '<div class="contract"><b>Monster vortex · '+realms[run.land].name+'</b><p>'+objective+'</p>'+
+  '<small>You can decline now or cancel later for free.</small><div class="actions compact">'+
+  action('acceptVortex','Accept assignment',true,true)+action('declineVortex','Decline · Free')+'</div></div>'
+}
 function slayerView(){
  const m=masters[run.land],s=data.slayer,t=s.task,access=lv(16)>=m.level;
  const atHome=!!t&&t.master===run.land;
  return '<div class="columns"><section>'+skillMeter(16)+'<div class="masterCard">'+keeperIcon(m)+'<span><h3>'+m.name+'</h3>'+realms[run.land].city+' · Slayer '+m.level+'</span></div>'+
- (t?(atHome?huntPortrait(recordId(t.target)):'')+assignmentCard()+(t.done<t.count?action('leaveTask',confirmAction==='abandon'?'Confirm loss of progress':'Abandon assignment'):''):
- '<p>'+ (access?'Hunt a local species and return here for rare gear and Slayer marks. Each mark helps you reroll a trait at the anvil.':'Reach Slayer '+m.level+' to take my assignments. Visit a lower-level master first.')+'</p>'+action('takeTask','Request assignment',access,true))+
+ (t?(atHome&&!t.vortex?huntPortrait(recordId(t.target)):'')+assignmentCard()+cancelTaskView(t):
+ confirmAction==='vortexOffer'?vortexOfferView():
+ '<p>'+ (access?'Hunt local monsters for rare gear and Slayer marks. Canceling a regular assignment costs '+standardCancelFee+' Slayer marks. Vortex assignments are optional and free to cancel.':'Reach Slayer '+m.level+' to take my assignments. Visit a lower-level master first.')+'</p>'+action('takeTask','Request assignment',access,true))+
  '</section><section><h3>Slayer Masters</h3>'+masters.map((a,i)=>'<div class="masterRow '+(i===run.land?'current':'')+'"><span style="color:'+a.tint+'">'+a.name+'<small>'+realms[i].city+' · '+(8+6*i)+'–'+(12+6*i)+' kills</small></span><b class="'+(lv(16)>=a.level?'positive':'subtle')+'">Lv '+a.level+'</b></div>').join('')+
  '<p class="hint">Follow the gold arrow to your quarry. A green arrow leads back for payment.</p><p class="hint">'+s.completed+' completed · '+s.marks+' marks held · L opens your journal.</p></section></div>'
 }
 function slayerCommand(k){
+ if(k==='markVortex'&&mode==='citizen'){markVortex();return true}
  if(k==='masterRoute'&&run.world&&!run.home){closeMenu();markStation(masterNPC());return true}
  if(k==='taskRoute'&&data.slayer.task?.master===run.land&&run.world&&!run.home){
+  if(data.slayer.task.vortex){
+   if(!data.slayer.task.done)markVortex();
+   return true
+  }
   const target=data.slayer.task.target;
   const dest=slayerDestination();
   if(dest){closeMenu();activate();clearTarget();pin={x:dest.x,y:dest.y,s:target,kind:'hunt'};if(mouseMoves())route(pin.x,pin.y)}
   return true
  }
- if(!['claimHunt','leaveTask','takeTask'].includes(k)||!masterNearby())return false;
+ if(!['claimHunt','leaveTask','confirmLeave','keepTask','takeTask','acceptVortex','declineVortex'].includes(k)||!masterNearby())return false;
  const s=data.slayer,t=s.task,id=run.land;
- if(k==='takeTask'&&mode==='slayer'&&!t&&lv(16)>=masters[id].level){
+ if(mode==='slayer'&&!t&&lv(16)>=masters[id].level&&confirmAction==='vortexOffer'){
+  if(k==='declineVortex'){confirmAction='';renderMenu();return true}
+  if(k!=='acceptVortex')return true;
+  if(!openVortex()){feedback='No clearing is available. Try again or decline for free.';renderMenu();return true}
+  s.task={master:id,target:residents()[id?4:3],count:1,done:0,vortex:true};
+  confirmAction='';feedback='';pin=null;sound('boss')
+ }else if(k==='takeTask'&&mode==='slayer'&&!t&&lv(16)>=masters[id].level){
+  feedback='';
+  if(Math.random()<.05){confirmAction='vortexOffer';sound('click');renderMenu();return true}
   const choices=residents().filter(j=>j!==s.last&&(id||species[j][4]<=1+floor(lv(16)/3)));
   const target=choices.length?pick(choices):0;
   s.task={master:id,target,count:8+id*6+floor(Math.random()*5),done:0};s.last=target;pin=null;
   sound('click')
- }else if(k==='leaveTask'&&mode==='slayer'&&t&&t.done<t.count){
-  if(confirmAction!=='abandon'){confirmAction='abandon';renderMenu();return true}
-  s.task=null;pin=null;confirmAction=''
+ }else if(['leaveTask','keepTask','confirmLeave'].includes(k)&&mode==='slayer'&&t&&t.done<t.count){
+  const fee=cancelFee(t);
+  if(k==='keepTask'||s.marks<fee){confirmAction='';renderMenu();return true}
+  if(k==='leaveTask'){confirmAction='abandon';renderMenu();return true}
+  if(confirmAction!=='abandon')return true;
+  s.marks-=fee;s.task=null;pin=null;confirmAction='';
+  feedback=fee?'Assignment canceled · −'+fee+' Slayer marks':'Vortex assignment canceled for free.'
  }else if(k==='claimHunt'&&t&&id===t.master&&t.done===t.count){
   const r=slayerRewards(t);
   s.task=null;s.completed++;s.marks+=r.marks;
@@ -2055,7 +2142,8 @@ function bagCount(k){return data.gatherBags[k]?.reduce((v,n)=>v+n,0)||0}
 function bagTotal(){return bagCount('ore')+bagCount('wood')}
 function woodCount(){return data.estate.wood+bagCount('wood')}
 function bagSpace(k){return data.gatherBags[k]?bagLimit-bagCount(k):0}
-function canGather(n){return bagSpace(n.kind)>0||used()<packSize}
+function caveNote(n){return (n.kind==='wood'?'note_l':'note_m')+n.grade}
+function canGather(n){return run.mine?roomFor(caveNote(n))>0:bagSpace(n.kind)>0||used()<packSize}
 function materialBag(id){
  if(/^m[0-7]$/.test(id))return data.gatherBags.ore;
  if(/^l[0-6]$/.test(id))return data.gatherBags.wood
@@ -2235,13 +2323,19 @@ function validDigs(list){
  return Array.isArray(list)&&list.every(d=>{
   if(!d||!nonnegative(d.id)||!d.id||ids.has(d.id))return false;
   ids.add(d.id);
+  if(d.mine!=null&&(!nonnegative(d.mine)||d.mine>7||typeof d.mega!=='boolean'||d.tier!==holeTier({grade:d.mine,mega:d.mega})))return false;
   return nonnegative(d.land)&&d.land<6&&nonnegative(d.tier)&&d.tier>=1&&d.tier<=100&&
    nonnegative(d.seed)&&d.seed<=4294967295&&nonnegative(d.due)&&d.due>=digDuration&&
    typeof d.claimed==='boolean'&&nonnegative(d.clean)&&(!d.clean||d.claimed&&d.clean>=d.due+siftDuration)
  })
 }
 function digFee(tier){return 32+min(40,2*floor((tier-1)/3))}
+function crewMiningXP(d){return d.mine==null?0:round(assay(d)[0].n*minerals[d.mine][2]*.35)}
 function assay(d){
+ if(d.mine!=null){
+  const low=d.mega?48:24,high=d.mega?64:32;
+  return [{grade:d.mine,low,high,n:low+floor(seeded(d.seed^0x48af1)()*(high-low+1))}]
+ }
  const roll=seeded(d.seed^0x53dc9e),top=riftOreGrade(d.tier);
  // The first seams make bronze. Deeper seams pair the rich metal with fuel.
  const grades=top===2?[0,1,2]:top===3?[2,3,roll()<.5?0:1]:[3,top===4||roll()<.45?2:top-1,top];
@@ -2263,22 +2357,22 @@ function digStatus(d,now){
   (stage==='mining'||stage==='hauling'?' · '+ripeTime(d.due-now)+' to delivery':stage==='washing'||stage==='sifting'?' · '+ripeTime(d.clean-now):'')
 }
 function digTown(d){return realms[d.land].city+' Shipping House'}
-function digName(d){return 'Rift '+roman(d.tier)+' · Load #'+d.id}
+function digName(d){return (d.mine!=null?holeName({grade:d.mine,mega:d.mega}):'Rift '+roman(d.tier))+' · Load #'+(d.mine==null?d.id:d.id-100000000)}
 function assessor(d){return {store:1,tint:'#ffc757',index:60+d.land}}
 function prospectView(){
  const d=run.survey,fee=digFee(d.tier),hired=run.hired,bank=max(0,fee-data.gold);
  const sample=assay(d);
- const top=minerals[riftOreGrade(d.tier)][0].toLowerCase();
+ const top=minerals[d.mine??riftOreGrade(d.tier)][0].toLowerCase();
  const rich=minerals[sample.reduce((a,b)=>a.low>b.low?a:b).grade][0].toLowerCase();
  const samples=sample.map(({grade,low,high})=>'<div>'+itemArt('m'+grade)+'<span>'+goods['m'+grade][0]+'</span><b>'+low+'–'+high+'</b></div>').join('');
- return '<div class="assayHead">'+keeperIcon(assessor(d))+'<div><div class="label">Rift '+roman(d.tier)+' · '+riftShapes[run.layout]+'</div><h2>Foreman '+digBosses[d.land]+'</h2></div></div>'+
+ return '<div class="assayHead">'+keeperIcon(assessor(d))+'<div><div class="label">'+(run.mine?holeName(run.mine):'Rift '+roman(d.tier)+' · '+riftShapes[run.layout])+'</div><h2>Foreman '+digBosses[d.land]+'</h2></div></div>'+
   '<p>“'+(hired?'The load is yours. My crew will see it through to '+realms[d.land].city+'.':
    'I washed a handful from the seam. '+(rich===top?'It’s rich in '+top+'.':'Mostly '+rich+', with a good showing of '+top+'.')+' We’ll haul the dirt through the gate. The exposed rocks are yours to mine.')+'”</p>'+
   '<h3>Prospecting report · estimated ore</h3><div class="assaySamples">'+samples+'</div>'+
   '<div class="digBill"><b>'+digTown(d)+'</b><small id="foremanClock">'+(hired?digStatus(d,Date.now()):'One load of mineral-rich dirt · 3 minutes including transport')+'</small>'+
-  '<p>Claim the dirt at the counter, then wash and sift it for ore. The crew works while you’re offline.</p></div>'+
-  (hired?'<p class="positive">Crew paid · '+fee+' coins. You can leave the rift.</p>':
-   '<p class="hint">One contract per rift. '+(propertyGold()<fee?'You need '+(fee-propertyGold())+' more coins.':bank?'Payment uses '+data.gold+' coins from your pouch and '+bank+' from your bank.':'Payment comes from your coin pouch.')+'</p>')+
+  '<p>'+(d.mine!=null?'Earn 35% Mining XP per crew ore at collection. ':'')+'Claim the dirt at the counter, then wash and sift it for noted ore. The crew works while you’re offline.</p></div>'+
+  (hired?'<p class="positive">Crew paid · '+fee+' coins. You can leave the excavation.</p>':
+   '<p class="hint">One contract per excavation. '+(propertyGold()<fee?'You need '+(fee-propertyGold())+' more coins.':bank?'Payment uses '+data.gold+' coins from your pouch and '+bank+' from your bank.':'Payment comes from your coin pouch.')+'</p>')+
   '<div class="actions compact">'+(hired?'':action('hireDig','Hire crew · '+fee+' coins',propertyGold()>=fee,true))+action('back',hired?'Keep exploring':'Maybe later')+'</div>'
 }
 function atDigOffice(){
@@ -2288,22 +2382,22 @@ function atDigOffice(){
 function digCard(d,now){
  const stage=digStage(d,now),local=d.land===run.land,desk=local&&atDigOffice();
  const active=stage==='washing'||stage==='sifting';
- const button=({arrived:['claim','Claim dirt'],claimed:['wash','Wash & sift'],ready:['collect','Collect ore']})[stage];
+ const button=({arrived:['claim','Claim dirt'],claimed:['wash','Wash & sift'],ready:['collect','Collect noted ore']})[stage];
  const samples=assay(d).map(({grade,n})=>'<span>'+itemArt('m'+grade)+goods['m'+grade][0]+(stage==='ready'?' × '+n:'')+'</span>').join('');
  return '<div class="digCard"><div class="row"><div class="flex"><b>'+digName(d)+'</b><small>'+digTown(d)+'</small></div>'+
   '<strong id="statusDig'+d.id+'">'+digStatus(d,now)+'</strong></div>'+
-  '<div class="digOres">'+samples+'</div>'+
+  '<div class="digOres">'+samples+(d.mine!=null?'<b>+'+fmt(crewMiningXP(d))+' Mining XP on collection</b>':'')+'</div>'+
   (active?'<div class="sluice '+stage+'"><i></i><i></i><i></i><b></b></div><progress id="washDig'+d.id+'" max="'+siftDuration+'" value="'+(siftDuration-d.clean+now)+'"></progress>':'')+
-  (button&&desk?'<div class="row"><small class="flex">'+({arrived:'A sealed load of mineral-rich dirt. Claim it to reserve a washing tray.',claimed:'Your dirt is safe on the tray. Cleaning takes 6 seconds.',ready:'Fills your ore bag, then your pack. Excess goes to the bank.'})[stage]+'</small>'+action(button[0]+'Dig-'+d.id,button[1],true,true)+'</div>':'')+'</div>'
+  (button&&desk?'<div class="row"><small class="flex">'+({arrived:'A sealed load of mineral-rich dirt. Claim it to reserve a washing tray.',claimed:'Your dirt is safe on the tray. Cleaning takes 6 seconds.',ready:'Ore notes stack in your pack. Overflow goes to the bank.'})[stage]+'</small>'+action(button[0]+'Dig-'+d.id,button[1],true,true)+'</div>':'')+'</div>'
 }
 let digStamp='',digNext=0;
 function digSignature(now){return data.trade.digs.map(d=>d.id+digStage(d,now)).join(',')}
 function digBoard(){
  const list=data.trade.digs,now=Date.now();
  digStamp=digSignature(now);
- if(!list.length)return mode==='freight'?'<p class="hint">Rift freight · Hire a crew beside the return portal after defeating a warden. Collect their dirt here.</p>':'';
+ if(!list.length)return mode==='freight'?'<p class="hint">Hire a crew beside the return portal in a cleared rift or sinkhole. Collect their dirt here.</p>':'';
  const local=list.some(d=>d.land===run.land);
- return '<section class="digBoard"><div class="row"><h3>Rift freight</h3>'+
+ return '<section class="digBoard"><div class="row"><h3>Mining freight</h3>'+
   (local&&run.freight&&mode!=='freight'?action('find-office','Find shipping house'):'')+'</div>'+
   list.map(d=>digCard(d,now)).join('')+'</section>'
 }
@@ -2325,23 +2419,22 @@ function refreshDigs(){
  }
 }
 function receiveOre(d){
- let packed=0,held=0,banked=0;
+ let held=0,banked=0;
  const summary=[];
  for(const {grade,n} of assay(d)){
-  const id='m'+grade,inBag=min(bagSpace('ore'),n),loose=min(roomFor(id),n-inBag);
-  if(inBag)data.gatherBags.ore[grade]+=inBag;
-  if(loose)adjust(id,loose);
-  if(n>inBag+loose)stash(id,n-inBag-loose);
-  packed+=inBag;held+=loose;banked+=n-inBag-loose;summary.push(n+' '+minerals[grade][0])
+  const note='note_m'+grade;
+  if(roomFor(note)){adjust(note,n);held+=n}
+  else{stash(note,n);banked+=n}
+  summary.push(n+' '+minerals[grade][0])
  }
- feedback=summary.join(' · ')+' — '+[packed&&packed+' in ore bag',held&&held+' in pack',banked&&banked+' banked'].filter(Boolean).join(', ')+'.';
+ feedback=summary.join(' · ')+' — '+[held&&held+' noted in pack',banked&&banked+' banked'].filter(Boolean).join(', ')+'.';
  log(feedback,'#ffdb89')
 }
 function digCommand(k){
  const list=data.trade.digs,now=Date.now();
  if(k==='hireDig'){
   const d=run.survey,p=run.crew?.[0];
-  if(mode!=='prospect'||!inRift()||!run.won||!d||!p||run.hired||dist(hero,p)>45||!lineOpen(hero,p)||
+  if(mode!=='prospect'||(!inRift()&&!run.mine)||!run.won||!d||!p||run.hired||dist(hero,p)>45||!lineOpen(hero,p)||
      list.some(o=>o.id===d.id)||!payProperty(digFee(d.tier)))return true;
   d.due=now+digDuration;run.hired=true;list.unshift(d);
   burst(p.x,p.y,'#ffe093',12);log('Crew hired · '+digTown(d)+' in 3 minutes.','#ffda80')
@@ -2355,7 +2448,11 @@ function digCommand(k){
   if(match[1]==='claim'&&stage==='arrived')d.claimed=true;
   else if(match[1]==='wash'&&stage==='claimed')d.clean=max(now,d.due)+siftDuration;
   else if(match[1]==='collect'&&stage==='ready'){
-   receiveOre(d);list.splice(list.indexOf(d),1)
+   receiveOre(d);list.splice(list.indexOf(d),1);
+   if(d.mine!=null){
+    const n=crewMiningXP(d);xp(1,n);
+    feedback+=' +'+fmt(round(n*surveyXpMultiplier(1)))+' Mining XP.';log(feedback,'#a1ffde')
+   }
   }else return true
  }
  const y=$('panel').scrollTop;save();sound('loot');renderMenu();$('panel').scrollTop=y;
@@ -2367,6 +2464,7 @@ function digCommand(k){
 // collision cells or resource nodes, even in a tight turn at a corridor wall.
 function callMiners(gate){
  run.survey={id:data.clears,land:data.land,tier:run.tier,seed:run.seed,due:0,claimed:false,clean:0};
+ if(run.mine)Object.assign(run.survey,{id:100000000+data.surveys.clears,mine:run.mine.grade,mega:run.mine.mega});
  const crew=run.crew=[],places=[];
  flood(cell(hero.x,hero.y));
  for(let i=0;i<flow.length;i++)if(flow[i]>=0&&!solid[i]){
@@ -2438,7 +2536,7 @@ function courierDig(f,prior,dt){
   if(d.land!==run.land||d.claimed)continue;
   if(d.due<=now){
    if(!f.arrivals.has(d.id)){
-    f.arrivals.add(d.id);notice('Rift dirt delivered · '+digTown(d));log(digName(d)+' · Claim at '+digTown(d),'#ffc266')
+    f.arrivals.add(d.id);notice('Mineral dirt delivered · '+digTown(d));log(digName(d)+' · Claim at '+digTown(d),'#ffc266')
    }
    continue
   }
@@ -2508,6 +2606,9 @@ const plazaSites=[
 ];
 function migrate(d){
  if(!d||d.v!==1)return d;
+ migrateVortices(d);
+ if(!("surveys" in d))d.surveys=newSurveys();
+ else if(d.surveys&&typeof d.surveys==='object'&&!('readyAt' in d.surveys))d.surveys.readyAt=0;
  if(!('plazaVersion' in d)){
   d.plazaVersion=1;
   const f=d.flags?.[0],p=plazaSites[f?.land];
@@ -2570,11 +2671,11 @@ function validEstate(e){
  return !!e&&['wood','fish','grain','tools'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.tools<=5&&[-1,0,1,2].includes(e.meal)
  &&[e.plots,e.rest].every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length<20000&&Object.entries(o).every(([id,t])=>/^n[0-9]{1,5}$/.test(id)&&Number.isSafeInteger(t)&&t>=0))
 }
-function fresh(){return {v:1,land:0,plazaVersion:1,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
+function fresh(){return {v:1,surveys:newSurveys(),land:0,plazaVersion:1,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
  gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
  if(!d||d.v!==1||!Number.isInteger(d.land)||d.land<0||d.land>5||d.equipmentVersion!==2||!['gold','ore','dust','seal','kills','clears','best','high','rune'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=(k==='rune'?-1:0))||d.high<1||d.high>100||d.best>100||d.rune>3||!Array.isArray(d.gear)||d.gear.length!==slots.length||!validTraining(d.training)||!Array.isArray(d.gems)||d.gems.length!==7||!d.gems.every(nonnegative)||!Array.isArray(d.bag)||d.bag.length>1000||!Array.isArray(d.skills)||d.skills.length!==disciplines.length||!validEstate(d.estate)||!validStock(d)||!validGarden(d)||!validJourney(d.journey)||!Array.isArray(d.seen))return false;
- if(!validBags(d.gatherBags)||!validTrade(d.trade)||d.trade.digs.some(o=>o.id>d.clears)||d.traitVersion!==1||!validSlayer(d.slayer))return false;
+ if(!validBags(d.gatherBags)||!validTrade(d.trade)|| !validSurveys(d.surveys)||d.trade.digs.some(o=>o.mine!=null?o.id<=100000000||o.id>100000000+d.surveys.clears:o.id>d.clears)||d.traitVersion!==1||!validSlayer(d.slayer)||!validStorms(d))return false;
  if(!Array.isArray(d.flags)||d.flags.length>1||!d.flags.every(f=>f&&nonnegative(f.land)&&f.land<6&&[f.x,f.y].every(v=>Number.isSafeInteger(v)&&abs(v)<6500)))return false;
  if(d.training.style===2&&d.skills[13]?.l<spells[d.training.element][2])return false;
  if(!d.seen.every(n=>Number.isInteger(n)&&n>=0&&n<8)||!d.skills.every(s=>s&&Number.isInteger(s.l)&&s.l>=1&&s.l<=99&&Number.isFinite(s.x)&&s.x>=0))return false;
@@ -2595,7 +2696,7 @@ function save(){settlePack(data);dirty=false;try{localStorage.setItem(saveKey,JS
 function lv(i){return data.skills[i].l}
 function xp(i,n){
  let s=data.skills[i];dirty=true;if(s.l>=99)return;
- s.x+=i===0?n:round(n);let before=s.l;
+ s.x+=i===0?n:round(n*surveyXpMultiplier(i));let before=s.l;
  while(s.l<99&&s.x>=need(s.l)){s.x-=need(s.l);s.l++}
  if(s.l===99)s.x=0;
  if(s.l>before){log(disciplines[i]+' advanced to '+s.l,'#ffe39c');sound('level');}
@@ -3204,11 +3305,11 @@ function buildLandscape(){
  glow(x,y,28+R()*92,['#173d42','#172038','#326056','#191f33'][i%4],.38,Y)}
  box(-half,-L,half*2,L*2,run.hue+'30');
  wildTerrain(R,half,L);
- for(let i=0;i<solid.length;i++)if(solid[i]){
+ for(let i=0;i<solid.length;i++)if(solid[i]&&!run.waterCells?.[i]){
  let pt=spot(i);if(hypot(pt.x,pt.y)>160)box(pt.x-13,pt.y*Y-10,26,20,'#070c19')
  }
  for(let i=0;i<solid.length;i++){
- if(!solid[i])continue;
+ if(!solid[i]||run.waterCells?.[i])continue;
  const p=spot(i),x=p.x,y=round(p.y*Y);
  if(hypot(x,y)<160)continue;
  if(R()<.095)glow(x+dust()*14,y+dust()*8,22+R()*40,region(x,p.y)===2?'#c6371b':'#116c91',.09+R()*.19);
@@ -3223,7 +3324,7 @@ function buildLandscape(){
  rock(a,b,R()*1.9+.55);if(u%3===0)poly('#305056',a,b,a+dust()*10,b-11,a+3,b-1)}
  }
  }
- wildProps(R);
+ if(run.mine)mineBackdrop(R);else wildProps(R);
  for(let i=0;i<10000;i++){let x=dust()*limit,y=dust()*limit;
  if(!walkable(x,y))continue;
  box(x,y*Y,1+R()*3,1,R()<.5?'#95aeba3e':'#080e1777');if(i%7===1)rock(x,y*Y,.23+R()*.46)
@@ -3253,10 +3354,12 @@ function buildLandscape(){
  for(let i=0;i<350;i++){
  let x=dust()*limit,z=dust()*limit,y=z*Y;
  if(!walkable(x,z)||hypot(x,z)<354)continue;
+ if(run.mine&&nodes.some(n=>hypot(n.x-x,(n.y-z)*Y)<104||n.kind==='fish'&&hypot(n.cx-x,(n.cy-z)*Y)<203))continue;
  if(i%4===0){if(i%8===0&&dirs.every(d=>!solid[cell(x,z)+d*3]))mosaic(x,y,round(38+R()*33))}
  else if(i%4===1)lamp(x,y);
  else{overgrowth(x,y,21);if(i%3===0)pillar(x,y,round(38+R()*60),i%2,true)}
  }
+ if(run.mine)return;
  // Each landing has different landmarks. Keep props at the edges of the
  // playable view and leave the center clear for the first attack.
  for(const side of [-1,1]){
@@ -3323,10 +3426,11 @@ function buildLandscape(){
 }
 function drawLand(){
  c.drawImage(terrainMap,-terrainMap.mx,-terrainMap.my);
- if(!run.won&&abs(cam.x)<W*.5+71&&abs(cam.y+168)*Y<H*.5+82)at(0,-68,()=>portal(0,0,time),.89,.89);
+ if(!run.mine&&!run.won&&abs(cam.x)<W*.5+71&&abs(cam.y+168)*Y<H*.5+82)at(0,-68,()=>portal(0,0,time),.89,.89);
  for(let l of lamps)if(abs(cam.x-l[0])<W*.5+60&&abs(cam.y*Y-l[1])<H*.5+60)brazier(...l,time);
  for(let n of nodes){
  if(abs(cam.x-n.x)>W*.5+32||abs(cam.y-n.y)*Y>H*.5+48)continue;
+ if(run.mine&&(n.kind!=='ore'||n.colossus)){mineFindArt(n);continue}
  if(n.kind==='ore')oreRock(n);
  else at(n.x,n.y*Y,()=>{pillar(0,0,22,false,true);
  if(!n.spent){
@@ -3360,6 +3464,14 @@ function drawFx(o){
 }
 function drawMonster(e){
  let x=round(e.x),y=round(e.y*Y);
+ if(e.emerged!=null&&run.vortex&&!data.calm){
+  const u=clamp((run.elapsed-e.emerged)/.56,0,1);
+  if(u<1){
+   x=round(run.vortex.x*(1-u)+e.x*u);
+   y=round((run.vortex.y*(1-u)+e.y*u)*Y-(e.king!=null?126*(1-u*u):sin(PI*u)*52+14*(1-u)));
+   lit(x,y-17,30,'#e3a7ff',.8*(1-u))
+  }
+ }
  if(e.type===3&&e.king==null){let shade=['#ff4722','#af66ff','#ff8c10'][run.theme];lit(x,y-26,75,shade,.4);circleArt(x,y,34,shade,.76,time*.42,Y)}
  if(e.chill>0)oval(x,y,14,8,'#80efff',2);
  if(e.rank){
@@ -3378,7 +3490,8 @@ function drawMonster(e){
  if(e.king!=null||e.sovereign!=null){
   y-=round(e.lift||0);regalia(e,x,y,bossColor(e))
  }
- if(e.king!=null)kingArt(e,x,y);
+ if(e.stone)stoneArt(e,x,y);
+ else if(e.king!=null)kingArt(e,x,y);
  else if(e.wild!=null||e.sovereign!=null)frontierMonster(e,x,y);
  else if(e.breed){
   const r=riftBreeds[e.breed],z=e.radius/12;
@@ -3423,10 +3536,11 @@ function paint(){
  for(let j=0;j<13;j++)glow(((j*413+time*3+2332-cam.x*.31)%(W+330))-165,((j*137+2575-cam.y*.27)%(H+260))-130,190,'#12405a',.28,.67);
  at(ox,oy,()=>{
  if(run.world)worldLand();else if(run.instance)arenaLand();else drawLand();
+ if(run.vortex)vortexArt(run.vortex);
  if(run.returnGate)returnArt();
  for(const o of rites)riteGround(o);
  for(let h of hazards){
- if(h.sigil!=null){stormRune(h);continue}
+ if(h.sigil!=null){stormRune(h);if(h.volley)vortexRays(h);continue}
  let p=1-h.t/h.d;
  oval(h.x,h.y*Y,h.rad,h.rad*Y,h.k+'33');oval(h.x,h.y*Y,h.rad,h.rad*Y,h.k,1.5);
  oval(h.x,h.y*Y,p*h.rad,p*h.rad*Y,h.k,2)
@@ -3482,6 +3596,10 @@ function paint(){
  if(e.kind==='wood'||e.pine||e.title){drawScenery(e,visible);if(e.title)behindRoof(e,x,y);continue}
  let rad=e===hero?15:e.radius*1.4;
  oval(e.x,e.y*Y,rad,rad*.46,'#0609188a');oval(e.x,e.y*Y,rad*.72,rad*.3,'#0808128a');
+ if(e.vortex){
+  oval(e.x,e.y*Y,e.radius+2,e.radius*.57,'#cd80ff',1.5);
+  const a=time*3+e.id;diamond(e.x+cos(a)*e.radius,e.y*Y-8+sin(a)*5,2,'#ffd0ff')
+ }
  if(e!==hero)drawMonster(e);
  else{
  knight(x,y,h.face,h.walk,time,h.swing,h.dash,data.gear[0].q,h.spin>0,job);
@@ -3505,7 +3623,7 @@ function paint(){
  for(let o of fx){box(o.x,o.y*Y-o.z,o.s,o.s,o.k)}
  if(drops.length)lootLabels();
  drawMist();
- if(run.world&&!run.home)slayerArrow();
+ if(run.world&&!run.home){slayerArrow();vortexConversation()}
  });
  for(let j=0;j<95;j++){
  let x=(j*65.34+sin(j*33)*81+cos(time+j)*7+W*5-cam.x*.9)%(W+40),y=(9999+j*93.377+sin(j*96)*129-time*(4+j%8)-cam.y*Y*.88)%(H+40);
@@ -3528,12 +3646,12 @@ function drawMap(canvas,full=false){
  at(w/2-mid.x*s,h/2-mid.y*s,()=>{
  const lo=full?0:max(0,cell(0,mid.y)-center-Math.ceil(87/s/grid)*N),hi=full?sees.length:min(sees.length,cell(0,mid.y)-center+Math.ceil(87/s/grid)*N);
  for(let i=lo;i<hi;i++){
- if(!sees[i]||solid[i])continue;
+ if(!sees[i]||solid[i]&&!run.waterCells?.[i])continue;
  let {x,y}=spot(i);if(!full&&(abs(x-mid.x)>87/s||abs(y-mid.y)>87/s))continue;
- box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,!run.won&&!run.summoned&&!run.sight?.[i]?'#172838':dirs.slice(0,4).some(d=>solid[i+d])?'#4e6476':'#243545')
+ box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,run.waterCells?.[i]?'#216480':!run.won&&!run.summoned&&!run.sight?.[i]?'#172838':dirs.slice(0,4).some(d=>solid[i+d])?'#4e6476':'#243545')
  }
- for(let n of nodes)if(!n.spent&&sees[cell(n.x,n.y)])diamond(n.x*s,n.y*s,full?4.5:3.6,n.kind==='ore'?'#47d9ff':'#ffcf74');
- if(!run.won&&!run.instance)oval(0,-96*s,4,4,'#42d9df',1.5);
+ for(let n of nodes)if(!n.spent&&sees[cell(n.x,n.y)])diamond(n.x*s,n.y*s,full?4.5:3.6,run.mine?caveMark(n):n.kind==='ore'?'#47d9ff':'#ffcf74');
+ if(!run.mine&&!run.won&&!run.instance)oval(0,-96*s,4,4,'#42d9df',1.5);
  for(const o of drops){
   if(!run.world&&!sees[cell(o.x,o.y)])continue;
   const x=o.x*s,y=o.y*s;diamond(x,y,6,'#151328');diamond(x,y,4.5,dropTints[dropRank(o.item)])
@@ -3669,7 +3787,7 @@ function hostSize(index,tier,r){
 function kingTick(e,dt){
  if(e.hp<=0)return;
  const id=e.king,[name,shape,k,moveName]=riftKings[id],low=e.hp<e.max*.5,wild=e.wild!=null;
- const d=dist(e,hero),a=angle(e,hero),scale=wild?1+species[e.wild][4]*.055:1;
+ const d=dist(e,hero),a=angle(e,hero),scale=wild?1+(e.eventTier??species[e.wild][4])*.055:1;
  const see=lineOpen(e,hero);
  e.face=hero.x>e.x?1:-1;e.hit=max(0,e.hit-dt);
  if(kingSurge(e,dt,k))return;
@@ -3766,7 +3884,7 @@ function huntLevel(tier){return Math.min(105,1+Math.round((tier-1)*3.65))}
 function resistance(e){
  if(e.wild==null&&run.world)return 1;
  const shell=e.breed==='reefclaw'&&e.hp===e.max?.63:1;
- const tier=e.wild!=null?species[e.wild][4]:run.tier;
+ const tier=e.wild!=null?(e.eventTier??species[e.wild][4]):run.tier;
  const level=inRift()?riftLevel(tier):huntLevel(tier);
  if(level<=1)return shell;
  const gap=max(0,level-battleLevel()-4);
@@ -3776,7 +3894,7 @@ function resistance(e){
 // health, changing monster levels, or changing the player's damage rolls.
 function wildernessPower(e){
  if(e.wild==null)return 1;
- const base=1.18+.134*(species[e.wild][4]-1);
+ const base=1.18+.134*((e.eventTier??species[e.wild][4])-1);
  return base*(1.08+.10*wildPace(e))
 }
 function scaledTactic(e,action){
@@ -3852,7 +3970,7 @@ function deathBurst(e){
  if(e.breed==='thornling')for(let j=0;j<4;j++)fire(e,PI/2*j+e.id,97,10*power)
 }
 
-// Exploration persists for a run. Live sight stops at solid cells, even on a previously visited route.
+// Exploration persists for a run. Water blocks movement, but only walls should stop sight.
 const sightRadius=376;
 function clearMist(){
  sees.fill(1);run.fog=null;run.mistDirty=false
@@ -3869,7 +3987,7 @@ function reveal(){
   const a=TAU*j/384,dx=cos(a)*8,dy=sin(a)*8;
   for(let i=0;i<=sightRadius/8;i++){
    const k=cell(hero.x+dx*i,hero.y+dy*i);
-   if(solid[k]){visible[k]=1;break}
+   if(solid[k]&&!run.waterCells?.[k]){visible[k]=1;break}
    sees[k]=1;visible[k]=2
   }
  }
@@ -4014,13 +4132,13 @@ function routeLeg(x,y,explored){
 function begin(tier=1,world=false,zone=null){
  clearCasts();recoverDrops();
  const home=zone==='home',instance=Number.isInteger(zone);
- job=null;pin=null;resizeGrid(home?47:world?realms[data.land].N:instance?49:187);
+ job=null;pin=null;resizeGrid(zone==='sinkhole'?(data.surveys.sites[data.land].mega?155:105):home?47:world?realms[data.land].N:instance?49:187);
  clearTimeout(guideTime);override=null;
  run={world,home,land:world&&!home?data.land:0,instance,engaged:new Set(),lair:instance?zone:-1,tier,theme:(tier-1)%3,kills:0,boons:[],gold:0,ore:0,items:0,elapsed:0,complete:false,won:false,essence:0,goal:essenceGoal(tier),summoned:false};
  hazards=[];active=[];hero={x:0,y:12,hp:stats().hp,mp:60,gait:0,eatCd:0,balmCd:0,siphon:0,face:1,a:0,walk:false,swing:0,cd:0,dash:0,dashCd:0,spin:0,spinCd:0,spinTick:0,combo:0,inv:0,ward:0,regen:0,chain:0,charge:0};
  cam={x:0,y:-3};fx=[];numbers=[];effects=[];shots=[];enemies=[];drops=[];flash=0;shake=0;started=false;keys={};mouse.active=false;clearTarget();
  $('feed').innerHTML='';$('notice').textContent='';$('guide').hidden=!data.guide;
- if(home)makeManor();else if(world){hero.y=32;cam.y=hero.y;if(data.land)makeOverseas();else makeWorld();populateFrontier()}else if(instance)makeArena(zone);else generate();
+ if(home)makeManor();else if(world){hero.y=32;cam.y=hero.y;if(data.land)makeOverseas();else makeWorld();populateFrontier();wakeVortex();setupSurveys()}else if(zone==='sinkhole')buildSinkhole();else if(instance)makeArena(zone);else generate();
  setupHud();closeMenu();hud(true);
 }
 // The topology and its surface use the same seed. Rotate the fault lines,
@@ -4031,7 +4149,7 @@ const riftHues=['#23879b','#9865dc','#d66135','#4ca879','#be4a79','#4678ce'];
 const essenceGoal=tier=>310+min(220,12*(tier-1));
 const riftLevel=tier=>min(145,95+3*(tier-1));
 const riftLootLevel=(tier,bonus=0)=>min(105,26+tier+bonus);
-const inRift=()=>!run.world&&!run.instance;
+const inRift=()=>!run.world&&!run.instance&&!run.mine;
 // Low-tier equipment cannot be tempered into a substitute for trained
 // Defense and a complete core set. Accessories and off-hand are optional.
 function riftProtection(){
@@ -4269,16 +4387,18 @@ function interact(n=nearby()){
  clearTarget();
  if(n.kind==='exit'){leaveHunt();return}
  if(n===run.crew?.[0]){menu('prospect');return}
+ if(run.mine&&caveInteract(n))return;
  if(n.kind==='shrine'){if(run.boons.length)return;run.shrine=n;menu('shrine')}
  else if(!trained(n))log(resourceHint(n));
  else if(!canGather(n))log('Pack full · free a slot to mine.');
- else startWork(n,'ore')
+ else startWork(n,n.kind)
 }
 function updateDungeon(dt){
- for(const n of nodes)if(n.kind==='ore'&&n.spent&&n.ready<=Date.now()){n.spent=false;n.left=0}
+ if(run.pool?.end<=Date.now())run.pool.spent=true;
+ for(const n of nodes)if(!run.mine&&n.kind==='ore'&&n.spent&&n.ready<=Date.now()){n.spent=false;n.left=0}
  if(!run.won){
   reveal();
-  if(!run.summoned&&run.essence>=run.goal)summon()
+  if(!run.summoned&&run.essence>=run.goal)run.mine?awakenColossus():summon()
  }
  tickWork(dt)
 }
@@ -4445,6 +4565,9 @@ function clearHunt(p){
  shots=[];hazards=[];active=[];override=null;clearTarget();keys={};cancelWork();
  for(const e of enemies)e.hp=0;
  enemies=[];effects=effects.filter(o=>!['pyre','echo','star'].includes(o.kind));
+ if(run.mine){
+  fillSinkhole(run.returnGate);burst(p.x,p.y,'#67ffea',45,100);return
+ }
  // Leave the actual death point to the portal. Shift a blocked station to the
  // nearest reachable edge so the portal can never steal its interaction.
  for(const n of nodes)if(dist(n,p)<78){
@@ -4816,13 +4939,13 @@ function hurt(n){
  if(s.has(2))nova(hero,1.8,88,'#ff7955',false)
 }
 function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached){
- if(e.hp<=0)return false;
+ if(e.hp<=0||e.vortex&&e.king!=null&&run.elapsed-e.emerged<.56)return false;
  let critical=crit&&Math.random()*100<source.crit;
  const n=max(1,round(dmg*resistance(e)*range(.94,1.08)*(critical?source.critical:1)*(e.type>=2||e.rank?source.elite:1)));
  // A hit can start an encounter even when proximity aggro is suppressed.
  if(e.wild!=null)e.provoked=true;
  recordDamage(e,focus,min(n,e.hp));
- e.hp-=n;e.hit=.115;e.awake=true;e.returning=false;
+ e.hp-=n;if(e.vortex)e.vortex.hp=max(0,e.hp);e.hit=.115;e.awake=true;e.returning=false;
  if(!run.world&&e.pack>0)run.engaged.add(e.pack);
  if(e.type!==3){
  e.kx+=cos(a)*push;e.ky+=sin(a)*push;
@@ -4834,12 +4957,13 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached){
  if(source.killFury)hero.mp=min(100,hero.mp+source.killFury);
  if(!e.minion){gemDrop(e);run.spoils??=seeded(71809+Date.now());spoilNotes(e,run.spoils())}
  if(e.wild!=null||e.sovereign!=null){
-  if(e.wild!=null)wildKill(e);else bossReward(e.sovereign);
+  if(e.vortex)vortexKill(e);else if(e.wild!=null)wildKill(e);else bossReward(e.sovereign);
   if(lv(10)>=8)hero.mp=min(100,hero.mp+2);
   burst(e.x,e.y,'#f78e54',21,71);effect('smoke',e,.5,'#c93e49',22);
   if(source.has(7))effects.push({kind:'pyre',focus,source,x:e.x,y:e.y,t:.14,d:.14,k:'#ff7936',size:47});
   return true
  }
+ if(e.stone){stoneKill(e);burst(e.x,e.y,run.hue,18,74);return true}
  onKill(e);
 
  awardGold(e.type===3?32+run.tier:1+(Math.random()<.15?1:0));
@@ -4969,7 +5093,7 @@ function clickWorld(gather=false){
   if(b){keys.Mouse0=false;route(b.x,b.y+17,false,b);return}
   route(p.x,p.y);return
  }
- interacting=nodes.find(n=>(sees[cell(n.x,n.y)]||run.won)&&(n.kind!=='ore'||gather)&&!n.spent&&hypot(n.x-p.x,(n.y-p.y)*Y-(n.kind==='shrine'?26:9))<23);
+ interacting=nodes.find(n=>(sees[cell(n.x,n.y)]||run.won)&&(run.mine?run.won||gather:n.kind!=='ore'||gather)&&!n.spent&&hypot(n.x-p.x,(n.y-p.y)*Y-(n.kind==='shrine'?26:9))<23);
  if(interacting){
   p=interacting
  }
@@ -5078,10 +5202,10 @@ function closeCreatures(e){
  }
  return local
 }
-function wildPace(e){return e.wild==null?0:min(1,(species[e.wild][4]-1)/24)}
+function wildPace(e){return e.wild==null?0:min(1,((e.eventTier??species[e.wild][4])-1)/24)}
 // Follow-ups target the hero's position at release. Step out before impact.
 function followThrough(e){
- const tier=species[e.wild][4],pace=wildPace(e),k=species[e.wild][7];
+ const tier=e.eventTier??species[e.wild][4],pace=wildPace(e),k=species[e.wild][7];
  const a=e.lock,damage=round((11+3*pace)*wildernessPower(e));
  const mark=(x,y,r,t)=>{
   const p={x,y};if(walkable(x,y)&&lineOpen(e,p))warningAt(p,r,t,k,damage)
@@ -5099,6 +5223,7 @@ function followThrough(e){
  }
 }
 function monsterTick(e,dt){
+ if(e.emerged!=null&&run.elapsed-e.emerged<.56)return;
  if(e.king!=null){kingTick(e,dt);return}
  if(e.sovereign!=null){bossTick(e,dt);return}
  e.hit=max(0,e.hit-dt);if(e.hp<=0)return;
@@ -5203,7 +5328,7 @@ let active=[];
 function tick(dt){
  cached=stats();
  if(started&&hero.hp>0&&cached.regen>0)hero.hp=min(cached.hp,hero.hp+dt*cached.regen);
- if(run.world){if(started){run.elapsed+=dt;playerTick(dt);if(mode)return;wildernessTick(dt);if(mode)return}tickWorld(dt)}
+ if(run.world){if(started){run.elapsed+=dt;vortexTick(dt);surveyTick(dt);playerTick(dt);if(mode)return;wildernessTick(dt);if(mode)return}tickWorld(dt)}
  else if(started&&run.won){
   const scene=run;playerTick(dt);if(scene!==run||mode)return
  }
@@ -5232,7 +5357,7 @@ function tick(dt){
  }
  shots=shots.filter(o=>o.t>0&&walkable(o.x,o.y));
  for(let h of hazards){
- if((h.t-=dt)<=0){if(dist(hero,h)<h.rad+3&&lineOpen(h,hero)){const hp=hero.hp;hurt(h.damage);if(h.element===1&&hp>hero.hp&&!cached.prize(1))hero.frost=1.65}if(mode)return;effect('wave',h,.34,h.k,h.rad);burst(h.x,h.y,h.k,17,99)}
+ if((h.t-=dt)<=0){if(h.volley)vortexVolley(h);if(dist(hero,h)<h.rad+3&&lineOpen(h,hero)){const hp=hero.hp;hurt(h.damage);if(h.element===1&&hp>hero.hp&&!cached.prize(1))hero.frost=1.65}if(mode)return;effect('wave',h,.34,h.k,h.rad);burst(h.x,h.y,h.k,17,99)}
  }
  hazards=hazards.filter(h=>h.t>0);
  enemies=enemies.filter(e=>e.hp>0);
@@ -5262,8 +5387,8 @@ const trades=[
  {kind:'cook',name:'Cook',skill:7,color:'#ff9666',verb:'Cooking',seconds:2.15}
 ];
 const supplies={wood:'logs',fish:'fish',grain:'grain',ore:'shards',gold:'gold'};
-const stations={slayer:'Slayer Master',ship:'Charter ship',waystone:'World atlas',furnace:'Furnace',anvil:'Anvil',range:'Range',fire:'Campfire',herbs:'Apothecary',mill:'Mill',lodge:'Trading post',vault:'Bank',deed:'Home portal',return:'Town gate',lair:'Boss lair',hunt:'Hunting ground',portal:'Rift gate',forge:'Smithy',cook:'Hearth',market:'Market',wood:'Timber',fish:'Fishing spot',farm:'Garden',ore:'Mine'};
-const marks={freight:'#f6c75f',slayer:'#ffbd5a',ship:'#fff7ac',waystone:'#82ffed',furnace:'#ffac55',anvil:'#bccaff',range:'#ffce70',fire:'#f59d5b',herbs:'#e3a3ff',mill:'#ffe9b5',lodge:'#d8cd94',vault:'#ffde70',deed:'#cf96ff',return:'#ce98ff',lair:'#ff7165',hunt:'#ff8775',portal:'#63fff4',forge:'#ffc479',market:'#ffb1ad',...Object.fromEntries(trades.map(t=>[t.kind,t.color]))};
+const stations={surveyor:'Mine Surveyor',sinkhole:'Sinkhole',slayer:'Slayer Master',ship:'Charter ship',waystone:'World atlas',furnace:'Furnace',anvil:'Anvil',range:'Range',fire:'Campfire',herbs:'Apothecary',mill:'Mill',lodge:'Trading post',vault:'Bank',deed:'Home portal',return:'Town gate',lair:'Boss lair',hunt:'Hunting ground',portal:'Rift gate',forge:'Smithy',cook:'Hearth',market:'Market',wood:'Timber',fish:'Fishing spot',farm:'Garden',ore:'Mine'};
+const marks={surveyor:'#8cffec',sinkhole:'#ffd865',freight:'#f6c75f',slayer:'#ffbd5a',ship:'#fff7ac',waystone:'#82ffed',furnace:'#ffac55',anvil:'#bccaff',range:'#ffce70',fire:'#f59d5b',herbs:'#e3a3ff',mill:'#ffe9b5',lodge:'#d8cd94',vault:'#ffde70',deed:'#cf96ff',return:'#ce98ff',lair:'#ff7165',hunt:'#ff8775',portal:'#63fff4',forge:'#ffc479',market:'#ffb1ad',...Object.fromEntries(trades.map(t=>[t.kind,t.color]))};
 let pin=null,job=null,worldMap=null,water,decor=[],buildings=[],townTiles=new Map(),worldTime=0;
 const lakes=[[476,120,207,188],[-900,829,408,250],[-1733,-980,334,288],[700,-1480,315,289],[2050,1433,441,300],[92,2160,351,242]];
 const bridgeRows=[-3430,3410,-2050,-1050,0,1010,2090];
@@ -5367,6 +5492,8 @@ function refreshStations(){
 function growing(n){return (data.estate.plots[n.id]||0)>worldTime}
 function stationRange(n){return n.hall?52:['forge','cook','market','portal','deed','vault','return','lair'].includes(n.kind)?54:n.kind==='farm'?(n.wide?56:39):47}
 function stationName(n){
+ if(n.kind==='surveyor')return n.name+' · '+surveyStatus();
+ if(n.kind==='sinkhole')return surveyRemaining()?surveyStatus():'Descend · '+surfaceName(n);
  if(n.kind==='citizen')return n.name+' · '+n.role;
  if(n.kind==='slayer')return masters[run.land].name+' · Slayer Master';
  if(n.kind==='waystone')return 'Waystone · World atlas';
@@ -5383,6 +5510,10 @@ function stationName(n){
  return ({vault:'Open bank',return:'Return to town',deed:data.journey.owned?'Enter Willowgate':'Buy a home · 250 coins',portal:'Open rift gate',forge:'Use smithy',cook:'Cook a meal',market:'Trade or upgrade',fish:'Cast line'})[n.kind]
 }
 function nearStation(){
+ if(run.vortex&&!hero.room){
+  const p=run.folk.find(n=>knowsVortex(n)&&dist(hero,n)<36&&lineOpen(hero,n));
+  if(p)return p
+ }
  let best,low=Infinity;
  for(let n of nodes){
   if(abs(hero.x-n.x)>56||abs(hero.y-n.y)>56||!withinShop(n))continue;
@@ -5396,6 +5527,10 @@ function nearStation(){
  return best
 }
 function stationUnder(p){
+ if(run.vortex&&!hero.room){
+  const speaker=run.folk.find(o=>knowsVortex(o)&&hypot(o.x-p.x,(o.y-p.y)*Y-21)<20);
+  if(speaker)return speaker
+ }
  let best,low=Infinity;
  for(let n of nodes){
   if(n.hall){
@@ -5404,12 +5539,12 @@ function stationUnder(p){
   }
   if(n.host&&!withinShop(n))continue;
   if(n.kind==='ship'&&p.x>=n.x-14&&p.x<n.x+190&&p.y>n.y-163&&p.y<n.y+36)return n;
-  let dy=({slayer:30,waystone:28,furnace:18,range:15,anvil:9,vault:16,deed:29,return:29,lair:38,wood:n.spent?5:46,portal:48,ore:13,forge:60,cook:60,market:37})[n.kind]||4;
+  let dy=({surveyor:26,sinkhole:9,slayer:30,waystone:28,furnace:18,range:15,anvil:9,vault:16,deed:29,return:29,lair:38,wood:n.spent?5:46,portal:48,ore:13,forge:60,cook:60,market:37})[n.kind]||4;
   const dx=abs(n.x-p.x),dz=(n.y-p.y)*Y;
   if(dx>(n.kind==='fish'?130:72))continue;
   let d=hypot(n.wide?max(0,dx-35):dx,dz-dy);
   if(n.kind==='fish')d=min(d,hypot(n.waterX-p.x,(n.waterY-p.y)*Y));
-  if(d<({slayer:41,deed:29,return:29,lair:45,portal:43,market:40,forge:62,cook:62,wood:n.spent?14:40})[n.kind]||d<24||hypot(dx,dz)<21){
+  if(d<({surveyor:36,sinkhole:41,slayer:41,deed:29,return:29,lair:45,portal:43,market:40,forge:62,cook:62,wood:n.spent?14:40})[n.kind]||d<24||hypot(dx,dz)<21){
    if(d<low){best=n;low=d}
   }
  }
@@ -5448,6 +5583,8 @@ function useStation(n){
  refreshStations();
  if(n.spent||growing(n)||!trained(n)){log(stationName(n));return}
  if(n.kind==='citizen'){run.station=n;menu('citizen');return}
+ if(n===run.surveyor){menu('mineDesk');return}
+ if(n===run.hole){menu('mouth');return}
  if(n.kind==='slayer'){menu('slayer');return}
  if(n.kind==='waystone'||n.kind==='ship'){menu('atlas');return}
  if(n.hall)run.station=n;
@@ -5490,6 +5627,7 @@ function cancelWork(){job=null;hero.charge=0;hero.node=null}
 function jobName(){
  if(!job)return '';
  const j=job;
+ if(j.n?.kind==='herb')return 'Harvesting '+plants['herb'+j.n.grade].name;
  if(j.kind==='fish')return fishMethods[j.recipe]+' · '+j.collected+' caught';
  if(j.task)return j.task.label+' · '+(j.task.done+1)+' / '+j.task.count;
  return j.kind==='harvest'?'Harvesting '+cropOf(j.n).name:j.kind==='farm'?'Planting '+plants[j.recipe].name:trades.find(t=>t.kind===j.kind).verb
@@ -5497,7 +5635,8 @@ function jobName(){
 function tickWork(dt){
  if(!job)return;
  const j=job,n=j.n,k=j.kind;
- if(k==='fish'&&(n.spent||Date.now()>=data.shoals[n.id])){
+ if(k==='fish'&&run.mine&&Date.now()>=n.end){n.spent=true;cancelWork();log('The fish have slipped into the depths.');return}
+ if(k==='fish'&&!run.mine&&(n.spent||Date.now()>=data.shoals[n.id])){
   cancelWork();refreshStations();log('The school moved · find more ripples or press 3.');return
  }
  if(j.task){tickOrder(j,dt);return}
@@ -5520,6 +5659,7 @@ function tickWork(dt){
 }
 function finishWork(j){
  const {n,kind:k}=j;
+ if(n.kind==='herb'){gatherCaveHerbs(n);return}
  if(k==='farm'||k==='harvest')finishField(n,j.recipe);
  pin=null;sound('loot');save();refreshStations()
 }
@@ -7085,6 +7225,8 @@ function tickCitizens(dt){
  for(const p of run.folk){
   // Follow the street and work spurs directly. Spend the remaining
   // stride around each bend, even when several workers share a waypoint.
+  const g=run.gossip;
+  if(g&&g.age<7&&(g.a===p||g.b===p)){p.walking=false;continue}
   let budget=dt*p.pace;
   p.walking=false;
   while(p.route.length&&budget>0){
@@ -7145,7 +7287,7 @@ function drawCitizen(p){
 function citizenView(){
  const p=run.station;
  return '<div class="keeperCard">'+keeperIcon(p)+'<div><h2>'+p.name+'</h2>'+p.role+' · '+(p.zone?run.hamlets[p.zone-1].name:realms[run.land].city)+'</div></div><p>'+p.hint+'</p>'+
- (p.parcel?'<div class="info">I’m taking '+p.parcel.n+' × '+goods[p.parcel.id][0]+' to '+buildings[p.parcel.shop].title+'.</div>':'')+
+ vortexDialogue(p)+(p.parcel?'<div class="info">I’m taking '+p.parcel.n+' × '+goods[p.parcel.id][0]+' to '+buildings[p.parcel.shop].title+'.</div>':'')+
  (p.work==='carry'?action('find-office','Shipping house'):p.work==='fish'?action('waters','Fishing waters'):p.work==='farm'?action('seek3','Gardens'):p.work==='wood'?action('seek1','Find wood'):p.work==='ore'?action('seek0','Find ore'):'')+action('back','Farewell')
 }
 function streetDetails(){
@@ -7766,6 +7908,7 @@ function fishingSpot(n){
 }
 function stationArt(n){
  let x=n.x,y=n.y*Y,k=n.kind;
+ if(k==='surveyor'||k==='sinkhole'){mineLandmark(n,x,y);return}
  if(k==='slayer'){drawMaster(x,y);return}
  if(k==='ship'||k==='waystone'){travelArt(n,x,y);return}
  if(k==='fire'){drawBench(x,y,'fire');return}
@@ -7900,6 +8043,11 @@ function villageMap(can,full){
  for(let n of nodes){
   if(n.spent||growing(n)||!full&&(n.hall||dist(mid,n)>85/s)||full&&collecting(n))continue;
   let point=n.x*s,top=n.y*s,r=full?1.55:3;
+  if(n.kind==='sinkhole'){
+   oval(point,top,6,5,'#1b111c');oval(point,top,6,5,n.mega?'#ffaf53':'#e5d396',1.3);
+   diamond(point,top,2.8,n.grade==null?'#ffdea0':minerals[n.grade][4]);continue
+  }
+  if(n.kind==='surveyor'){surveySignal(point,top,true);continue}
   if(n.kind==='slayer'){at(point,top,()=>skullMark(0,0,'#ffbd5a'),.54,.54);continue}
   if(n.hall||n.kind==='portal')r=full?3:4.4;
   else if(!full)r*=radarScale();
@@ -8011,6 +8159,11 @@ function oreRock(n){
   rock(7,-9,3.6,'#bcb4a4','#817977','#3a3543');rock(-11,-4,2.7,'#a49c91','#746661','#51454a');
   for(let [a,b,v] of [[-12,-12,1.3],[2,-20,1.2],[12,-13,1.5],[0,-6,1.2],[6,-9,.69],[-6,-15,.73]]){
    rock(a,b,v+.23,r[5],r[5],'#312b36');rock(a,b-2,v,r[4],r[3],r[5])
+  }
+  if(n.elitePack){
+   oval(0,0,27,11,'#92ffdf',1.4);
+   crystal(0,-20,1.25,r[3],r[4],r[5],0);
+   diamond(0,-43+sin(time*2)*1.6,5,'#92ffdf')
   }
   glow(1,-13,24,r[3],.22);
   const bright=sin(time*2.6+x);
@@ -8780,7 +8933,7 @@ function returnToCamp(e,dt){
  e.face=cos(a)>0?1:-1;move(e,cos(a)*v,sin(a)*v)
 }
 function wildRadius(){return W*(buff(7)?1.5:1)}
-function detectionRange(e){return min(174,132+2*species[e.wild][4])}
+function detectionRange(e){return e.vortex&&run.vortex?.kills>0?375:min(174,132+2*species[e.wild][4])}
 function resetWild(){
  if(!run.world||run.home)return;
  for(const e of enemies)if(e.awake&&e.hp>0)disengage(e)
@@ -8887,7 +9040,7 @@ function wildHud(){
  const target=override||tracking||near(active);
  if(target?.wild!=null&&target.hp>0){
   const row=species[target.wild];$('boss').hidden=false;
-  document.querySelector('#boss span').textContent=(target.king!=null?riftKings[target.king][0]:row[0])+' · Lv '+huntLevel(row[4]);
+  document.querySelector('#boss span').textContent=(target.king!=null?riftKings[target.king][0]:row[0])+' · Lv '+huntLevel(target.eventTier??row[4]);
   bar('#boss .hp',target.hp,target.max)
  }
  if(pin?.kind==='hunt'||pin?.kind==='lair'){
@@ -8895,7 +9048,7 @@ function wildHud(){
   dom('goal',dist(hero,pin)>50?round(dist(hero,pin)/10)+' m · see map':pin.kind==='hunt'?'J · Strike   R · Vortex':'E · Enter lair')
  }else if(target&&(!pin||fieldTarget(pin))){dom('task','Wilderness');dom('goal','J · Strike &nbsp; R · Vortex &nbsp; F · Eat')}
  else if(!pin&&dist(hero,{x:0,y:0})<245)dom('goal','L · Hunts · Slayer Master east');
- slayerTracker()
+ slayerTracker();vortexTracker()
  if(pin?.kind==='hunt'&&dist(hero,pin)<88)pin=null
 }
 function gemRecord(tier){
@@ -9518,9 +9671,10 @@ function hud(force=false){
  dom('combatMode','<kbd>C</kbd> '+styles[data.training.style]+' · '+styleSummary());
  $('level').textContent=lv(0);bar('#hero .hp',hero.hp,s.hp);bar('.mp',hero.mp,100);bar('.xp',lv(0)===99?1:data.skills[0].x,lv(0)===99?1:need(lv(0)));
  let state=[data.gold,data.ore,rawCount(),woodCount(),fishTotal(),data.estate.grain].join('-');if(state!==lastPurse||force){dom('purse',purse()+(run.world?gatherPurse():''));lastPurse=state}
+ $('boss').classList.toggle('vortex',!!(run.world&&run.vortex&&!run.vortexBoss&&dist(hero,run.vortex)<445));
  $('hurt').style.opacity=data.calm?0:flash*2;
  jobHud();
- dom('activeBrews',tonics.map((r,i)=>buff(i)?'<span style="color:'+herbColors[i]+'">'+goods[r.id][0].split(' potion')[0]+' · '+ripeTime(data.buffs[r.id]-Date.now())+'</span>':'').join(''));
+ dom('activeBrews',giftStatus()+tonics.map((r,i)=>buff(i)?'<span style="color:'+herbColors[i]+'">'+goods[r.id][0].split(' potion')[0]+' · '+ripeTime(data.buffs[r.id]-Date.now())+'</span>':'').join(''));
  if(run.world){
   townHud()
  }
@@ -9546,6 +9700,7 @@ function hud(force=false){
   $('meter').hidden=true;dom('task',run.instance?'Lair cleared':'Rift sealed');
   dom('goal','Town portal · '+round(dist(hero,run.returnGate)/10)+' m · '+(run.crew&&!run.hired?'Gold ◆ Foreman':'M for ore'))
  }
+ if(run.mine)mineHud();
  const t=data.training,runesLeft=t.runes[t.element];
  const emptyBow=t.style===1&&!!styleFailure();
  const noSpecial=t.style===1?emptyBow:t.style===2&&runesLeft<1;
@@ -9558,8 +9713,8 @@ function hud(force=false){
  const pile=!job&&discardedNear(hero);
  if(pile){$('prompt').hidden=false;dom('prompt','<kbd>E</kbd> Pick up '+pile.name+' × '+pile.n);return}
  if(run.world)return;
- const n=nearby();$('prompt').hidden=!n||!!job||!!(n.kind==='ore'&&busyFighting());
- if(n&&!job){$('guide').hidden=true;dom('prompt',(trained(n)?'<kbd>E</kbd> ':'')+(n.kind==='miner'?(run.hired?'Talk to foreman':'Prospect with foreman'):n.kind==='exit'?'Return to town':n.kind==='ore'?resourceHint(n):run.boons.length?'All blessings active':'Choose a blessing'))}
+ const n=nearby();$('prompt').hidden=!n||!!job||!!((n.kind==='ore'||run.mine)&&busyFighting());
+ if(n&&!job){$('guide').hidden=true;dom('prompt',(trained(n)?'<kbd>E</kbd> ':'')+(caveHint(n)||(n.kind==='miner'?(run.hired?'Talk to foreman':'Prospect with foreman'):n.kind==='exit'?'Return to town':n.kind==='ore'?resourceHint(n):run.boons.length?'All blessings active':'Choose a blessing')))}
  let focus=run.returnGate||(boss&&inSight(boss)?boss:null),pointer=$('pointer');
  pointer.hidden=!focus||abs(focus.x-cam.x)<W*.44&&abs(focus.y-cam.y)*Y<H*.38;
  if(!pointer.hidden){
@@ -9627,11 +9782,12 @@ function back(){
 function renderMenu(){
  if(atCounter())return renderCounter($('panel'));
  let panel=$('panel'),wide=['market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
- panel.className=mode==='fishing'?'fishingPanel':mode==='map'&&run.world&&!run.home?'surveyPanel':wide?'':'narrow';
+ panel.className=mode==='mineDesk'||mode==='mouth'?'minePanel':mode==='fishing'?'fishingPanel':mode==='map'&&run.world&&!run.home?'surveyPanel':wide?'':'narrow';
  let close=mode==='results'?'':`<button data-do="back" aria-label="Close" class="close">×</button>`;
- let head=`<div class="title-row"><span class="label">✦ &nbsp;Cinderwake</span>${wide?'<div class="wallet">'+purse(true)+'</div>':'<span class="label">'+(run.home?'Willowgate':run.world?realms[run.land].name:run.instance?bosses[run.lair].place:'Rift '+roman(run.tier))+'</span>'}${close}</div>`;
+ let head=`<div class="title-row"><span class="label">✦ &nbsp;Cinderwake</span>${wide?'<div class="wallet">'+purse(true)+'</div>':'<span class="label">'+(run.home?'Willowgate':run.world?realms[run.land].name:run.mine?'Sinkhole':run.instance?bosses[run.lair].place:'Rift '+roman(run.tier))+'</span>'}${close}</div>`;
+ if(mode==='mineDesk'||mode==='mouth')head='<div class="title-row"><span class="label">'+(mode==='mineDesk'?'Mining assignment':'Sinkhole entrance')+'</span>'+close+'</div>';
  if(mode in tabNames)head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
- let body=({metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+ let body=({mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind)body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Resume fight':'Resume rift')}</div>`:'');
@@ -9681,7 +9837,7 @@ function skillsView(){
  <div class="track"><i style="width:${v.l===99?100:v.x/need(v.l)*100}%"></i></div></span></button>`).join('')}
  <p class="subtle">Skills persist through every rift, including defeats. Each caps at level 99.</p></div>
  <div><h3>${disciplines[d]} &nbsp;·&nbsp; Level ${l}</h3><p>${skillInfo[d][0]}</p>
- ${d===5&&run.world&&!run.home?action('waters','Fishing waters'):d===16?assignmentCard()+(run.world&&!run.home?action('masterRoute','Find local master'):''):d===15?action('openTonics','Brew potions'):d===14?action('openCuts','Cut gems'):d===6&&run.world?action('openGardens','Find patches'):''}
+ ${d===1&&run.surveyor?action('seekSurveyor','Find Mine Surveyor · '+run.surveyor.name)+'<p id="surveyStatus">'+surveyStatus()+'</p>':d===5&&run.world&&!run.home?action('waters','Fishing waters'):d===16?assignmentCard()+(run.world&&!run.home?action('masterRoute','Find local master'):''):d===15?action('openTonics','Brew potions'):d===14?action('openCuts','Cut gems'):d===6&&run.world?action('openGardens','Find patches'):''}
  <ul class="features">${skillInfo[d][1].map(([n,t])=>`<li class="${n<=l?'positive':''}"><em>${n<=l?'✓ ':''}${n}</em>${t}</li>`).join('')}</ul></div></div>`
 }
 function forgeView(){
@@ -9713,6 +9869,7 @@ function forgeView(){
 }
 function iconRune(i){return '<div style="width:38px;height:38px">'+icon([0,1,2,3][i])+'</div>'}
 function resultsView(){
+ if(run.mine)return '<h2>'+holeName(run.mine)+'</h2><p>The entrance remains open. Return to retry the excavation. You keep earned XP and loot.</p>'+action('home','Return to town',true,true);
  if(run.instance||run.world)return expeditionResults();
  return `<h2>${run.won?'Rift sealed':hero.hp<=0?'The knight falls':'Rift ended'}</h2>
  <p class="center">${run.won?'The warden fell. You earned gear and '+(run.tier%5===0?'two seals.':'one seal.'):'You kept your gear, resources and skill XP.'}</p>
@@ -9727,7 +9884,7 @@ function saves(){
  ${confirmAction==='import'?`<div class="info">Replace your character and return to town? Imported Hitpoints level ${importCandidate.skills[0].l} · best tier ${importCandidate.best}.<div class="actions">${action('yes','Replace character')+action('cancel','Cancel')}</div></div>`:''}`
 }
 function pauseView(){
- const common=`<h2>${run.home?'Willowgate':run.world?'Overworld':run.instance?'Hunt':'Rift'} paused</h2>
+ const common=`<h2>${run.home?'Willowgate':run.world?'Overworld':run.mine?holeName(run.mine):run.instance?'Hunt':'Rift'} paused</h2>
  <div class="preferences">
   <div class="row" role="group" aria-label="Movement mode">
    <span class="label">Movement</span>
@@ -9742,8 +9899,8 @@ function pauseView(){
  <p class="subtle"><kbd>V</kbd> Switch movement &nbsp; <kbd>Wheel</kbd> Zoom &nbsp; <kbd>0</kbd> Reset zoom</p>
 `;
  if(run.world)return common+worldPause();
- if(run.won)return common+'<h3>Portal open</h3><p>The fight is over. '+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the seams marked in blue, collect gear or press E at the green portal to return to town. Any gear left here goes to the bank.</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch','Fight again'):'')+action('exitHunt','Return to town')+'</div>'+saves();
- return common+`<p>${run.instance?bosses[run.lair].tactic:'Slay '+run.goal+' rift monsters to summon the warden. Each counts once. Summoned minions do not count.'}</p>
+ if(run.won)return common+'<h3>Portal open</h3><p>'+(run.mine?'Take a Deepstone gift before leaving. ':'The fight is over. ')+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the seams marked in blue, collect gear or press E at the green portal to return to town. Any gear left here goes to the bank.</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch','Fight again'):'')+action('exitHunt','Return to town')+'</div>'+saves();
+ return common+`<p>${run.mine?'Break every golem, then defeat the Colossus in the central pit.':run.instance?bosses[run.lair].tactic:'Slay '+run.goal+' rift monsters to summon the warden. Each counts once. Summoned minions do not count.'}</p>
  <div class="controls">${[mouseMoves()?['LMB','Click the ground to move']:['WASD','Move or use arrow keys'],mouseMoves()?['LMB','Chase a monster and strike']:['LMB','Aim and strike in place'],['C','Combat loadout'],['Z / Y','Style / focus'],['J','Attack nearest enemy'],['R / RMB',currentBar()[1]],['Space','Dash and evade'],['Q',currentBar()[3]+' · '+stats().cost+' fury'],['F','Eat food'],['E','Mine or use a shrine'],['I / K / U','Inventory, skills, armor'],['B','Forge'],['M','Map']].map(([k,d])=>`<div><kbd>${k}</kbd> ${d}</div>`).join('')}</div>
  <p class="subtle">${mouseMoves()?'Hold left-click to steer or keep attacking. Shift + left-click swings in place. Alt-click ore to mine. Movement keys are off.':'Hold left-click to attack while moving or standing still. Clicks never move you. Walk up to a resource and press E.'} Press C to review abilities and costs.</p>
  ${confirmAction==='retire'?`<div class="info">End this hunt and keep your rewards?<div class="actions">${action('yes','Return to town')+action('cancel','Cancel')}</div></div>`:
@@ -9764,10 +9921,10 @@ function familyGuide(){
 }
 function mapView(){
  if(run.world)return run.home?buildView():surveyView();
- const title=run.instance?bosses[run.lair].place:riftShapes[run.layout];
- const hint=run.won?(run.crew?'Gold ◆ Foreman &nbsp; / &nbsp; ':'')+'Green ring · Town portal &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Colored diamonds · Gear':
- run.instance?bosses[run.lair].tactic:'Ivory · You &nbsp; / &nbsp; Red · Monsters &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Gold · Shrines';
- return '<h2>'+title+'</h2><div class="'+(run.family?'riftGuide':'')+'"><div><canvas id="large" width="530" height="530"></canvas><p class="hint">'+hint+'</p></div>'+familyGuide()+'</div><p class="hint">'+(run.won?'You can keep mining. Uncollected gear goes to your bank when you leave.':(run.instance?'':run.summoned?riftKings[run.king][4]:'Unexplored passages stay dark. Cleared paths remain on the map. Crowned enemies carry better loot.'))+'</p><div class="actions">'+action('back','Close map')+(run.won&&mouseMoves()?action('findExit','Walk to portal'):'')+'</div>'
+ const title=run.mine?holeName(run.mine):run.instance?bosses[run.lair].place:riftShapes[run.layout];
+ const hint=run.mine?'Mint · Ore &nbsp; / &nbsp; Blue · Fish &nbsp; / &nbsp; Green · Herbs &nbsp; / &nbsp; Tan · Timber'+(run.won?'<br>Pink · Colossus deposit &nbsp; / &nbsp; Gold · Shrine and crew &nbsp; / &nbsp; Green ring · Exit':''):(run.won?(run.crew?'Gold ◆ Foreman &nbsp; / &nbsp; ':'')+'Green ring · Town portal &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Colored diamonds · Gear':
+ run.instance?bosses[run.lair].tactic:'Ivory · You &nbsp; / &nbsp; Red · Monsters &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Gold · Shrines');
+ return '<h2>'+title+'</h2><div class="'+(run.family?'riftGuide':'')+'"><div><canvas id="large" width="530" height="530"></canvas><p class="hint">'+hint+'</p></div>'+familyGuide()+'</div><p class="hint">'+(run.won?'You can keep mining. Uncollected gear goes to your bank when you leave.':(run.instance?'':run.summoned?riftKings[run.king][4]:run.mine?'Explore the galleries. Press E to gather noted resources between fights.':'Unexplored passages stay dark. Cleared paths remain on the map. Crowned enemies carry better loot.'))+'</p><div class="actions">'+action('back','Close map')+(run.won&&mouseMoves()?action('findExit','Walk to portal'):'')+'</div>'
 }
 function shrineRoll(seed){
  const random=seeded(seed^0x45cdda71);
@@ -9794,7 +9951,7 @@ function act(k){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lootSnapshot())],{type:'application/json'}));a.download='Cinderwake-character.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return
  }
  if(k==='import'){$('loadFile').click();return}
- if(tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
+ if(surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
  if(k==='down'||k==='up'){chosen=clamp(chosen+(k==='down'?-1:1),1,data.high)}
  let held=data.bag[selection],n=Number(k.match(/\d+$/)?.[0]);
  if(k.startsWith('boon')&&mode==='shrine'&&!run.boons.length&&!run.shrine?.spent&&run.shrine?.choices.includes(n)){
@@ -9989,7 +10146,7 @@ function crewSnapshot(now){
  const stage=digStage(d,now);
  const finish=d.clean||d.due;
  const progress=d.clean?1-(finish-now)/siftDuration:1-(finish-now)/digDuration;
- return {page,count,id:d.id,town:digTown(d),stage,status:digStatus(d,now),
+ return {page,count,id:d.mine!=null?d.id-100000000:d.id,shaft:d.mine!=null,town:digTown(d),stage,status:digStatus(d,now),
   progress:clamp(floor(progress*260),0,260)}
 }
 function updateDock(force=false){
@@ -10044,7 +10201,7 @@ function updateDock(force=false){
   }
  }
  if(keys!==sheetMarkup){dom('sheetKeys',keys);sheetMarkup=keys}
- if(crew)$('crewReader').textContent=crew.count?'Rift miners · Load #'+crew.id+' · '+crew.status+' · '+crew.town:'Rift miners · No active shipments';
+ if(crew)$('crewReader').textContent=crew.count?(crew.shaft?'Sinkhole miners · Load #':'Rift miners · Load #')+crew.id+' · '+crew.status+' · '+crew.town:'Rift miners · No active shipments';
  paintDock(crew);
  if(bagHover&&!$('tip').hidden){
   const entry=dockCells.get(bagHover.id);
@@ -10108,12 +10265,12 @@ function paintCrewCard(crew){
  const y=48;
  dockSlot(14,y,272,80,'#927245',true);
  if(!crew.count){
-  dockText('Rift miners',150,y+17,16,dockGold,'center',240,'Georgia',true);
+  dockText('Mining crews',150,y+17,16,dockGold,'center',240,'Georgia',true);
   dockText('No active shipments',150,y+39,15,dockPale,'center');
-  dockText('Hire a crew at a cleared rift portal.',150,y+60,13,'#bdcbd7','center',253,'Arial');
+  dockText('Hire miners in a rift or sinkhole.',150,y+60,13,'#bdcbd7','center',253,'Arial');
   return
  }
- dockText('Rift miners · #'+crew.id,24,y+16,16,dockGold,'left',163,'Georgia',true);
+ dockText((crew.shaft?'Sinkhole · #':'Rift miners · #')+crew.id,24,y+16,16,dockGold,'left',163,'Georgia',true);
  if(crew.count>1){
   for(const [x,arrow] of [[192,'‹'],[256,'›']]){
    dockSlot(x,y+3,28,26,'#796040',true);dockText(arrow,x+14,y+15,22,dockGold,'center')
@@ -10365,7 +10522,7 @@ function startOrder(kind,label,seconds,count,finish,pose='hammer'){
 function tickOrder(j,dt){
  const task=j.task,n=j.n;
  if(n.kind!=='kit'&&!atBench(n)){cancelWork();return}
- j.t+=dt;hero.charge=j.t;j.phase=min(1,j.t/j.duration);
+ j.t+=dt*(data.surveys.until[13]>Date.now()?1.4:1);hero.charge=j.t;j.phase=min(1,j.t/j.duration);
  const beat=floor(j.phase*2+.24);
  if(beat>j.beats){
   j.beats=beat;const k=j.kind==='mixing'?'#a4ffbe':j.kind==='cut'?'#99edff':'#ffc058';
@@ -10481,7 +10638,7 @@ function queueUpgrade(k){
  let [a,b,j]=mythCost();
  if(data.gold>=a&&data.ore>=b&&data.seal>=j&&lv(2)>=3&&used()<packSize){
  let g=makeItem(floor(n/2),3,data.best?riftLootLevel(data.best):1,n);if(lv(2)>=20)g.r=3;
- data.gold-=a;data.ore-=b;data.seal-=j;give(g);xp(2,145);
+ data.gold-=a;data.ore-=b;data.seal-=j;give(blessPiece(g));xp(2,145);
  return true
  }
  }
@@ -11293,6 +11450,8 @@ function zoomSurvey(factor,x=360,y=250){
  boundSurvey();renderSurvey()
 }
 function flagName(f){
+ if(f.shaft!=null)return 'Sinkhole';
+ if(f.vortex!=null)return 'Monster vortex';
  const matches=(x,y)=>x===f.x&&y===f.y;
  const mine=mineSites.find(([,x,y])=>matches(x,y));
  if(mine)return mine[0];
@@ -11510,6 +11669,7 @@ function drawSurvey(can){
     if(!id)for(const b of bosses)site(0,b.x,b.y,b.place,'lair','#f3bcff',true,b.place+' · '+b.name);
     site(id,...harborSpots[id],'Port','ship','#ffd9ab',z>=2.5);
     if(z>=3.8)site(id,0,-63,'Rift gate','rift','#72fff1');
+    if(z>=5&&id===run.land&&run.surveyor)site(id,run.surveyor.x,run.surveyor.y,'Surveyor','mine','#94ffdd',z>=7,run.surveyor.name+' · Mine Surveyor');
     if(z>=5)site(id,plazaSites[id].master.x,plazaSites[id].master.y,'Slayer','slayer',masters[id].tint,z>=7,masters[id].name+' · Slayer '+masters[id].level);
     if(z>=3.3)site(id,...farmSites[id],'Garden','garden','#c7f994',z>=4.2);
     if(z>=1.9)for(const [title,x,y,m] of mineSites){
@@ -11712,7 +11872,7 @@ function bossTick(e,dt){
 }
 // Wardens and roaming kings retain their eight native movesets between surges.
 function kingSurge(e,dt,k){
- const phase=ascend(e,k),wild=e.wild!=null,tier=wild?species[e.wild][4]:run.tier;
+ const phase=ascend(e,k),wild=e.wild!=null,tier=wild?(e.eventTier??species[e.wild][4]):run.tier;
  if(fly(e,dt,k))return true;
  e.cycle=(e.cycle??3.4)-dt;
  if(e.cycle>0||e.warn>0||e.rush>0||dist(e,hero)>318||!lineOpen(e,hero))return false;
@@ -11787,6 +11947,1079 @@ function regalia(e,x,y,k){
  if(e.lift>0){
   line(k+'77',1.8,x,y,x,y+e.lift);
   oval(x,y+e.lift,26,11,'#130d2290');oval(x,y+e.lift,30,14,k,1.6)
+ }
+}
+
+// A vortex belongs to its continent. Only simulated time on that continent counts.
+// The record holds the surviving roster, never live actors, paths or render state.
+// Functions here also run during initial save loading, before the game starts.
+function vortexGoal(){return 240}
+function vortexPhase(v){return min(2,floor(3*v.kills/vortexGoal()))}
+function vortexInterval(v){return 3.6-.3*vortexPhase(v)}
+function vortexWaveSize(v){return 10+2*vortexPhase(v)}
+function migrateVortices(d){
+ if(!Array.isArray(d.storms))return;
+ for(const v of d.storms){
+  if(!v||!Number.isFinite(v.age)||v.age< -1||v.age>120||!nonnegative(v.kills)||v.kills>200)continue;
+  // Preserve actual kills from the timed version. An existing boss stays unlocked.
+  if(v.age===120)v.kills=vortexGoal();
+  delete v.age;
+  Object.assign(v,{next:v.kills?1:0,strike:1.7,pattern:0})
+ }
+}
+function validStorms(d){
+ const t=d.slayer.task;
+ if(d.stormWait!=null&&(!Number.isFinite(d.stormWait)||d.stormWait<0||d.stormWait>3600))return false;
+ if(d.storms==null)return !t?.vortex||t.done===1;
+ return Array.isArray(d.storms)&&d.storms.length===6&&d.storms.every((v,i)=>{
+  const assigned=t?.vortex&&t.master===i&&!t.done;
+  if(v===null)return !assigned;
+  const lo=i?9+(i-1)*5:0;
+  return v&&nonnegative(v.seed)&&v.seed<4294967296&&[v.x,v.y].every(a=>Number.isInteger(a)&&abs(a)<6400)&&
+   v.age===undefined&&nonnegative(v.wave)&&v.wave<=vortexGoal()+40&&
+   Number.isFinite(v.next)&&v.next>=0&&v.next<=4&&Number.isFinite(v.strike)&&v.strike>=0&&v.strike<=5&&nonnegative(v.pattern)&&
+   nonnegative(v.kills)&&v.kills<=vortexGoal()&&Array.isArray(v.group)&&v.group.length<=40&&
+   v.group.every(u=>u&&nonnegative(u.s)&&u.s>=lo&&u.s<lo+(i?5:4)&&nonnegative(u.w)&&u.w<=16&&nonnegative(u.i)&&u.i<16&&nonnegative(u.hp)&&u.hp>0&&u.hp<1e7)&&
+   v.group.filter(u=>u.w===16).length===(v.kills===vortexGoal()?1:0)
+ })
+}
+function vortexSite(seed){
+ const rng=seeded(seed);
+ // Reuse the route planner so the clearing is physically reachable from the gate.
+ flood(cell(0,32));
+ let best,score=-1;
+ for(let i=0;i<2600;i++){
+  const a=TAU*rng(),d=1450+rng()*min(2150,limit-1750);
+  const p=spot(cell(cos(a)*d,sin(a)*d)),k=cell(p.x,p.y);
+  if(run.hole&&dist(run.hole,p)<640||flow[k]<0||run.townMask[k]||inSafeZone(p)||!walkable(p.x,p.y,32)||dist(hero,p)<340||
+     refugeAt(p.x,p.y,164)||mineSites.some(([,x,y])=>hypot(x-p.x,y-p.y)<350)||
+     bosses.some(b=>dist(b,p)<280)||dist(run.dock,p)<380)continue;
+  if(touchesField(p.x,p.y,155)||forest.some(q=>abs(q.x-p.x)<121&&q.y>p.y-275&&q.y<p.y+154))continue;
+  let open=0;
+  for(const r of [84,150,214]){
+   for(let j=0;j<16;j++){
+    const t=j*TAU/16,x=p.x+r*cos(t),y=p.y+r*sin(t);
+    if(!run.townMask[cell(x,y)]&&walkable(x,y,19)&&lineOpen(p,{x,y}))open++
+   }
+   if(r===84&&open<15)break
+  }
+  if(open<29||open<=score||wildPacks.some(q=>dist(q,p)<182))continue;
+  best=p;score=open;if(open>=46)break
+ }
+ return best
+}
+function vortexBearing(p,town={x:0,y:0}){
+ return ['east','southeast','south','southwest','west','northwest','north','northeast'][(round(angle(town,p)*4/PI)+8)%8]
+}
+function vortexKing(){return run.land?run.land-1:7}
+function vortexTier(w){return realms[run.land].tier+(w===16?5:w===0?0:floor((w-1)/4))}
+function vortexUnit(v,u,restore=false){
+ const lord=u.w===16,rng=seeded(v.seed+u.w*257+u.i),tier=vortexTier(u.w);
+ let p=v;
+ if(!lord)for(let j=0;j<20;j++){
+  const a=TAU*(u.i*.618+rng()*.12+v.seed%97/97+u.w*.27),r=38+rng()*47;
+  const q={x:v.x+r*cos(a),y:v.y+r*sin(a)};
+  if(walkable(q.x,q.y,18)&&lineOpen(v,q)&&!inSafeZone(q)){p=q;break}
+ }
+ const e=wildSpawn(u.s,p.x,p.y,0);
+ e.vortex=u;e.eventTier=tier;
+ if(lord){callKing(e,vortexKing());e.awake=false;run.vortexBoss=e}
+ const base=wildLife(residents()[0]),weight=[1,1.17,1.8][e.type];
+ e.max=round(lord?max(2550,base*19):base*weight*(.61+.034*u.w));
+ e.hp=u.hp=restore?min(u.hp,e.max):e.max;
+ e.speed*=lord?1:1.22+.016*u.w;
+ e.delay=lord?1.7:.72+rng()*.55;
+ if(!restore){
+  e.emerged=run.elapsed;
+  if(onScreen(v.x,v.y,200))burst(e.x,e.y,lord?'#ffcf79':'#ad86ff',lord?35:5,65,12)
+ }
+ return e
+}
+function wakeVortex(){
+ const v=data.storms?.[run.land];if(!v)return;
+ run.vortex=v;
+ for(const u of v.group)vortexUnit(v,u,true)
+}
+function openVortex(seed=floor(Math.random()*4294967296)){
+ if(!run.world||run.home)return null;
+ if(run.vortex)return run.vortex;
+ const p=vortexSite(seed);if(!p)return null;
+ data.storms??=Array(6).fill(null);
+ const v=run.vortex=data.storms[run.land]={...p,seed,kills:0,wave:0,next:0,strike:1.7,pattern:0,group:[]};
+ vortexPulse(v,0);
+ if(onScreen(v.x,v.y,155))notice('A monster vortex tears open!');
+ dirty=true;return v
+}
+function fadeVortexUnit(u){
+ const e=enemies.find(e=>e.vortex===u);
+ if(!e)return;
+ if(onScreen(e.x,e.y))burst(e.x,e.y,'#9d85ff',5);
+ e.hp=0;
+ if(tracking===e)tracking=null;
+ if(override===e)override=null
+}
+function vortexPulse(v,w){
+ const local=residents(),n=min(40-v.group.length,w===16?1:w===0?8:vortexWaveSize(v));
+ const roles=run.land?[0,1,0,2,1,3,0,4,1,2,4]:[0,2,0,1,0,2,1,3,2,1,3];
+ // A full field pauses reinforcements. Wounded monsters keep their health.
+ if(n<=0)return;
+ for(let i=0;i<n;i++){
+  const role=w===16?(run.land?4:3):roles[i%roles.length];
+  const u={s:local[role],i,w,hp:0};
+  v.group.push(u);vortexUnit(v,u)
+ }
+ if(dist(hero,v)<590){
+  const lord=w===16;
+  effect('wave',v,lord?1.25:.75,lord?'#ffe487':'#be8aff',lord?222:123);
+  tone(lord?142:92,32,lord?.54:.22,lord?1.4:.7,'triangle');
+  tone(1300,90,.23,.64,'noise');
+  if(lord){shock(6);sound('boss');notice(riftKings[vortexKing()][0]+' emerges!')}
+ }
+ dirty=true
+}
+function vortexTick(dt){
+ if(run.home)return;
+ const v=run.vortex;
+ if(!v){
+  // One independent check per minute of active overworld play.
+  data.stormWait=(data.stormWait??60)-dt;
+  if(data.stormWait<=0){
+   data.stormWait=60;dirty=true;
+   if(Math.random()<.04)openVortex()
+  }else if(floor(data.stormWait/5)!==floor((data.stormWait+dt)/5))dirty=true;
+  return
+ }
+ vortexTalk(v,dt);
+ if(!v.kills||v.kills===vortexGoal()||dist(hero,v)>445||insideTown(hero.x,hero.y))return;
+ v.next=max(0,v.next-dt);
+ if(v.next<1e-8&&v.group.length<40){
+  v.wave++;
+  // Band 16 is reserved for the king. Each lower band scales with kills.
+  vortexPulse(v,1+floor(15*v.kills/vortexGoal()));
+  v.next=vortexInterval(v)
+ }
+ if(dist(hero,v)>365||inSafeZone(hero))return;
+ v.strike=max(0,v.strike-dt);
+ if(v.strike<1e-8){
+  vortexStrike(v);
+  v.strike=4.5-.68*vortexPhase(v);
+  dirty=true
+ }
+}
+// Mark each landing before it fires. The targeted patterns take a snapshot
+// of the hero's position so stepping out of a marker is always possible.
+function vortexStrike(v){
+ const phase=vortexPhase(v),rank=realms[run.land].tier;
+ const turn=v.pattern++,pattern=turn%4,aim=angle(v,hero),rot=turn*1.17+v.seed%31;
+ const damage=round((18+phase*4)*(1+rank*.055)),wind=1.18-.1*phase;
+ const tint=['#ff7456','#b8a3ff','#6ce9ff','#ffbd57'][pattern];
+ function mark(x,y,r,delay){
+  if(!walkable(x,y)||inSafeZone({x,y})||run.townMask[cell(x,y)])return;
+  sigil(x,y,r,delay,tint,damage,[0,2,1,0][pattern]);
+  const h=hazards.at(-1);h.vortex=v.seed;return h
+ }
+ function polar(d,a,r,t){return mark(v.x+cos(a)*d,v.y+sin(a)*d,r,t)}
+ if(pattern===0){
+  // Three broken rings ripple outward, leaving an escape lane.
+  for(let j=0;j<3;j++){
+   const count=8+6*j;
+   for(let i=1;i<count;i++)polar(65+64*j,rot+i*TAU/count,26,wind+.33*j)
+  }
+ }else if(pattern===1){
+  // A radial volley with two safe gaps. The lines show the actual bearings.
+  const h=mark(v.x,v.y,46,wind);
+  if(h){
+   h.volley=[];const n=16+4*phase;
+   for(let i=0;i<n;i++)if(i%(n/2))h.volley.push(aim+TAU*(i-2)/n);
+   h.speed=146+18*phase
+  }
+ }else if(pattern===2){
+  // Four rotating trails of ice erupt in sequence.
+  for(let j=0;j<6;j++)for(let i=0;i<4;i++){
+   const h=polar(40+39*j,aim+i*PI/2+(j-2)*.23,24,wind+j*.145);
+   if(h)h.element=1
+  }
+ }else{
+  // A meteor lands on the last known position, followed by its satellites.
+  mark(hero.x,hero.y,47,wind);
+  for(let i=0;i<7;i++)polar(126,rot+i*TAU/7,32,wind+.45);
+  for(let i=0;i<5+phase;i++){
+   const a=rot+i*TAU/(5+phase);
+   mark(hero.x+94*cos(a),hero.y+94*sin(a),28,wind+.72)
+  }
+ }
+ effect('wave',v,.5,tint,103);tone(250+90*pattern,77,.28,.46,'triangle')
+}
+function vortexRays(h){
+ for(const a of h.volley){
+  line(h.k+'ad',1.7,h.x,h.y*Y,h.x+cos(a)*117,(h.y+sin(a)*117)*Y);
+  diamond(h.x+cos(a)*72,(h.y+sin(a)*72)*Y,3,ivory)
+ }
+}
+function vortexVolley(h){
+ if(run.vortex?.seed!==h.vortex||run.vortexBoss)return;
+ for(const a of h.volley)shots.push({x:h.x,y:h.y,a,v:h.speed,t:330/h.speed,damage:h.damage,col:h.k,vortex:h.vortex});
+ tone(830,118,.4,.38,'noise')
+}
+function stopVortexAttacks(v){
+ hazards=hazards.filter(h=>h.vortex!==v.seed);
+ shots=shots.filter(o=>o.vortex!==v.seed)
+}
+function vortexKill(e){
+ const v=run.vortex,u=e.vortex;
+ if(!v||!v.group.includes(u))return;
+ v.group.splice(v.group.indexOf(u),1);
+ run.kills++;data.kills++;dirty=true;
+ if(e.king==null){
+  if(v.kills<vortexGoal()){
+   v.kills++;
+   if(v.kills===1){notice('Vortex unleashed · Kill its horde');sound('boss')}
+   if(v.kills===vortexGoal()){
+    stopVortexAttacks(v);vortexPulse(v,16)
+   }else if(v.kills%(vortexGoal()/3)===0){
+    notice('The vortex accelerates!');tone(112,38,.5,.74,'triangle')
+   }
+  }
+  if(e.tactic==='burst')deathBurst(e);
+  const row=species[e.wild];
+  data.journey.records[recordId(e.wild)]++;
+  slayerKill(e);
+  awardGold(1);
+  if(Math.random()<.25){
+   for(const [id,p] of row[11])if(Math.random()<p)lootGood(id,1);
+   if(Math.random()<row[10]){
+    const g=makeItem(speciesSlots[e.wild],2,row[4]);g.name=row[9];dropGear(e,g)
+   }
+  }
+  return
+ }
+ // Close only this event. The region's normal king, camps and respawn queue stay intact.
+ for(const unit of v.group)fadeVortexUnit(unit);
+ if(data.flags[0]?.vortex===v.seed&&data.flags[0].land===run.land)data.flags=[];
+ data.storms[run.land]=run.vortex=run.vortexBoss=run.gossip=null;
+ const t=data.slayer.task;
+ if(t?.vortex&&t.master===run.land&&!t.done){
+  t.done=1;xp(16,slayerRewards(t).per);pin=null
+ }
+ const q=Math.random()<.08?3:2;
+ dropGear(e,makeItem(floor(Math.random()*4),q,e.eventTier+3),true);
+ awardGold(80+12*e.eventTier);lootGood('core',2);data.slayer.marks+=3;
+ effect('wave',e,1,'#fff2ac',190);burst(e.x,e.y,'#ffca74',36,111,28);
+ notice('Vortex sealed · +3 Slayer marks');sound('level');save()
+}
+function vortexTracker(){
+ const v=run.vortex;if(!v)return;
+ const b=run.vortexBoss,nearby=dist(hero,v)<445||b&&dist(hero,b)<445;
+ if(!nearby)return;
+ $('boss').hidden=false;
+ const label=document.querySelector('#boss span');
+ if(b){
+  label.textContent=riftKings[b.king][0]+' · Lv '+huntLevel(b.eventTier);
+  bar('#boss .hp',b.hp,b.max);
+  dom('task','Vortex boss');dom('goal','Defeat the boss to seal the vortex');return
+ }
+ const left=vortexGoal()-v.kills;
+ label.textContent='Monster vortex  ·  '+left+' / '+vortexGoal();
+ bar('#boss .hp',left,vortexGoal());
+ dom('task',v.kills?'Phase '+roman(vortexPhase(v)+1)+' · Wave '+max(1,v.wave):'Monster vortex');
+ dom('goal',!v.kills?'Kill a guard to wake the vortex':left+' more '+(left===1?'kill':'kills')+' to summon the boss')
+}
+
+// A pair of ordinary residents stop along their routes to exchange news.
+// Both speakers can mark the site until the next pair takes over.
+function vortexTalk(v,dt){
+ const g=run.gossip;
+ if(g){
+  g.age+=dt;
+  if(g.age<20)return;
+  run.gossip=null
+ }
+ if(!insideTown(hero.x,hero.y)||hero.room)return;
+ if((run.nextRumor??0)>run.elapsed)return;
+ run.nextRumor=run.elapsed+1;
+ const close=run.folk.filter(p=>dist(p,hero)<265&&!p.parcel&&insideTown(p.x,p.y))
+  .sort((a,b)=>dist(a,hero)-dist(b,hero));
+ for(const a of close){
+  const b=close.find(p=>p.zone===a.zone&&dist(p,a)>39&&dist(p,a)<195&&lineOpen(a,p));
+  if(!b)continue;
+  const place=a.zone?run.hamlets[a.zone-1]:{x:0,y:0,name:realms[run.land].city};
+  const dir=vortexBearing(v,place);
+  // Keep a single pair of informants per settlement even during long visits.
+  for(const p of run.folk)if(p.zone===a.zone)delete p.rumor;
+  a.rumor=b.rumor=v.seed;a.rumorTown=b.rumorTown=place;
+  run.gossip={a,b,age:0,dir,place:place.name};
+  a.face=b.x<a.x?-1:1;b.face=-a.face;
+  log(a.name+' to '+b.name+' — A monster vortex '+dir+' of '+place.name+'!','#ecc1ff');
+  return
+ }
+}
+function knowsVortex(p){
+ return !!run.vortex&&p?.kind==='citizen'&&p.rumor===run.vortex.seed
+}
+function vortexDialogue(p){
+ if(!knowsVortex(p))return '';
+ const v=run.vortex,city=p.rumorTown;
+ const message=!v.kills?'The first kill wakes it. Slay '+vortexGoal()+' of its creatures to draw out their king.':v.kills===vortexGoal()?'Their king has come through!':'The waves have started. Their king is coming!';
+ return '<div class="contract"><b>Monster vortex</b><p>“It’s '+vortexBearing(v,city)+' of '+city.name+'. '+message+' I can show you.”</p>'+
+ action('markVortex',data.flags.length?'Replace waypoint with vortex':'Mark vortex on minimap',true,true)+'</div>'
+}
+function markVortex(){
+ const v=run.vortex;
+ if(!v||mode!=='citizen'&&!data.slayer.task?.vortex)return;
+ if(mode==='citizen'&&!knowsVortex(run.station))return;
+ data.flags=[{land:run.land,x:v.x,y:v.y,vortex:v.seed}];pin=null;
+ save();closeMenu();activate();sound('click');notice('Vortex marked · '+vortexBearing(v)+' of '+realms[run.land].city)
+}
+function vortexConversation(){
+ const g=run.gossip;if(!run.vortex||hero.room)return;
+ for(const p of run.folk)if(knowsVortex(p)&&onScreen(p.x,p.y,30)){
+  const x=p.x,y=p.y*Y-47;
+  oval(x,y,8,7,'#190e2c');oval(x,y,8,7,'#eeaaff',1);
+  for(let i=-1;i<=1;i++)box(x+i*4-1,y-1,2,2,'#ffdaff')
+ }
+ if(!g||g.age>=7||!insideTown(hero.x,hero.y))return;
+ const first=g.age<3.6,p=first?g.a:g.b;
+ const v=run.vortex;
+ const lines=first?[v.kills===vortexGoal()?'A king came through':v.kills>0?'They’re pouring out':'Did you hear? A vortex',g.dir+' of town!']:['Aye. Ask me and I’ll','mark it on your map.'];
+ const x=clamp(p.x,cam.x-W*.48+75,cam.x+W*(pocket?.29:.48)-75),y=p.y*Y-80;
+ if(abs(x-p.x)>95)return;
+ at(x,y,()=>{
+  box(-72,-17,144,34,'#f0b9fc');box(-71,-16,142,32,'#1c112bf5');
+  const u=clamp(p.x-x,-62,62);poly('#f0b9fc',u-5,17,u+5,17,p.x-x,24);
+  c.textAlign='center';c.font='bold 11px Georgia';c.fillStyle='#fff1d1';
+  c.fillText(lines[0],0,-3,134);c.fillStyle='#efb9ff';c.fillText(lines[1],0,10,134)
+ })
+}
+function vortexContract(t){
+ const m=masters[t.master],here=run.world&&!run.home&&t.master===run.land,v=here&&run.vortex;
+ const pay=slayerRewards(t),ready=t.done===1;
+ const label=ready?'Sealed':!v?'Travel to '+m.city:!v.kills?'Awaiting the first kill':v.kills===vortexGoal()?'Boss unleashed':v.kills+' / '+vortexGoal()+' slain';
+ return '<div class="contract"><b>Monster vortex · '+label+'</b><p>'+realms[t.master].name+' · '+(v?vortexBearing(v)+' of ':'')+m.city+'</p>'+
+ '<p>'+(ready?'Report to '+m.name+'.':'Kill '+vortexGoal()+' vortex monsters, including the guards. Dodge the vortex attacks, then slay its world boss.')+'</p>'+
+ '<small>Turn in for '+fmt(pay.bonus)+' XP · '+pay.gold+' coins · '+pay.marks+' marks · '+pay.dust+' dust · tier '+pay.il+' rare gear</small>'+
+ '<div class="actions compact">'+(here?(ready?action(masterNearby()?'claimHunt':'masterRoute',masterNearby()?'Collect rewards':'Find '+m.name,true,true):action('taskRoute','Track vortex',true,true)):run.world&&!run.home?action('atlas','Travel atlas'):'')+'</div></div>'
+}
+// A tilted funnel of rotating ribbons, shattered stones and lightning. The
+// ground pass sits behind actors and leaves all enemy warnings unobscured.
+function vortexArt(v){
+ if(!onScreen(v.x,v.y,207))return;
+ const t=time*(data.calm?.46:1.55),lord=v.kills===vortexGoal();
+ const heat=v.kills/vortexGoal(),charge=lord?0:clamp((heat-.85)/.15,0,1);
+ const accent=lord?'#ff7742':charge?'#ffb04d':'#51ecff',rim=lord?'#ffbc5e':'#cc7aff';
+ const pulse=!v.kills?.24:lord?.56:clamp(v.next/vortexInterval(v),0,1);
+ at(v.x,v.y*Y,()=>{
+  glow(0,-38,156,'#36106b',.59);
+  oval(0,0,85,48,'#220b47ad');circleArt(0,0,86,rim,.84,-t*.63,.56);
+  for(let j=0;j<10;j++){
+   const a=t*.26+j*TAU/10;
+   line('#361745',3,48*cos(a),27*sin(a),80*cos(a+.12),45*sin(a+.12),118*cos(a),66*sin(a));
+   line(rim,1,48*cos(a),27*sin(a),80*cos(a+.12),45*sin(a+.12),118*cos(a),66*sin(a))
+  }
+  const top=111+heat*33+charge*26;
+  for(let j=0;j<14;j++){
+   const h=j/13,r=19+48*h*h+6*sin(6*h+t*3),x=sin(t*2+4*h)*8;
+   oval(x,-top*h,r,r*.36,j%2?'#34165ada':'#1c103de6')
+  }
+  for(let j=0;j<18;j++){
+   const parts=[],back=[];
+   for(let k=0;k<=22;k++){
+    const h=k/22,a=t*(2.5+heat)+j*2.4+h*6.8,r=22+49*h*h+sin(h*5+j)*7;
+    const x=sin(t*2+4*h)*8+cos(a)*r,y=-h*top+sin(a)*r*.34;
+    parts.push(x,y);back.unshift(x*.78,y-3)
+   }
+   poly(['#38136370','#7934ba80','#26205d74'][j%3],...parts,...back);
+   line([accent+'aa',rim+'bf','#9363ed98'][j%3],j%3?1:1.7,...parts)
+  }
+  at(sin(t*2+4)*8,-top,()=>{
+   glow(0,0,102,rim,.38,.51);
+   oval(0,0,69,25,'#140827');oval(0,0,70,26,accent,2);
+   for(let j=0;j<7;j++){
+    const pts=[];
+    for(let i=0;i<32;i++){
+     const r=68-i*2,a=t*3+j*TAU/7+i*.12;
+     pts.push(cos(a)*r,sin(a)*r*.35)
+    }
+    line(j%2?rim:accent,1.6,...pts)
+   }
+   oval(0,0,15,6,'#070416');lit(0,0,26+22*charge,accent,.46,.46)
+  });
+  for(let j=0;j<46;j++){
+   const h=(t*.52+j*.137)%1,a=t*2.3+j*4.1,r=36+h*64;
+   const x=cos(a)*r,y=-h*top+sin(a)*r*.37;
+   if(j%5===0)at(x,y,()=>{c.rotate(a*2);poly('#180d29',-6,-4,4,-6,7,2,-2,6);line(rim,1.5,-6,-4,4,-6,7,2)});
+   else box(x,y,2,3,j%2?ivory:accent)
+  }
+  if(!data.calm)for(let j=0;j<2;j++){
+   const f=floor(t*6+j*11);if(f%4>charge*2)continue;
+   const points=[];
+   for(let n=0;n<=11;n++)points.push((j?-1:1)*(63-n*4+sin(n*44+f*17)*13),-top+n*top/11);
+   line(accent+'88',5,...points);line('#fff4fe',1.3,...points)
+  }
+  lit(0,-8,66+60*pulse,accent,.48+.31*charge,.64);
+  oval(0,0,31,14,'#1b0b39');oval(0,0,32,14,ivory,2);
+  if(!data.calm)for(const e of enemies)if(e.vortex&&e.emerged!=null&&run.elapsed-e.emerged<.56){
+   const u=(run.elapsed-e.emerged)/.56,dx=e.x-v.x,dy=(e.y-v.y)*Y;
+   const x=u*dx,y=u*dy-(e.king!=null?126*(1-u*u):sin(u*PI)*52+14*(1-u));
+   line(accent,1.6,x,y,x-dx*.14,y-7+cos(u*PI)*16);lit(x,y,16,rim,.85);diamond(x,y,3,ivory)
+  }
+ })
+}
+
+// Underground surveys are separate from rift milestones and Slayer contracts.
+// The seed fixes the ore, cave, enemies and rewards through retries.
+function newSurveys(){return {sites:Array(6).fill(null),clears:0,readyAt:0,wait:60,temper:0,until:Array(16).fill(0)}}
+// One real-time deadline covers all regions, including pre-existing and wild sites.
+const surveyDelay=15*60*1000;
+function surveyRemaining(now=Date.now()){
+ return max(0,data.surveys.readyAt-now)
+}
+function surveyClock(ms){
+ const seconds=Math.ceil(ms/1000);
+ return String(floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+}
+function surveyStatus(){
+ const ms=surveyRemaining();
+ if(ms)return 'Next sinkhole in '+surveyClock(ms);
+ return run.hole&&!run.hole.wild?'Survey in progress':'Sinkhole available'
+}
+function surveyWaitView(ms){
+ return '<p>“The rock is still settling. Come back when the ground is quiet.”</p>'+
+  '<div class="surveyWait"><span>Next sinkhole</span><b id="surveyClock">'+surveyClock(ms)+'</b></div>'
+}
+function refreshSurveyClock(){
+ const s=data.surveys;
+ if(!s.readyAt)return;
+ const ms=surveyRemaining();
+ if(!ms){
+  s.readyAt=0;dirty=true;
+  if(mode==='mineDesk'||mode==='mouth'){feedback='';renderMenu()}
+  if(mode==='skill'&&discipline===1&&run.surveyor)dom('surveyStatus',surveyStatus());
+  const msg='Sinkhole available · Speak to a Mine Surveyor';
+  log(msg,'#8affc8');
+  if(!mode)notice(msg);
+  return
+ }
+ if(mode==='mineDesk'||mode==='mouth')dom('surveyClock',surveyClock(ms));
+ if(mode==='skill'&&discipline===1&&run.surveyor)dom('surveyStatus',surveyStatus())
+}
+function minePackCount(h){return h.mega?14:6}
+function eliteYield(h){return h.mega?5:3}
+function validSurveys(s){
+ return !!s&&nonnegative(s.readyAt)&&nonnegative(s.clears)&&s.clears<100000000&&nonnegative(s.temper)&&
+  Number.isFinite(s.wait)&&s.wait>=0&&s.wait<=60&&Array.isArray(s.until)&&s.until.length===16&&s.until.every(nonnegative)&&
+  Array.isArray(s.sites)&&s.sites.length===6&&s.sites.every(p=>p===null||p&&nonnegative(p.grade)&&p.grade<8&&
+   nonnegative(p.seed)&&p.seed<4294967296&&[p.x,p.y].every(x=>Number.isInteger(x)&&abs(x)<4100)&&
+   typeof p.mega==='boolean'&&typeof p.wild==='boolean'&&(!('explored' in p)||typeof p.explored==='boolean')&&
+   (p.picked===undefined||typeof p.picked==='boolean')&&(p.poolEnd===undefined||nonnegative(p.poolEnd))&&
+   (p.taken===undefined||p.taken&&typeof p.taken==='object'&&!Array.isArray(p.taken)&&Object.entries(p.taken).every(([key,v])=>
+    /^(logs|rock[0-9])$/.test(key)&&nonnegative(v)&&v<=(key==='logs'?(p.mega?14:8):(p.mega?9:5))))&&
+   (p.mined===undefined||Array.isArray(p.mined)&&p.mined.length===minePackCount(p)&&p.mined.every(v=>nonnegative(v)&&v<=eliteYield(p))))
+}
+const surveyors=['Talla Flint','Corin Reef','Bram Alder','Suri Brass','Edda Slate','Venn Glass'];
+function holeName(p){return (p.mega?'Mega ':'')+minerals[p.grade][0]+' Sinkhole'}
+function holeTier(p){return [1,1,3,6,10,14,20,24][p.grade]+(p.mega?3:0)}
+function holeXP(p){return minerals[p.grade][2]*(p.mega?30:13)}
+function setupSurveys(){
+ const land=run.land;
+ // Pick a clear spot on the rim of the square, away from services and doors.
+ let best,score=-Infinity;
+ for(let a=0;a<48;a++)for(let r=125;r<278;r+=24){
+  const p={x:round(r*cos(a*TAU/48)),y:round(r*sin(a*TAU/48))};
+  if(!walkable(p.x,p.y,20)||!lineOpen(hero,p)||!insideTown(p.x,p.y)||touchesField(p.x,p.y,34))continue;
+  const gap=nodes.reduce((d,n)=>abs(n.x-p.x)<d?min(d,dist(n,p)):d,108);
+  const roadCost=pathEdge(p.x,p.y)<8?130:0;
+  const crowded=run.plazaTrim.some(o=>dist(o,p)<40)||run.structures.some(b=>abs(b.x-p.x)<b.w+33&&abs(b.y-p.y)<b.h+106);
+  const q=gap-abs(r-176)*.35-abs(p.x+165)*.08-roadCost-(crowded?240:0);
+  if(q>score){score=q;best=p}
+ }
+ const npc=run.surveyor={...best,kind:'surveyor',name:surveyors[land],id:'surveyor'+land,store:1,index:72+land,tint:'#79efdc'};
+ nodes.push(npc);
+ const p=data.surveys.sites[land];if(p)placeHole(p)
+}
+function placeHole(p){
+ // Unexplored world markers carry no ore or rarity, even when drawn on the minimap.
+ const {x,y,seed,wild}=p;
+ run.hole={x,y,seed,wild,kind:'sinkhole',id:'shaft'+run.land};
+ if(p.explored)Object.assign(run.hole,{grade:p.grade,mega:p.mega});
+ nodes.push(run.hole)
+}
+function createHole(grade,wild=false,seed=floor(Math.random()*4294967296)){
+ if(surveyRemaining()||run.hole||!run.world||run.home||!minerals[grade]||lv(1)<minerals[grade][1])return false;
+ let p;
+ for(let i=0;i<6;i++){
+  p=vortexSite(seed+i);
+  if(p&&(!run.vortex||dist(p,run.vortex)>640))break;
+  p=null
+ }
+ if(!p)return false;
+ const site={x:p.x,y:p.y,grade,wild,seed,mega:seeded(seed^0x553869)()<.04};
+ data.surveys.sites[run.land]=site;placeHole(site);save();
+ return true
+}
+function surveyTick(dt){
+ if(run.home||run.hole||surveyRemaining())return;
+ const s=data.surveys;
+ s.wait-=dt;
+ if(s.wait<=0){
+  s.wait=60;
+  if(Math.random()<.005){
+   const high=minerals.filter(m=>m[1]<=lv(1)).length;
+   const grade=high===2?floor(Math.random()*2):high-1;
+   if(createHole(grade,true))log('A tremor shakes the ground. Ask '+run.surveyor.name+' in '+realms[run.land].city+'.','#97ffe4')
+  }
+  dirty=true
+ }
+}
+// Prefer the highest unlocked bracket. Copper and tin share the first bracket.
+function assignedGrade(level,roll=Math.random()){
+ const top=minerals.filter(m=>m[1]<=level).length-1;
+ if(top===1)return roll<.5?0:1;
+ if(roll<.7)return top;
+ return top===2?(roll<.85?0:1):top-1
+}
+function surfaceName(h){
+ return h.grade==null?'Unexplored sinkhole':holeName(h)
+}
+function surveyFlag(){
+ const h=run.hole;
+ data.flags=[{land:run.land,x:h.x,y:h.y,shaft:h.seed}];pin=null;
+ save();closeMenu();activate();notice(surfaceName(h)+' marked · '+vortexBearing(h)+' of '+realms[run.land].city)
+}
+function surveyViewMine(){
+ const npc=run.surveyor,h=run.hole,city=realms[run.land].city;
+ const title='<div class="mineContact">'+keeperIcon(npc)+'<div><h3>'+npc.name+'</h3>Mine Surveyor · '+city+'</div><b>Mining '+lv(1)+'</b></div>';
+ const ms=surveyRemaining();
+ if(ms)return title+surveyWaitView(ms);
+ if(!h)return title+'<strong class="surveyReady">Sinkhole available</strong>'+'<p>“I’ve got a sinkhole for a miner of your skill. I’ll mark it on your map. Climb down to see what’s in the rock.”</p>'+
+  action('holeAssign',data.flags.length?'Take assignment &amp; replace waypoint':'Take assignment',true,true);
+ return title+'<p><strong>'+surfaceName(h)+'</strong> · '+round(dist(hero,h)/10)+' m '+vortexBearing(h)+' of town</p>'+
+  action('holeMark',data.flags.length&&data.flags[0].shaft!==h.seed?'Replace waypoint with sinkhole':'Mark on minimap',true,true)
+}
+function holeEntry(){
+ const h=run.hole;
+ const ms=surveyRemaining();
+ if(ms)return '<h2>Entrance closed</h2>'+surveyWaitView(ms);
+ const hint=h.grade==null?'Climb down to identify the ore. Defeat every golem to awaken the Colossus.':
+  'Combat level '+huntLevel(holeTier(h))+' · '+minePackCount(h)+' packs'+' · '+fmt(holeXP(h))+' Mining XP';
+ return '<h2>'+surfaceName(h)+'</h2><p>'+hint+'</p>'+action('descendMine','Descend',true,true)
+}
+function surveyCommand(k){
+ if(k==='seekSurveyor'&&run.surveyor){closeMenu();activate();markStation(run.surveyor);return true}
+ if(k==='holeAssign'||k==='holeMark'){
+  if(mode!=='mineDesk'||!run.surveyor||dist(hero,run.surveyor)>47)return true;
+  if(surveyRemaining()){renderMenu();return true}
+  if(!run.hole&&k==='holeAssign')createHole(assignedGrade(lv(1)));
+  if(run.hole)surveyFlag();else{feedback='No available survey at this level.';renderMenu()}
+  return true
+ }
+ if(k==='descendMine'){
+  const h=data.surveys.sites[run.land];
+  if(mode==='mouth'&&!surveyRemaining()&&h&&run.hole?.seed===h.seed&&dist(hero,run.hole)<=47&&lv(1)>=minerals[h.grade][1]){
+   h.explored=true;save();begin(holeTier(h),false,'sinkhole');activate();sound('boss');
+   notice(holeName(h)+' · Combat level '+huntLevel(run.tier))
+  }
+  return true
+ }
+ if(k.startsWith('stoneGift')){
+  const shrine=run.shrine,id=+k.slice(9);
+  if(mode!=='stoneAltar'||!run.mine||!run.won||!shrine||shrine.spent||!shrine.choices.includes(id)||dist(hero,shrine)>45)return true;
+  const s=data.surveys;
+  // A late claim, Forgefire or a Mega gift can outlast the survey cooldown.
+  s.until.fill(0);s.temper=0;
+  if(id===0)s.temper=run.mine.mega?20:10;
+  else s.until[id]=Date.now()+surveyDelay*(run.mine.mega?2:1);
+  shrine.spent=true;save();closeMenu();sound('level');notice(giftName(id)+' activated');return true
+ }
+ return false
+}
+const giftSkills=[-1,1,2,4,5,14,12,7,15,3,6,-1,-1,-1,-1,-1];
+const specialtyGifts=[
+ ['Quick hands','Gather ore and wood 40% faster'],
+ ['Gem sight','Triple your chance to mine an uncut gem'],
+ ['Artisan','Complete workshop orders 40% faster'],
+ ['Full quiver','Fletch twice as many arrows per batch'],
+ ['Second flask','Brew two potions for the cost of one']
+];
+function giftName(i){return i===0?'Forgefire':i>=11?specialtyGifts[i-11][0]:disciplines[giftSkills[i]]+' mastery'}
+function giftText(i,mega){
+ if(!i)return 'Your next '+(mega?20:10)+' crafted pieces of equipment start at +1 temper.';
+ return (i>=11?specialtyGifts[i-11][1]:'+30% '+disciplines[giftSkills[i]]+' XP')+' for '+(mega?30:15)+' minutes.'
+}
+function giftStatus(){
+ const s=data.surveys,now=Date.now();
+ return (s.temper?'<span>Forgefire × '+s.temper+'</span>':'')+s.until.map((end,i)=>end>now?'<span>'+giftName(i)+' · '+ripeTime(end-now)+'</span>':'').join('')
+}
+function altarView(){
+ const current=giftStatus();
+ const hint=current?'<div class="giftWarning">Choosing a gift replaces your current blessing.<div>'+current+'</div></div>':'<p>Choose one gift. Your blessing travels back to town with you.</p>';
+ return '<h2>Deepstone shrine</h2>'+hint+run.shrine.choices.map(i=>'<button class="option" data-do="stoneGift'+i+'">'+iconRune(i%4)+'<span><b>'+giftName(i)+'</b><small>'+giftText(i,run.mine.mega)+'</small></span></button>').join('')
+}
+function surveyXpMultiplier(i){
+ const index=giftSkills.indexOf(i);
+ return index>0&&data.surveys.until[index]>Date.now()?1.3:1
+}
+function blessPiece(g){
+ if(data.surveys.temper>0){g.r++;data.surveys.temper--;log('Forgefire · '+g.name+' · +1 temper','#ffc57a')}
+ return g
+}
+// Resource keys stay stable across retries, independent of combat, art and loot rolls.
+function carveSurvey(h){
+ const R=seeded(h.seed^0x6c4aa12),take=a=>a.splice(floor(R()*a.length),1)[0];
+ const spots=[],rooms=[],centerRoom={x:0,y:0},layers=h.mega?2:1;
+ const kinds=['fish','herb','wood'].filter((k,i)=>R()<(h.mega?[.8,.85,.9]:[.28,.45,.38])[i]);
+ if(!kinds.length)kinds.push(take(['fish','herb','wood']));
+ for(let u=-layers;u<=layers;u++)for(let v=-layers;v<=layers;v++){
+  if(u||v)spots.push({x:u*640+round(126*R()-63),y:v*640+round(126*R()-63)})
+ }
+ for(let i=0;i<minePackCount(h);i++)rooms.push({...take(spots),kind:kinds.shift()||'ore'});
+ // Build a connected tree of short, bending passages and cut extra loops.
+ solid.fill(1);
+ function hollow(x,y,w,d=w,phase=0){
+  for(let j=-Math.ceil(d/grid)-1;j<=Math.ceil(d/grid)+1;j++)
+   for(let i=-Math.ceil(w/grid)-1;i<=Math.ceil(w/grid)+1;i++){
+    const a=atan2(j,i);
+    if((i*grid/w)**2+(j*grid/d)**2<=1+.09*sin(a*5+phase)+.06*cos(a*3-phase)){
+     const X=x+i*grid,Y=y+j*grid;
+     if(abs(X)<limit-grid&&abs(Y)<limit-grid)solid[cell(X,Y)]=0
+    }
+   }
+ }
+ function passage(p,q){
+  const a=angle(p,q),bend=R()*296-148,r=84+R()*33,steps=Math.ceil(dist(p,q)/18);
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,b=sin(PI*t)*bend;
+   hollow(p.x+(q.x-p.x)*t-sin(a)*b,p.y+(q.y-p.y)*t+cos(a)*b,r,r,5*t)
+  }
+ }
+ const all=[centerRoom,...rooms],edges=[],group=all.map((_,i)=>i);
+ for(let i=1;i<all.length;i++)for(let j=0;j<i;j++){
+  const d=dist(all[i],all[j]);edges.push({i,j,d,score:d*(.8+R()*.4)})
+ }
+ for(const {i,j,d} of edges.sort((a,b)=>a.score-b.score)){
+  const from=group[i],to=group[j];
+  if(from===to&&(d>975||R()>.22))continue;
+  passage(all[i],all[j]);
+  for(let k=0;k<group.length;k++)if(group[k]===from)group[k]=to
+ }
+ hollow(0,0,313);
+ const oreRooms=rooms.filter(o=>o.kind==='ore');
+ for(const p of rooms){
+  const {x,y,kind}=p;
+  hollow(x,y,192+R()*50,185+R()*41,R()*TAU);
+  if(kind==='fish'){
+   // A flooded side chamber with a dry ring. The interaction is on the near bank.
+   const cx=x,cy=y-207;
+   hollow(cx,cy,226,191,R()*TAU);
+   const f=fishBook.filter(f=>f.cavern&&f.level<=lv(5)).at(-1);
+   const n={kind,x,y:y-102,waterX:x,waterY:y-155,cx,cy,fishId:fishBook.indexOf(f),end:h.poolEnd};
+   n.spent=!!n.end&&Date.now()>=n.end;
+   run.pool=n;nodes.push(n)
+  }else if(kind==='herb'||kind==='wood'){
+   const side=R()<.5?-1:1,b={x:x+side*164,y:y+round(R()*88-44)};
+   hollow(b.x,b.y,kind==='herb'?163:123,kind==='herb'?126:177,R()*TAU);
+   if(kind==='herb'){
+    const grade=min(h.grade,seedLevels.filter(level=>level<=lv(6)).length-1);
+    nodes.push({...b,kind,grade,spent:!!h.picked})
+   }else{
+    const grade=min(max(0,h.grade-1),timbers.filter(t=>t[1]<=lv(4)).length-1);
+    addVein(b,kind,grade,'logs',h.mega?14:8)
+   }
+  }else p.seamAngle=R()*TAU
+ }
+ function addVein(p,kind,grade,key,capacity){
+  const left=capacity-(h.taken?.[key]||0);
+  nodes.push({...p,kind,grade,key,left,spent:left<=0})
+ }
+ caveOres(h).forEach((grade,i)=>{
+  const p=oreRooms[i%oreRooms.length],a=p.seamAngle+(i>=oreRooms.length?PI:0);
+  const b={x:round(p.x+cos(a)*166),y:round(p.y+sin(a)*166)};
+  hollow(b.x,b.y,88+R()*55,85+R()*38,R()*TAU);
+  addVein(b,'ore',grade,'rock'+i,h.mega?9:5)
+ });
+ if(run.pool){
+  const n=run.pool;
+  run.waterCells=new Uint8Array(solid.length);
+  for(let j=0;j<solid.length;j++){
+   const p=spot(j),x=(p.x-n.cx)/121,y=(p.y-n.cy)/76;
+   if(hypot(x,y)<shoreRadius(atan2(y,x)))solid[j]=run.waterCells[j]=1
+  }
+ }
+ return rooms
+}
+function shoreRadius(a){return 1+.069*sin(3*a+1)+.058*cos(5*a-.2)+.033*sin(8*a)}
+function buildSinkhole(){
+ const h=run.mine=data.surveys.sites[data.land],rng=seeded(h.seed),m=minerals[h.grade];
+ run.land=data.land;run.layout=h.grade%6;run.angle=rng()*TAU;run.seed=h.seed;run.hue=m[3];
+ run.king=[7,1,2,3,5,4,0,7][h.grade];run.bossName=m[0]+' Colossus';
+ terrain=[];terrainMap=null;lamps=[];pits=[];nodes=[];
+ const anchors=carveSurvey(h);
+ const breeds=['titan','shard','flint','shard','fault','coreling','shard','flint'];
+ const size=h.mega?8:6;
+ anchors.forEach((p,i)=>{
+  for(let j=0;j<size;j++){
+   const a=TAU*j/size+run.angle;
+   const e=spawn(!j?2:[2,4,7].includes(j)?1:0,p.x+73*cos(a),p.y+73*sin(a)+(p.kind==='fish'?48:0),i+1,breeds[j]);
+   e.stone=true;
+   e.max=e.hp=round([43,56,124][e.type]*pow(1+.21*(run.tier-1),1.92)*(h.mega?1.38:1));
+   e.speed*=h.mega?1.25:1
+  }
+ });
+ run.goal=enemies.length;buildLandscape();reveal()
+}
+function awakenColossus(){
+ run.summoned=true;clearMist();
+ const e=spawn(3,0,0);
+ callKing(e,run.king);e.stone=true;
+ e.hp=e.max=round(1490*pow(1+.18*(run.tier-1),2)*(run.mine.mega?1.65:1));
+ e.radius=32;e.delay=1.6;
+ burst(0,0,run.hue,42,140);effect('wave',e,.95,run.hue,188);
+ sound('boss');notice(run.bossName+' rises in the central pit')
+}
+// A leader's seam belongs to its original pack. Retries keep the amount already mined.
+function dropEliteVein(e){
+ const h=run.mine;
+ h.mined??=Array(minePackCount(h)).fill(0);
+ const left=eliteYield(h)-h.mined[e.pack-1];
+ if(!left)return;
+ const open=p=>walkable(p.x,p.y)&&lineOpen(e,p)&&nodes.every(n=>n.spent||dist(n,p)>(n.kind==='fish'?95:69));
+ let pos=e;
+ if(!open(e)){
+  // Packs can die together at a choke point. Spread their rocks along the floor.
+  outer:for(let d=64;d<=256;d+=24)for(let j=0;j<16;j++){
+   const a=j*TAU/16,p={x:e.x+d*cos(a),y:e.y+d*sin(a)};
+   if(open(p)){pos=p;break outer}
+  }
+ }
+ const n={kind:'ore',elitePack:e.pack,x:pos.x,y:pos.y,grade:h.grade,left};
+ nodes.push(n);effect('wave',n,.48,minerals[n.grade][4],42);
+ floating(n,'Noted ore','#92ffdf');
+ if(!run.foundVein){
+  run.foundVein=true;
+  log('Mine fallen elites for noted ore · Press E at a mint diamond.','#92ffdf')
+ }
+}
+function stoneKill(e){
+ if(run.won)return;
+ run.kills++;data.kills++;dirty=true;
+ if(e.type!==3){
+  run.essence++;
+  if(e.type===2)dropEliteVein(e);
+  if(e.tactic==='burst')deathBurst(e);
+  return
+ }
+ const h=run.mine,s=data.surveys;
+ s.clears++;s.sites[data.land]=null;s.readyAt=Date.now()+surveyDelay;
+ if(data.flags[0]?.shaft===h.seed&&data.flags[0].land===data.land)data.flags=[];
+ const gain=holeXP(h);xp(1,gain);awardGold((h.mega?150:58)+h.grade*22);
+ const q=Math.random()<(h.mega?.28:.045)?3:2;
+ dropGear(e,makeItem(pick([0,1,2,3,4,5,6,7,8,13]),q,run.tier+(h.mega?7:2)),true);
+ if(h.mega||Math.random()<.14)lootGood('uncut'+max(0,h.grade-1),h.mega?2:1);
+ clearHunt(e);save();sound('level');
+ notice('Sinkhole cleared · +'+fmt(round(gain*surveyXpMultiplier(1)))+' Mining XP');
+ log('Next sinkhole in 15 min · Visit the shrine and foreman before leaving.','#ffcc78')
+}
+// Companion veins use a separate seed so they never change the shrine or crew roll.
+function caveOres(h){
+ const roll=seeded(h.seed^0x7784a);
+ const others=minerals.map((m,i)=>i).filter(i=>i!==h.grade&&i<=max(1,h.grade)&&i>=h.grade-3);
+ const first=others.splice(floor(roll()*others.length),1)[0];
+ const grades=Array(h.mega?7:4).fill(h.grade);
+ grades.push(first);
+ if(h.mega)grades.push(first,others.length?others[floor(roll()*others.length)]:first);
+ return grades
+}
+function fillSinkhole(gate){
+ const h=run.mine,R=seeded(h.seed^0x114ce1),death={x:gate.x,y:gate.y};
+ // The corpse gets priority over the exit. Keep the original shoreline and plants intact.
+ flood(cell(death.x,death.y));
+ const spots=[];
+ for(let j=0;j<solid.length;j++)if(!solid[j]&&flow[j]>=0)spots.push(spot(j));
+ function findSite(aim,gap,avoid){
+  let best,score=Infinity;
+  for(const p of spots){
+   if(avoid&&dist(avoid,p)<112||nodes.some(n=>!n.spent&&dist(p,n)<gap))continue;
+   const d=dist(p,aim)+(lineOpen(death,p)?0:115);
+   if(d<score){score=d;best=p}
+  }
+  return best
+ }
+ const atBody=nodes.every(n=>n.spent||dist(n,death)>=84);
+ const p=atBody?death:findSite(death,92);
+ const deposit={...p,kind:'ore',colossus:true,grade:h.grade,left:h.mega?30:15};
+ nodes.push(deposit);effect('wave',deposit,.8,'#ffc46a',94);
+ Object.assign(gate,findSite({x:p.x+156,y:p.y-36},130));
+ const gifts=[1+floor(R()*10),[0,11,12,13,14,15][floor(R()*6)]];
+ while(gifts.length<3){const i=floor(R()*giftSkills.length);if(!gifts.includes(i))gifts.push(i)}
+ nodes.push({...findSite({x:gate.x,y:gate.y+156},125,gate),kind:'altar',choices:gifts});
+ clearMist();callMiners(gate);
+ log('Pink diamond · Mine the Colossus for noted ore and a '+round(100*oreGemOdds(deposit))+'% gem chance per ore.','#ffb5ea')
+}
+function gatherCaveHerbs(n){
+ const herb=plants['herb'+n.grade],id='note_'+herb.id,amount=run.mine.mega?10:5;
+ const xpGain=round(60+herb.level**2*.8)*(run.mine.mega?2:1);
+ const banked=!roomFor(id);
+ n.spent=run.mine.picked=true;
+ lootGood(id,amount);xp(6,xpGain);
+ const msg='+'+amount+' '+herb.name+(banked?' (banked)':' (noted)');
+ floating(hero,msg,herb.color,true);
+ log(msg+' · +'+round(xpGain*surveyXpMultiplier(6))+' Farming XP',herb.color);
+ sound('loot');save()
+}
+function caveInteract(n){
+ if(n.kind==='altar'){run.shrine=n;menu('stoneAltar');return true}
+ if(n.kind==='herb'){startWork(n,'harvest',1.6);return true}
+ if(n.kind==='fish'){
+  const f=fishBook[n.fishId];
+  if(lv(5)<f.level)return true;
+  if(!n.end){n.end=run.mine.poolEnd=Date.now()+(run.mine.mega?60000:40000);save()}
+  startWork(n,'fish',run.mine.mega?2:2.8,f.method);
+  if(job)job.pool=[f];
+  return true
+ }
+ return false
+}
+function caveHint(n){
+ if(n.colossus)return 'Mine Colossus · Noted · '+n.left+' left';
+ if(n.kind==='herb')return 'Harvest '+plants['herb'+n.grade].name+' · Noted';
+ if(n.elitePack)return 'Mine '+minerals[n.grade][0]+' · Noted · '+n.left+' left';
+ if(n.kind==='altar')return 'Choose a Deepstone gift';
+ if(n.kind==='wood')return 'Cut '+timbers[n.grade][0].toLowerCase()+' logs · Noted';
+ if(n.kind==='fish')return fishMethods[fishBook[n.fishId].method]+' · '+fishBook[n.fishId].name;
+ return ''
+}
+function mineHud(){
+ const h=run.mine;
+ dom('location',holeName(h));dom('depth','Mining '+minerals[h.grade][1]+' · '+(h.mega?'Mega excavation':'Underground'));
+ dom('task',run.won?'Sinkhole cleared':run.summoned?run.bossName:'Break the golems');
+ dom('goal',run.won?(nodes.some(n=>n.kind==='altar'&&!n.spent)?'Shrine · ':'')+(run.hired?'':'Foreman · ')+'Green exit':run.summoned?'Return to the central pit':(run.goal-run.essence)+' left · '+fmt(holeXP(h))+' Mining XP');
+ if(!run.summoned&&!run.won){
+  const nearest=near();
+  if(nearest)dom('goal',(run.goal-run.essence)+' left · '+vortexBearing(nearest,hero)+' · '+round(dist(hero,nearest)/10)+' m')
+ }
+}
+// Use neutral stone and lamplight until the first descent.
+function surveyBadge(x,y){
+ diamond(x,y,13,'#152129');diamond(x,y,11,'#ffda83');diamond(x,y,9,'#20414e');
+ line('#e1ac63',2,x-5,y+6,x+4,y-5);
+ line('#ddfff7',2,x-3,y-6,x+3,y-4,x+6,y+2)
+}
+// Leave the permanent pickaxe visible. Its corner badge shows the current state.
+function surveySignal(x,y,mini=false){
+ const waiting=surveyRemaining()>0,active=run.hole&&!run.hole.wild;
+ const color=waiting?'#ffd181':active?'#81dfff':'#82ffba';
+ if(!mini&&!waiting&&!active)lit(x,y,23,color,.28+.08*sin(time*3));
+ at(x,y,()=>surveyBadge(0,0),mini?.52:1,mini?.52:1);
+ const u=x+(mini?5:10),v=y-(mini?5:9);
+ if(mini){
+  oval(u,v,4.4,4.4,'#0b111c');oval(u,v,3.5,3.5,color);
+  if(waiting)oval(u,v,1.9,1.9,'#422c19');
+  else if(!active){box(u-.5,v-2,1,3,ink);box(u-.5,v+1.5,1,1,ink)}
+  return
+ }
+ oval(u,v,9.5,9.5,'#07111b');oval(u,v,8,8,color);
+ if(waiting){
+  oval(u,v,5.5,5.5,'#402a20');line(color,1.6,u,v-4,u,v,u+3,v+1.5)
+ }else if(active){
+  diamond(u,v,5,'#163453');diamond(u,v,2,ivory)
+ }else{
+  box(u-1.5,v-5,3,7,'#10372b');box(u-1.5,v+3,3,2,'#10372b')
+ }
+}
+function mineLandmark(n,x,y){
+ if(n.kind==='surveyor'){
+  oval(x,y,18,6,'#170f1a72');at(x,y,()=>{box(-7,-9,6,9,'#40261e');box(2,-9,6,9,'#40261e');keeper(n,time)});
+  box(x-10,y-38,20,4,'#794126');box(x-7,y-42,14,6,'#edab52');
+  box(x-2,y-40,5,4,ivory);lit(x,y-38,17,'#ffda72',.5);
+  surveySignal(x,y-62);return
+ }
+ const [base,light,shadow]=n.grade==null?['#657780','#ffdea0','#36394a']:minerals[n.grade].slice(3),k=n.mega?'#ffbd54':light;
+ at(x,y,()=>{
+  oval(0,0,53,27,'#301d1c9c');
+  for(let i=0;i<17;i++){
+   const a=TAU*i/17;
+   rock(44*cos(a),23*sin(a),1.7+.7*sin(19*i),base,shadow,'#251e27')
+  }
+  oval(0,0,37,19,'#100c1c');oval(0,0,37,19,k,1.5);
+  for(let i=0;i<5;i++)oval(0,i+1,31-i*5,14-i*2,'#98725555',1);
+  lit(0,-4,55,k,.44,.6);
+  for(const side of [-1,1]){
+   line('#392523',6,side*9,-20,side*9,9);
+   line('#eaab6b',3,side*9,-20,side*9,9);
+   crystal(side*31,-10,1.16,base,light,shadow,side*.38)
+  }
+  for(let i=0;i<4;i++)line('#c49158',2,-9,-17+i*7,9,-17+i*7);
+  for(let i=0;i<14;i++){
+   const r=(time*.47+i*.147)%1;
+   diamond(sin(i*23+r)*32,-4-48*r,1+sin(r*PI),k)
+  }
+  if(n.mega)circleArt(0,0,62,k,.82,.5*time,.53);
+  surveyBadge(0,-58)
+ })
+}
+function mineBackdrop(rng){
+ const m=minerals[run.mine.grade];
+ for(let j=0;j<solid.length;j++){
+  if(!solid[j]||run.waterCells?.[j]||solid[j+N]||rng()>.46)continue;
+  const p=spot(j),x=p.x,y=p.y*Y+8;
+  lit(x,y-13,47,m[4],.3);
+  for(let i=-1;i<=1;i++)crystal(x+i*9,y,1.25+rng()*1.55,m[3],m[4],m[5],i*.41)
+ }
+ for(let i=0;i<12;i++){
+  const a=i*TAU/12,x=255*cos(a),y=255*Y*sin(a);
+  if(i%3===0)lamps.push([x,y]);
+  line(m[5],3,x,y,x*.92,y*.92,x*.86+9,y*.86,x*.68,y*.68);
+  diamond(x,y,5,m[4])
+ }
+ for(const r of [134,149,208])oval(0,0,r,r*Y,m[4]+'61',2);
+ circleArt(0,0,103,m[4],.72,run.angle,Y);surveyScenery()
+}
+function stoneArt(e,x,y){
+ const m=minerals[run.mine.grade],boss=e.type===3,z=boss?(run.mine.mega?2.65:2.12):[.84,.91,1.24][e.type];
+ if(boss)circleArt(x,y,48,m[4],.74,time*.58,Y);
+ at(x,y,()=>{
+  critter('golem',m[3],time+e.id*.37,e.warn>0?1-e.warn/e.wind:0);
+  crystal(0,-16,.72,m[3],m[4],m[5],0);
+  for(const s of [-1,1])crystal(s*13,-22,boss?1.1:.71,m[3],m[4],m[5],s*.45);
+  if(e.type===1)diamond(0,-47+2*sin(time*3),4,m[4]);
+  if(boss)for(let j=-2;j<=2;j++)crystal(j*6,-34,1.43-abs(j)*.24,m[3],ivory,m[5],j*.22)
+ },z*e.face,z)
+}
+function caveMark(n){
+ if(n.colossus)return '#ff86de';
+ return {ore:'#92ffdf',fish:'#52c8ff',herb:'#8ee643',wood:'#edaf66',altar:'#ffcf74'}[n.kind]
+}
+function caveHit(n,p){
+ if(n.kind==='fish'&&hypot(n.waterX-p.x,(n.waterY-p.y)*Y)<33)return true;
+ return hypot(n.x-p.x,(n.y-p.y)*Y-(n.colossus?32:n.kind==='altar'?28:11))<(n.colossus?46:30)
+}
+function growingMoss(x,y,r,rand){
+ glow(x,y,r*1.5,'#53ba67',.42,.68);
+ for(let i=0;i<95;i++){
+  const a=TAU*rand(),z=r*sqrt(rand()),u=x+cos(a)*z,v=y+sin(a)*z*.55;
+  oval(u,v,4+rand()*12,2+rand()*6,['#172f27aa','#3b673faa','#6a8d3e77'][i%3]);
+  if(i%3===0){
+   line('#284c31',2,u-4,v-5,u,v,u+4,v-8);line('#92b747',1,u,v-6,u,v);
+   box(u-1,v-6,2,2,i%2?'#ffe589':'#96ebaa')
+  }
+ }
+}
+function surveyScenery(){
+ const rand=seeded(run.seed^0x57a11);
+ for(const n of nodes)at(n.x,n.y*Y,()=>{
+  if(n.kind==='fish'){
+   at(0,(n.cy-n.y)*Y,()=>{
+    glow(0,0,218,'#138a91',.64,.64);
+    // Successively darker contours follow the collision mask.
+    function layer(z,k){
+     const path=[];
+     for(let j=0;j<92;j++){
+      const a=j*TAU/92,r=shoreRadius(a)*z;
+      path.push(round(121*cos(a)*r),round(76*Y*sin(a)*r))
+     }
+     poly(k,...path)
+    }
+    for(const [z,k] of [[1.17,'#1c3237'],[1.11,'#63847b'],[1.055,'#9ce3cb'],[1.02,'#359fa2'],[.94,'#196f89'],[.83,'#135371'],[.65,'#103b5a'],[.44,'#112e4b']])layer(z,k);
+    for(let i=0;i<140;i++){
+     const a=TAU*rand(),r=shoreRadius(a)*rand()*.92;
+     box(121*r*cos(a),76*Y*r*sin(a),2+rand()*7,1,i%3?'#83e3ea50':'#06193875');
+     if(i%3||sin(a)>.8)continue;
+     const edge=shoreRadius(a)*1.13,x=121*edge*cos(a),y=76*Y*edge*sin(a);
+     rock(x,y,.7+rand()*1.4,'#749888','#4a6a60','#1f3836');
+     if(i%2)for(let j=-2;j<=2;j++)line(j%2?'#6fa44b':'#a3c869',1.6,x+j,y,x+j*3,y-6-rand()*13);
+     if(i%4===0){crystal(x,y,1,'#47d7d7','#ebffff','#2780ad',cos(a)*.6);lit(x,y-11,27,'#40ddee',.72)}
+    }
+   })
+  }else if(n.kind==='herb'){
+   growingMoss(0,0,94,rand);
+   for(let j=0;j<21;j++){
+    const a=j*TAU/21;
+    rock(50*cos(a),22*sin(a),.82+rand()*.5,'#a2a66a','#47724c','#1d3429')
+   }
+   oval(0,0,44,18,'#3f3022');
+   for(let i=-2;i<3;i++)line('#754f30',4,-34+abs(i)*5,i*6,34-abs(i)*5,i*6)
+  }else if(n.kind==='wood'){
+   growingMoss(0,0,68,rand);
+   for(const side of [-1,1]){
+    const x=side*52;
+    line('#31222a',9,x,-57,x,-12);line('#94603b',5,x-1,-56,x-1,-14);
+    line('#694125',6,x,-36,x-side*17,-55);
+    for(let i=0;i<3;i++)box(x-4,-18-i*12,9,2,'#d49a56');
+    rock(x,-10,1.75)
+   }
+   line('#301e1a',10,-62,-57,63,-57);line('#ad7344',5,-62,-59,63,-59);
+   line('#211818',2,31,-54,31,-43);box(26,-44,10,13,'#462525');box(28,-42,6,9,'#ffea96');lit(31,-38,57,'#ffae47',.85);
+   for(let i=0;i<26;i++)box(rand()*91-45,rand()*18,2+rand()*5,1,'#e7a658')
+  }else if(n.kind==='ore'){
+   const m=minerals[n.grade];
+   glow(0,0,89,m[3],.36,.56);
+   for(let j=0;j<26;j++){
+    const a=rand()*TAU,r=rand()*56;
+    rock(cos(a)*r,sin(a)*r*.58,.32+rand()*.55,m[3],m[5],'#251c24')
+   }
+  }
+ })
+}
+function colossusRock(n){
+ const m=minerals[n.grade];
+ at(n.x,n.y*Y,()=>{
+  oval(0,1,53,17,'#151023a6');
+  for(let i=-3;i<=3;i++)rock(i*13,abs(i)*3-6,n.spent?1.6:3.8,m[5],'#403447','#271e2a');
+  if(n.spent)return;
+  oval(0,0,55,20,'#ff86de',1.4);
+  lit(0,-27,82,m[4],.52);
+  for(let i=-2;i<=2;i++)crystal(i*16,-10,3.85-abs(i)*.79,m[3],m[4],m[5],i*.32);
+  for(let i=-1;i<=1;i++){
+   rock(i*21,-3,3.2,m[3],m[5],'#251830');
+   diamond(i*21,-12,8,'#502942');diamond(i*21,-12,6,'#fa78b7');diamond(i*21-1,-14,3,ivory)
+  }
+  for(let i=0;i<12;i++){
+   const y=-9-((time*19+43*i)%56);
+   diamond(43*sin(i*7),y,1.4+sin(i+time*4),'#ffe7fe')
+  }
+  const up=-90+sin(time*2)*2;
+  diamond(0,up,9,'#40243d');diamond(0,up,7,'#ff86de');diamond(0,up-1,3,ivory)
+ })
+}
+function mineFindArt(n){
+ const x=n.x,y=n.y*Y;
+ if(n.colossus){colossusRock(n);return}
+ if(n.kind==='herb'){
+  if(n.spent)return;
+  const herb=plants['herb'+n.grade];
+  lit(x,y-8,65,herb.color,.47);
+  for(let i=-1;i<=1;i++)for(let j=-2;j<=2;j++){
+   const X=x+j*12+sin(i*7+j)*2,B=y+i*8,H=B-15+sin(i*5+j*8)*3;
+   line('#427434',2,X,B,X,H);
+   for(const s of [-1,1])poly(s<0?'#67a636':'#9dc551',X,B-3,X+s*7,B-7,X+s*8,B-13,X+s*3,B-11);
+   for(let k=0;k<5;k++)oval(X+3*cos(k*1.257),H+3*sin(k*1.257),2,2,herb.color);
+   box(X-1,H-1,2,2,ivory)
+  }
+  diamond(x,y-37+sin(time*2)*2,4,caveMark(n))
+ }else if(n.kind==='altar'){
+  at(x,y,()=>{
+   pillar(0,0,25,false,true);
+   if(n.spent)return;
+   circleArt(0,0,34,'#ffe293',.86,time*.55,Y);lit(0,-35,70,'#f7cd59',.5);
+   for(let i=-1;i<=1;i++)crystal(i*13,-34+sin(time*3+i)*4,i?1:1.5,'#fbd375',ivory,'#af6230',i*.38)
+  })
+ }else if(n.kind==='wood'){
+  oval(x,y,33,10,'#1b101799');
+  for(let i=0;i<(n.spent?1:6);i++){
+   const u=x+[0,-8,8,-14,0,14][i],v=y-[16,9,9,2,2,2][i];
+   line('#322024',13,u-12,v-8,u+9,v);
+   line(heartwood[n.grade],10,u-12,v-8,u+9,v);
+   oval(u+9,v,5,5,'#fec585');oval(u+9,v,3,3,'#985437',1)
+  }
+  if(!n.spent)diamond(x,y-39+sin(time*2),4,caveMark(n))
+ }else if(n.kind==='fish'){
+  const u=n.waterX,v=n.waterY*Y;
+  for(let i=0;i<16;i++)box(x+sin(i*9.7)*83+sin(i+time)*3,n.cy*Y+cos(i*1.4)*34,3+2*sin(time+i),1,'#73e2ec88');
+  if(n.spent)return;
+  const a=time*1.25;
+  lit(u,v,39,'#71ffe1',.38,.55);
+  fishSprite(u+cos(a)*15,v+sin(a)*6,.84,a+PI/2);
+  for(let j=0;j<3;j++)oval(u,v,9+j*7+sin(a*2+j)*4,4+j*3+sin(a*2+j)*2,'#b6f5ff',1);
+  diamond(x,y-8,4,caveMark(n))
  }
 }
 
@@ -11893,6 +13126,16 @@ function pressWorld(e){
    else if(mouseMoves()){clearTarget();interacting=pile;route(pile.x,pile.y)}
    else log('Walk closer to recover '+pile.name);
    return
+  }
+  if(run.mine&&!loot&&(run.won||e.altKey||!busyFighting())){
+   const n=nodes.find(n=>!n.spent&&(run.won||sees[cell(n.x,n.y)])&&caveHit(n,p));
+   if(n){
+    if(job)cancelWork();
+    if(dist(hero,n)<45&&lineOpen(hero,n))interact(n);
+    else if(mouseMoves()){clearTarget();interacting=n;route(n.x,n.y)}
+    else log('Walk closer and press E.');
+    return
+   }
   }
   const dest=foremanAt(p)||loot||(gate&&hypot(gate.x-p.x,(gate.y-p.y)*Y-35)<36?gate:null);
   if(dest){
@@ -12026,6 +13269,7 @@ function frame(now){
  if(run.world&&!run.home&&!mode)warmGround();
  if(now>nextHud){hud();nextHud=now+50}
  }
+ refreshSurveyClock();
  if(mode)refreshDigs();
  if(mode==='voyage')sailing(now);
  if(mode==='forge')forgeMotion(now);
