@@ -444,6 +444,104 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
 .stockLine .logOptions:empty{display:none}
 .shopTabs{position:sticky;top:0;z-index:1;background:#131c28;padding:1px 0}
 .shopTabs .tabs{margin:6px 0;flex-wrap:wrap}
+
+/* Shop windows. Only the shelf and pack can scroll, independently. */
+#panel.shopPanel{width:min(884px,96vw);height:min(626px,94vh);padding:15px 19px 11px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;overflow:hidden;background:linear-gradient(#1b2a39ee,#0b111afc 55%),#0b111a}
+.shopHead,.tradeNav,.tradeHeading,.tradePouch,#counterDetail{display:flex;align-items:center;gap:12px}
+.shopHead{border-bottom:1px solid #695434;padding-bottom:12px;position:relative}
+.shopHead:after{content:"";position:absolute;width:7px;height:7px;bottom:-4px;left:50%;transform:rotate(45deg);background:#c89c59;box-shadow:0 0 0 3px #162230}
+.shopHead .sprite{width:50px;height:50px;border:1px solid #8d7045;background:radial-gradient(#384355,#0a101a);cursor:default}
+#panel .shopHead h2{margin:0 0 2px;text-align:left;font-size:25px;letter-spacing:.04em;color:#ffe4ae}
+.shopHead span{font:14px Georgia,serif;letter-spacing:.035em}
+.shopHead .close{margin-left:auto;width:32px;height:32px;border:1px solid #735c40;background:#101822}
+.tradeSplit{display:grid;grid-template-columns:minmax(0,1fr) 32%;gap:17px;min-height:0}
+.tradeSplit>section{display:grid;grid-template-rows:38px minmax(0,1fr) 54px;min-height:0;min-width:0;gap:9px}
+.tradeSplit>.tradeRight{padding-left:16px;border-left:1px solid #544835;grid-template-rows:38px minmax(0,1fr) 38px}
+.tradeNav{gap:6px}
+.tradeNav strong,.tradeHeading{font:18px Georgia,serif;letter-spacing:.025em;color:#f0d6a2}
+.tradeNav strong{margin-right:auto}
+.tradeTab{flex:1;color:#c4cfda;background:linear-gradient(#202e3e,#111925);border:1px solid #405065;padding:7px 3px;font:15px Georgia,serif;height:100%}
+.tradeNav strong~.tradeTab{flex:0 1 auto;padding-inline:12px}
+.tradeTab.chosen,.tradeTab:hover{color:#ffe1a0;border-color:#b08a50;background:linear-gradient(#543e25,#30251e)}
+.tradeHeading{justify-content:space-between}
+.tradeHeading small{font:13px 'Segoe UI',sans-serif;letter-spacing:.01em;color:#afc0d0}
+#shopShelf,#shopPack{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#927549 #0c1118}
+#shopShelf{background:#090f1885;border:1px solid #344353;padding:13px}
+#shopShelf .tradeHeading{margin:0 0 10px}
+#shopShelf .wares+.tradeHeading{border-top:1px solid #3d4346;padding-top:16px;margin-top:17px}
+.wares,#shopPack{display:grid;gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.wares{grid-auto-rows:clamp(56px,10vh,75px)}
+#shopPack{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(7,minmax(37px,1fr));gap:5px}
+.tradeCell{display:grid;position:relative;place-items:center;min-height:0;min-width:0;overflow:hidden;padding:0;background:radial-gradient(ellipse,#202e3e,#0d1622 85%);border:1px solid #405267;border-bottom-color:var(--rarity,#455468);box-shadow:inset 0 -2px 0 var(--rarity,transparent)}
+.tradeCell.blank{border-color:#2b3846;box-shadow:inset 0 1px 5px #02061077;background:linear-gradient(140deg,#0c131e,#131e29)}
+.tradeCell.blank:after{content:"";width:5px;height:5px;transform:rotate(45deg);background:#1f2a36}
+.tradeCell img{position:absolute;width:auto;max-height:85%;max-width:85%;height:46px;object-fit:contain;pointer-events:none;image-rendering:pixelated;mix-blend-mode:lighten}
+.wares .tradeCell img{max-height:74%;bottom:21%;height:50px}
+.tradeCell b,.tradeCell small{position:absolute;font:bold 12px/1.2 'Segoe UI',sans-serif;color:#ffdf76;text-shadow:1px 1px 2px #000,-1px -1px 2px #000}
+.tradeCell b{top:2px;left:4px}
+.tradeCell small{bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:5px;height:23%;min-height:15px;background:#0a0f18db;color:#fae2a6}
+.tradeCell i{width:8px;height:8px;border-radius:50%;background:#ffda6f;box-shadow:inset 1px 1px #fff0ac,inset -1px -1px #b5781c}
+.tradeCell.inactive img{opacity:.42;filter:saturate(.35)}
+.tradeCell.inactive small,.tradeCell.inactive b{color:#99a6b3}
+button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient(#584533,#2a231e);border-color:#f7c878;outline:none;box-shadow:inset 0 0 0 1px #967244}
+.tradeLock{position:absolute;right:4px;bottom:4px;width:11px;height:9px;background:#efc372;border:1px solid #412915}
+.tradeLock:before{content:"";position:absolute;width:5px;height:5px;border:2px solid #efc372;left:0;top:-7px;border-radius:5px 5px 0 0}
+.tradePouch,#counterDetail{border:1px solid #685239;padding:4px 10px;background:linear-gradient(105deg,#31291f,#171c23);font:15px Georgia,serif;color:#f6dfb6;gap:8px}
+.tradePouch img{height:25px;width:25px}
+.tradePouch b{margin-left:auto;font:bold 15px 'Segoe UI',sans-serif;color:#ffda72}
+#counterDetail{min-width:0;background:#131f2b;border-color:#405267;gap:10px}
+#counterDetail img{height:38px;width:38px;cursor:default}
+#counterDetail div{min-width:0}
+#counterDetail b,#counterDetail small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#counterDetail small{color:#acbfd0;font:13px 'Segoe UI',sans-serif;margin-top:3px}
+#counterDetail span{margin-left:auto;font:14px 'Segoe UI',sans-serif;color:#ffdb80;text-align:right;flex-shrink:0}
+.tradeFoot{border-top:1px solid #51432e;color:#c7d4de;padding-top:9px;font-size:14px;text-align:center;line-height:20px;height:30px;overflow:auto}
+#choices.tradeMenu{width:min(254px,95vw);border-radius:2px;box-shadow:0 12px 28px #000b}
+.tradeNote{font:14px/1.4 'Segoe UI',sans-serif;padding:5px 10px;color:#b5c7d5}
+.tradeSum{float:right;color:#ffd885;font:13px 'Segoe UI',sans-serif}
+#choices .action[data-do=ctx-confirmSale]{background:#533024;border-color:#bc8558;text-align:center;color:#ffe2aa}
+@media(max-height:640px),(max-width:730px){
+ #panel.shopPanel{padding:9px 12px;gap:7px}
+ .shopHead{padding-bottom:6px}.shopHead .sprite{width:39px;height:39px}
+ #panel .shopHead h2{font-size:20px}.shopHead span{font-size:12px}
+ .tradeSplit{gap:9px}.tradeSplit>.tradeRight{padding-left:8px;grid-template-rows:32px minmax(0,1fr) 31px}
+ .tradeLeft,.tradeSplit>section{gap:5px;grid-template-rows:32px minmax(0,1fr) 46px}
+ .tradeTab,.tradePouch,#counterDetail span{font-size:13px}
+ #shopShelf{padding:8px}.wares,#shopPack{gap:3px}
+ .tradeFoot{font-size:13px;line-height:16px;height:38px;padding-top:5px}
+}
+@media(max-width:700px){
+ .tradeSplit{grid-template-columns:minmax(0,1fr) 39%}
+ .wares{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .tradePouch,.tradeHeading,.tradeNav strong{font-size:14px}
+ .tradePouch img,#counterDetail img{display:none}
+ .tradeTab{font-size:12px;padding:2px}
+ .tradeNav strong~.tradeTab{padding-inline:3px}
+ .tradeHeading small{font-size:11px}
+ #counterDetail span{max-width:44%;flex-shrink:1}
+}
+@media(max-width:490px){
+ .tradeFoot{height:54px}
+ .tradeSplit{grid-template-columns:minmax(0,1fr) 42%}
+ .wares{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tradeNav strong,#shopShelf .tradeHeading small{display:none}
+ .tradePouch{padding:3px;gap:3px;font-size:11px}
+ .tradePouch b{font-size:12px}
+ .tradeTab{font-size:11px}.tradeNav{gap:2px}
+ #counterDetail{padding:3px;display:block;font-size:12px}
+ #counterDetail small{display:none}#counterDetail span{font-size:11px}
+}
+
+/* Gathering tools, shop offers and banking shortcuts */
+.bagRack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin:10px 0}
+.bagRack section,#shopShelf .bagLine{border:1px solid #62523c;background:linear-gradient(110deg,#282621,#17202a)}
+.bagLine,.bagStrip{display:flex;align-items:center;gap:8px;padding:8px;flex-wrap:wrap}
+.bagLine+.bagLine{border-top:1px solid #3b4247;background:#111b27}
+.bagLine b{color:#f4d28c}.bagLine small{display:block;color:#bfd0da;font:13px/1.4 'Segoe UI',sans-serif}
+.bagLine .sprite{width:34px;height:34px}.bagLine .flex{flex:1 1 116px}
+.bagStrip{padding:6px 0}.bagStrip .action{flex:1}
+.bagLine .action,.bagStrip .action{font-size:14px;padding:7px 10px;white-space:nowrap}
+#shopShelf .bagLine{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -506,14 +604,14 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
 // Ore, timber and metal IDs are save data. Extend these lists by appending.
 const minerals=[
  // Name, level, XP, surface, highlight, shadow
- ['Copper',1,22,'#ed8648','#ffd3a3','#843e2e'],
- ['Tin',1,22,'#b8d4dd','#f1ffff','#536f94'],
- ['Iron',10,52,'#bc6456','#ffb291','#562c30'],
- ['Coal',20,102,'#444557','#9da6c1','#181e2c'],
- ['Mithril',35,224,'#469ddb','#aaf2ff','#234497'],
- ['Adamant',50,428,'#4dcaae','#baffce','#166653'],
- ['Runite',70,840,'#8f64ec','#ffd0ff','#4b2f92'],
- ['Starstone',85,1500,'#ffbb36','#fff6cc','#c45522']
+ ['Copper',1,25,'#ed8648','#ffd3a3','#843e2e'],
+ ['Tin',1,25,'#b8d4dd','#f1ffff','#536f94'],
+ ['Iron',10,60,'#bc6456','#ffb291','#562c30'],
+ ['Coal',20,117,'#444557','#9da6c1','#181e2c'],
+ ['Mithril',35,258,'#469ddb','#aaf2ff','#234497'],
+ ['Adamant',50,492,'#4dcaae','#baffce','#166653'],
+ ['Runite',70,966,'#8f64ec','#ffd0ff','#4b2f92'],
+ ['Starstone',85,1725,'#ffbb36','#fff6cc','#c45522']
 ];
 // Cut heartwood is warmer than the corresponding tree's foliage.
 const heartwood=['#d9a064','#a86c3d','#dab888','#e7a365','#ad724f','#be5741','#b183ab'];
@@ -567,10 +665,10 @@ function sellTimber(i,amount){
  return true
 }
 function spendLogs(amount){
- if(data.estate.wood<amount)return false;
+ if(woodCount()<amount)return false;
  for(let i=0;i<timbers.length&&amount;i++){
-  const take=min(data.stock.logs[i],amount);
-  data.stock.logs[i]-=take;amount-=take;data.estate.wood-=take
+  const take=min(materialCount('l'+i),amount);
+  spendMaterial('l'+i,take);amount-=take
  }
  return amount===0
 }
@@ -595,17 +693,19 @@ function newSwing(j){
  j.duration=range(1.04,1.48)/(1+.025*data.estate.tools);
  j.t=0;j.phase=0;j.beats=0
 }
-function rawCount(){return data.stock.raw.reduce((total,count)=>total+count,0)}
+function rawCount(){return bagCount('ore')+data.stock.raw.reduce((total,count)=>total+count,0)}
 function respawnDelay(n){return (n.kind==='ore'?19:26)+floor(resource(n)[1]*.55)}
 function attemptResource(j){
  const n=j.n,isOre=n.kind==='ore',r=resource(n),s=data.stock;
- if(used()>=packSize){cancelWork();log('Pack full · visit the bank in town');return}
+ if(!canGather(n)){cancelWork();log('Pack full · visit the bank in town');return}
  const chance=dropChance(n);
  if(!chance||n.spent){cancelWork();return}
  // A small boost after a dry streak keeps a long miss streak from feeling stuck.
  if(Math.random()>=min(.985,chance+.048*max(0,j.misses-3))){j.misses++;return}
  j.misses=0;j.collected++;
- if(isOre)s.raw[n.grade]++;else{s.logs[n.grade]++;data.estate.wood++}
+ const packed=bagSpace(n.kind)>0;
+ if(packed)data.gatherBags[n.kind][n.grade]++;
+ else adjust((isOre?'m':'l')+n.grade,1);
  if(!n.left)n.left=(run.world?s.left[n.id]:0)||3+floor(Math.random()*4)+floor(r[1]/30);
  n.left--;
  if(run.world){
@@ -617,13 +717,13 @@ function attemptResource(j){
  const item=r[0]+(isOre?n.grade===3?'':' ore':' log');
  floating(hero,'+1 '+item,isOre?'#c7f2ff':'#d2fca4',true);
  if(isOre)gemDrop(n,true);
- xp(id,r[2]);log('+1 '+item+' · +'+r[2]+' '+disciplines[id]+' XP',isOre?'#89daff':'#b9e888');
+ xp(id,r[2]);log('+1 '+item+(packed?' · Bag '+bagCount(n.kind)+'/'+bagLimit:'')+' · +'+r[2]+' '+disciplines[id]+' XP',isOre?'#89daff':'#b9e888');
  if(n.left===0){
   n.spent=true;n.ready=Date.now()+respawnDelay(n)*1000;
   if(run.world)data.estate.rest[n.id]=n.ready;
   burst(n.x,n.y,isOre?r[3]:'#d19752',20,69,isOre?5:32);
   cancelWork();log(r[0]+' depleted · '+respawnDelay(n)+'s to return')
- }else if(used()>=packSize){cancelWork();log('Pack full · visit the bank in town')}
+ }else if(!canGather(n)){cancelWork();log('Pack full · visit the bank in town')}
  save()
 }
 function repeatGather(j,dt){
@@ -707,13 +807,13 @@ function findResource(kind,grade){
 function barCount(i){
  const r=metals[i];
  if(!r||lv(2)<r[1])return 0;
- return min(...r[2].map(([type,n])=>floor(data.stock.raw[type]/n)))
+ return min(...r[2].map(([type,n])=>floor(materialCount('m'+type)/n)))
 }
 function smelt(i,amount){
  const r=metals[i];
  if(!Number.isSafeInteger(amount)||amount<=0||barCount(i)<amount)return false;
- for(let [id,cost] of r[2])data.stock.raw[id]-=amount*cost;
- data.stock.bars[i]+=amount;xp(2,r[3]*amount);
+ for(let [id,cost] of r[2])spendMaterial('m'+id,amount*cost);
+ lootGood('b'+i,amount);xp(2,r[3]*amount);
  feedback='Smelted '+amount+' × '+r[0]+' · +'+fmt(r[3]*amount)+' Smithing XP';
  return true
 }
@@ -874,10 +974,10 @@ function recipesFor(page,i){
  if(page===6&&v)return [{skill:3,level:v[2],cost:v[4],xp:[54,88,145,310,715,1450,3200,5800][i],id:'cast'+i,n:v[5]}];
  return []
 }
-function canMake(r){return r&&lv(r.skill)>=r.level&&Object.entries(r.cost).every(([id,n])=>carry(id)>=n)}
+function canMake(r){return r&&lv(r.skill)>=r.level&&Object.entries(r.cost).every(([id,n])=>materialCount(id)>=n)}
 function manufacture(r){
  if(!canMake(r))return false;
- for(const [id,n] of Object.entries(r.cost))adjust(id,-n);
+ for(const [id,n] of Object.entries(r.cost))spendMaterial(id,n);
  if(r.gear)give(rollGear({...r.gear},r.gear.kit));
  else{
   lootGood(r.id,r.n);
@@ -913,7 +1013,7 @@ function addSeafood(add){
   cookbook.push({id:f.food,skill:7,level:f.level,cost:{[f.id]:1},xp:f.xp+24,heal:f.heal,n:1,seafood:f})
  }
 }
-function fishTotal(){return fishBook.reduce((sum,f)=>sum+carry(f.id),0)}
+function fishTotal(){return fishBook.reduce((sum,f)=>sum+carry(f.id)+carry("note_"+f.id),0)}
 function schoolName(n){return waters[n.waterId].name}
 function methodNames(n){return [...new Set(waters[n.waterId].stock.map(f=>fishMethods[f.method]))].join(' / ')}
 function shoreNear(id){
@@ -928,7 +1028,7 @@ function fishingGuide(){
    (local?action('shore'+i,here?'Locate':'Resting',!!here,true):action('atlas','Travel atlas'))+'</div>'+
    w.stock.map(f=>'<div class="row"><span>'+f.name+'</span><small class="'+(lv(5)>=f.level?'positive':'negative')+'">'+fishMethods[f.method]+' · Lv '+f.level+'</small></div>').join('')+'</section>'
  }).map((html,i)=>({html,local:waters[i].land===run.land}));
- return '<h2>Fishing waters</h2>'+skillMeter(5)+'<p>Choose a local shore to track. Press E at the ripples to choose tackle. Each cast lands one fish. A school moves on after 30–60 seconds. Fresh ripples return 15 seconds later.</p><div class="waters">'+rows.sort((a,b)=>b.local-a.local).map(a=>a.html).join('')+'</div>'
+ return '<h2>Fishing waters</h2>'+skillMeter(5)+'<p>Choose a local shore to track. Press E at the ripples to choose tackle. Each cast lands one noted fish. Sell notes directly or deposit them and withdraw Items to cook. New stacks go to the bank if your pack is full. A school moves on after 30–60 seconds. Fresh ripples return 15 seconds later.</p><div class="waters">'+rows.sort((a,b)=>b.local-a.local).map(a=>a.html).join('')+'</div>'
 }
 function fishingView(){
  const w=waters[run.station.waterId],skill=data.skills[5],level=skill.l;
@@ -952,7 +1052,7 @@ function anglingCommand(k){
  if(mode!=='fishing'||!/^castFish[0-4]$/.test(k))return false;
  const n=run.station,m=+k.at(-1);
  const pool=waters[n.waterId].stock.filter(f=>f.method===m&&lv(5)>=f.level);
- if(!pool.length||used()>=packSize||dist(hero,n)>stationRange(n))return true;
+ if(!pool.length||dist(hero,n)>stationRange(n))return true;
  refreshStations();closeMenu();
  if(n.spent){log('The school moved. Press 3 to find another.');return true}
  data.shoals[n.id]??=Date.now()+30000+floor(Math.random()*30001);
@@ -966,13 +1066,11 @@ function refreshSchool(n){
  }
 }
 function reelCatch(j){
- if(used()>=packSize){cancelWork();log('Pack full · visit the bank.');return}
- const f=pick(j.pool);
- lootGood(f.id,1);xp(5,f.xp);j.collected++;
- floating(hero,'+1 '+f.name,'#94ecff',true);sound('loot');
- log('+1 '+f.name+' · +'+f.xp+' Fishing XP','#8de2fd');
+ const f=pick(j.pool),note='note_'+f.id,where=roomFor(note)?' (noted)':' (banked)';
+ lootGood(note,1);xp(5,f.xp);j.collected++;
+ floating(hero,'+1 '+f.name+where,'#94ecff',true);sound('loot');
+ log('+1 '+f.name+where+' · +'+f.xp+' Fishing XP','#8de2fd');
  j.phase=j.beats=j.t=0;hero.charge=.01;
- if(used()>=packSize){cancelWork();log('Pack full · visit the bank.')}
  save()
 }
 function drawTackle(j,x,y){
@@ -1044,7 +1142,7 @@ function addFarmGoods(book){
  tonics.push({skill:15,level:85,id:'brew7',n:1,cost:{herb6:2,core:1,resin:1},xp:6500,minutes:5,effect:'Wild aggro radius · 1.5 screens for 5 minutes'});
  gems.forEach(([name],i)=>add('uncut'+i,'Uncut '+name,'Cut in your pack at Crafting '+metals[i][1]+'.'));
  for(const [id,[name,,stack]] of Object.entries(book))if(!stack)
-  add('note_'+id,name+' (noted)','Bank certificate. Deposit it and withdraw Items to use the goods.',true)
+  add('note_'+id,name+' (noted)','Sell directly to a buyer or deposit at a bank and withdraw Items to use.',true)
 }
 function baseGood(id){return id.startsWith('note_')?id.slice(5):id}
 function newGarden(){
@@ -1113,9 +1211,12 @@ function finishField(n,seed){
  const points=[260,530,1100,2800,6800,15100,32000][p.i]*(p.patch===2?3:p.patch===1?2:1);
  if(harvest){
   const amount=p.min+floor(Math.random()*(p.max-p.min+1));
-  delete e.plots[id];delete data.cropSpecies[id];lootGood(p.id,amount);
-  floating(hero,'+'+amount+' '+p.name,p.color,true);
-  log('Harvested '+amount+' '+p.name+' · +'+points+' Farming XP',p.color);xp(6,points)
+  const note='note_'+p.id,banked=!roomFor(note);
+  delete e.plots[id];delete data.cropSpecies[id];
+  lootGood(note,amount);
+  const label=p.name+(banked?' (banked)':' (noted)');
+  floating(hero,'+'+amount+' '+label,p.color,true);
+  log('Harvested '+amount+' '+label+' · +'+points+' Farming XP',p.color);xp(6,points)
  }else{
   data.cropSpecies[id]=seed;e.plots[id]=Date.now()+p.minutes*60000;
   log('Planted '+p.name+' · '+p.minutes+' min · +'+round(points/10)+' Farming XP',p.color);xp(6,round(points/10))
@@ -1196,7 +1297,7 @@ function lootGood(id,n){
  if(!n)return;
  const take=min(n,roomFor(id));
  if(take)adjust(id,take);
- if(take<n){stash(id,n-take);log('Banked '+(n-take)+' × '+goods[id][0],'#b2dbff')}
+ if(take<n){stash(id,n-take);log('Banked '+(n-take)+' × '+goods[baseGood(id)][0],'#b2dbff')}
  dirty=true
 }
 function transfer(id,amount,toVault,noted=false){
@@ -1214,6 +1315,7 @@ function moveGear(i,toVault){
  to.push(from.splice(i,1)[0]);selection=0;return 1
 }
 function depositAll(materialsOnly=false){
+ depositBags();
  for(let id of goodIds)if(!materialsOnly||!['gold','balm','spark'].includes(id)&&!id.startsWith('brew')&&!id.startsWith('food'))transfer(id,carry(id),true);
  if(!materialsOnly){data.journey.vault.gear.push(...data.bag);data.bag=[];selection=0}
 }
@@ -1263,7 +1365,7 @@ function validTraits(g){
  if(!g||g.empty||g.starter)return !!g&&g.traits==null&&g.kit==null&&g.bound==null&&g.offer==null;
  if(![0,1,2,3].includes(g.kit)||(armorFamily(g)?g.kit>2:g.kit!==(g.s===0?0:g.s===4?1:3)))return false;
  const [lo,hi]=traitBounds(g),pool=traitPool(g.kit);
- const valid=t=>Array.isArray(t)&&t.length===2&&pool.includes(t[0])&&Number.isInteger(t[1])&&t[1]>=lo&&t[1]<=hi;
+ const valid=t=>Array.isArray(t)&&(t.length===2||t.length===3&&t[2]===1)&&pool.includes(t[0])&&Number.isInteger(t[1])&&t[1]>=lo&&t[1]<=hi;
  return Array.isArray(g.traits)&&g.traits.length===3&&g.traits.every(valid)&&new Set(g.traits.map(t=>t[0])).size===3&&
  (g.bound==null||[0,1,2].includes(g.bound))&&(g.offer==null||g.bound!=null&&valid(g.offer)&&!g.traits.some(([id],i)=>i!==g.bound&&id===g.offer[0]))
 }
@@ -1275,15 +1377,36 @@ function temperLevels(g){
  const rank=temperRank(g);
  return rank*g.il/(g.il+rank)
 }
-function traitPower(g,[id,raw]){
+// Existing drops and pending offers retain whole-point rounding. A new
+// paid roll records its precision, so applying or reloading never rounds it away.
+function traitPower(g,[id,raw,fine]){
  const weapon=g.s===0||g.s===4;
  const favored=weapon?id<3||id===6:[1,5,6,13,SHIELD].includes(g.s)?id===4:
   g.s===2||g.s===8?id===3:g.s===7?id<3||id===3:id===5||id===6;
  const grade=.38+.62*Math.min(1,g.il/40);
- return Math.max(1,Math.round(raw*grade*(favored?1.13:.8)))+temperRank(g)/10
+ const scale=fine?10:1;
+ const base=Math.max(scale,Math.round(raw*grade*(favored?1.13:.8)*scale));
+ return (base*(10/scale)+temperRank(g))/10
+}
+// Sample visible results uniformly. Multiple raw rolls that produce the
+// same bonus must never make a particular result more likely.
+function attuneOutcomes(g,id){
+ const [lo,hi]=traitBounds(g),out=[];
+ let previous;
+ for(let v=lo;v<=hi;v++){
+  const t=[id,v,1],power=traitPower(g,t);
+  if(power!==previous)out.push(t);
+  previous=power
+ }
+ return out
+}
+function rollAttunement(g,id,rng=Math.random){
+ const out=attuneOutcomes(g,id);
+ return out[Math.floor(rng()*out.length)]
 }
 function attuneRange(g,id){
- const [lo,hi]=traitBounds(g).map(v=>traitPower(g,[id,v]));
+ const out=attuneOutcomes(g,id);
+ const lo=traitPower(g,out[0]),hi=traitPower(g,out.at(-1));
  const format=n=>id===5?traitPercent(n*.15):id===6?traitPercent(n*.9):n;
  return format(lo)+(hi===lo?'':'–'+format(hi))+(id>=5?'%':'')
 }
@@ -1332,11 +1455,11 @@ function attuneView(g){
  if(!g.traits)return '';
  const i=g.bound??attuneSlot,c=attuneCost(g),t=g.traits[i];
  const head='<div class="attune"><h3>Attune at the anvil</h3>';
- if(g.offer)return head+'<p>Choose a result. The other two traits stay unchanged.</p>'+[t,g.offer].map((v,j)=>'<div class="row"><div class="flex">'+traitText(g,v)+'<small>'+traitDetail(g,v)+'</small></div>'+action('resolve'+j,j?'Apply':'Keep',true,!!j)+'</div>').join('')+'</div>';
+ if(g.offer)return head+'<p>Choose a result. The other two traits stay unchanged.</p>'+[t,g.offer].map((v,j)=>'<div class="row"><div class="flex">'+(j?'New roll · ':'Current · ')+traitText(g,v)+'<small>'+traitDetail(g,v)+'</small></div>'+action('resolve'+j,j?'Apply':'Keep',true,!!j)+'</div>').join('')+'</div>';
  return head+'<p>'+(g.bound==null?'Select one trait to replace. The first paid roll binds this slot permanently.':'Only the marked trait can change. You can always keep your current roll.')+'</p>'+
  '<div class="actions compact">'+g.traits.map((v,j)=>action('trait'+j,traitNames[v[0]],g.bound==null||g.bound===j,i===j)).join('')+'</div>'+
  '<p class="subtle">Cost per attempt · '+c.marks+' marks ('+data.slayer.marks+' held) · '+c.dust+' dust · '+c.amount+' '+goods[c.id][0]+' ('+carry(c.id)+' held)</p>'+
- '<p>Roll for a replacement</p>'+attuneOptions(g,i).map(id=>action('attune'+id,traitNames[id]+' · '+attuneRange(g,id),canAttune(g))).join('')+
+ '<p>Roll for a replacement</p><small>Each possible value has an equal chance. A roll can repeat.</small>'+attuneOptions(g,i).map(id=>action('attune'+id,traitNames[id]+' · '+attuneRange(g,id),canAttune(g))).join('')+
  '<p class="hint">Earn marks from Slayer contracts and rift captains. Salvage spare gear for dust. Each rank adds 0.1 to every trait. Higher tiers support more ranks.</p></div>'
 }
 function attuneCommand(k){
@@ -1351,7 +1474,7 @@ function attuneCommand(k){
   if(!canAttune(g)||!attuneOptions(g,i).includes(id))return true;
   const cost=attuneCost(g);
   adjust(cost.id,-cost.amount);data.dust-=cost.dust;data.slayer.marks-=cost.marks;
-  g.bound=i;g.offer=rollTrait(g,id);
+  g.bound=i;g.offer=rollAttunement(g,id);
   sound('forge');save()
  }
  if(k.startsWith('resolve')&&g.offer){
@@ -1593,7 +1716,7 @@ function importAsk(id){return Math.ceil(merchantBid(id)*2.4+5)}
 function gearBid(g){return max(1,round(value(g)*1.6)+5*(1+g.q))}
 function purchaseImport(i,count){
  const o=homePort().imports[i];
- if(workingShop()?.index!==2||!o||![1,5].includes(count)||o.n<count)return false;
+ if(workingShop()?.index!==2||!o||!nonnegative(count)||!count||o.n<count)return false;
  const gold=count*importAsk(o.id);
  if(!canBuy(o.id,count,gold))return false;
  o.n-=count;adjust(o.id,count);data.gold-=gold;
@@ -1609,52 +1732,26 @@ function generalSale(id,amount){
  for(const j of [2,1,3,4])if(shops[j].some(row=>row[0]===k)){fillShelf(j,k,amount);break}
  feedback='Sold '+fmt(amount)+' × '+goods[id][0]+' for '+fmt(gold)+' coins.';return true
 }
-let marketTab=0,offeredGear=null;
-function generalCounter(){
- const trades=[];
- for(const id of goodIds){
-  if(id==='gold'||!carry(id))continue;
-  const n=carry(id),bid=merchantBid(id);
-  const buttons=[...new Set([1,...(n>5?[5]:[]),n])].map(q=>action('offer-'+id+'-'+q,'Sell '+(q===n&&n>1?'all':q)+' · '+fmt(q*bid))).join('');
-  trades.push('<div class="stockLine">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small>'+fmt(n)+' carried · '+bid+' each</small></span><div>'+buttons+'</div></div>')
- }
- data.bag.forEach((g,i)=>{
-  const ask=offeredGear===g;
-  trades.push('<div class="stockLine">'+gearArt(g)+'<span class="flex"><b style="color:'+colors[g.q]+'">'+nameOf(g)+'</b><small>'+(g.lock?'Locked':ask?'This sale is permanent.':qualities[g.q]+' · '+describe(g))+'</small></span><div>'+
-   action((ask?'accept-':'quote-')+i,(ask?'Confirm sale':'Sell')+' · '+fmt(gearBid(g)),!g.lock,ask)+(ask?action('counter1','Cancel'):'')+'</div></div>')
- });
- return '<p class="hint">I buy all goods, including bank notes and spare gear. Worn and locked equipment is protected.</p>'+(trades.join('')||'<div class="info">Your pack is empty.</div>')
-}
-function importRows(){
- const t=data.trade,wait=(arrivalTime-t.clock%freightPeriod+freightPeriod)%freightPeriod;
- return '<div class="row"><h3>Overseas goods</h3><span class="subtle">Next delivery in '+Math.ceil(wait)+'s of overworld time</span></div>'+homePort().imports.map(({id,origin,n},i)=>{
-  const r=realms[origin],p=importAsk(id);
-  return '<div class="stockLine">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small style="color:'+r.hue+'">'+r.city+' · '+r.name+'</small></span><span class="consignment">'+(n?n+' left':'Sold out')+'</span><div>'+[1,5].map(q=>action('importLot-'+i+'-'+q,'Buy '+q+' · '+p*q,n>=q&&canBuy(id,q,p*q))).join('')+'</div></div>'
- }).join('')
-}
-function marketView(){
- const b=workingShop();
- if(b?.index!==2)return '<h3>Visit the general store counter to trade.</h3>';
- return '<h2>'+b.title+'</h2><div class="shopTabs">'+tabs(['Imports','Sell items','Tool upgrades','Deliveries'],marketTab,'counter')+'</div>'+
-  [importRows,generalCounter,marketTools,freightView][marketTab]()
-}
+let offeredGear=null;
 function tradeCommand(k){
+ if(bagCommand(k))return true;
  if(k==='toolbelt'){menu(k);return true}
  if(mode==='toolbelt'&&/^ignite-l[0-6]$/.test(k)){lightLog(k.slice(7));return true}
  if(/^find-(office|port|shop)$/.test(k)&&run.freight){
   const n=({'find-office':run.freight.n,'find-shop':buildings[2].n,'find-port':run.dock})[k];
   closeMenu();markStation(n);return true
  }
- if(mode!=='market'||workingShop()?.index!==2)return false;
+ if(!atCounter()||workingShop()?.index!==2)return false;
  let m,ok=false;
- if(/^counter[0-3]$/.test(k)){marketTab=Number(k.at(-1));offeredGear=null;renderMenu();return true}
- if((m=k.match(/^importLot-(\d+)-([15])$/)))ok=purchaseImport(+m[1],+m[2]);
+ if(/^counter[0-3]$/.test(k)){counterTab=Number(k.at(-1));if(counterTab===1)counterTab=0;
+  counterFocus='';offeredGear=null;renderMenu();if($('shopShelf'))$('shopShelf').scrollTop=0;return true}
+ if((m=k.match(/^importLot-(\d+)-(\d+)$/)))ok=purchaseImport(+m[1],+m[2]);
  else if((m=k.match(/^offer-(\w+)-(\d+)$/)))ok=generalSale(m[1],+m[2]);
  else if((m=k.match(/^(quote|accept)-(\d+)$/))){
   const i=+m[2],g=data.bag[i];
   if(g&&!g.lock){
-   if(m[1]==='quote'){offeredGear=g;renderMenu();return true}
-   if(offeredGear===g){
+   if(m[1]==='quote'){offeredGear=g;return true}
+   if(offeredGear===g&&Number.isSafeInteger(data.gold+gearBid(g))){
     data.gold+=gearBid(g);feedback='Sold '+nameOf(g)+' for '+gearBid(g)+' coins.';
     data.bag.splice(i,1);selection=0;ok=true
    }
@@ -1675,7 +1772,23 @@ function toolIcon(kind){
  if(!icons[id])icons[id]=cacheArt(buffer(44,44,()=>{
   box(0,0,44,44,'#101d2b');oval(22,35,15,4,'#080d15');
   const steel='#b9d6e3',shine='#f8f3d6',wood='#c88644',gold='#ffca64';
-  if(['ore','wood','farm'].includes(kind)){
+  if(kind==='oreBag'||kind==='woodBag'){
+   const ore=kind==='oreBag',leather=ore?'#456981':'#63723d',edge=ore?'#a7e0ea':'#d5e680';
+   oval(22,16,16,7,'#773e27');oval(22,16,14,5,'#2e1c24');
+   if(ore){
+    for(const [x,y] of [[14,13],[28,12],[21,9]]){
+     poly('#61758e',x-6,y+5,x-5,y-3,x,y-6,x+5,y-3,x+6,y+5);
+     poly('#bed7e2',x-5,y-3,x,y-6,x+5,y-3,x,y);box(x-3,y-4,3,2,shine)
+    }
+   }else for(const [x,y] of [[14,11],[28,12],[21,8]]){
+    box(x-4,y,9,10,'#723e27');box(x-3,y,3,10,wood);oval(x,y,5,4,'#8c4d2b');oval(x,y,4,3,'#ffcd77');oval(x,y,2,1,'#a56231')
+   }
+   poly('#281d23',5,15,39,15,37,33,32,39,12,39,7,33);
+   poly(leather,7,17,37,17,35,32,31,37,13,37,9,32);
+   box(7,16,30,3,edge);box(10,23,24,4,'#713b28');box(11,23,22,1,wood);
+   box(19,19,6,15,'#693222');box(20,19,4,14,wood);box(17,22,10,8,gold);box(19,24,6,4,'#64352e');box(20,22,2,5,shine);
+   box(12,29,2,4,edge);box(14,33,4,1,edge)
+  }else if(['ore','wood','farm'].includes(kind)){
    at(14,32,()=>{c.rotate(.56);workTool(kind,true)},.92,.92)
   }else if(kind==='fire'){
    box(6,22,29,13,'#8d462b');box(7,22,27,3,gold);box(8,26,24,7,wood);box(17,24,6,6,'#64352e');box(18,25,4,3,shine);
@@ -1707,13 +1820,273 @@ function toolbeltView(){
   ['farm','Hoe','Crops, herbs & trees','openGardens','Gardens',run.world],
   ['mortar','Mortar & pestle','Herbs & reagents','openTonics','Mix potions',true]
  ];
- const logs=timbers.map((t,i)=>carry('l'+i)?action('ignite-l'+i,'Light '+goods['l'+i][0],run.world&&!interior()):'').join('');
+ const logs=timbers.map((t,i)=>materialCount('l'+i)?action('ignite-l'+i,'Light '+goods['l'+i][0],run.world&&!interior()):'').join('');
  return '<div class="row"><h2>Toolbelt</h2>'+action('pack','Backpack')+'</div>'+
   '<div class="coinStrip">'+itemArt('gold')+'Coin pouch <b>'+fmt(data.gold)+'</b> &nbsp; Bank <b>'+fmt(data.journey.vault.items.gold||0)+'</b></div>'+
   '<p class="hint">Tools stay on your belt and equip automatically. Gathering rank '+data.estate.tools+' / 5 · Improve your kit at the general store.</p>'+
-  '<div class="toolRack">'+kit.map(([k,n,info,key,label,ready])=>'<div>'+toolIcon(k)+'<span class="flex"><b>'+n+'</b><small>'+info+'</small></span>'+action(key,label,ready)+'</div>').join('')+'</div>'+
+  bagRack()+'<div class="toolRack">'+kit.map(([k,n,info,key,label,ready])=>'<div>'+toolIcon(k)+'<span class="flex"><b>'+n+'</b><small>'+info+'</small></span>'+action(key,label,ready)+'</div>').join('')+'</div>'+
   '<div class="stockLine">'+toolIcon('fire')+'<span class="flex"><b>Tinderbox</b><small>'+(logs?'Light one log outside.':'Bring a log to light a cooking fire outside.')+'</small></span><div class="logOptions">'+logs+'</div></div>'+
   (outside?'<div class="actions compact">'+action('find-shop','General store')+action('find-office','Shipping house')+action('find-port','Harbor')+'</div>':'')
+}
+
+// A counter visit has a local slot layout. Match gear by object identity so
+// selling an item cannot move a different piece under a second click.
+let counterSlots=[],counterItems=new Map(),counterTab=0,counterFocus='';
+function atCounter(){return mode==='market'||mode==='store'}
+function openCounter(){
+ counterSlots=[];counterItems.clear();counterTab=0;counterFocus='';offeredGear=null
+}
+function syncCounterSlots(){
+ const remaining=carriedCells();
+ counterSlots=Array.from({length:packSize},(_,i)=>{
+  const prev=counterSlots[i];
+  if(!prev)return null;
+  const k=remaining.findIndex(r=>prev.g?r.g===prev.g:r.id===prev.id);
+  return k<0?null:remaining.splice(k,1)[0]
+ });
+ for(const r of remaining)counterSlots[counterSlots.indexOf(null)]=r
+}
+function counterPrice(r){
+ return r.g?.lock?'Locked':!r.unit?'Not accepted':r.buy&&!r.n?'Sold out':fmt(r.unit)+' coins'+(r.g?'':' each')
+}
+function counterDetail(r){
+ const verb=r.buy?'Buy':'Sell',sub=r.g?qualityName(r.g)+' · '+describe(r.g):
+  r.buy?r.source+' · '+fmt(r.n)+' in stock':fmt(r.n)+' carried';
+ return (r.g?gearArt(r.g):itemArt(r.id))+'<div><b>'+r.name+'</b><small>'+sub+'</small></div><span>'+
+  (r.unit&&!r.g?.lock&&r.n?verb+' · ':'')+counterPrice(r)+'</span>'
+}
+function counterHover(e){
+ if(!atCounter()||itemMenu)return;
+ const key=e.target?.closest?.('[data-do]')?.dataset.do,r=counterItems.get(key);
+ if(r){counterFocus=key;dom('counterDetail',counterDetail(r))}
+}
+document.addEventListener('pointerover',counterHover);
+document.addEventListener('focusin',counterHover);
+function counterCell(key,r){
+ if(!r)return '<span class="tradeCell blank"></span>';
+ r.name=r.g?nameOf(r.g):goods[r.id][0];
+ counterItems.set(key,r);
+ const locked=r.g?.lock,off=!r.unit||locked||!r.n;
+ const label=(r.buy?'Buy ':'Sell ')+r.name+' · '+counterPrice(r);
+ const qty=r.buy?r.n:r.stack;
+ return '<button class="tradeCell'+(off?' inactive':'')+'" data-do="'+key+'" aria-label="'+label.replace(/"/g,'&quot;')+'"'+
+  (r.g?' style="--rarity:'+colors[r.g.q]+'"':'')+'>'+(r.g?gearArt(r.g):itemArt(r.id))+
+  (qty>1||r.buy?'<b>'+fmt(qty)+'</b>':'')+
+  (r.buy?'<small>'+(r.n?'<i></i>'+fmt(r.unit):'Out')+'</small>':locked?'<span class="tradeLock"></span>':'')+'</button>'
+}
+function counterStock(b){
+ const local=shops[b.store].map(([id,base],row)=>{
+  const n=shelfCount(b.store,id);
+  return counterCell('wares-'+row,{buy:true,id,n,unit:base||importAsk(id),row,source:b.title})
+ }).join('');
+ let imports='';
+ if(b.index===2){
+  const wait=Math.ceil((arrivalTime-data.trade.clock%freightPeriod+freightPeriod)%freightPeriod);
+  imports='<div class="tradeHeading">Overseas goods <small>Next ship · '+wait+'s</small></div><div class="wares">'+
+   homePort().imports.map(({id,n,origin},i)=>counterCell('cargo-'+i,{buy:true,id,n,unit:importAsk(id),lot:i,source:realms[origin].city})).join('')+'</div>'
+ }
+ return '<div class="tradeHeading">'+(imports?'Local goods':'Shop stock')+'<small>Price per item</small></div><div class="wares">'+local+'</div>'+imports
+}
+function counterPack(b){
+ const all=b.index===2;
+ return counterSlots.map((r,i)=>{
+  if(!r)return counterCell('',null);
+  const {g,id}=r,row=g?-1:shops[b.store].findIndex(o=>o[0]===baseGood(id));
+  const unit=all?(g?gearBid(g):merchantBid(id)):row<0?0:shops[b.store][row][2];
+  return counterCell('sellslot-'+i,{g,id,row,unit,stack:r.n,n:g?1:carry(id),slot:i})
+ }).join('')
+}
+function renderCounter(panel){
+ const b=workingShop();
+ if(!b?.store){
+  panel.className='narrow';panel.innerHTML='<p>Visit the shop counter to trade.</p>'+action('back','Close');return
+ }
+ const general=b.index===2;
+ const scroll=['shopShelf','shopPack'].map(id=>$(id)?.scrollTop||0),top=panel.scrollTop;
+ counterItems.clear();syncCounterSlots();
+ const stock=counterTab===2?marketTools():counterTab===3?freightView():bagOffer(b)+counterStock(b);
+ const tab=(n,label)=>'<button class="tradeTab '+(counterTab===n?'chosen':'')+'" data-do="counter'+n+'">'+label+'</button>';
+ const navigation=general?tab(0,'Stock')+tab(2,'Tool upgrades')+tab(3,'Deliveries'):
+  b.store===4?tabLink('openTonics','Brew from pack'):b.index===1?tabLink('locate-furnace','Find furnace')+tabLink('locate-anvil','Find anvil'):
+  b.index===3?tabLink('locate-range','Find range'):'';
+ function tabLink(key,title){return '<button class="tradeTab" data-do="'+key+'">'+title+'</button>'}
+ const pack=counterPack(b),first=counterItems.get(counterFocus)||counterItems.values().next().value;
+ panel.className='shopPanel';
+ panel.innerHTML='<header class="shopHead">'+keeperIcon(b)+'<div><h2>'+b.title+'</h2><span style="color:'+b.tint+'">'+b.name+' · '+b.role+'</span></div>'+
+  '<button data-do="back" aria-label="Close shop" class="close">×</button></header>'+
+  '<div class="tradeSplit"><section class="tradeLeft">'+
+  '<nav class="tradeNav">'+(general?'':'<strong>Buy & sell</strong>')+navigation+'</nav>'+
+  '<div id="shopShelf">'+stock+'</div>'+
+  '<div id="counterDetail">'+(first?counterDetail(first):'Select an item in your inventory.')+'</div></section>'+
+  '<section class="tradeRight"><div class="tradeHeading">Inventory <small>'+used()+' / '+packSize+'</small></div>'+
+  '<div id="shopPack">'+pack+'</div><div class="tradePouch">'+itemArt('gold')+' Coin pouch <b>'+fmt(data.gold)+'</b></div></section></div>'+
+  '<footer class="tradeFoot" role="status">'+(feedback||'Right-click for quantities and prices. '+(general?'I buy goods, notes and spare gear.':'Dimmed items cannot be sold here.'))+'</footer>';
+ $('shopShelf').scrollTop=scroll[0];$('shopPack').scrollTop=scroll[1];panel.scrollTop=top
+}
+function counterLimit(r){
+ if(!r.unit||r.g?.lock)return 0;
+ return r.buy?min(r.n,roomFor(r.id),floor(data.gold/r.unit)):r.n
+}
+function counterChoices(key,x,y,quick=false){
+ const r=counterItems.get(key),b=workingShop();
+ if(!atCounter()||!r||!b?.store)return;
+ counterFocus=key;
+ dom('counterDetail',counterDetail(r));
+ const verb=r.buy?'Buy':'Sell',limit=counterLimit(r);
+ itemMenu={trade:r,key,x,y,merchant:b,verb,limit};$('tip').hidden=true;
+ const line='<strong>'+r.name+'</strong>',cancel=action('ctx-cancel','Cancel');
+ let html=line+'<div class="tradeNote">'+counterPrice(r)+(r.buy?' · '+r.source:'')+'</div>';
+ if(!limit){
+  const reason=r.g?.lock?'Unlock this piece in your inventory first.':!r.unit?'Try the general store.':!r.n?'Waiting for a delivery.':!roomFor(r.id)?'Your inventory is full.':'You need more coins.';
+  html+='<div class="tradeNote">'+reason+'</div>'
+ }else if(r.g){
+  if(quick){pickCounter('sellGear');return}
+  html+=action('ctx-sellGear','Sell · '+fmt(r.unit)+' coins')
+ }else{
+  for(const q of [1,5,10,'X','All']){
+   const n=q==='All'?limit:q;
+   const cost=q==='X'?'':fmt(n*r.unit);
+   html+=action('ctx-'+q,verb+' '+q+(q==='All'?' ('+fmt(limit)+')':'')+'<span class="tradeSum">'+cost+'</span>',q==='X'||n<=limit)
+  }
+ }
+ showItemPanel(html+action('ctx-examine','Examine')+cancel)
+}
+function pickCounter(k){
+ const {trade:r,key,merchant,verb,limit}=itemMenu;
+ if(k==='cancel'||!atCounter()||workingShop()!==merchant||counterItems.get(key)!==r){closeChoices();return}
+ const title='<strong>'+r.name+'</strong>',cancel=action('ctx-cancel','Cancel');
+ if(k==='examine'){
+  showItemPanel(title+'<div class="tradeNote">'+(r.g?describe(r.g)+' · '+requiredLevel(r.g)+'<br>'+gearTraits(r.g,true):goods[r.id][3])+'</div>'+action('ctx-cancel','Close'));return
+ }
+ if(k==='X'){
+  showItemPanel(title+'<div class="tradeNote">'+verb+' up to '+fmt(limit)+' · '+fmt(r.unit)+' coins each</div>'+
+   '<input id="amount" type="number" min="1" max="'+limit+'" step="1" value="1" aria-label="Quantity">'+
+   '<div id="tradeTotal" class="tradeNote"></div>'+action('ctx-amount','Confirm '+(r.buy?'purchase':'sale'))+cancel);
+  const el=$('amount');
+  el.oninput=()=>{const n=Number(el.value);$('tradeTotal').textContent=nonnegative(n)&&n&&n<=limit?'Total · '+fmt(n*r.unit)+' coins':'Enter 1 to '+fmt(limit)};
+  el.oninput();el.select?.();return
+ }
+ if(r.g){
+  const i=data.bag.indexOf(r.g);
+  if(i<0||r.g.lock||!r.unit||merchant.index!==2){closeChoices();return}
+  if(k==='sellGear'){
+   itemMenu.confirming=r.g;
+   showItemPanel(title+'<div class="tradeNote">'+qualityName(r.g)+' · '+describe(r.g)+'<br>'+gearTraits(r.g,true)+'</div>'+
+    action('ctx-confirmSale','Confirm sale · '+fmt(r.unit)+' coins')+cancel);return
+  }
+  if(k==='confirmSale'&&itemMenu.confirming===r.g){closeChoices();offeredGear=r.g;act('accept-'+i)}
+  return
+ }
+ const n=k==='All'?limit:k==='amount'?Number($('amount').value):Number(k);
+ if(!nonnegative(n)||!n||n>limit||n>counterLimit(r))return;
+ closeChoices();
+ // Retire the clicked copy of an unstackable item first.
+ if(!r.buy&&(!goods[r.id][2]||n===r.n))counterSlots[r.slot]=null;
+ if(r.lot!=null)act('importLot-'+r.lot+'-'+n);
+ else if(!r.buy&&merchant.index===2)act('offer-'+r.id+'-'+n);
+ else act('deal-'+(r.buy?'buy':r.id.startsWith('note_')?'note':'sell')+'-'+r.row+'-'+n)
+}
+
+// Each permanent toolbelt bag has one shared capacity across all its grades.
+// Keep loose items distinct so a sale, drop or bank transfer debits exactly its slot.
+const bagLimit=150,bagPrice=300;
+const bagTypes={
+ ore:{name:'Ore bag',shop:1,seller:'Smithy or prospector',ids:minerals.map((_,i)=>'m'+i)},
+ wood:{name:'Log bag',shop:2,seller:'General store or forester',ids:timbers.map((_,i)=>'l'+i)}
+};
+const bagKinds=Object.keys(bagTypes);
+function newGatherBags(){return {ore:null,wood:null}}
+function validBags(bags){
+ return !!bags&&bagKinds.every(k=>{
+  const a=bags[k];
+  return a===null||Array.isArray(a)&&a.length===bagTypes[k].ids.length&&
+   bagTypes[k].ids.every((_,i)=>nonnegative(a[i]))&&a.reduce((v,n)=>v+n,0)<=bagLimit
+ })
+}
+function bagCount(k){return data.gatherBags[k]?.reduce((v,n)=>v+n,0)||0}
+function bagTotal(){return bagCount('ore')+bagCount('wood')}
+function woodCount(){return data.estate.wood+bagCount('wood')}
+function bagSpace(k){return data.gatherBags[k]?bagLimit-bagCount(k):0}
+function canGather(n){return bagSpace(n.kind)>0||used()<packSize}
+function materialBag(id){
+ if(/^m[0-7]$/.test(id))return data.gatherBags.ore;
+ if(/^l[0-6]$/.test(id))return data.gatherBags.wood
+}
+function materialCount(id){return carry(id)+(materialBag(id)?.[id[1]]||0)}
+// Costs are checked as a group before spending. Use loose items first to free slots.
+function spendMaterial(id,n){
+ const held=min(carry(id),n);
+ if(held)adjust(id,-held);
+ if(n>held)materialBag(id)[id[1]]-=n-held
+}
+function depositBags(){
+ for(const k of bagKinds){
+  const a=data.gatherBags[k];
+  if(a)a.forEach((n,i)=>{if(n){stash(bagTypes[k].ids[i],n);a[i]=0}})
+ }
+}
+function bagLabel(k){return bagTypes[k].name+' · '+bagCount(k)+' / '+bagLimit}
+function bagSummary(bank=false){
+ const owned=bagKinds.filter(k=>data.gatherBags[k]);
+ if(!owned.length)return '';
+ return '<div class="bagStrip">'+owned.map(k=>action('toolbelt',bagLabel(k))).join('')+
+  (bank?action('bankbags','Deposit bags',bagTotal()>0):'')+'</div>'
+}
+function bagLine(k,label,detail,button){
+ return '<div class="bagLine">'+toolIcon(k+'Bag')+'<span class="flex"><b>'+label+'</b><small>'+detail+'</small></span>'+button+'</div>'
+}
+function bagOffer(b){
+ const key=bagKinds.find(k=>bagTypes[k].shop===b.store);
+ let html='';
+ if(key&&!data.gatherBags[key])html=bagLine(key,bagTypes[key].name,'Toolbelt · Auto-collects up to '+bagLimit,
+  action('buybag-'+key,'Buy · '+bagPrice+' coins',data.gold>=bagPrice,true));
+ // At a counter, unload as notes for the normal quantity / price controls.
+ for(const k of bagKinds)if(bagCount(k)&&(b.index===2||bagTypes[k].shop===b.store))
+  html+=bagLine(k,bagLabel(k),'Move to inventory to sell',action('unloadbag-'+k,'Take notes',bagTypes[k].ids.some(id=>materialBag(id)[id[1]]&&roomFor('note_'+id))));
+ return html
+}
+function bagRack(){
+ return '<div class="bagRack">'+bagKinds.map(k=>{
+  const {name,seller,ids}=bagTypes[k],a=data.gatherBags[k];
+  if(!a)return '<section>'+bagLine(k,name,seller+' · '+bagPrice+' coins','')+'</section>';
+  const fill=bagSpace(k)>0&&ids.some(id=>carry(id)>0);
+  return '<section>'+bagLine(k,bagLabel(k),'Auto-collects while gathering',action('fillbag-'+k,'Fill from pack',fill))+
+   ids.map((id,i)=>a[i]?'<div class="bagLine">'+itemArt(id)+'<span class="flex">'+goods[id][0]+' × '+a[i]+'</span>'+
+    action('unbag-'+id,'Take '+min(a[i],roomFor(id)),roomFor(id)>0)+'</div>':'').join('')+'</section>'
+ }).join('')+'</div>'+(bagKinds.some(k=>data.gatherBags[k])?
+  '<p class="hint">Craft directly from your bags. Extra finds go to your pack. Take notes at a trading counter or deposit both bags at the bank.</p>':'')
+}
+function bagCommand(key){
+ let m;
+ if(key==='bankbags'&&mode==='vault'){
+  depositBags();feedback='Bags deposited.'
+ }else if((m=key.match(/^buybag-(ore|wood)$/))){
+  const k=m[1],def=bagTypes[k];
+  if(!atCounter()||workingShop()?.store!==def.shop||data.gatherBags[k]||data.gold<bagPrice)return true;
+  data.gold-=bagPrice;data.gatherBags[k]=def.ids.map(()=>0);
+  feedback=def.name+' equipped on your toolbelt. It fills automatically.';sound('loot')
+ }else if((m=key.match(/^unloadbag-(ore|wood)$/))){
+  const k=m[1],b=workingShop(),a=data.gatherBags[k];
+  if(!atCounter()||!b?.store||!a||b.index!==2&&b.store!==bagTypes[k].shop)return true;
+  bagTypes[k].ids.forEach((id,i)=>{
+   const note='note_'+id;
+   if(a[i]&&roomFor(note)){adjust(note,a[i]);a[i]=0}
+  });
+  feedback=bagCount(k)?'Free a slot for each remaining type.':'Notes moved to inventory. Select a stack to sell.'
+ }else if(mode==='toolbelt'&&(m=key.match(/^fillbag-(ore|wood)$/))){
+  const k=m[1],a=data.gatherBags[k];
+  if(!a)return true;
+  bagTypes[k].ids.forEach((id,i)=>{
+   const take=min(bagSpace(k),carry(id));
+   if(take){adjust(id,-take);a[i]+=take}
+  })
+ }else if(mode==='toolbelt'&&(m=key.match(/^unbag-(m[0-7]|l[0-6])$/))){
+  const id=m[1],a=materialBag(id),i=id[1];
+  if(!a)return true;
+  const n=min(roomFor(id),a[i]);
+  if(n){adjust(id,n);a[i]-=n}
+ }else return false;
+ const top=$('panel').scrollTop;save();renderMenu();$('panel').scrollTop=top;return true
 }
 
 'use strict';
@@ -1743,11 +2116,11 @@ const runes=[['Ember','+12% damage',1],['Tide','Cleave restores 2 extra fury on 
 const disciplines=['Hitpoints','Mining','Smithing','Runecrafting','Woodcutting','Fishing','Farming','Cooking',...meleeFocus,'Ranged','Fletching','Magic','Crafting','Apothecary','Slayer'];
 const skillInfo=[
  ['A kill grants one quarter of the XP earned on that monster with the finishing skill. Each level adds 3 maximum life.',[[1,'140 base life'],[10,'167 base life'],[25,'212 base life'],[50,'287 base life'],[75,'362 base life'],[99,'434 base life']]],
- ['Work rocks in marked mines. Each swing rolls for one ore. Higher Mining and better picks improve the odds.',[[1,'Copper and tin · Crown Quarry'],[10,'Iron · Redbank'],[20,'Coal · Cinder Pit'],[35,'Mithril · Frostcut'],[50,'Adamant · Green Hollow'],[70,'Runite · Runefall'],[85,'Starstone · Sunspire'],[99,'One seal per ore']]],
+ ['Work rocks in marked mines. Each swing rolls for one ore. Higher Mining and better picks improve the odds. Smiths sell a 150-slot ore bag.',[[1,'Copper and tin · Crown Quarry'],[10,'Iron · Redbank'],[20,'Coal · Cinder Pit'],[35,'Mithril · Frostcut'],[50,'Adamant · Green Hollow'],[70,'Runite · Runefall'],[85,'Starstone · Sunspire'],[99,'One seal per ore']]],
  ['Smelt at a furnace. Smith at an anvil. Each metal makes stronger tools. Every level raises the gear tempering limit.',[[1,'Bronze · armor, shields, blades and arrowheads'],[3,'Forge named mythics'],[8,'20% lower gold cost'],[10,'Iron'],[20,'Steel · New mythics gain 3 ranks'],[35,'Mithril'],[50,'Adamant · Double salvage shards'],[70,'Rune'],[85,'Starsteel'],[99,'Temper without shards']]],
  ['Bind spells in Forge → Runecrafting or inscribe passive runes. Each level adds 0.25% Nova damage.',[...spells.map(m=>[m[2],m[0]+' runes']),[4,'Unlock Tide'],[8,'Unlock Gale'],[15,'Unlock Eclipse'],[25,'Inscriptions cost 1 dust'],[50,'Double rune damage bonus'],[99,'All four passive runes active']].sort((a,b)=>a[0]-b[0])],
- ['Chop marked trees. Higher Woodcutting and better axes improve the chance of a log on each swing. Timber fuels the hearth and upgrades your gathering kit.',[...timbers.map(([name,l],i)=>[l,name+' · '+groves[i][0]]),[99,'One dust per log']]],
- ['Press 3 for fishing waters. Choose a method at the shore. Each catch takes one slot.',fishBook.map(f=>[f.level,fishMethods[f.method]+' · '+f.name]).sort((a,b)=>a[0]-b[0])],
+ ['Chop marked trees. Higher Woodcutting and better axes improve the chance of a log on each swing. Foresters and general stores sell a bag that holds 150 logs.',[...timbers.map(([name,l],i)=>[l,name+' · '+groves[i][0]]),[99,'One dust per log']]],
+ ['Press 3 for fishing waters. Choose a method at the shore. Catches stack as notes by species. Sell them directly or withdraw Items at a bank before cooking.',fishBook.map(f=>[f.level,fishMethods[f.method]+' · '+f.name]).sort((a,b)=>a[0]-b[0])],
  ['Choose a seed at an allotment, herb bed or fruit tree patch. Crops grow offline. Press 4 to locate patches.',seedLevels.map((l,i)=>[l,Object.values(plants).filter(p=>p.i===i).map(p=>p.name).join(' · ')])],
  ['Light a log outside or visit the range. Cook food for your pack. Press F to eat.',[[1,'Trout, bread, roast apple'],[2,'Harvest feast'],[5,'Herbed trout'],[25,'Hunter’s pie'],[60,'Fisher’s stew']]]
  ,['Choose Attack in Combat and deal melee damage to unlock blades.',[...metals.map(m=>[m[1],m[0]+' blade']),[3,'Longer Cleave reach'],[50,'+15% critical chance']].sort((a,b)=>a[0]-b[0])],
@@ -1762,8 +2135,25 @@ const skillInfo=[
 ];
 function need(l){return round(50*pow(l,1.36)*pow(1.022,l-1))}
 function newEstate(){return {wood:0,fish:0,grain:0,tools:0,meal:-1,plots:{},rest:{}}}
+// Shared world coordinates for stations, waypoints, scenery and the atlas.
+// Set the two verges individually since each capital has a different street plan.
+const plazaSites=[
+ {beacon:{x:-148,y:135},home:{x:-120,y:234},master:{x:144,y:181}},
+ {beacon:{x:-230,y:102},home:{x:-240,y:216},master:{x:218,y:68}},
+ {beacon:{x:-125,y:127},home:{x:-120,y:234},master:{x:144,y:168}},
+ {beacon:{x:-220,y:107},home:{x:-204,y:240},master:{x:225,y:78}},
+ {beacon:{x:-280,y:-13},home:{x:-66,y:252},master:{x:180,y:156}},
+ {beacon:{x:160,y:-83},home:{x:-200,y:83},master:{x:198,y:88}}
+];
 function migrate(d){
  if(!d||d.v!==1)return d;
+ if(!('plazaVersion' in d)){
+  d.plazaVersion=1;
+  const f=d.flags?.[0],p=plazaSites[f?.land];
+  if(p&&f.x===0&&f.y===264)Object.assign(f,p.home);
+  if(p&&f.x===115&&f.y===69)Object.assign(f,p.master)
+ }
+ if(!('gatherBags' in d))d.gatherBags=newGatherBags();
  if(!('trade' in d))d.trade=newTrade();
  upgradeTraining(d);
  if(d.skills?.length===16)d.skills.push({l:1,x:0});
@@ -1814,11 +2204,11 @@ function validEstate(e){
  return !!e&&['wood','fish','grain','tools'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.tools<=5&&[-1,0,1,2].includes(e.meal)
  &&[e.plots,e.rest].every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length<20000&&Object.entries(o).every(([id,t])=>/^n[0-9]{1,5}$/.test(id)&&Number.isSafeInteger(t)&&t>=0))
 }
-function fresh(){return {v:1,land:0,trade:newTrade(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
+function fresh(){return {v:1,land:0,plazaVersion:1,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
  gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
  if(!d||d.v!==1||!Number.isInteger(d.land)||d.land<0||d.land>5||d.equipmentVersion!==2||!['gold','ore','dust','seal','kills','clears','best','high','rune'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=(k==='rune'?-1:0))||d.high<1||d.high>100||d.best>100||d.rune>3||!Array.isArray(d.gear)||d.gear.length!==slots.length||!validTraining(d.training)||!Array.isArray(d.gems)||d.gems.length!==7||!d.gems.every(nonnegative)||!Array.isArray(d.bag)||d.bag.length>1000||!Array.isArray(d.skills)||d.skills.length!==disciplines.length||!validEstate(d.estate)||!validStock(d)||!validGarden(d)||!validJourney(d.journey)||!Array.isArray(d.seen))return false;
- if(!validTrade(d.trade)||d.traitVersion!==1||!validSlayer(d.slayer))return false;
+ if(!validBags(d.gatherBags)||!validTrade(d.trade)||d.traitVersion!==1||!validSlayer(d.slayer))return false;
  if(!Array.isArray(d.flags)||d.flags.length>1||!d.flags.every(f=>f&&nonnegative(f.land)&&f.land<6&&[f.x,f.y].every(v=>Number.isSafeInteger(v)&&abs(v)<6500)))return false;
  if(d.training.style===2&&d.skills[13]?.l<spells[d.training.element][2])return false;
  if(!d.seen.every(n=>Number.isInteger(n)&&n>=0&&n<8)||!d.skills.every(s=>s&&Number.isInteger(s.l)&&s.l>=1&&s.l<=99&&Number.isFinite(s.x)&&s.x>=0))return false;
@@ -1978,7 +2368,7 @@ function startFreight(){
  if(!workSpur(port))return;
  const villages=hamletCenters(run.land).map(b=>freightRoad(door({...b,front:b.y+b.h}),office));
  run.freight={hub,n,villages,outbound:freightRoad(office,port),inbound:freightRoad(port,door(market)),voyage:-1};
- run.wagons=[];tickFreight(0)
+ run.streetMaster=masterNPC();run.wagons=[];tickFreight(0)
 }
 function tickFreight(dt){
  const f=run.freight;if(!f)return;
@@ -1993,21 +2383,24 @@ function tickFreight(dt){
   f.voyage=voyage;f.from=partnerPort(t,voyage,run.land);f.to=partnerPort(t,voyage,run.land,true);
   f.exports=sailingOrder(t,voyage,run.land);f.imports=incomingCargo(t,voyage,run.land)
  }
- f.phase=phase;run.wagons.length=0;
- function cart(road,progress,dir,load,origin,index){
-  const d=road.length*clamp(progress,0,1),center=wagonPoint(road,d);
-  const head=wagonPoint(road,d+dir*27),tail=wagonPoint(road,d-dir*25);
-  const angle=atan2(head.y-tail.y,head.x-tail.x);
-  run.wagons.push({...center,kind:'cart',d,angle,load,origin,index,moving:progress>0&&progress<1})
+ f.phase=phase;
+ const prior=dt<1?run.wagons:[];run.wagons=[];
+ function cart(road,progress,dir,load,origin,index,duration){
+  const d=road.length*clamp(progress,0,1);
+  const old=prior.find(w=>w.index===index&&w.dir===dir&&w.voyage===voyage);
+  const others=run.wagons.concat(prior.filter(w=>w!==old&&!run.wagons.some(v=>v.index===w.index)&&w.index!==index));
+  driveCart(road,{kind:'cart',d,dir,load,origin,index,duration,voyage},old,dt,others)
  }
  for(let j=0;j<2;j++){
   const route=f.villages[j],unload=j?47:34;
-  const duration=min(unload,max(8,route.length/96)),a=phase-unload;
-  if(a<3)cart(route,1+a/duration,1,a<2?f.exports.slice(j*2,j*2+2):[],run.land,j);
-  else if(a<duration+3)cart(route,1-(a-3)/duration,-1,[],run.land,j)
+  const duration=min(unload-1,max(8,route.length/96)),a=phase-unload;
+  if(a>=-duration&&a<3)cart(route,1+a/duration,1,a<2?f.exports.slice(j*2,j*2+2):[],run.land,j,duration);
+  // Empty teams leave the depot after the loaded teams clear the junction.
+  const back=phase-(j?100:73),span=min(24,max(8,route.length/120));
+  if(back>=0&&back<span)cart(route,1-back/span,-1,[],run.land,j,span)
  }
- if(phase>=52&&phase<105)cart(f.outbound,(phase-52)/48,1,phase<103?f.exports:[],run.land,2);
- if(phase>=126)cart(f.inbound,(phase-129)/45,1,phase<arrivalTime?f.imports:[],f.from,3)
+ if(phase>=52&&phase<105)cart(f.outbound,(phase-52)/48,1,phase<103?f.exports:[],run.land,2,48);
+ if(phase>=126)cart(f.inbound,(phase-129)/45,1,phase<arrivalTime?f.imports:[],f.from,3,45)
 }
 function freightView(){
  const f=run.freight;if(!f)return '';
@@ -2083,7 +2476,8 @@ function drawCart(w){
  const tint=realms[w.origin].hue,dx=cos(w.angle),dy=sin(w.angle),face=dx<-.01?-1:1;
  const step=w.moving?sin(w.d*.15):0;
  at(w.x,w.y*Y,()=>{
-  if(dist(hero,w)<48)c.globalAlpha*=.61;
+  // Fade only the foreground team while it overlaps the knight.
+  if(!hero.room&&w.y>=hero.y)c.globalAlpha*=clamp((cartGap(w,hero)-5)/35,.32,1);
   const x=dx*27,y=dy*20,u=-dx*19,v=-dy*14;
   line('#532f24',4,u,v-12,x,y-14);line('#d2985c',2,u,v-13,x,y-15);
   line('#382128',1.6,u+face*17,v-29,x+face*18,y-27);
@@ -2140,6 +2534,49 @@ function cargoVessel(){
   const a=t<103?(t-100)/3:(129-t)/3;
   for(let j=0;j<3;j++)shippingCrate(-30+j*15+232*a,-16-75*a-sin(a*PI)*42,col)
  }
+}
+
+// Ground footprints in world coordinates. Keep dynamic traffic out of the
+// terrain grid so it never blocks a route search, a shot or an interaction.
+function cartAxis(w,x,y){
+ const u=cos(w.angle),v=sin(w.angle),t=clamp((x-w.x)*u+(y-w.y)*v,-25,32);
+ return {x:w.x+t*u,y:w.y+t*v}
+}
+function cartGap(w,p){
+ return dist(p,cartAxis(w,p.x,p.y))
+}
+function cartsTouch(w,q){
+ if(abs(w.x-q.x)>110||abs(w.y-q.y)>110)return false;
+ for(let d=-25;d<=32;d+=9.5){
+  if(cartGap(q,{x:w.x+cos(w.angle)*d,y:w.y+sin(w.angle)*d})<41)return true
+ }
+ return false
+}
+function driveCart(road,w,old,dt,others){
+ // Follow the timetable at cruising speed. After braking, make up the
+ // distance gradually instead of snapping to the scheduled position.
+ if(old){
+  const travel=max(125,road.length/w.duration*1.25)*dt;
+  w.d=clamp(w.d,old.d-travel,old.d+travel)
+ }
+ // Follow the freight road exactly. Only another carriage can delay a team.
+ const at=wagonPoint(road,w.d),front=wagonPoint(road,w.d+w.dir*27),rear=wagonPoint(road,w.d-w.dir*25);
+ w.x=at.x;w.y=at.y;w.angle=angle(rear,front);
+ if(others.some(q=>cartsTouch(w,q))){
+  if(!old||others.some(q=>cartsTouch(old,q)))return;
+  w={...old,moving:false}
+ }else w.moving=!!old&&abs(w.d-old.d)>.01;
+ run.wagons.push(w)
+}
+// Keep the interaction space around the stationary Slayer Master.
+// Residents and carriages never intercept movement or dash steps.
+function playerTraffic(x,y){
+ const a=run.streetMaster;
+ if(!run.world||run.home||hero.room||!a||dist(a,hero)>=26)return;
+ const t=dist(a,hero)>.01?angle(a,hero):atan2(y-a.y,x-a.x);
+ const nx=a.x+cos(t)*26.01,ny=a.y+sin(t)*26.01;
+ if(walkable(nx,ny)){hero.x=nx;hero.y=ny}
+ else{hero.x=x;hero.y=y}
 }
 
 // World art uses a low-resolution canvas and a separate, high-resolution HUD.
@@ -3115,6 +3552,11 @@ function canStep(o,x,y,r){
  return (o.wild==null||!insideTown(x,y))&&walkable(x,y,r,o===hero&&!!hero.room)
 }
 function move(o,dx,dy){
+ const x=o.x,y=o.y;
+ terrainMove(o,dx,dy);
+ if(o===hero)playerTraffic(x,y)
+}
+function terrainMove(o,dx,dy){
  const r=o.wild!=null?16:12,x=o.x+dx,y=o.y+dy;
  if(canStep(o,x,y,r)){o.x=x;o.y=y;return}
  const t=trunkBins&&trunkAt(x,y,r);
@@ -3451,7 +3893,7 @@ function interact(n=nearby()){
  if(n.kind==='exit'){leaveHunt();return}
  if(n.kind==='shrine'){if(run.boons.length)return;run.shrine=n;menu('shrine')}
  else if(!trained(n))log(resourceHint(n));
- else if(used()>=packSize)log('Pack full · free a slot to mine.');
+ else if(!canGather(n))log('Pack full · free a slot to mine.');
  else startWork(n,'ore')
 }
 function updateDungeon(dt){
@@ -4649,7 +5091,7 @@ function useStation(n){
   if(n.kind==='forge')craft=3;
   menu(n.kind);return
  }
- if((collecting(n)||n.kind==='fish')&&used()>=packSize){log('Pack full · visit the bank in town');return}
+ if(collecting(n)&&!canGather(n)){log('Pack full · visit the bank in town');return}
  if(collecting(n)){startWork(n,n.kind);return}
  if(n.kind==='fish'){run.station=n;menu('fishing')}
 }
@@ -4700,7 +5142,7 @@ function finishWork(j){
  pin=null;sound('loot');save();refreshStations()
 }
 function tickWorld(dt){
- updateDoors(dt);if(!run.home){tickCitizens(dt);tickFreight(dt)}
+ updateDoors(dt);if(!run.home){tickFreight(dt);tickCitizens(dt)}
  if(Date.now()-worldTime>=220){
   refreshStations();
   for(let i=nodes.length-1;i>=0;i--)if(nodes[i].expires<=worldTime){if(pin===nodes[i])pin=null;nodes.splice(i,1)}
@@ -4791,6 +5233,8 @@ function makeBorough(){
   if(i>=4)nodes.push(n);
   Object.assign(n,{x,y,hall:b});b.n=n;return b
  });
+ // Preserve the original lot reservations during generation so shops, roads
+ // and home plots keep their saved positions. Set the live sites below.
  const deed=nodes.find(n=>n.kind==='deed');deed.x=0;deed.y=264;
  // Give the plaza and its north road a clear approach to the quarry.
  for(let n of nodes)if(n.kind==='ore'&&n.site===0)n.y+=mineSites[0][2]-seedMines[0][2];
@@ -4799,6 +5243,8 @@ function makeBorough(){
   (host.benches??=[]).push(n);nodes.push(n)
  }
  layFields();layHomes();
+ const plaza=plazaSites[run.land];
+ Object.assign(deed,plaza.home);
 
  const insideLot=(p,r=0)=>run.structures.some(b=>abs(b.x-p.x)<b.w+r&&p.y>b.y-b.h-r&&p.y<b.y+b.h+r+30);
  // Reserve both the packed surface and shoulders of every painted road.
@@ -4817,7 +5263,7 @@ function makeBorough(){
  }
  // A canopy extends north from the trunk. Reserve the sight line and the
  // walk-up lane before building the collision grid, including at the waystone.
- const gates=[beaconSite,masterSite,...nodes.filter(n=>n.kind==='portal'||n.kind==='deed')];
+ const gates=[plaza.beacon,plaza.master,...nodes.filter(n=>n.kind==='portal'||n.kind==='deed')];
  const obscuresGate=p=>gates.some(g=>abs(g.x-p.x)<96&&p.y>g.y-76&&p.y<g.y+218);
  const nearDoor=p=>run.structures.some(b=>{
   const ahead=p.y-(b.y+b.h);
@@ -4890,49 +5336,34 @@ function canBuy(id,n,cost){
  const slots=roomFor(id);
  return slots>=(goods[id][2]?1:n)
 }
-function shopSale(row,count,buy){
+function shopSale(row,count,buy,noted=false){
  const b=workingShop(),line=shops[b?.store]?.[row];
- if(!line||![1,5].includes(count))return false;
+ if(!line||!nonnegative(count)||!count)return false;
  const [id,base,bid]=line,stock=shelfCount(b.store,id),ask=base||(stock?importAsk(id):0),price=count*(buy?ask:bid);
- if(buy&&stock<count)return false;
- if(!price||buy&&!canBuy(id,count,price)||!buy&&carry(id)<count)return false;
+ // The shelf always holds physical goods. Debit only the selected stack.
+ const out=noted?'note_'+id:id;
+ if(!goods[out]||buy&&noted)return false;
+ if(buy?stock<count:!Number.isSafeInteger(data.gold+price))return false;
+ if(!price||buy&&!canBuy(id,count,price)||!buy&&carry(out)<count)return false;
  fillShelf(b.store,id,buy?-count:count);
  if(buy){adjust('gold',-price);adjust(id,count)}
- else{adjust(id,-count);lootGood('gold',price)}
- feedback=(buy?'Bought ':'Sold ')+count+' × '+goods[id][0]+' for '+price+' coins.';
+ else{adjust(out,-count);lootGood('gold',price)}
+ feedback=(buy?'Bought ':'Sold ')+count+' × '+goods[out][0]+' for '+price+' coins.';
  sound('loot');save();return true
 }
 function merchantCommand(k){
  const b=workingShop();
  if(k==='trade'&&b?.store){menu('store');return true}
- if(mode!=='store'||!b?.store)return false;
+ if(!atCounter()||!b?.store)return false;
  if(k==='service'&&b.index===2){useStation(b.n);return true}
- const m=k.match(/^deal-(buy|sell)-(\d+)-([15])$/);
+ const m=k.match(/^deal-(buy|sell|note)-(\d+)-(\d+)$/);
  if(!m)return false;
- if(!shopSale(+m[2],+m[3],m[1]==='buy'))feedback='Check your coins, goods and free slots.';
+ if(!shopSale(+m[2],+m[3],m[1]==='buy',m[1]==='note'))feedback='Check your coins, goods and free slots.';
  const y=$('panel').scrollTop;renderMenu();$('panel').scrollTop=y;return true
 }
 function merchantCard(b,trade=false){
  return '<div class="keeperCard">'+keeperIcon(b)+'<div class="flex"><b style="color:'+b.tint+'">'+b.name+' · '+b.role+'</b><small>'+greetings[b.store]+'</small></div>'+
  (trade?action('trade',b.index===2?'Local goods':'Buy & sell',true,true):'')+'</div>'
-}
-function storeView(){
- const b=workingShop();
- if(!b?.store)return '<h3>Visit a shop counter to trade.</h3>';
- const row=([id,ask,bid],i)=>{
-  const n=carry(id),stock=shelfCount(b.store,id);
-  if(!ask&&stock)ask=importAsk(id);
-  function quote(buy,count){
-   const p=buy?ask:bid,cost=p*count;
-   if(!p)return '';
-   const ok=buy?stock>=count&&canBuy(id,count,cost):n>=count;
-   return action('deal-'+(buy?'buy':'sell')+'-'+i+'-'+count,(buy?'Buy ':'Sell ')+count+' · '+cost,ok)
-  }
-  return '<div class="stockLine">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small>'+n+' carried · '+stock+' in stock</small></span><div>'+quote(true,1)+quote(true,5)+'</div><div>'+quote(false,1)+quote(false,5)+'</div></div>'
- };
- return '<h2>'+b.title+'</h2>'+merchantCard(b)+'<div class="row"><p>Prices in coins · '+used()+' / 28 slots</p>'+
- (b.index===2?action('service','General store'):b.store===4?action('openTonics','Brew from pack'):b.index===1?action('locate-furnace','Find furnace')+action('locate-anvil','Find anvil'):b.index===3?action('locate-range','Find range'):'')+'</div>'+
- shops[b.store].map(row).join('')
 }
 function fieldTarget(n){return n&&['wood','ore','fish','farm'].includes(n.kind)}
 function immediateThreat(){return run.world?active.some(e=>e.hp>0&&dist(e,hero)<185):active.length>0}
@@ -5011,15 +5442,43 @@ function planter(x,y,shade){
   oval(u-1,v-4,2.5,2.2,i%3?shade:'#ffd76d');box(u-1,v-5,1,1,ivory)
  }
 }
-function plazaDetails(){
- for(let s of [-1,1]){
-  bankSeat(s*125,66);lampPost(s*151,69,.82);
-  planter(s*117,85,'#ff9186');
-  lampPost(s*102,-23,.92);lampPost(s*65,81,.8);
-  planter(s*70,65,s>0?'#fe8860':'#f8ecd8');
-  planter(s*77,-15,'#f0927a');
-  if(s===1)for(let i=0;i<3;i++)box(-32,159+i*8,64,7,i===2?'#b0a781':'#726a60');
-  planter(s*52,186,'#d39bfc')
+// Check the projected footprint in world units, not just the center of
+// a planter. The same curve field drives paving and pedestrian navigation.
+function clearGardenEdge(x,y,w=19,h=13){
+ for(let u=-w;u<=w;u+=w/2)for(let v=-h;v<=h;v+=h){
+  if(pathEdge(x+u,y+v)<13||avenueDistance(x+u,y+v)<34||waterAt(x+u,y+v))return false
+ }
+ return true
+}
+function layPlazaTrim(){
+ const id=run.land,{home,master}=plazaSites[id],trim=run.plazaTrim=[];
+ for(const b of buildings){
+  b.flowers={};
+  for(const side of [-1,1])b.flowers[side]=clearGardenEdge(b.x+side*(b.w-26),b.front+3/Y)
+ }
+ for(const b of run.homes){
+  b.streetFlowers=clearGardenEdge(b.x-b.w+12,b.front+15/Y,16,11);
+  b.windowFlowers=clearGardenEdge(b.x+round(b.w*.64),b.front-3/Y)
+ }
+ function add(kind,x,y,shade){
+  const w=kind==='light'?10:kind==='seat'?23:19;
+  if(!clearGardenEdge(x,y,w)||!walkable(x,y)||touchesField(x,y,w))return;
+  if([home,master,plazaSites[id].beacon].some(p=>abs(p.x-x)<w+28&&y>p.y-102&&y<p.y+58))return;
+  if(run.structures.some(b=>abs(x-b.x)<b.w+w+10&&y<b.front+65&&(b.front-y)*Y<(b.house?133:b.h*2*Y+70)))return;
+  if(forest.some(t=>abs(t.x-x)<w+39&&t.y>y-28&&t.y<y+143))return;
+  if(trim.some(p=>abs(p.x-x)<w+p.w+6&&abs(p.y-y)<40))return;
+  trim.push({x,y,kind,shade,w})
+ }
+ if(!id){
+  add('seat',144,253);add('light',191,253);
+  add('flower',96,253,'#ff986d');
+  add('light',-166,135);
+  add('flower',-70,245,'#d39bfc');
+  add('flower',-72,165,'#ffcf9b')
+ }
+ for(const s of [-1,1]){
+  add('flower',home.x+s*49,home.y+4,id?civicArt[id].rim:'#d39bfc');
+  if(id)add('flower',master.x+s*54,master.y+6,civicArt[id].rim)
  }
 }
 function keeper(b,now){
@@ -5354,7 +5813,7 @@ function drawHall(b){
    }
    for(let side of [-1,1]){
     lampPost(side*36,3,.75);
-    if(b.w>72)planter(side*(w-26),3,b.tint)
+    if(b.w>72&&b.flowers[side])planter(side*(w-26),3,b.tint)
    }
    lit(0,-3,45,'#ffac51',.31,.7);c.restore()
   }
@@ -5526,7 +5985,7 @@ function civicStandard(id,s){
    oval(x,y,12,10,'#25442c');oval(x,y-3,11,8,j%2?'#72963b':'#426e35');
    oval(x-4,y-6,5,3,'#98be54');oval(x+4,y-7,3,3,'#ffbbda')
   }
-  planter(0,1,'#ffb3d6')
+  oval(0,-1,11,3,'#32472e')
  }else if(id===3){
   box(-12,-8,24,8,'#955034');box(-14,-10,28,4,'#ffd284');
   poly('#793429',-9,-11,-6,-66,0,-84,7,-66,10,-11);poly('#ffc95d',-8,-13,-5,-65,0,-81,0,-13);
@@ -5572,12 +6031,14 @@ function regionalPlaza(){
   oval(0,0,19,19,k.roof[0]);oval(0,0,18,18,k.rim,2)
  },1,.68);
  for(const s of [-1,1]){
-  at(s*[0,103,118,101,94,107][id],-30,()=>civicStandard(id,s));
-  if(id===2)planter(s*90,90,'#ffd3ea');
-  else if(id===4)at(s*115,89,()=>brazier(0,0,time),.79,.79);
-  else at(s*102,87,()=>lampPost(0,0,.88));
-  if(id===3)at(s*61,176,()=>civicStandard(id,s),.56,.56);
-  else planter(s*61,183,k.rim)
+  if(id===2)at(s<0?-171:-214,s<0?-64:-49,()=>civicStandard(id,s),.84,.84);
+  else at(s*[0,103,118,101,94,107][id],-30,()=>civicStandard(id,s));
+  // Keep standards, lamps and ice bowls off the paving as well.
+  const x=s*(id===4?115:102),y=126;
+  if(clearGardenEdge(x,y,13)&&[plazaSites[id].master,plazaSites[id].home,plazaSites[id].beacon].every(p=>abs(p.x-x)>42||abs(p.y-y)>100)){
+   if(id===4)at(x,y*Y,()=>brazier(0,0,time),.79,.79);
+   else lampPost(x,y*Y,.85)
+  }
  }
 }
 
@@ -6039,7 +6500,7 @@ function houseFront(b){
   box(x-3,-46,6,46,'#512e29');box(x-2,-46,2,46,'#ac6b3e');
   line('#673925',3,x,-23,x-side*16,-42);
   windowPane(round(w*.63)*side,-14);
-  if(!b.role&&side===1)planter(round(w*.64),-3,k[4])
+  if(!b.role&&!b.freight&&b.windowFlowers&&side===1)planter(round(w*.64),-3,k[4])
  }
  box(-15,-31,30,33,'#472627');oval(0,-29,15,11,'#472627');oval(0,-28,11,9,'#251b2b');
  box(-11,-28,22,29,'#291b22');box(-15,-3,31,4,'#b87945');box(-17,1,35,3,'#633a36');
@@ -6240,19 +6701,23 @@ function populateStreets(){
 function tickCitizens(dt){
  const pickLocal=a=>a[floor(run.localRoll()*a.length)];
  for(const p of run.folk){
-  if(p.route.length){
-   let budget=dt*p.pace;
-   while(p.route.length&&budget>0){
-    const q=p.route.at(-1),d=dist(p,q),step=min(d,budget);
-    if(abs(q.x-p.x)>.2)p.face=q.x>p.x?1:-1;
-    if(d<=step){p.x=q.x;p.y=q.y;p.route.pop()}
-    else{p.x+=(q.x-p.x)*step/d;p.y+=(q.y-p.y)*step/d}
-    p.step+=step*.22;budget-=step
-   }
-   p.walking=!!p.route.length;
-   if(!p.walking&&p.parcel)deliverParcel(p);
-   if(!p.walking&&p.subject)p.face=(p.subject.waterX??p.subject.x)>p.x?1:-1
-  }else if((p.timer-=dt)<=0){
+  // Follow the street and work spurs directly. Spend the remaining
+  // stride around each bend, even when several workers share a waypoint.
+  let budget=dt*p.pace;
+  p.walking=false;
+  while(p.route.length&&budget>0){
+   const q=p.route.at(-1),dx=q.x-p.x,dy=q.y-p.y,d=hypot(dx,dy);
+   if(!d){p.route.pop();continue}
+   const step=min(d,budget);
+   if(abs(dx)>.2)p.face=dx>0?1:-1;
+   if(d<=budget){p.x=q.x;p.y=q.y;p.route.pop()}
+   else{p.x+=dx*step/d;p.y+=dy*step/d}
+   p.step+=step*.22;p.walking=true;budget-=step
+  }
+  if(p.route.length)continue;
+  if(p.parcel)deliverParcel(p);
+  if(!p.walking&&p.subject)p.face=(p.subject.waterX??p.subject.x)>p.x?1:-1;
+  if((p.timer-=dt)<=0){
    if(p.subject&&collectParcel(p))continue;
    const task=p.subject==null&&run.localRoll()<.76;
    let q=pickLocal(task?p.tasks:p.stops);
@@ -6267,7 +6732,8 @@ function drawCitizen(p){
  const k=p.subject&&!p.walking&&!p.subject.spent?p.work:null;
  const swing=sin(t*4.3),mirror=p.face;
  c.save();
- if(dist(hero,p)<29)c.globalAlpha*=.4;
+ // Keep the knight visible when a resident crosses directly in front.
+ if(!hero.room&&p.y>=hero.y)c.globalAlpha*=clamp((dist(p,hero)-6)/30,.32,1);
  at(p.x,p.y*Y,()=>{
   oval(0,0,13,4,'#12162277');
   for(const s of [-1,1]){
@@ -6309,7 +6775,7 @@ function streetDetails(){
    oval(x,y+6+j*7,18,6,'#b998695e');
    for(let s of [-1,1]){box(x+8*s-6,y+4+j*7,12,6,'#856247ab');box(x+8*s-6,y+4+j*7,11,4,'#d3bc8fa8')}
   }
-  if(b.serial%3===0)at(b.x-b.w+12,y+15,()=>planter(0,0,'#d95c68'),.81,.81);
+  if(b.serial%3===0&&b.streetFlowers)at(b.x-b.w+12,y+15,()=>planter(0,0,'#d95c68'),.81,.81);
   if(b.serial%4===2)woodFence(b.x+26,y+16,b.w-23)
  }
 }
@@ -6758,8 +7224,14 @@ function villageFloor(){
    woodFence(s<0?-99:48,-73,46);
    for(let j=0;j<13;j++)rock(s*(50+j*5),-81+sin(j)*4,1.2,'#97a28d','#708077','#404e53')
   }
-  woodFence(78,56,120);woodFence(78,151,120);
-  plazaDetails();
+
+
+  }
+  for(const {x,y,kind,shade} of run.plazaTrim){
+   const foot=y*Y;
+   if(kind==='flower')planter(x,foot,shade);
+   if(kind==='light')lampPost(x,foot,.84);
+   if(kind==='seat')bankSeat(x,foot)
   }
   if(!run.land)for(let x=214;x<307;x+=8){box(x,51,7,33,'#65432e');box(x,51,6,31,'#bf8b51');box(x,51,2,31,'#d7a560')}
   if(!run.land)for(let x of [235,295])for(let y of [54,83]){box(x-3,y-9,6,11,'#553c2e');oval(x,y-8,4,2,'#c3925f')}
@@ -7196,7 +7668,7 @@ function supplyIcon(k){
 }
 function gatherPurse(){
  const a=data.estate;
- return [['raw',rawCount()],['logs',a.wood],['fish',fishTotal()],['grain',a.grain]].map(([k,v])=>supplyIcon(k)+'<span>'+fmt(v)+'</span>').join('')
+ return [['raw',rawCount()],['logs',woodCount()],['fish',fishTotal()],['grain',a.grain]].map(([k,v])=>supplyIcon(k)+'<span>'+fmt(v)+'</span>').join('')
 }
 // Map shortcuts use the full destination order, even when a building has no text label.
 let destinations=[],labelScene;
@@ -7267,14 +7739,14 @@ function walletTown(){
 function marketTools(){
  const a=data.estate,cost=toolCost();
  return ''+walletTown()+
- '<div class="info"><h3>Gathering tools · Rank '+a.tools+' / 5</h3><p>Each rank improves mining and chopping odds, and speeds up fishing. Each cast lands one fish.</p>'+
+ '<div class="info"><h3>Gathering tools · Rank '+a.tools+' / 5</h3><p>Each rank improves mining and chopping odds, and speeds up fishing. Each cast lands one noted fish.</p>'+
  (a.tools===5?'<p class="positive">All tools mastered</p>':'<p class="subtle">'+cost[0]+' logs · '+cost[1]+' shards · '+cost[2]+' gold</p>'+action('tools','Upgrade tools',canUpgrade(),true))+'</div>'+
  '<p class="hint">The store uses your lowest-tier logs first. Turn bars into shards under Forge → Smelting.</p>'
 }
 function toolCost(){const r=data.estate.tools+1;return [4*r,3*r,18*r]}
-function canUpgrade(){const [a,b,d]=toolCost();return data.estate.tools<5&&data.estate.wood>=a&&data.ore>=b&&data.gold>=d}
+function canUpgrade(){const [a,b,d]=toolCost();return data.estate.tools<5&&woodCount()>=a&&data.ore>=b&&data.gold>=d}
 function cookView(){
- return '<h2>'+(run.station?.kind==='fire'?'Campfire':run.home?'Kitchen':'Kitchen range')+'</h2>'+walletTown()+'<p class="hint">Cook food to carry with you. Press F to eat once every 2.4 seconds. Potions grant temporary bonuses.</p>'+batchButtons()+'<h3>Fish, game and grain</h3>'+recipeList(cookbook.slice(13),'dish',13)+'<h3>Garden recipes</h3>'+recipeList(cookbook.slice(0,13),'dish')
+ return '<h2>'+(run.station?.kind==='fire'?'Campfire':run.home?'Kitchen':'Kitchen range')+'</h2>'+walletTown()+'<p class="hint">For noted ingredients, deposit them at the bank and withdraw Items before cooking. Press F to eat once every 2.4 seconds. Potions grant temporary bonuses.</p>'+batchButtons()+'<h3>Fish, game and grain</h3>'+recipeList(cookbook.slice(13),'dish',13)+'<h3>Garden recipes</h3>'+recipeList(cookbook.slice(0,13),'dish')
 }
 function portalView(){
  return '<h2>Rift gate</h2>'+statRow([['Hitpoints',lv(0)],['Slain',fmt(data.kills)],['Rifts sealed',data.clears],['Best tier',roman(data.best)]])+
@@ -7310,7 +7782,7 @@ function worldCommand(k){
   if(mode==='portal'&&nearStation()?.kind==='portal'){save();begin(chosen);sound('boss')}
   return true
  }
- if(mode!=='market'||workingShop()?.index!==2)return false;
+ if(!atCounter()||workingShop()?.index!==2)return false;
  let a=data.estate;
  if(k==='tools'&&canUpgrade()){
   let [x,y,z]=toolCost();spendLogs(x);data.ore-=y;data.gold-=z;a.tools++;
@@ -7393,7 +7865,7 @@ function foundryView(){
  return '<div class="columns foundry"><div><h3>Smelting · Smithing '+lv(2)+'</h3>'+
  metals.map(([name,l],j)=>'<button class="entry '+(i===j?'chosen':'')+'" data-do="metal'+j+'">'+metalIcon(j)+'<span><b>'+name+'</b><small>Level '+l+(lv(2)<l?' · Locked':barCount(j)?' · Can make '+barCount(j):'')+'</small></span><span class="end">'+s.bars[j]+' bars</span></button>').join('')+
  '</div><div><h3 style="color:'+r[5]+'">'+r[0]+' bar</h3><p class="subtle">Furnace · 2.4s per bar · Smithing '+r[1]+' · +'+r[3]+' XP per bar</p>'+
- r[2].map(([id,cost])=>'<div class="card"><span class="flex"><b style="color:'+minerals[id][3]+'">'+minerals[id][0]+'</b><small>'+mineSites[pitsForOre[id]][0]+' · Mining '+minerals[id][1]+'</small></span><b class="'+(s.raw[id]>=cost?'positive':'negative')+'">'+s.raw[id]+' / '+cost+'</b>'+(run.world?action('oreTo'+id,'Find'):'')+'</div>').join('')+
+ r[2].map(([id,cost])=>'<div class="card"><span class="flex"><b style="color:'+minerals[id][3]+'">'+minerals[id][0]+'</b><small>'+mineSites[pitsForOre[id]][0]+' · Mining '+minerals[id][1]+'</small></span><b class="'+(materialCount('m'+id)>=cost?'positive':'negative')+'">'+materialCount('m'+id)+' / '+cost+'</b>'+(run.world?action('oreTo'+id,'Find'):'')+'</div>').join('')+
  '<div class="actions compact">'+action('pour'+i,open?'Smelt 1':'Smithing '+r[1],qty>0,true)+action('mass'+i,'Smelt all ('+qty+')',qty>0)+'</div>'+
  '<div class="info"><h3>'+have+' '+r[0]+' bars</h3><p>Use the anvil to forge a tool for 2 bars. It equips automatically and improves the odds of every swing.</p><div class="actions compact">'+
  ['pick','axe'].map(k=>action(k+i,s[k]===i+1?'Equipped':s[k]>i?'Outclassed':k==='pick'?'Make pickaxe':'Make axe',open&&have>=2&&s[k]<i+1)).join('')+
@@ -7402,7 +7874,7 @@ function foundryView(){
 }
 function guideChoices(){
  const wood=fieldTab===1,kind=wood?'wood':'ore',materials=wood?timbers:minerals;
- const items=wood?data.stock.logs:data.stock.raw;
+ const items=materials.map((_,i)=>materialCount((wood?'l':'m')+i));
  return tabs(['Mining · '+lv(1),'Woodcutting · '+lv(4)],fieldTab,'guide')+
  '<div class="materialList">'+materials.map(([name,l,xp,tint],i)=>{
   const station={kind,grade:i},ok=trained(station),place=wood?groves[i]:mineSites[pitsForOre[i]];
@@ -7518,16 +7990,16 @@ function packView(){
  if(g)desc=itemRow(g)+power(g)+action('seeGear'+id.slice(4),'Compare and equip');
  else if(goods[id]&&carry(id))desc='<h3>'+goods[id][0]+' · '+fmt(carry(id))+'</h3><p>'+goods[id][3]+'</p>'+(action('useItem-'+id,/^(brew|balm|spark)/.test(id)?'Drink':id.startsWith('food')?'Eat':'Use',!run.complete,true)+(/^l\d$/.test(id)?action('light-'+id,'Light log',run.world):''));
  const list=items=>Object.entries(items).map(([id,n])=>n+' '+goods[id][0].toLowerCase()).join(' + ');
- return '<div class="columns packLayout"><div><h3>Backpack · '+used()+' / 28</h3>'+packGrid()+coinFooter()+'</div><section><div class="info">'+desc+'</div><div class="workbar">'+action('openTonics','Apothecary')+action('openCuts','Cut gems')+action('bench7','Jewelry')+'</div><h3>Field recipes</h3>'+
+ return '<div class="columns packLayout"><div><h3>Backpack · '+used()+' / 28</h3>'+packGrid()+coinFooter()+bagSummary()+'</div><section><div class="info">'+desc+'</div><div class="workbar">'+action('openTonics','Apothecary')+action('openCuts','Cut gems')+action('bench7','Jewelry')+'</div><h3>Field recipes</h3>'+
  recipeBook.map(([name,req,out],i)=>'<div class="card"><div class="flex"><b>'+name+'</b><small>'+list(req)+' → '+list(out)+'</small></div>'+action('mix'+i,'Make',Object.entries(req).every(([k,n])=>carry(k)>=n))+'</div>').join('')+
- '<p class="subtle">Right-click logs to light a campfire. Notes stack in one slot. Deposit them at a bank to redeem them.</p></section></div>'
+ '<p class="subtle">Right-click logs to light a campfire. Sell notes directly to shops that buy the item. Redeem notes at a bank before crafting.</p></section></div>'
 }
 function vaultView(){
  const v=data.journey.vault;
  return '<div class="row"><h3>'+realms[data.land].city+' Bank</h3><div class="tabs">'+[1,5,10,999999999999999].map(n=>'<button class="tab '+(bankAmount===n?'on':'')+'" data-do="qty'+n+'">'+(n>10?'All':n)+'</button>').join('')+'</div></div>'+
  '<div class="workbar">Withdraw as '+tabs(['Items','Notes'],Number(bankNotes),'noteMode')+'</div><p class="hint">Right-click for 1, 5, 10, X or All. Notes redeem on deposit. Stackable goods and individual gear keep their normal form.</p>'+
  '<div class="vaultLayout"><section><h3>Bank · '+fmt(v.items.gold||0)+' coins</h3>'+tabs(['All','Goods','Gear'],bankTab,'bankTab')+packGrid(true,'move')+'</section>'+
- '<section><h3>Pack · '+used()+' / 28</h3>'+packGrid(false,'move')+coinFooter(true)+'</section></div><div class="actions compact">'+action('stashMats','Deposit materials')+action('stashAll','Deposit pack & pouch',used()>0||data.gold>0,true)+'</div>'
+ '<section><h3>Pack · '+used()+' / 28</h3>'+packGrid(false,'move')+coinFooter(true)+bagSummary(true)+'</section></div><div class="actions compact">'+action('stashMats','Deposit materials')+action('stashAll','Deposit everything',used()>0||data.gold>0||bagTotal()>0,true)+'</div>'
 }
 function inventoryCommand(k,quantity=bankAmount){
  if(mode==='vault'){
@@ -7614,17 +8086,17 @@ let planTool=0;
 function manorPoint(i){return {x:(i%11-5)*74,y:(floor(i/11)-4)*82}}
 function homePlotId(i){return 'n'+(4000+i)}
 function propertyGold(){return data.gold+(data.journey.vault.items.gold||0)}
-function propertyWood(){return data.estate.wood+timbers.reduce((n,_,i)=>n+(data.journey.vault.items['l'+i]||0),0)}
+function propertyWood(){return woodCount()+timbers.reduce((n,_,i)=>n+(data.journey.vault.items['l'+i]||0),0)}
 function payProperty(gold,logs=0){
  if(propertyGold()<gold||propertyWood()<logs)return false;
  const v=data.journey.vault.items;
  function spend(id,n){
-  const held=min(n,carry(id));adjust(id,-held);
+  const held=min(n,materialCount(id));spendMaterial(id,held);
   if(held<n)v[id]-=n-held
  }
  spend('gold',gold);
  for(let i=0;i<timbers.length&&logs;i++){
-  const id='l'+i,n=min(logs,carry(id)+(v[id]||0));spend(id,n);logs-=n
+  const id='l'+i,n=min(logs,materialCount(id)+(v[id]||0));spend(id,n);logs-=n
  }
  return true
 }
@@ -8381,10 +8853,10 @@ function benchView(){
  const rows=jewels?gems:smith?metals:wood?timbers:spells;
  let list=rows.map((m,j)=>{
   const id=(jewels?'gem':smith?'b':wood?'l':'cast')+j,l=jewels?metals[j][1]:m[wood||smith?1:2];
-  return '<button class="entry '+(i===j?'chosen':'')+'" data-do="tier'+j+'">'+itemArt(id)+'<span class="flex"><b>'+m[0]+'</b><small>'+disciplines[skill]+' '+l+'</small></span><small class="end">'+fmt(carry(id))+' '+(jewels?'gems':smith?'bars':wood?'logs':'runes')+'</small></button>'
+  return '<button class="entry '+(i===j?'chosen':'')+'" data-do="tier'+j+'">'+itemArt(id)+'<span class="flex"><b>'+m[0]+'</b><small>'+disciplines[skill]+' '+l+'</small></span><small class="end">'+fmt(materialCount(id))+' '+(jewels?'gems':smith?'bars':wood?'logs':'runes')+'</small></button>'
  }).join('');
  const pieces=recipesFor(craft,i).map((r,j)=>{
-  const price=Object.entries(r.cost).map(([k,n])=>'<span class="'+(carry(k)>=n?'positive':'negative')+'">'+goods[k][0]+' '+carry(k)+' / '+n+'</span>').join(' + ');
+  const price=Object.entries(r.cost).map(([k,n])=>'<span class="'+(materialCount(k)>=n?'positive':'negative')+'">'+goods[k][0]+' '+materialCount(k)+' / '+n+'</span>').join(' + ');
   const g=r.gear;
   return '<button class="entry" '+(canMake(r)?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?describe(g)+' · '+(jewels?slots[g.s]+' · +'+fmt(r.xp)+' XP':requiredLevel(g)):'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:'Make')+'</small></button>'
  }).join('');
@@ -8662,7 +9134,7 @@ function hud(force=false){
  if(!run.world)dom('location',run.instance?bosses[run.lair].place:regions[region(hero.x,hero.y)]||riftShapes[run.layout]);
  dom('combatMode','<kbd>C</kbd> '+styles[data.training.style]+' · '+styleSummary());
  $('level').textContent=lv(0);bar('#hero .hp',hero.hp,s.hp);bar('.mp',hero.mp,100);bar('.xp',lv(0)===99?1:data.skills[0].x,lv(0)===99?1:need(lv(0)));
- let state=[data.gold,data.ore,rawCount(),data.estate.wood,fishTotal(),data.estate.grain].join('-');if(state!==lastPurse||force){dom('purse',purse()+(run.world?gatherPurse():''));lastPurse=state}
+ let state=[data.gold,data.ore,rawCount(),woodCount(),fishTotal(),data.estate.grain].join('-');if(state!==lastPurse||force){dom('purse',purse()+(run.world?gatherPurse():''));lastPurse=state}
  $('hurt').style.opacity=data.calm?0:flash*2;
  jobHud();
  dom('activeBrews',tonics.map((r,i)=>buff(i)?'<span style="color:'+herbColors[i]+'">'+goods[r.id][0].split(' potion')[0]+' · '+ripeTime(data.buffs[r.id]-Date.now())+'</span>':'').join(''));
@@ -8750,7 +9222,7 @@ function statRow(items){return `<div class="stats">${items.map(([k,v])=>`<div><b
 function menu(m){
  closeChoices();
  if(!mode&&pocket)toggleDock('');
- if(m==='market'){marketTab=0;offeredGear=null}
+ if(m==='market'||m==='store')openCounter();
  if(run.home&&m==='map')m='build';
  if(job)cancelWork();
  if(!run)return;
@@ -8759,6 +9231,7 @@ function menu(m){
  keys={};clearTarget();mode=m;confirmAction='';feedback='';$('tip').hidden=true;$('modal').hidden=false;renderMenu()
 }
 function closeMenu(){
+ closeChoices();
  $('modal').hidden=true;$('tip').hidden=true;mode='';keys={};clearTarget();acc=0;
  if(hero)hud(true)
 }
@@ -8768,12 +9241,13 @@ function back(){
  if(run.complete)menu('results');else closeMenu()
 }
 function renderMenu(){
+ if(atCounter())return renderCounter($('panel'));
  let panel=$('panel'),wide=['market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
  panel.className=mode==='fishing'?'fishingPanel':mode==='map'&&run.world&&!run.home?'surveyPanel':wide?'':'narrow';
  let close=mode==='results'?'':`<button data-do="back" aria-label="Close" class="close">×</button>`;
  let head=`<div class="title-row"><span class="label">✦ &nbsp;Cinderwake</span>${wide?'<div class="wallet">'+purse(true)+'</div>':'<span class="label">'+(run.home?'Willowgate':run.world?realms[run.land].name:run.instance?bosses[run.lair].place:'Rift '+roman(run.tier))+'</span>'}${close}</div>`;
  if(mode in tabNames)head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
- let body=({toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,store:storeView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,market:marketView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+ let body=({toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind)body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Resume fight':'Resume rift')}</div>`:'');
@@ -9103,7 +9577,7 @@ function useDock(id,inspect=false){
 function updateDock(force=false){
  const t=data.training;
  const s=pocket==='gear'?stats():null;
- const state=pocket==='pack'?[goodIds.map(id=>carry(id)),data.bag,data.gear,t.ammo,t.element,t.style,lv(8),lv(10),lv(11),lv(14)]:
+ const state=pocket==='pack'?[goodIds.map(id=>carry(id)),data.gatherBags,data.bag,data.gear,t.ammo,t.element,t.style,lv(8),lv(10),lv(11),lv(14)]:
   pocket==='skill'?[data.skills,currentFocus()]:pocket==='gear'?[data.gear,t.style,s.hp,num(s.dmg),s.armor,lv(10)]:'';
  const stamp=pocket+JSON.stringify(state);
  if(!force&&stamp===dockStamp)return;
@@ -9118,7 +9592,7 @@ function updateDock(force=false){
     dockKey('more',13,416,274,31,'Open details','Pause and open the expanded panel.');
   if(pocket==='pack'){
    keys+=dockKey('coins',15,374,149,35,'Coin pouch',fmt(data.gold)+' coins · No inventory space used.')+
-    dockKey('belt',169,374,116,35,'Toolbelt','View tools and start a skill.');
+    dockKey('belt',169,374,116,35,'Toolbelt',bagKinds.filter(k=>data.gatherBags[k]).map(bagLabel).join(' · ')||'View tools and start a skill.');
    dockEntries=carriedCells();
    dockEntries.forEach(({g,id,n},i)=>{
     keys+=dockKey('p'+i,15+69*(i%4),49+floor(i/4)*46,63,42,g?nameOf(g):goods[id][0]+(n>1?' × '+fmt(n):''),g?gearHint(g):goodHint(id))
@@ -9341,7 +9815,7 @@ function tickOrder(j,dt){
 }
 function queueRecipe(r,kind='',pose='cut',seconds=1.8){
  if(!canMake(r))return;
- const amount=min(batchLimit,...Object.entries(r.cost).map(([id,n])=>floor(carry(id)/n)));
+ const amount=min(batchLimit,...Object.entries(r.cost).map(([id,n])=>floor(materialCount(id)/n)));
  startOrder(kind,r.gear?.name||goods[r.id][0],seconds,amount,()=>manufacture(r),pose)
 }
 function queuePiece(page,r){
@@ -9354,7 +9828,7 @@ function cuts(){
 }
 function recipeList(list,key,offset=0){
  return list.map((r,i)=>{
-  const price=Object.entries(r.cost).map(([id,n])=>'<span class="'+(carry(id)>=n?'positive':'negative')+'">'+goods[id][0]+' '+carry(id)+' / '+n+'</span>').join(' + ');
+  const price=Object.entries(r.cost).map(([id,n])=>'<span class="'+(materialCount(id)>=n?'positive':'negative')+'">'+goods[id][0]+' '+materialCount(id)+' / '+n+'</span>').join(' + ');
   return '<div class="card">'+itemArt(r.id)+'<span class="flex"><b>'+goods[r.id][0]+'</b><small>'+(r.effect||goods[r.id][3])+'</small><small>'+price+' · +'+fmt(r.xp)+' XP</small></span>'+
    action(key+(i+offset),lv(r.skill)<r.level?'Lv '+r.level:key==='tonic'?'Brew':key==='dish'?'Cook':'Cut',canMake(r),true)+'</div>'
  }).join('')
@@ -9367,7 +9841,7 @@ function cutView(){
 }
 function plantView(){
  const n=run.station;
- return '<h2>'+patchNames[n.patch]+'</h2>'+skillMeter(6)+'<p class="hint">Choose a free seed. Growth continues offline. Surplus goes to your bank.</p>'+
+ return '<h2>'+patchNames[n.patch]+'</h2>'+skillMeter(6)+'<p class="hint">Seeds are free. Growth continues offline. Sell noted harvests directly or redeem them at a bank to cook or brew.</p>'+
  Object.values(plants).filter(p=>p.patch===n.patch).map(p=>'<div class="card">'+itemArt(p.id)+'<span class="flex"><b>'+p.name+' · '+p.minutes+' min</b><small>Yields '+p.min+'–'+p.max+' · '+goods[p.id][3]+'</small></span>'+
  action('seed-'+p.id,lv(6)>=p.level?'Plant':'Lv '+p.level,lv(6)>=p.level,true)+'</div>').join('')
 }
@@ -9379,20 +9853,20 @@ function fieldList(patch){
 }
 function gardenView(){
  refreshStations();
- return '<h2>Kitchen gardens</h2>'+skillMeter(6)+'<p class="hint">Find a harvest or open bed. Press E beside the soil.</p>'+patchNames.map((name,i)=>{
+ return '<h2>Kitchen gardens</h2>'+skillMeter(6)+'<p class="hint">Press E beside a patch to plant or collect noted produce. If a new stack won’t fit, the harvest goes to your bank.</p>'+patchNames.map((name,i)=>{
   const a=fieldList(i),planted=a.filter(n=>data.estate.plots[n.id]);
   return '<div class="card">'+itemArt(['grain','herb0','fruit0'][i])+'<span class="flex"><b>'+name+'</b><small>'+['12–55 min','30 min · 14–20 herbs','90–270 min'][i]+' · '+(a.length?(a.length-planted.length)+' free':'Build with H')+'</small></span>'+action('plotTo'+i,'Find',!!a.length,true)+'</div>'+
    planted.map(n=>action('visit-'+n.id,plotHint(n))).join('')
  }).join('')+action('openTonics','Apothecary')
 }
 function lightLog(id){
- if(!run.world||interior()||!carry(id)||!/^l[0-6]$/.test(id)||busyFighting()||run.home&&Object.keys(data.journey.plan).some(i=>dist(manorPoint(+i),hero)<65))
+ if(!run.world||interior()||!materialCount(id)||!/^l[0-6]$/.test(id)||busyFighting()||run.home&&Object.keys(data.journey.plan).some(i=>dist(manorPoint(+i),hero)<65))
   return explainItem('Light the log on open ground outside, away from combat.');
  const p={x:hero.x+hero.face*27,y:hero.y+6};
  if(!walkable(p.x,p.y)||!run.home&&waterAt(p.x,p.y)||interior(p)||nodes.some(n=>dist(n,p)<48))return explainItem('Find clear ground away from trees, doors and crops.');
  startOrder('','Lighting logs',1.4,1,()=>{
-  if(!carry(id))return false;
-  adjust(id,-1);nodes.push({...p,kind:'fire',id:'fire'+(++serial),expires:Date.now()+180000});
+  if(!materialCount(id))return false;
+  spendMaterial(id,1);nodes.push({...p,kind:'fire',id:'fire'+(++serial),expires:Date.now()+180000});
   log('Press E at the fire to cook · 3 min');return true
  },'kindle')
 }
@@ -9493,6 +9967,7 @@ function itemTarget(key){
 }
 function showChoices(key,x=0,y=0){
  closeChoices();
+ if(atCounter()&&counterItems.has(key))return counterChoices(key,x,y);
  const ref=itemTarget(key||'');
  if(!ref||ref.g?.empty||(!ref.g&&!goods[ref.id]))return;
  const {g,id,worn,bank}=ref,v=mode==='vault',name=g?nameOf(g):goods[id][0];
@@ -9519,12 +9994,15 @@ function showChoices(key,x=0,y=0){
  showItemPanel('<strong>'+name+'</strong>'+choices.join(''))
 }
 function showItemPanel(html){
- const el=$('choices');el.innerHTML=html;el.hidden=false;
- el.style.left=clamp(itemMenu.x-8,6,innerWidth-el.offsetWidth-6)+'px';
+ const el=$('choices');el.className=itemMenu.trade?'tradeMenu':'';el.innerHTML=html;el.hidden=false;el.scrollTop=0;
+ // Open toward the other pane to keep the selected item visible.
+ const left=itemMenu.trade?(itemMenu.x>innerWidth/2?itemMenu.x-el.offsetWidth-19:itemMenu.x+19):itemMenu.x-8;
+ el.style.left=clamp(left,6,innerWidth-el.offsetWidth-6)+'px';
  el.style.top=clamp(itemMenu.y-12,6,innerHeight-el.offsetHeight-6)+'px'
 }
 function pickChoice(k){
  if(!itemMenu)return;
+ if(itemMenu.trade)return pickCounter(k);
  const ref=itemMenu,{id,g,bank,worn,name}=ref;
  if(k==='X'){
   showItemPanel('<strong>'+(bank?'Withdraw':'Deposit')+' · '+name+'</strong><input aria-label="Quantity" id="amount" type="number" step="1" min="1" value="1">'+action('ctx-amount','Confirm')+action('ctx-cancel','Cancel'));
@@ -9862,8 +10340,6 @@ function shoreMask(){
  flowStart=-1;flood(cell(0,0));
  for(let i=0;i<flow.length;i++)if(flow[i]===-1)solid[i]=1
 }
-const beaconSite={x:-104,y:68};
-const masterSite={x:115,y:69};
 function finishCity(){
  // Move legacy trees that were on the old corners inland, keeping their inventory IDs.
  const random=seeded(834109);
@@ -9889,10 +10365,10 @@ function finishCity(){
  }
  if(dock)nodes.push(dock);
  run.dock=dock;
- nodes.push({kind:'waystone',...beaconSite,id:'beacon'+id});
- nodes.push({kind:'slayer',...masterSite,id:'master'+id});
+ nodes.push({kind:'waystone',...plazaSites[id].beacon,id:'beacon'+id});
+ nodes.push({kind:'slayer',...plazaSites[id].master,id:'master'+id});
  journalIndex=id?12+5*(id-1):0;
- refreshStations();populateStreets();startFreight();buildAtlas()
+ layPlazaTrim();refreshStations();populateStreets();startFreight();buildAtlas()
 }
 function makeOverseas(){
  const id=run.land,r=realms[id],R=seeded(80301+id*799);
@@ -10253,8 +10729,10 @@ function flagName(f){
  if(matches(...farmSites[f.land]))return 'Garden';
  if(matches(...harborSpots[f.land]))return 'Port';
  if(matches(0,-63))return 'Rift gate';
- if(matches(0,264))return 'Home';
- if(matches(masterSite.x,masterSite.y))return masters[f.land].name+' · Slayer';
+ const {home,master,beacon}=plazaSites[f.land];
+ if(matches(beacon.x,beacon.y))return 'Waystone';
+ if(matches(home.x,home.y))return 'Home';
+ if(matches(master.x,master.y))return masters[f.land].name+' · Slayer';
  for(const b of hamletCenters(f.land))if(matches(b.x,b.y+b.h+24))return b.name;
  for(const [,name,x,y,w,h] of cityPlan(f.land))if(matches(x,y+h+24))return name;
  return ''
@@ -10461,7 +10939,7 @@ function drawSurvey(can){
     if(!id)for(const b of bosses)site(0,b.x,b.y,b.place,'lair','#f3bcff',true,b.place+' · '+b.name);
     site(id,...harborSpots[id],'Port','ship','#ffd9ab',z>=2.5);
     if(z>=3.8)site(id,0,-63,'Rift gate','rift','#72fff1');
-    if(z>=5)site(id,masterSite.x,masterSite.y,'Slayer','slayer',masters[id].tint,z>=7,masters[id].name+' · Slayer '+masters[id].level);
+    if(z>=5)site(id,plazaSites[id].master.x,plazaSites[id].master.y,'Slayer','slayer',masters[id].tint,z>=7,masters[id].name+' · Slayer '+masters[id].level);
     if(z>=3.3)site(id,...farmSites[id],'Garden','garden','#c7f994',z>=4.2);
     if(z>=1.9)for(const [title,x,y,m] of mineSites){
      const info=title+' · '+m.map(i=>minerals[i][0]).join(' / ');
@@ -10472,7 +10950,8 @@ function drawSurvey(can){
      if(id===run.land&&run.freight){
       const b=run.freight.hub;site(id,b.x,b.front+24,'Shipping house','ship','#ffcd71',z>8,b.title)
      }
-     site(id,0,264,'Home','lair','#deabff');
+     site(id,plazaSites[id].beacon.x,plazaSites[id].beacon.y,'Waystone','waystone','#82ffed',z>8,'Teleport waystone');
+     site(id,plazaSites[id].home.x,plazaSites[id].home.y,'Home','lair','#deabff');
      cityPlan(id).forEach(([,title,x,y,,h,,,,store],index)=>{
       site(id,x,y+h+24,title,'shop','#ffde93',z>8,title,{index,store})
      })
@@ -10933,6 +11412,10 @@ document.addEventListener('click',e=>{
  }
  if(!el||el.disabled)return;
  el.blur();unlock();$('tip').hidden=true;let k=el.dataset.do;
+ if(atCounter()&&counterItems.has(k)){
+  const box=el.getBoundingClientRect?.();
+  counterChoices(k,e.clientX||box?.right||0,e.clientY||box?.top||0,true);return
+ }
  if(k.startsWith('dock-')){useDock(k.slice(5));return}
  if(k.length===2&&k[0]==='a'){cast(Number(k[1]));return}
  sound('click');
