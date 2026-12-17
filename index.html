@@ -542,6 +542,54 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .bagStrip{padding:6px 0}.bagStrip .action{flex:1}
 .bagLine .action,.bagStrip .action{font-size:14px;padding:7px 10px;white-space:nowrap}
 #shopShelf .bagLine{margin-bottom:12px}
+
+/* Foreman's assay, personal freight and washing tray */
+.assayHead{display:flex;align-items:center;gap:16px}
+.assayHead .sprite{width:64px;height:64px;flex:none;border:1px solid #aa844c;border-radius:50%;background:#2b2222}
+#panel .assayHead h2{margin:4px 0 0}
+.assaySamples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0 14px}
+.assaySamples>div{display:grid;place-items:center;gap:5px;text-align:center;font-size:15px;background:linear-gradient(#292a31,#121b27);padding:10px 4px;border:1px solid #484853}
+.assaySamples .sprite{width:44px;height:44px}
+.assaySamples b,.digCard b,.digBill b{color:#ffdc92}
+.digBill,.digCard{padding:12px 16px;background:linear-gradient(115deg,#29252a,#151e2b);border:1px solid #655338;border-left:3px solid #cd934a}
+#panel .digBill p{font-size:14px;margin:8px 0 0}
+.digBoard{margin-bottom:12px}
+.digCard{margin:9px 0}
+.digCard small,.digBill small{display:block;font:14px/1.4 'Segoe UI',sans-serif;color:#c2cfdb;margin-top:3px}
+.digCard strong{font:600 14px 'Segoe UI',sans-serif;color:#8ae4d4}
+.digCard .row,.digBoard>.row{flex-wrap:wrap}
+.digCard .flex{min-width:min(100%,170px)}
+.digOres,.digOres span{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px}
+.digOres{margin:7px 0;font-size:14px;color:#dee6ed}
+.digOres span{gap:5px}
+.digOres .sprite{height:29px;width:29px}
+.digCard progress{height:6px;width:100%;accent-color:#ffce71}
+.sluice{position:relative;isolation:isolate;overflow:hidden;height:49px;background:linear-gradient(#122336,#204162);box-shadow:inset 0 -5px #102339}
+.sluice:before,.sluice:after{position:absolute;content:'';inset:0;background:repeating-linear-gradient(116deg,transparent 0 19px,#80d5e552 19px 21px,transparent 21px 38px);background-size:43px 100%;animation:washStream .55s linear infinite}
+.sluice:after{top:75%;background:repeating-linear-gradient(0deg,#71bfda 0 2px,#1c556e 2px 7px);opacity:.85}
+.sluice b{position:absolute;left:calc(50% - 51px);top:15px;width:102px;height:25px;background:repeating-linear-gradient(90deg,#895335 0 5px,#462c26 5px 7px);border:4px solid #d4aa69;border-top:6px solid #f5d492;clip-path:polygon(0 0,100% 0,83% 100%,17% 100%);animation:panDirt .62s ease-in-out infinite alternate}
+.sluice i{position:absolute;top:8px;left:calc(50% - 12px);height:12px;width:24px;background:#bd7747;box-shadow:-21px 3px #965d3e,20px 1px #965d3e;animation:panDirt .62s ease-in-out infinite alternate}
+.sluice i:nth-child(2){height:7px;width:8px;background:#ffcb6b;box-shadow:16px -2px #91c7dd,-19px 1px #bb7553}
+.sluice i:nth-child(3){top:4px;width:10px;height:6px;left:50%;background:#7b4e39;box-shadow:none}
+.sluice.sifting{background:#262429}.sluice.sifting:before{background:radial-gradient(#e5af68 1px,transparent 2px) center / 13px 16px;inset:32px 41% 0;animation:siftDust .25s linear infinite}
+.sluice.sifting:after{display:none}.sluice.sifting>*{animation-duration:.18s}.sluice.sifting b{background:repeating-linear-gradient(90deg,#667989 0 3px,#262429 3px 6px)}
+@keyframes washStream{to{background-position:43px 0}}
+@keyframes panDirt{from{transform:translate(-12px,-2px) rotate(-4deg)}to{transform:translate(12px,2px) rotate(4deg)}}
+@keyframes siftDust{to{background-position:center calc(50% + 16px)}}
+@media(prefers-reduced-motion:reduce){.sluice>*,.sluice:before{animation:none!important}}
+.rackLine,.rackToolbar{display:flex;align-items:center;gap:10px}
+.rackLine{background:#121c29;border:1px solid #364354;margin:5px 0;padding:6px 10px}
+.rackLine .sprite{width:36px;height:36px;flex:none}
+.rackLine small{display:block;color:#aec3d3;font:13px/1.35 'Segoe UI',sans-serif}
+.rackCount{text-align:right;color:#ffda87;min-width:52px}
+.rackToolbar{flex-wrap:wrap;margin:12px 0 8px}
+.rackToolbar span{flex:1;color:#b4dce7}
+.rackLine .action,.rackToolbar .action{padding:7px 12px}
+@media(max-width:530px){.rackLine{gap:5px;font-size:13px;padding:5px}.rackLine .action{font-size:13px;padding:6px}.rackLine .sprite{display:none}.rackLine small{font-size:11px}}
+.bagPeek{display:flex;justify-content:space-between;gap:24px}
+.bagPeek b{color:#b6ebdc;font-variant-numeric:tabular-nums}
+.bagShortcut{display:block;color:#e6c281;margin-top:6px;border-top:1px solid #5e5344;padding-top:5px}
+.bagReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -646,11 +694,11 @@ const groves=[
 ];
 const pitsForOre=[0,0,1,2,3,4,5,6];
 function makeStock(wood=0){
- return {raw:minerals.map(()=>0),bars:metals.map(()=>0),logs:timbers.map((_,i)=>i?0:wood),pick:0,axe:0,left:{}}
+ return {furnace:minerals.map(()=>0),anvil:metals.map(()=>0),raw:minerals.map(()=>0),bars:metals.map(()=>0),logs:timbers.map((_,i)=>i?0:wood),pick:0,axe:0,left:{}}
 }
 function validStock(d){
  const s=d.stock,safe=n=>Number.isSafeInteger(n)&&n>=0;
- return !!s&&[[s.raw,minerals],[s.bars,metals],[s.logs,timbers]].every(([a,b])=>Array.isArray(a)&&a.length===b.length&&a.every(safe))
+ return !!s&&[[s.furnace,minerals],[s.anvil,metals],[s.raw,minerals],[s.bars,metals],[s.logs,timbers]].every(([a,b])=>Array.isArray(a)&&a.length===b.length&&a.every(safe))
   &&s.logs.reduce((a,b)=>a+b,0)===d.estate.wood
   &&[s.pick,s.axe].every(n=>safe(n)&&n<=metals.length)
   &&s.left&&typeof s.left==='object'&&!Array.isArray(s.left)&&Object.keys(s.left).length<20000
@@ -811,16 +859,16 @@ function barCount(i){
 }
 function smelt(i,amount){
  const r=metals[i];
- if(!Number.isSafeInteger(amount)||amount<=0||barCount(i)<amount)return false;
+ if(!Number.isSafeInteger(amount)||amount<=0||smeltLimit(i)<amount)return false;
  for(let [id,cost] of r[2])spendMaterial('m'+id,amount*cost);
- lootGood('b'+i,amount);xp(2,r[3]*amount);
+ adjust('b'+i,amount);xp(2,r[3]*amount);
  feedback='Smelted '+amount+' × '+r[0]+' · +'+fmt(r[3]*amount)+' Smithing XP';
  return true
 }
 function makeTool(i,type){
  const r=metals[i],s=data.stock;
- if(!r||!['pick','axe'].includes(type)||s[type]>=i+1||lv(2)<r[1]||s.bars[i]<2)return false;
- s[type]=i+1;s.bars[i]-=2;xp(2,r[3]);
+ if(!r||!['pick','axe'].includes(type)||s[type]>=i+1||lv(2)<r[1]||materialCount('b'+i)<2)return false;
+ s[type]=i+1;spendMaterial('b'+i,2);xp(2,r[3]);
  feedback=r[0]+(type==='pick'?' pickaxe':' axe')+' equipped · +'+r[3]+' Smithing XP';
  return true
 }
@@ -1448,7 +1496,7 @@ function attuneCost(g){
 }
 function canAttune(g){
  const c=attuneCost(g);
- return atBench(benchFor('anvil'))&&carry(c.id)>=c.amount&&data.dust>=c.dust&&data.slayer.marks>=c.marks
+ return atBench(benchFor('anvil'))&&materialCount(c.id)>=c.amount&&data.dust>=c.dust&&data.slayer.marks>=c.marks
 }
 function attuneOptions(g,i){return traitPool(g.kit).filter(id=>!g.traits.some((v,j)=>i!==j&&v[0]===id))}
 function attuneView(g){
@@ -1458,7 +1506,7 @@ function attuneView(g){
  if(g.offer)return head+'<p>Choose a result. The other two traits stay unchanged.</p>'+[t,g.offer].map((v,j)=>'<div class="row"><div class="flex">'+(j?'New roll · ':'Current · ')+traitText(g,v)+'<small>'+traitDetail(g,v)+'</small></div>'+action('resolve'+j,j?'Apply':'Keep',true,!!j)+'</div>').join('')+'</div>';
  return head+'<p>'+(g.bound==null?'Select one trait to replace. The first paid roll binds this slot permanently.':'Only the marked trait can change. You can always keep your current roll.')+'</p>'+
  '<div class="actions compact">'+g.traits.map((v,j)=>action('trait'+j,traitNames[v[0]],g.bound==null||g.bound===j,i===j)).join('')+'</div>'+
- '<p class="subtle">Cost per attempt · '+c.marks+' marks ('+data.slayer.marks+' held) · '+c.dust+' dust · '+c.amount+' '+goods[c.id][0]+' ('+carry(c.id)+' held)</p>'+
+ '<p class="subtle">Cost per attempt · '+c.marks+' marks ('+data.slayer.marks+' held) · '+c.dust+' dust · '+c.amount+' '+goods[c.id][0]+' ('+materialCount(c.id)+' held)</p>'+
  '<p>Roll for a replacement</p><small>Each possible value has an equal chance. A roll can repeat.</small>'+attuneOptions(g,i).map(id=>action('attune'+id,traitNames[id]+' · '+attuneRange(g,id),canAttune(g))).join('')+
  '<p class="hint">Earn marks from Slayer contracts and rift captains. Salvage spare gear for dust. Each rank adds 0.1 to every trait. Higher tiers support more ranks.</p></div>'
 }
@@ -1473,7 +1521,7 @@ function attuneCommand(k){
   const i=g.bound??attuneSlot;
   if(!canAttune(g)||!attuneOptions(g,i).includes(id))return true;
   const cost=attuneCost(g);
-  adjust(cost.id,-cost.amount);data.dust-=cost.dust;data.slayer.marks-=cost.marks;
+  spendMaterial(cost.id,cost.amount);data.dust-=cost.dust;data.slayer.marks-=cost.marks;
   g.bound=i;g.offer=rollAttunement(g,id);
   sound('forge');save()
  }
@@ -1672,13 +1720,13 @@ function incomingCargo(t,voyage,land){
  return sailingOrder(t,voyage,partnerPort(t,voyage,land))
 }
 function newTrade(){
- const t={seed:Date.now()>>>0,clock:0,ports:[]};
+ const t={seed:Date.now()>>>0,clock:0,ports:[],digs:[]};
  for(let i=0;i<6;i++)t.ports.push({shelves:[{},{},{},{},{}],imports:[...incomingCargo(t,-1,i),...incomingCargo(t,-2,i)],local:[]});
  return t
 }
 function validTrade(t){
  const list=(a,n,ok)=>Array.isArray(a)&&a.length<=n&&a.every(ok);
- return !!t&&nonnegative(t.seed)&&Number.isFinite(t.clock)&&t.clock>=0&&t.clock<1e12&&
+ return !!t&&validDigs(t.digs)&&nonnegative(t.seed)&&Number.isFinite(t.clock)&&t.clock>=0&&t.clock<1e12&&
   list(t.ports,6,(p,i)=>p&&list(p.shelves,5,s=>s&&typeof s==='object'&&!Array.isArray(s)&&
     Object.entries(s).every(([id,n])=>goodIds.includes(id)&&nonnegative(n)&&n<=99))&&p.shelves.length===5&&
    list(p.imports,6,o=>o&&nonnegative(o.origin)&&o.origin!==i&&regionalGoods[o.origin]?.includes(o.id)&&nonnegative(o.n)&&o.n<=6)&&
@@ -1734,7 +1782,7 @@ function generalSale(id,amount){
 }
 let offeredGear=null;
 function tradeCommand(k){
- if(bagCommand(k))return true;
+ if(digCommand(k)||bagCommand(k))return true;
  if(k==='toolbelt'){menu(k);return true}
  if(mode==='toolbelt'&&/^ignite-l[0-6]$/.test(k)){lightLog(k.slice(7));return true}
  if(/^find-(office|port|shop)$/.test(k)&&run.freight){
@@ -1826,7 +1874,7 @@ function toolbeltView(){
   '<p class="hint">Tools stay on your belt and equip automatically. Gathering rank '+data.estate.tools+' / 5 · Improve your kit at the general store.</p>'+
   bagRack()+'<div class="toolRack">'+kit.map(([k,n,info,key,label,ready])=>'<div>'+toolIcon(k)+'<span class="flex"><b>'+n+'</b><small>'+info+'</small></span>'+action(key,label,ready)+'</div>').join('')+'</div>'+
   '<div class="stockLine">'+toolIcon('fire')+'<span class="flex"><b>Tinderbox</b><small>'+(logs?'Light one log outside.':'Bring a log to light a cooking fire outside.')+'</small></span><div class="logOptions">'+logs+'</div></div>'+
-  (outside?'<div class="actions compact">'+action('find-shop','General store')+action('find-office','Shipping house')+action('find-port','Harbor')+'</div>':'')
+  digBoard()+(outside?'<div class="actions compact">'+action('find-shop','General store')+action('find-office','Shipping house')+action('find-port','Harbor')+'</div>':'')
 }
 
 // A counter visit has a local slot layout. Match gear by object identity so
@@ -2012,12 +2060,16 @@ function materialBag(id){
  if(/^m[0-7]$/.test(id))return data.gatherBags.ore;
  if(/^l[0-6]$/.test(id))return data.gatherBags.wood
 }
-function materialCount(id){return carry(id)+(materialBag(id)?.[id[1]]||0)}
+function heldMaterial(id){return carry(id)+(materialBag(id)?.[id[1]]||0)}
+function materialCount(id){return heldMaterial(id)+(benchStorage(id)?.[id[1]]||0)}
 // Costs are checked as a group before spending. Use loose items first to free slots.
 function spendMaterial(id,n){
  const held=min(carry(id),n);
  if(held)adjust(id,-held);
- if(n>held)materialBag(id)[id[1]]-=n-held
+ if(n<=held)return;
+ const bag=materialBag(id),i=id[1],take=min(n-held,bag?.[i]||0);
+ if(take)bag[i]-=take;
+ if(n>held+take)benchStorage(id)[i]-=n-held-take
 }
 function depositBags(){
  for(const k of bagKinds){
@@ -2089,6 +2141,315 @@ function bagCommand(key){
  const top=$('panel').scrollTop;save();renderMenu();$('panel').scrollTop=top;return true
 }
 
+// The smithy has two personal stores. Backpack slots, sales and bank transfers
+// only see loose items. A recipe can also draw from the bench within reach.
+const metalStoreTypes={
+ furnace:{label:'Furnace',item:'Ore',prefix:'m',page:3},
+ anvil:{label:'Anvil',item:'Bars',prefix:'b',page:4}
+};
+let storeBench='furnace',storeQty=0;
+function benchStorage(id){
+ const kind=/^m[0-7]$/.test(id)?'furnace':/^b[0-6]$/.test(id)?'anvil':null;
+ return kind&&data.stock[kind][id[1]]&&atBench(benchFor(kind))?data.stock[kind]:null
+}
+function metalStorageButtons(){
+ if(!run.world)return '';
+ return Object.entries(metalStoreTypes).map(([kind,def])=>{
+  if(!atBench(benchFor(kind)))return '';
+  const n=data.stock[kind].reduce((s,v)=>s+v,0);
+  return action('metalStore-'+kind,def.label+' storage · '+fmt(n),true,true)
+ }).join('')
+}
+function smithStorageView(){
+ const kind=storeBench,{item,prefix,label}=metalStoreTypes[kind],store=data.stock[kind],ore=kind==='furnace';
+ const available=store.reduce((s,_,i)=>s+heldMaterial(prefix+i),0);
+ const rows=store.map((n,i)=>{
+  const id=prefix+i,loose=carry(id),bag=heldMaterial(id)-loose;
+  return '<div class="rackLine">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b>'+
+   '<small>'+fmt(loose)+' carried'+(bag?' · '+bag+' in ore bag':'')+'</small></span>'+
+   '<span class="rackCount">'+fmt(n)+'<small>stored</small></span>'+
+   action('rackPut-'+i,'Store',loose+bag>0)+action('rackTake-'+i,'Take',n>0&&roomFor(id)>0)+'</div>'
+ }).join('');
+ return '<div class="row"><h2>'+label+' storage</h2>'+action('back',ore?'Back to smelting':'Back to smithing')+'</div>'+
+  '<p class="subtle">All your smithies share this storage. '+(ore?'Store loose ore and ore from your bag. Smelting uses loose ore first, then bagged ore, then stored ore.':'Smith directly from storage. Loose bars are used first.')+' Choose Take to fill free backpack slots.</p>'+
+  '<div class="workbar"><span>Amount</span>'+[1,5,10,0].map(q=>action('rackQty-'+q,q||'All',true,storeQty===q)).join('')+'</div>'+
+  '<div class="rackToolbar"><span>Pack · '+used()+' / '+packSize+'</span>'+
+  (ore&&data.gatherBags.ore?action('rackBag','Fill ore bag',bagSpace('ore')>0&&store.some(Boolean)):'')+
+  action('rackAll','Store all '+item.toLowerCase()+' ('+fmt(available)+')',available>0,true)+'</div>'+rows
+}
+function metalStoreCommand(k){
+ if(mode==='forge'&&/^metalStore-(furnace|anvil)$/.test(k)){
+  const kind=k.slice(11);
+  if(atBench(benchFor(kind))){storeBench=kind;storeQty=0;menu('metalStore')}
+  return true
+ }
+ if(mode!=='metalStore'||!k.startsWith('rack'))return false;
+ const kind=storeBench,store=data.stock[kind],prefix=metalStoreTypes[kind].prefix;
+ if(!atBench(benchFor(kind)))return true;
+ function deposit(i,limit){
+  const id=prefix+i,n=min(limit,heldMaterial(id));
+  if(!n||!Number.isSafeInteger(store[i]+n))return;
+  spendMaterial(id,n);store[i]+=n
+ }
+ let m;
+ if(k==='rackAll')store.forEach((_,i)=>deposit(i,Infinity));
+ else if(k==='rackBag'&&kind==='furnace'&&data.gatherBags.ore){
+  store.forEach((n,i)=>{
+   const count=min(n,bagSpace('ore'));
+   store[i]-=count;data.gatherBags.ore[i]+=count
+  })
+ }else if((m=k.match(/^rackQty-(0|1|5|10)$/)))storeQty=+m[1];
+ else if((m=k.match(/^rack(Put|Take)-([0-7])$/))){
+  const i=+m[2],limit=storeQty||Infinity;
+  if(i>=store.length)return true;
+  if(m[1]==='Put')deposit(i,limit);
+  else{
+   const id=prefix+i,n=min(limit,store[i],roomFor(id));
+   store[i]-=n;adjust(id,n)
+  }
+ }else return true;
+ const top=$('panel').scrollTop;save();renderMenu();$('panel').scrollTop=top;return true
+}
+// Each loose ingredient frees one slot. A bar always needs exactly one.
+// Loose ingredients are spent first, so every prefix of this batch fits too.
+function smeltLimit(i,available=barCount(i)){
+ if(!available)return 0;
+ const free=packSize-used(),released=metals[i][2].reduce((n,[grade])=>n+carry('m'+grade),0);
+ return min(available,max(0,free+released))
+}
+function queueBars(i,all){
+ const available=barCount(i),limit=smeltLimit(i,available);
+ if(!available)return;
+ if(!limit){feedback='Pack full · free a slot for the next bar.';renderMenu();return}
+ const count=all?limit:1;
+ startOrder('furnace',metals[i][0]+' bar',2.4,count,()=>smelt(i,1));
+ if(job?.task)job.task.barGrade=i
+}
+
+// One sealed survey per warden. Only paid contracts enter the saved freight
+// ledger. A separate random stream keeps the find independent of combat RNG.
+const digDuration=180000,haulDuration=20000,siftDuration=6000;
+const digBosses=['Brann','Neris','Garran','Sela','Orin','Vey'];
+function validDigs(list){
+ const ids=new Set();
+ return Array.isArray(list)&&list.every(d=>{
+  if(!d||!nonnegative(d.id)||!d.id||ids.has(d.id))return false;
+  ids.add(d.id);
+  return nonnegative(d.land)&&d.land<6&&nonnegative(d.tier)&&d.tier>=1&&d.tier<=100&&
+   nonnegative(d.seed)&&d.seed<=4294967295&&nonnegative(d.due)&&d.due>=digDuration&&
+   typeof d.claimed==='boolean'&&nonnegative(d.clean)&&(!d.clean||d.claimed&&d.clean>=d.due+siftDuration)
+ })
+}
+function digFee(tier){return 32+min(40,2*floor((tier-1)/3))}
+function assay(d){
+ const roll=seeded(d.seed^0x53dc9e),top=riftOreGrade(d.tier);
+ // The first seams make bronze. Deeper seams pair the rich metal with fuel.
+ const grades=top===2?[0,1,2]:top===3?[2,3,roll()<.5?0:1]:[3,top===4||roll()<.45?2:top-1,top];
+ const rich=floor(roll()*3),depth=min(12,floor(d.tier/4));
+ return grades.map((grade,i)=>{
+  const low=(grade===3?14:grade<2?8:grade===top?5:7)+depth+(rich===i?4:0);
+  return {grade,low,high:low+4,n:low+floor(roll()*5)}
+ })
+}
+function riftOreGrade(tier){return min(7,2+floor(tier/3))}
+function digStage(d,now){
+ if(d.clean)return now>=d.clean?'ready':now<d.clean-siftDuration/2?'washing':'sifting';
+ if(d.claimed)return 'claimed';
+ return now>=d.due?'arrived':now>=d.due-haulDuration?'hauling':'mining'
+}
+function digStatus(d,now){
+ const stage=digStage(d,now);
+ return ({mining:'Mining',hauling:'On the road',arrived:'Ready to claim',claimed:'Dirt on your tray',washing:'Washing',sifting:'Sifting',ready:'Ore ready'})[stage]+
+  (stage==='mining'||stage==='hauling'?' · '+ripeTime(d.due-now)+' to delivery':stage==='washing'||stage==='sifting'?' · '+ripeTime(d.clean-now):'')
+}
+function digTown(d){return realms[d.land].city+' Shipping House'}
+function digName(d){return 'Rift '+roman(d.tier)+' · Load #'+d.id}
+function assessor(d){return {store:1,tint:'#ffc757',index:60+d.land}}
+function prospectView(){
+ const d=run.survey,fee=digFee(d.tier),hired=run.hired,bank=max(0,fee-data.gold);
+ const sample=assay(d);
+ const top=minerals[riftOreGrade(d.tier)][0].toLowerCase();
+ const rich=minerals[sample.reduce((a,b)=>a.low>b.low?a:b).grade][0].toLowerCase();
+ const samples=sample.map(({grade,low,high})=>'<div>'+itemArt('m'+grade)+'<span>'+goods['m'+grade][0]+'</span><b>'+low+'–'+high+'</b></div>').join('');
+ return '<div class="assayHead">'+keeperIcon(assessor(d))+'<div><div class="label">Rift '+roman(d.tier)+' · '+riftShapes[run.layout]+'</div><h2>Foreman '+digBosses[d.land]+'</h2></div></div>'+
+  '<p>“'+(hired?'The load is yours. My crew will see it through to '+realms[d.land].city+'.':
+   'I washed a handful from the seam. '+(rich===top?'It’s rich in '+top+'.':'Mostly '+rich+', with a good showing of '+top+'.')+' We’ll haul the dirt through the gate. The exposed rocks are yours to mine.')+'”</p>'+
+  '<h3>Prospecting report · estimated ore</h3><div class="assaySamples">'+samples+'</div>'+
+  '<div class="digBill"><b>'+digTown(d)+'</b><small id="foremanClock">'+(hired?digStatus(d,Date.now()):'One load of mineral-rich dirt · 3 minutes including transport')+'</small>'+
+  '<p>Claim the dirt at the counter, then wash and sift it for ore. The crew works while you’re offline.</p></div>'+
+  (hired?'<p class="positive">Crew paid · '+fee+' coins. You can leave the rift.</p>':
+   '<p class="hint">One contract per rift. '+(propertyGold()<fee?'You need '+(fee-propertyGold())+' more coins.':bank?'Payment uses '+data.gold+' coins from your pouch and '+bank+' from your bank.':'Payment comes from your coin pouch.')+'</p>')+
+  '<div class="actions compact">'+(hired?'':action('hireDig','Hire crew · '+fee+' coins',propertyGold()>=fee,true))+action('back',hired?'Keep exploring':'Maybe later')+'</div>'
+}
+function atDigOffice(){
+ const n=run.freight?.n;
+ return mode==='freight'&&n&&run.station===n&&withinShop(n)&&dist(hero,n)<=stationRange(n)
+}
+function digCard(d,now){
+ const stage=digStage(d,now),local=d.land===run.land,desk=local&&atDigOffice();
+ const active=stage==='washing'||stage==='sifting';
+ const button=({arrived:['claim','Claim dirt'],claimed:['wash','Wash & sift'],ready:['collect','Collect ore']})[stage];
+ const samples=assay(d).map(({grade,n})=>'<span>'+itemArt('m'+grade)+goods['m'+grade][0]+(stage==='ready'?' × '+n:'')+'</span>').join('');
+ return '<div class="digCard"><div class="row"><div class="flex"><b>'+digName(d)+'</b><small>'+digTown(d)+'</small></div>'+
+  '<strong id="statusDig'+d.id+'">'+digStatus(d,now)+'</strong></div>'+
+  '<div class="digOres">'+samples+'</div>'+
+  (active?'<div class="sluice '+stage+'"><i></i><i></i><i></i><b></b></div><progress id="washDig'+d.id+'" max="'+siftDuration+'" value="'+(siftDuration-d.clean+now)+'"></progress>':'')+
+  (button&&desk?'<div class="row"><small class="flex">'+({arrived:'A sealed load of mineral-rich dirt. Claim it to reserve a washing tray.',claimed:'Your dirt is safe on the tray. Cleaning takes 6 seconds.',ready:'Fills your ore bag, then your pack. Excess goes to the bank.'})[stage]+'</small>'+action(button[0]+'Dig-'+d.id,button[1],true,true)+'</div>':'')+'</div>'
+}
+let digStamp='',digNext=0;
+function digSignature(now){return data.trade.digs.map(d=>d.id+digStage(d,now)).join(',')}
+function digBoard(){
+ const list=data.trade.digs,now=Date.now();
+ digStamp=digSignature(now);
+ if(!list.length)return mode==='freight'?'<p class="hint">Rift freight · Hire a crew beside the return portal after defeating a warden. Collect their dirt here.</p>':'';
+ const local=list.some(d=>d.land===run.land);
+ return '<section class="digBoard"><div class="row"><h3>Rift freight</h3>'+
+  (local&&run.freight&&mode!=='freight'?action('find-office','Find shipping house'):'')+'</div>'+
+  list.map(d=>digCard(d,now)).join('')+'</section>'
+}
+// Live clocks also run while the world simulation is paused in a menu.
+function refreshDigs(){
+ if(!data.trade.digs.length||!(mode==='freight'||mode==='toolbelt'||mode==='prospect'||atCounter()&&counterTab===3))return;
+ const now=Date.now();if(now<digNext)return;digNext=now+125;
+ if(mode==='prospect'){
+  if(run.hired)$('foremanClock').textContent=digStatus(run.survey,now);
+  return
+ }
+ if(digStamp!==digSignature(now)){
+  const y=$('panel').scrollTop;renderMenu();$('panel').scrollTop=y;return
+ }
+ for(const d of data.trade.digs){
+  const text=$('statusDig'+d.id),bar=$('washDig'+d.id);
+  if(text)text.textContent=digStatus(d,now);
+  if(bar)bar.value=siftDuration-d.clean+now
+ }
+}
+function receiveOre(d){
+ let packed=0,held=0,banked=0;
+ const summary=[];
+ for(const {grade,n} of assay(d)){
+  const id='m'+grade,inBag=min(bagSpace('ore'),n),loose=min(roomFor(id),n-inBag);
+  if(inBag)data.gatherBags.ore[grade]+=inBag;
+  if(loose)adjust(id,loose);
+  if(n>inBag+loose)stash(id,n-inBag-loose);
+  packed+=inBag;held+=loose;banked+=n-inBag-loose;summary.push(n+' '+minerals[grade][0])
+ }
+ feedback=summary.join(' · ')+' — '+[packed&&packed+' in ore bag',held&&held+' in pack',banked&&banked+' banked'].filter(Boolean).join(', ')+'.';
+ log(feedback,'#ffdb89')
+}
+function digCommand(k){
+ const list=data.trade.digs,now=Date.now();
+ if(k==='hireDig'){
+  const d=run.survey,p=run.crew?.[0];
+  if(mode!=='prospect'||!inRift()||!run.won||!d||!p||run.hired||dist(hero,p)>45||!lineOpen(hero,p)||
+     list.some(o=>o.id===d.id)||!payProperty(digFee(d.tier)))return true;
+  d.due=now+digDuration;run.hired=true;list.unshift(d);
+  burst(p.x,p.y,'#ffe093',12);log('Crew hired · '+digTown(d)+' in 3 minutes.','#ffda80')
+ }else{
+  const match=k.match(/^(claim|wash|collect)Dig-(\d+)$/);
+  if(!match)return false;
+  if(!atDigOffice())return true;
+  const d=list.find(o=>o.id===+match[2]&&o.land===run.land);
+  if(!d)return true;
+  const stage=digStage(d,now);
+  if(match[1]==='claim'&&stage==='arrived')d.claimed=true;
+  else if(match[1]==='wash'&&stage==='claimed')d.clean=max(now,d.due)+siftDuration;
+  else if(match[1]==='collect'&&stage==='ready'){
+   receiveOre(d);list.splice(list.indexOf(d),1)
+  }else return true
+ }
+ const y=$('panel').scrollTop;save();sound('loot');renderMenu();$('panel').scrollTop=y;
+ if(k.startsWith('collectDig-'))notice(feedback);
+ return true
+}
+
+// Choose three reachable footprints on the same side of the breach. No new
+// collision cells or resource nodes, even in a tight turn at a corridor wall.
+function callMiners(gate){
+ run.survey={id:data.clears,land:data.land,tier:run.tier,seed:run.seed,due:0,claimed:false,clean:0};
+ const crew=run.crew=[],places=[];
+ flood(cell(hero.x,hero.y));
+ for(let i=0;i<flow.length;i++)if(flow[i]>=0&&!solid[i]){
+  const q=spot(i),r=dist(q,gate);
+  if(r<91||r>420)continue;
+  const gap=p=>hypot(q.x-p.x,(q.y-p.y)*Y);
+  const crowded=nodes.some(p=>gap(p)<52)||drops.some(p=>gap(p)<45);
+  places.push({...q,r,cost:(crowded?250:0)+(lineOpen(gate,q)?0:125)+(gap(gate)<82?130:0)})
+ }
+ for(let i=0;i<3;i++){
+  let best,score=Infinity;
+  for(const q of places){
+   if(crew.some(p=>hypot(q.x-p.x,(q.y-p.y)*Y)<52))continue;
+   const v=q.cost+abs(q.r-116)*.6+(i?abs(dist(q,crew[0])-74):abs(q.y-gate.y)*.26)+(dist(q,hero)<40?30:0);
+   if(v<score){best=q;score=v}
+  }
+  if(!best)break;
+  const p={kind:'miner',x:best.x,y:best.y,leader:!i,phase:i*1.8,...assessor(run.survey)};
+  if(i){p.index+=i;p.tint=i===1?'#8bc4df':'#dd7246'}
+  crew.push(p);burst(p.x,p.y,'#ffd685',9,50)
+ }
+}
+function foremanAt(p){
+ const b=run.crew?.[0];
+ if(b&&abs(b.x-p.x)<21&&abs((b.y-p.y)*Y-29)<35)return b
+}
+function drawMiner(p){
+ const t=time+p.phase,working=run.hired&&Date.now()<run.survey.due-haulDuration;
+ const face=p.x<run.returnGate.x?1:-1;
+ at(p.x,p.y*Y,()=>{
+  if(p.y>=hero.y)c.globalAlpha*=clamp(dist(p,hero)/32,.33,1);
+  oval(0,1,19,6,'#06091687');
+  if(p.leader){
+   oval(0,0,19,7,'#e4b25b',1.5);
+   shippingCrate(-19,3,'#ffb744')
+  }else{
+   oval(19,1,15,5,'#55372a');oval(20,-1,13,4,'#885338');
+   for(let i=0;i<5;i++)box(9+i*5,-3-i%3,3,2,i%2?'#f4c36a':'#422732')
+  }
+  box(-7,-7,6,8,'#563632');box(2,-7,6,8,'#563632');
+  at(0,-5,()=>keeper(p,t));
+  const bob=round(sin(t*2+p.index)*.7);
+  at(0,bob,()=>{
+   poly('#311e22',-12,-33,-9,-42,0,-46,9,-42,12,-33);
+   poly('#a85826',-10,-34,-8,-41,0,-44,8,-41,10,-34);
+   box(-8,-40,13,4,'#d98d36');box(-12,-36,24,3,'#ffcb61');box(-4,-41,8,7,'#663b28');
+   glow(0,-38,20,'#ffba4b',.57);box(-2,-40,5,5,'#fff8b8')
+  });
+  if(p.leader){
+   box(-7,-20,15,10,'#77402b');box(-6,-19,13,8,'#f9d592');line('#8a553b',1,-4,-13,0,-17,4,-14);
+   diamond(0,-60,12,'#35231b');diamond(0,-60,10,'#ffc652');diamond(0,-60,8,'#402c20');
+   if(run.hired)line('#a0ffa7',2,-4,-60,-1,-57,5,-63);
+   else{
+    line('#ffc964',2,-4,-56,3,-63);
+    line('#fff2be',2,-2,-64,2,-64,5,-61,5,-58)
+   }
+  }else{
+   const swing=sin(t*4.4);
+   at(9,-15,()=>{c.rotate(working ? .7+swing*1.05 : .42);workTool('ore')},.92,.92);
+   if(working&&swing>.68)for(let j=0;j<4;j++)box(15+j*4,-6-j*2-7*sin(t*14+j),2,2,'#ffcb78')
+  }
+ },face,1)
+}
+// Personal freight follows the same road graph and shares right of way with
+// town traffic. The delivery deadline also works when the city isn't loaded.
+function courierDig(f,prior,dt){
+ const now=Date.now();
+ for(const d of data.trade.digs){
+  if(d.land!==run.land||d.claimed)continue;
+  if(d.due<=now){
+   if(!f.arrivals.has(d.id)){
+    f.arrivals.add(d.id);notice('Rift dirt delivered · '+digTown(d));log(digName(d)+' · Claim at '+digTown(d),'#ffc266')
+   }
+   continue
+  }
+  if(d.due-now>haulDuration)continue;
+  const progress=1-(d.due-now)/haulDuration,index=4+d.id;
+  const road=f.riftRoad,old=prior.find(w=>w.index===index);
+  driveCart(road,{kind:'cart',index,dir:1,origin:run.land,load:[d],dig:true,voyage:d.id,
+   duration:haulDuration/1000,d:progress*road.length},old,dt,run.wagons)
+ }
+}
+
 'use strict';
 const $=s=>document.getElementById(s), dom=(s,h)=>{if($(s).innerHTML!==h)$(s).innerHTML=h},
  clamp=(v,min,max)=>Math.max(min,Math.min(max,v)), pick=a=>a[Math.floor(Math.random()*a.length)],
@@ -2155,6 +2516,7 @@ function migrate(d){
  }
  if(!('gatherBags' in d))d.gatherBags=newGatherBags();
  if(!('trade' in d))d.trade=newTrade();
+ if(d.trade&&typeof d.trade==='object'&&!('digs' in d.trade))d.trade.digs=[];
  upgradeTraining(d);
  if(d.skills?.length===16)d.skills.push({l:1,x:0});
  if(!('slayer' in d))d.slayer=newSlayer();
@@ -2171,6 +2533,10 @@ function migrate(d){
   d.stock=makeStock(d.estate.wood);
   // Older scattered deposits no longer occupy the same sites. Keep planted fields.
   d.estate.rest={}
+ }
+ if(d.stock&&typeof d.stock==='object'){
+  if(!('furnace' in d.stock))d.stock.furnace=minerals.map(()=>0);
+  if(!('anvil' in d.stock))d.stock.anvil=metals.map(()=>0)
  }
  if(!('shoals' in d))d.shoals={};
  if(!('stores' in d))Object.assign(d,newGarden());
@@ -2208,7 +2574,7 @@ function fresh(){return {v:1,land:0,plazaVersion:1,trade:newTrade(),gatherBags:n
  gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
  if(!d||d.v!==1||!Number.isInteger(d.land)||d.land<0||d.land>5||d.equipmentVersion!==2||!['gold','ore','dust','seal','kills','clears','best','high','rune'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=(k==='rune'?-1:0))||d.high<1||d.high>100||d.best>100||d.rune>3||!Array.isArray(d.gear)||d.gear.length!==slots.length||!validTraining(d.training)||!Array.isArray(d.gems)||d.gems.length!==7||!d.gems.every(nonnegative)||!Array.isArray(d.bag)||d.bag.length>1000||!Array.isArray(d.skills)||d.skills.length!==disciplines.length||!validEstate(d.estate)||!validStock(d)||!validGarden(d)||!validJourney(d.journey)||!Array.isArray(d.seen))return false;
- if(!validBags(d.gatherBags)||!validTrade(d.trade)||d.traitVersion!==1||!validSlayer(d.slayer))return false;
+ if(!validBags(d.gatherBags)||!validTrade(d.trade)||d.trade.digs.some(o=>o.id>d.clears)||d.traitVersion!==1||!validSlayer(d.slayer))return false;
  if(!Array.isArray(d.flags)||d.flags.length>1||!d.flags.every(f=>f&&nonnegative(f.land)&&f.land<6&&[f.x,f.y].every(v=>Number.isSafeInteger(v)&&abs(v)<6500)))return false;
  if(d.training.style===2&&d.skills[13]?.l<spells[d.training.element][2])return false;
  if(!d.seen.every(n=>Number.isInteger(n)&&n>=0&&n<8)||!d.skills.every(s=>s&&Number.isInteger(s.l)&&s.l>=1&&s.l<=99&&Number.isFinite(s.x)&&s.x>=0))return false;
@@ -2367,7 +2733,8 @@ function startFreight(){
  const port={x:run.dock.x-24,y:run.dock.y,spur:[]};
  if(!workSpur(port))return;
  const villages=hamletCenters(run.land).map(b=>freightRoad(door({...b,front:b.y+b.h}),office));
- run.freight={hub,n,villages,outbound:freightRoad(office,port),inbound:freightRoad(port,door(market)),voyage:-1};
+ const gate=nodes.find(o=>o.kind==='portal');
+ run.freight={hub,n,villages,arrivals:new Set(),riftRoad:freightRoad(streetStop(gate.x,gate.y+55),office),outbound:freightRoad(office,port),inbound:freightRoad(port,door(market)),voyage:-1};
  run.streetMaster=masterNPC();run.wagons=[];tickFreight(0)
 }
 function tickFreight(dt){
@@ -2400,7 +2767,8 @@ function tickFreight(dt){
   if(back>=0&&back<span)cart(route,1-back/span,-1,[],run.land,j,span)
  }
  if(phase>=52&&phase<105)cart(f.outbound,(phase-52)/48,1,phase<103?f.exports:[],run.land,2,48);
- if(phase>=126)cart(f.inbound,(phase-129)/45,1,phase<arrivalTime?f.imports:[],f.from,3,45)
+ if(phase>=126)cart(f.inbound,(phase-129)/45,1,phase<arrivalTime?f.imports:[],f.from,3,45);
+ if(t.digs.length)courierDig(f,prior,dt)
 }
 function freightView(){
  const f=run.freight;if(!f)return '';
@@ -2408,7 +2776,7 @@ function freightView(){
  const phase=f.phase,stage=phase<52?0:phase<105?1:phase<129?2:phase<arrivalTime?3:4;
  const labels=['Collecting village goods','Taking exports to the quay','Crossing the sea','Delivering to the general store','Unloading complete'];
  const shipment=(o,name,local=false)=>'<div><h3>'+name+'</h3>'+o.map(({id,n},j)=>'<div class="cargoRow">'+itemArt(id)+'<span>'+goods[id][0]+(local?'<small>'+villageNames[run.land][j<2?0:1]+'</small>':'')+'</span><b>× '+n+'</b></div>').join('')+'</div>';
- return (mode==='freight'?'<h2>'+f.hub.title+'</h2>':'')+
+ return (mode==='freight'?'<h2>'+f.hub.title+'</h2>':'')+digBoard()+
  '<div class="routeList">'+labels.map((s,i)=>'<span class="'+(stage===i?'moving':'')+'">'+s+'</span>').join('')+'</div>'+
  '<p class="hint">'+villageNames[run.land].join(' and ')+' supply the shipping house. The next leg starts in '+Math.ceil([52,105,129,174,180][stage]-phase)+'s. Routes advance while the overworld is running.</p>'+
  '<div class="manifest">'+shipment(f.exports,'To '+city(f.to),true)+shipment(f.imports,'From '+city(f.from))+'</div>'+
@@ -2473,7 +2841,7 @@ function cartHorse(x,y,face,step,style){
  },face,1)
 }
 function drawCart(w){
- const tint=realms[w.origin].hue,dx=cos(w.angle),dy=sin(w.angle),face=dx<-.01?-1:1;
+ const tint=w.dig?'#ffbc52':realms[w.origin].hue,dx=cos(w.angle),dy=sin(w.angle),face=dx<-.01?-1:1;
  const step=w.moving?sin(w.d*.15):0;
  at(w.x,w.y*Y,()=>{
   // Fade only the foreground team while it overlaps the knight.
@@ -2481,7 +2849,7 @@ function drawCart(w){
   const x=dx*27,y=dy*20,u=-dx*19,v=-dy*14;
   line('#532f24',4,u,v-12,x,y-14);line('#d2985c',2,u,v-13,x,y-15);
   line('#382128',1.6,u+face*17,v-29,x+face*18,y-27);
-  const horse=()=>cartHorse(x,y,face,step,w.index);
+  const horse=()=>cartHorse(x,y,face,step,w.dig?2:w.index);
   if(dy<=0)horse();
   at(u,v,()=>{
    oval(0,2,27,6,'#16162972');
@@ -2490,7 +2858,10 @@ function drawCart(w){
    box(3,-46,19,3,'#46232b');box(6,-50,13,5,'#965031');box(5,-47,15,2,tint);
    if(w.load.length){
     shippingCrate(-13,-18,tint);shippingCrate(2,-18,tint);
-    if(w.load.length>1)shippingCrate(-7,-31,tint)
+    if(w.dig){
+     oval(-6,-34,14,6,'#704433');oval(-6,-35,11,4,'#ad693c');
+     for(let j=0;j<4;j++)diamond(-15+j*5,-35-j%2*3,3,j%2?'#ffd681':'#aebeca')
+    }else if(w.load.length>1)shippingCrate(-7,-31,tint)
    }
    box(-23,-20,45,11,'#532834');box(-22,-19,43,3,'#efa054');box(-21,-15,42,4,'#b0602d');
    for(let i=-1;i<=1;i++)box(i*18-2,-20,3,11,'#793e26');
@@ -3092,6 +3463,7 @@ function paint(){
  glow(x,y-4,77,'#ffbd67',.14,Y);lit(x,y-14,42,'#ff9036',.11);
  oval(x,y,19,12,'#f5d383a6',1);
  let actors=[...visible,hero];
+ if(run.crew)actors.push(...run.crew);
  // Indoor items are drawn on the room floor under its roof. Outdoor items
  // share the depth of their feet, including on the lane behind a building.
  if(!h.room){
@@ -3104,6 +3476,7 @@ function paint(){
  actors.sort((a,b)=>depth(a)-depth(b));
  for(let e of actors){
  if(e.kind==='discard'){drawDiscard(e);continue}
+ if(e.kind==='miner'){drawMiner(e);continue}
  if(e.kind==='cart'){drawCart(e);continue}
  if(e.kind==='citizen'){if(!h.room||!inRoomBounds(h.room,e))drawCitizen(e);continue}
  if(e.kind==='wood'||e.pine||e.title){drawScenery(e,visible);if(e.title)behindRoof(e,x,y);continue}
@@ -3166,6 +3539,8 @@ function drawMap(canvas,full=false){
   const x=o.x*s,y=o.y*s;diamond(x,y,6,'#151328');diamond(x,y,4.5,dropTints[dropRank(o.item)])
  }
  if(run.returnGate){
+  const b=run.crew?.[0];
+  if(b){diamond(b.x*s,b.y*s,6,'#231b27');diamond(b.x*s,b.y*s,4.5,'#ffc44e')}
   const x=run.returnGate.x*s,y=run.returnGate.y*s;
   oval(x,y,8,8,'#103234');oval(x,y,7,7,'#52ffb0',2);diamond(x,y,3,ivory)
  }
@@ -3770,7 +4145,7 @@ function generate(){
  // Deposits follow the lips of chasms. Each vein has at least one basic
  // material plus a seam from the regional metal tier.
  const ledges=open.filter(p=>hypot(p.x,p.y)>514&&dirs.some(d=>solid[cell(p.x,p.y)+d*2]));
- const cap=min(7,2+floor(run.tier/3));
+ const cap=riftOreGrade(run.tier);
  for(let j=0,n=0;j<600&&n<16&&ledges.length;j++){
   const p=choose(ledges);
   if(nodes.some(o=>dist(p,o)<358))continue;
@@ -3880,6 +4255,8 @@ function nearby(){
  if(run.world)return nearStation();
  const gate=run.returnGate;
  if(gate&&dist(hero,gate)<46&&lineOpen(hero,gate))return gate;
+ const boss=run.crew?.[0];
+ if(boss&&dist(hero,boss)<44&&lineOpen(hero,boss))return boss;
  let best,d=44;
  for(const n of nodes)if(!n.spent&&dist(hero,n)<d&&lineOpen(hero,n)){best=n;d=dist(hero,n)}
  return best
@@ -3891,6 +4268,7 @@ function interact(n=nearby()){
  if(!n||n.spent||dist(hero,n)>(n.kind==='exit'?46:45)||!lineOpen(hero,n))return;
  clearTarget();
  if(n.kind==='exit'){leaveHunt();return}
+ if(n===run.crew?.[0]){menu('prospect');return}
  if(n.kind==='shrine'){if(run.boons.length)return;run.shrine=n;menu('shrine')}
  else if(!trained(n))log(resourceHint(n));
  else if(!canGather(n))log('Pack full · free a slot to mine.');
@@ -4011,7 +4389,7 @@ function dropSpot(p,offset){
  for(let i=0;i<24;i++){
   const a=offset+2.4*i,r=64+8*(i%5);
   const q={x:p.x+r*cos(a),y:p.y+r*sin(a)};
-  if(walkable(q.x,q.y)&&lineOpen(p,q)&&!drops.some(d=>dist(d,q)<55)&&!nodes.some(n=>dist(n,q)<40))return q
+  if(walkable(q.x,q.y)&&lineOpen(p,q)&&!drops.some(d=>dist(d,q)<55)&&!nodes.some(n=>dist(n,q)<40)&&!run.crew?.some(n=>dist(n,q)<52))return q
  }
  return p
 }
@@ -4080,7 +4458,7 @@ function clearHunt(p){
   if(where)Object.assign(n,where)
  }
  // A seam split open by the warden offers starter ore and a level-gated vein.
- const grade=run.instance?[4,6,7][run.lair]:min(7,2+floor(run.tier/3));
+ const grade=run.instance?[4,6,7][run.lair]:riftOreGrade(run.tier);
  for(let j=0;j<(run.instance?8:4);j++){
   for(let i=0;i<60;i++){
    const a=j*2.4+i*.53+.84,r=run.instance?244+13*(i%6):151+23*(i%9);
@@ -4090,13 +4468,16 @@ function clearHunt(p){
   }
  }
  sees.fill(1);
- burst(p.x,p.y,'#68ffe1',40,110);notice('Portal open · Explore or return to town');
+ if(inRift())callMiners(run.returnGate);
+ burst(p.x,p.y,'#68ffe1',40,110);notice(run.crew?'Portal open · Talk to the mining foreman':'Portal open · Explore or return to town');
  save()
 }
 function leaveHunt(){
  if(!run.won)return;
  const n=drops.length;
+ const order=run.hired&&run.survey;
  recoverDrops();save();goHome();sound('loot');
+ if(order)log(digTown(order)+' · '+digStatus(order,Date.now())+' · See Toolbelt','#ffd57e');
  if(n)log('Sent '+n+' uncollected '+(n===1?'item':'items')+' to the bank.','#ffda87')
 }
 function returnArt(){
@@ -4153,7 +4534,8 @@ function dropArt(o){
  })
 }
 function lootLabels(){
- const occupied=[];
+ const boss=run.crew?.[0];
+ const occupied=boss?[{x:boss.x,y:boss.y*Y-34,w:44,h:76}]:[];
  c.save();c.textAlign='center';c.textBaseline='middle';
  for(const o of drops){
   o.label=null;
@@ -7751,7 +8133,7 @@ function cookView(){
 function portalView(){
  return '<h2>Rift gate</h2>'+statRow([['Hitpoints',lv(0)],['Slain',fmt(data.kills)],['Rifts sealed',data.clears],['Best tier',roman(data.best)]])+
  '<div class="info center"><div class="label">Choose difficulty</div><div class="rTier">'+action('down','−',chosen>1)+' Tier '+roman(chosen)+' '+action('up','+',chosen<data.high)+'</div><h3>Endgame rift</h3><p class="'+(battleLevel()<riftLevel(chosen)?'negative':'positive')+'">Combat level '+battleLevel()+' · Recommended '+riftLevel(chosen)+'</p>'+
- (riftExposure()>1.001?'<p class="negative">+'+Math.ceil((riftExposure()-1)*100)+'% incoming rift damage · Aim for Defense 70 and rune-tier chest, legs, helm, gloves and boots.</p>':'<p class="positive">Full rift protection · No extra incoming damage</p>')+'<p>Kill '+essenceGoal(chosen)+' monsters to summon the warden. Each counts once. Gear starts at tier '+riftLootLevel(chosen)+'. Captains grant a Slayer mark. Each clear awards a seal and rare or mythic gear. The first clear guarantees a mythic.</p><p class="positive">'+foodHint()+'</p>'+action('launch','Enter rift',true,true)+'</div><p class="hint">Follow connecting passages. Dodge fire, ice and lightning from crowned packs for a better chance at rare gear. After victory, mine the revealed veins and take the green portal home. Your crops will continue growing.</p>'
+ (riftExposure()>1.001?'<p class="negative">+'+Math.ceil((riftExposure()-1)*100)+'% incoming rift damage · Aim for Defense 70 and rune-tier chest, legs, helm, gloves and boots.</p>':'<p class="positive">Full rift protection · No extra incoming damage</p>')+'<p>Kill '+essenceGoal(chosen)+' monsters to summon the warden. Each counts once. Gear starts at tier '+riftLootLevel(chosen)+'. Captains grant a Slayer mark. Each clear awards a seal and rare or mythic gear. The first clear guarantees a mythic.</p><p class="positive">'+foodHint()+'</p>'+action('launch','Enter rift',true,true)+'</div><p class="hint">Follow connecting passages. Dodge fire, ice and lightning from crowned packs for a better chance at rare gear. After victory, talk to the foreman by the green portal. Hire the crew to send mineral-rich dirt to your shipping house. You can still mine the exposed veins yourself.</p>'
 }
 function worldMapView(){
  if(run.home)return buildView();
@@ -7861,12 +8243,13 @@ function stockView(){
  return html
 }
 function foundryView(){
- const s=data.stock,i=alloyChoice,r=metals[i],qty=barCount(i),open=lv(2)>=r[1],have=s.bars[i];
+ const s=data.stock,i=alloyChoice,r=metals[i],qty=barCount(i),fits=smeltLimit(i,qty),open=lv(2)>=r[1],have=materialCount('b'+i);
  return '<div class="columns foundry"><div><h3>Smelting · Smithing '+lv(2)+'</h3>'+
- metals.map(([name,l],j)=>'<button class="entry '+(i===j?'chosen':'')+'" data-do="metal'+j+'">'+metalIcon(j)+'<span><b>'+name+'</b><small>Level '+l+(lv(2)<l?' · Locked':barCount(j)?' · Can make '+barCount(j):'')+'</small></span><span class="end">'+s.bars[j]+' bars</span></button>').join('')+
+ metals.map(([name,l],j)=>'<button class="entry '+(i===j?'chosen':'')+'" data-do="metal'+j+'">'+metalIcon(j)+'<span><b>'+name+'</b><small>Level '+l+(lv(2)<l?' · Locked':barCount(j)?' · Can make '+barCount(j):'')+'</small></span><span class="end">'+materialCount('b'+j)+' bars</span></button>').join('')+
  '</div><div><h3 style="color:'+r[5]+'">'+r[0]+' bar</h3><p class="subtle">Furnace · 2.4s per bar · Smithing '+r[1]+' · +'+r[3]+' XP per bar</p>'+
  r[2].map(([id,cost])=>'<div class="card"><span class="flex"><b style="color:'+minerals[id][3]+'">'+minerals[id][0]+'</b><small>'+mineSites[pitsForOre[id]][0]+' · Mining '+minerals[id][1]+'</small></span><b class="'+(materialCount('m'+id)>=cost?'positive':'negative')+'">'+materialCount('m'+id)+' / '+cost+'</b>'+(run.world?action('oreTo'+id,'Find'):'')+'</div>').join('')+
- '<div class="actions compact">'+action('pour'+i,open?'Smelt 1':'Smithing '+r[1],qty>0,true)+action('mass'+i,'Smelt all ('+qty+')',qty>0)+'</div>'+
+ '<div class="actions compact">'+action('pour'+i,open?'Smelt 1':'Smithing '+r[1],fits>0,true)+action('mass'+i,(fits?'Smelt '+(fits<qty?'up to '+fits:'all ('+qty+')'):'Smelt all'),fits>0)+'</div>'+
+ (fits<qty?'<p class="hint">'+(fits?fits===1?'Only one bar fits.':'Only '+fits+' bars fit.':'Pack full.')+' Store bars at an anvil to free space.</p>':'')+
  '<div class="info"><h3>'+have+' '+r[0]+' bars</h3><p>Use the anvil to forge a tool for 2 bars. It equips automatically and improves the odds of every swing.</p><div class="actions compact">'+
  ['pick','axe'].map(k=>action(k+i,s[k]===i+1?'Equipped':s[k]>i?'Outclassed':k==='pick'?'Make pickaxe':'Make axe',open&&have>=2&&s[k]<i+1)).join('')+
  '</div><p class="subtle">'+toolName('pick')+' · '+toolName('axe')+'</p>'+action('refine'+i,'Trade 1 bar for '+r[4]+' shards',have>=1)+'</div>'+
@@ -7891,10 +8274,10 @@ function materialsCommand(k){
  let ok=false;
  if(what==='metal')alloyChoice=i;
  else if(what==='pour'||what==='mass'){
-  if(barCount(i))startOrder('furnace',metals[i][0]+' bar',2.4,what==='mass'?barCount(i):1,()=>smelt(i,1));return true
+  queueBars(i,what==='mass');return true
  }
- else if(what==='refine'&&s.bars[i]>=1){
-  s.bars[i]--;data.ore+=metals[i][4];feedback='Received '+metals[i][4]+' shards.';ok=true
+ else if(what==='refine'&&materialCount('b'+i)>=1){
+  spendMaterial('b'+i,1);lootGood('ore',metals[i][4]);feedback='Received '+metals[i][4]+' shards.';ok=true
  }else if(what==='pick'||what==='axe'){startOrder('anvil',metals[i][0]+' '+what,2.8,1,()=>makeTool(i,what));return true}
  if(ok){forgeStrike=performance.now();sound('forge');save()}
  let y=$('panel').scrollTop;renderMenu();$('panel').scrollTop=y;return true
@@ -8860,7 +9243,7 @@ function benchView(){
   const g=r.gear;
   return '<button class="entry" '+(canMake(r)?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?describe(g)+' · '+(jewels?slots[g.s]+' · +'+fmt(r.xp)+' XP':requiredLevel(g)):'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:'Make')+'</small></button>'
  }).join('');
- const hint=jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Smelt ore into bars first. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
+ const hint=jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Stored bars are available here. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
  return '<div class="columns"><section>'+skillMeter(skill)+'<p class="subtle">'+hint+'</p><div class="scrollBox">'+list+'</div></section><section>'+(smith?familySelector():'')+(craft===6?'<h3 style="color:'+spells[i][3]+'">'+spells[i][1]+' · Magic '+spells[i][2]+'</h3><p>'+spells[i][8]+'</p>':'')+
  '<div class="scrollBox" id="recipes">'+pieces+'</div><div class="actions compact">'+action('gear','Equipment')+action('combat','Combat')+'</div></section></div>'
 }
@@ -9161,7 +9544,7 @@ function hud(force=false){
  }
  if(run.returnGate){
   $('meter').hidden=true;dom('task',run.instance?'Lair cleared':'Rift sealed');
-  dom('goal','Town portal · '+round(dist(hero,run.returnGate)/10)+' m &nbsp; · &nbsp; M for ore')
+  dom('goal','Town portal · '+round(dist(hero,run.returnGate)/10)+' m · '+(run.crew&&!run.hired?'Gold ◆ Foreman':'M for ore'))
  }
  const t=data.training,runesLeft=t.runes[t.element];
  const emptyBow=t.style===1&&!!styleFailure();
@@ -9176,7 +9559,7 @@ function hud(force=false){
  if(pile){$('prompt').hidden=false;dom('prompt','<kbd>E</kbd> Pick up '+pile.name+' × '+pile.n);return}
  if(run.world)return;
  const n=nearby();$('prompt').hidden=!n||!!job||!!(n.kind==='ore'&&busyFighting());
- if(n&&!job){$('guide').hidden=true;dom('prompt',(trained(n)?'<kbd>E</kbd> ':'')+(n.kind==='exit'?'Return to town':n.kind==='ore'?resourceHint(n):run.boons.length?'All blessings active':'Choose a blessing'))}
+ if(n&&!job){$('guide').hidden=true;dom('prompt',(trained(n)?'<kbd>E</kbd> ':'')+(n.kind==='miner'?(run.hired?'Talk to foreman':'Prospect with foreman'):n.kind==='exit'?'Return to town':n.kind==='ore'?resourceHint(n):run.boons.length?'All blessings active':'Choose a blessing'))}
  let focus=run.returnGate||(boss&&inSight(boss)?boss:null),pointer=$('pointer');
  pointer.hidden=!focus||abs(focus.x-cam.x)<W*.44&&abs(focus.y-cam.y)*Y<H*.38;
  if(!pointer.hidden){
@@ -9236,6 +9619,7 @@ function closeMenu(){
  if(hero)hud(true)
 }
 function back(){
+ if(mode==='metalStore'){mode='forge';craft=metalStoreTypes[storeBench].page;feedback='';renderMenu();return}
  if(confirmAction){confirmAction='';renderMenu();return}
  if(mode==='results'){goHome();return}
  if(run.complete)menu('results');else closeMenu()
@@ -9247,7 +9631,7 @@ function renderMenu(){
  let close=mode==='results'?'':`<button data-do="back" aria-label="Close" class="close">×</button>`;
  let head=`<div class="title-row"><span class="label">✦ &nbsp;Cinderwake</span>${wide?'<div class="wallet">'+purse(true)+'</div>':'<span class="label">'+(run.home?'Willowgate':run.world?realms[run.land].name:run.instance?bosses[run.lair].place:'Rift '+roman(run.tier))+'</span>'}${close}</div>`;
  if(mode in tabNames)head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
- let body=({toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+ let body=({metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind)body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Resume fight':'Resume rift')}</div>`:'');
@@ -9358,7 +9742,7 @@ function pauseView(){
  <p class="subtle"><kbd>V</kbd> Switch movement &nbsp; <kbd>Wheel</kbd> Zoom &nbsp; <kbd>0</kbd> Reset zoom</p>
 `;
  if(run.world)return common+worldPause();
- if(run.won)return common+'<h3>Portal open</h3><p>The fight is over. Mine the seams marked in blue, collect gear or press E at the green portal to return to town. Any gear left here goes to the bank.</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch','Fight again'):'')+action('exitHunt','Return to town')+'</div>'+saves();
+ if(run.won)return common+'<h3>Portal open</h3><p>The fight is over. '+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the seams marked in blue, collect gear or press E at the green portal to return to town. Any gear left here goes to the bank.</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch','Fight again'):'')+action('exitHunt','Return to town')+'</div>'+saves();
  return common+`<p>${run.instance?bosses[run.lair].tactic:'Slay '+run.goal+' rift monsters to summon the warden. Each counts once. Summoned minions do not count.'}</p>
  <div class="controls">${[mouseMoves()?['LMB','Click the ground to move']:['WASD','Move or use arrow keys'],mouseMoves()?['LMB','Chase a monster and strike']:['LMB','Aim and strike in place'],['C','Combat loadout'],['Z / Y','Style / focus'],['J','Attack nearest enemy'],['R / RMB',currentBar()[1]],['Space','Dash and evade'],['Q',currentBar()[3]+' · '+stats().cost+' fury'],['F','Eat food'],['E','Mine or use a shrine'],['I / K / U','Inventory, skills, armor'],['B','Forge'],['M','Map']].map(([k,d])=>`<div><kbd>${k}</kbd> ${d}</div>`).join('')}</div>
  <p class="subtle">${mouseMoves()?'Hold left-click to steer or keep attacking. Shift + left-click swings in place. Alt-click ore to mine. Movement keys are off.':'Hold left-click to attack while moving or standing still. Clicks never move you. Walk up to a resource and press E.'} Press C to review abilities and costs.</p>
@@ -9381,7 +9765,7 @@ function familyGuide(){
 function mapView(){
  if(run.world)return run.home?buildView():surveyView();
  const title=run.instance?bosses[run.lair].place:riftShapes[run.layout];
- const hint=run.won?'Green ring · Town portal &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Colored diamonds · Gear':
+ const hint=run.won?(run.crew?'Gold ◆ Foreman &nbsp; / &nbsp; ':'')+'Green ring · Town portal &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Colored diamonds · Gear':
  run.instance?bosses[run.lair].tactic:'Ivory · You &nbsp; / &nbsp; Red · Monsters &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Gold · Shrines';
  return '<h2>'+title+'</h2><div class="'+(run.family?'riftGuide':'')+'"><div><canvas id="large" width="530" height="530"></canvas><p class="hint">'+hint+'</p></div>'+familyGuide()+'</div><p class="hint">'+(run.won?'You can keep mining. Uncollected gear goes to your bank when you leave.':(run.instance?'':run.summoned?riftKings[run.king][4]:'Unexplored passages stay dark. Cleared paths remain on the map. Crowned enemies carry better loot.'))+'</p><div class="actions">'+action('back','Close map')+(run.won&&mouseMoves()?action('findExit','Walk to portal'):'')+'</div>'
 }
@@ -9458,8 +9842,10 @@ function act(k){
 }
 
 // Quick tabs use the game clock. Full inspection and workshops still pause.
-const dockBindings={KeyI:'pack',KeyK:'skill',KeyU:'gear'};
-const dockTabs=[['skill','Skills','K'],['pack','Inventory','I'],['gear','Equipment','U']];
+const dockTabs=[['skill','Skills','K'],['pack','Inventory','I'],['gear','Equipment','U'],['bags','Storage','N']];
+const dockBindings=Object.fromEntries(dockTabs.map(([id,,hot])=>['Key'+hot,id]));
+const tabWidth=290/dockTabs.length,minerHeight=86;
+function sheetHeight(){return pocket==='bags'?458+minerHeight:458}
 // Each coordinate is shared by the quick view and the full equipment inspector.
 const bodyMap=[
  [5,2,1],[12,3,1],[8,1,2],[11,2,2],[3,3,2],
@@ -9468,6 +9854,9 @@ const bodyMap=[
 ];
 const dockCells=new Map(),artTiles=new Map();
 let pocket='pack',dockStamp='',dockEntries=[];
+// Keep focused or pressed buttons in place while a shipment timer ticks.
+// The live status text inside crewReader changes independently of the buttons.
+let tabMarkup='',sheetMarkup='';
 function cacheArt(tile){
  const src=tile.toDataURL();artTiles.set(src,tile);return src
 }
@@ -9484,27 +9873,38 @@ function carriedCells(){
  }
  data.bag.forEach((g,index)=>a.push({g,index}));return a
 }
+let previousPocket='',bagHover=null,crewPage=0;
 function toggleDock(tab){
+ if(tab==='bags'){
+  if(pocket==='bags')tab=previousPocket;
+  else{previousPocket=pocket;crewPage=0}
+ }
  pocket=pocket===tab?'':tab;
+ bagHover=null;
  $('tip').hidden=true;updateDock(true)
 }
 function dockKey(id,x,y,w,h,title,hint,tab=false){
  dockCells.set(id,{title,hint});
- const height=tab?58:458;
+ const height=tab?58:sheetHeight();
  return '<button type="button" data-do="dock-'+id+'" aria-label="'+title+'" '+(tab?'aria-pressed="'+(pocket===id)+'"':'')+' style="left:'+x/3+'%;top:'+100*y/height+'%;width:'+w/3+'%;height:'+100*h/height+'%"></button>'
 }
 function dockTip(e){
  const k=e.target?.closest?.('[data-do]')?.dataset?.do;
+ bagHover=null;
  if(mode||!k?.startsWith('dock-'))return false;
  const entry=dockCells.get(k.slice(5));
  if(!entry)return false;
+ if(k.startsWith('dock-bag-'))bagHover={id:k.slice(5),y:e.clientY};
+ showDockHint(entry,e.clientY);
+ return true
+}
+function showDockHint(entry,y){
  const el=$('tip');
  el.innerHTML='<strong>'+entry.title+'</strong>'+entry.hint;
  el.hidden=false;
  const edge=$('dock').getBoundingClientRect().left;
  el.style.left=max(6,edge-el.offsetWidth-9)+'px';
- el.style.top=clamp(e.clientY-el.offsetHeight*.5,8,innerHeight-el.offsetHeight-8)+'px';
- return true
+ el.style.top=clamp(y-el.offsetHeight*.5,8,innerHeight-el.offsetHeight-8)+'px'
 }
 function gearHint(g,worn=false){
  const old=equippedFor(g),delta=num(value(g)-value(old));
@@ -9532,6 +9932,12 @@ function useDock(id,inspect=false){
  if(dockTabs.some(a=>a[0]===id)){sound('click');toggleDock(id);return}
  if(!pocket)return;
  if(id==='close'){toggleDock('');return}
+ if(pocket==='bags'&&(id==='prevCrew'||id==='nextCrew')){
+  const count=data.trade.digs.length;
+  if(count>1){crewPage=(crewPage+(id==='nextCrew'?1:-1)+count)%count;sound('click');updateDock(true)}
+  return
+ }
+ if(pocket==='pack'&&id.startsWith('bag-')&&data.gatherBags[id.slice(4)]){sound('click');toggleDock('bags');return}
  if(id==='coins'||id==='belt'){menu('toolbelt');return}
  if(id==='craft'){menu('forge');craft=7;renderMenu();return}
  if(id==='more'){menu(pocket);return}
@@ -9574,25 +9980,54 @@ function useDock(id,inspect=false){
  }
  updateDock(true)
 }
+// One shipment at a time keeps the inventory rows legible. Orders are
+// newest first, so the first page is the earliest outstanding delivery.
+function crewSnapshot(now){
+ const list=data.trade.digs,count=list.length;
+ if(!count)return {count:0};
+ const page=min(crewPage,count-1),d=list[count-1-page];
+ const stage=digStage(d,now);
+ const finish=d.clean||d.due;
+ const progress=d.clean?1-(finish-now)/siftDuration:1-(finish-now)/digDuration;
+ return {page,count,id:d.id,town:digTown(d),stage,status:digStatus(d,now),
+  progress:clamp(floor(progress*260),0,260)}
+}
 function updateDock(force=false){
  const t=data.training;
  const s=pocket==='gear'?stats():null;
+ const crew=pocket==='bags'?crewSnapshot(Date.now()):null;
  const state=pocket==='pack'?[goodIds.map(id=>carry(id)),data.gatherBags,data.bag,data.gear,t.ammo,t.element,t.style,lv(8),lv(10),lv(11),lv(14)]:
-  pocket==='skill'?[data.skills,currentFocus()]:pocket==='gear'?[data.gear,t.style,s.hp,num(s.dmg),s.armor,lv(10)]:'';
+  pocket==='bags'?[data.gatherBags,data.stock.furnace,data.stock.anvil,crew]:pocket==='skill'?[data.skills,currentFocus()]:pocket==='gear'?[data.gear,t.style,s.hp,num(s.dmg),s.armor,lv(10)]:'';
  const stamp=pocket+JSON.stringify(state);
  if(!force&&stamp===dockStamp)return;
  dockStamp=stamp;
+ $('sheet').style.aspectRatio='300 / '+sheetHeight();
  $('sheet').hidden=!pocket;$('game').classList.toggle('withSheet',!!pocket);
  dockCells.clear();
- const tabButtons=dockTabs.map(([k,name,hot],i)=>dockKey(k,5+i*97,4,96,50,name,'Press '+hot+' to toggle this tab.',true)).join('');
- dom('tabKeys',tabButtons);
+ const tabButtons=dockTabs.map(([k,name,hot],i)=>dockKey(k,5+i*tabWidth,4,tabWidth,50,name+' ('+hot+')',k==='bags'?'Press N for bags, smithy storage and rift miners.':'Press '+hot+' to toggle this tab.',true)).join('');
+ if(tabButtons!==tabMarkup){dom('tabKeys',tabButtons);tabMarkup=tabButtons}
  let keys='';
  if(pocket){
-  keys=dockKey('close',258,8,31,29,'Close','Press Esc or click the active tab again.')+
-    dockKey('more',13,416,274,31,'Open details','Pause and open the expanded panel.');
+  keys=dockKey('close',258,8,31,29,'Close','Press Esc to close.');
+  if(pocket==='bags'){
+   if(crew.count>1){
+    keys+=dockKey('prevCrew',192,50,28,29,'Previous shipment','View the previous load.')+
+     dockKey('nextCrew',256,50,28,29,'Next shipment','View the next load.')
+   }
+   keys+='<span id="crewReader" class="bagReader"></span>'+
+    dockKey('pack',14,416+minerHeight,133,32,'Inventory','Return to inventory · I')+
+    dockKey('belt',153,416+minerHeight,133,32,'Manage bags','Open the toolbelt. This stops gathering.');
+   // Read the same quantities to assistive technology as the canvas displays.
+   keys+=supplyPanels().map(p=>'<span class="bagReader">'+supplyDescription(p)+'</span>').join('')
+  }else{
+   const buttons=pocket==='pack'?bagButtons():[];
+   for(const {k,x,w} of buttons)keys+=dockKey('bag-'+k,x,414,w,34,bagLabel(k),bagHint(k));
+   const x=buttons.length?202:14;
+   keys+=dockKey('more',x,415,286-x,33,'Open details','Pause and open the expanded panel.')
+  }
   if(pocket==='pack'){
    keys+=dockKey('coins',15,374,149,35,'Coin pouch',fmt(data.gold)+' coins · No inventory space used.')+
-    dockKey('belt',169,374,116,35,'Toolbelt',bagKinds.filter(k=>data.gatherBags[k]).map(bagLabel).join(' · ')||'View tools and start a skill.');
+    dockKey('belt',169,374,116,35,'Toolbelt','View tools and manage bags. Press N for storage and rift miners.');
    dockEntries=carriedCells();
    dockEntries.forEach(({g,id,n},i)=>{
     keys+=dockKey('p'+i,15+69*(i%4),49+floor(i/4)*46,63,42,g?nameOf(g):goods[id][0]+(n>1?' × '+fmt(n):''),g?gearHint(g):goodHint(id))
@@ -9608,7 +10043,13 @@ function updateDock(force=false){
    keys+=dockKey('d'+i,14+j%2*139,49+floor(j/2)*40,133,38,disciplines[i]+' · '+s.l,(s.l===99?'Mastered':s.x.toLocaleString('en-US')+' / '+fmt(need(s.l))+' XP')+(next?'<br>Level '+next[0]+' · '+next[1]:'')+'<br>Click for all milestones.')
   }
  }
- dom('sheetKeys',keys);paintDock()
+ if(keys!==sheetMarkup){dom('sheetKeys',keys);sheetMarkup=keys}
+ if(crew)$('crewReader').textContent=crew.count?'Rift miners · Load #'+crew.id+' · '+crew.status+' · '+crew.town:'Rift miners · No active shipments';
+ paintDock(crew);
+ if(bagHover&&!$('tip').hidden){
+  const entry=dockCells.get(bagHover.id);
+  if(entry)showDockHint(entry,bagHover.y);else $('tip').hidden=true
+ }
 }
 const skillOrder=[8,9,10,0,11,13,1,2,4,12,5,7,6,3,14,15,16];
 const dockGold='#e6c281',dockPale='#faeaca',dockMint='#7ae0ce';
@@ -9648,31 +10089,150 @@ function pouch(x,y){
 function paintTabs(){
  dockFrame(58);
  dockTabs.forEach(([key,name,hot],i)=>{
-  const on=pocket===key;
-  at(5+i*97,5,()=>{
-   if(on){box(0,0,96,48,'#1f454a');box(0,0,96,2,dockMint);glow(48,4,60,'#4ddfcc',.27,.65)}
+  const on=pocket===key,mid=tabWidth/2;
+  at(5+i*tabWidth,5,()=>{
+   if(on){box(0,0,tabWidth,48,'#1f454a');box(0,0,tabWidth,2,dockMint);glow(mid,4,42,'#4ddfcc',.27,.65)}
    if(i)box(0,3,1,41,'#836a43');
-   if(i===0)for(let j=0;j<3;j++){
-    box(35+9*j,18-6*j,7,10+6*j,'#346d79');box(35+9*j,18-6*j,5,8+6*j,dockMint);box(35+9*j,18-6*j,6,2,'#d0fcdd')
+   if(key==='skill')for(let j=0;j<3;j++){
+    box(mid-13+9*j,18-6*j,7,10+6*j,'#346d79');box(mid-13+9*j,18-6*j,5,8+6*j,dockMint);box(mid-13+9*j,18-6*j,6,2,'#d0fcdd')
    }
-   if(i===1)pouch(48,17);
-   if(i===2)at(48,18,()=>helm('#8dbcd3'),1.14,1.14);
-   dockText(hot,84,10,11,on?dockMint:'#c1a982','center',15,'Arial,sans-serif',true);
-   dockText(name,48,39,13.5,on?'#e4ffef':dockPale,'center',89)
+   if(key==='pack')pouch(mid,17);
+   if(key==='gear')at(mid,18,()=>helm('#8dbcd3'),1.14,1.14);
+   if(key==='bags')at(mid,27,()=>shippingCrate(0,0,'#6dd5c3'),1.58,1.5);
+   dockText(hot,tabWidth-10,11,12,on?dockMint:'#e6c281','center',14,'Arial,sans-serif',true);
+   dockText(name,mid,39,13.5,on?'#e4ffef':dockPale,'center',tabWidth-6)
   })
  })
 }
-function paintSheet(){
- dockFrame(458);
- const pack=pocket==='pack',armor=pocket==='gear',title=pack?'Inventory':armor?'Equipment':'Skills';
- const metric=pack?used()+' / '+packSize:armor?'Lv '+lv(10)+' Defense':'Total '+data.skills.reduce((n,s)=>n+s.l,0);
+function paintCrewCard(crew){
+ const y=48;
+ dockSlot(14,y,272,80,'#927245',true);
+ if(!crew.count){
+  dockText('Rift miners',150,y+17,16,dockGold,'center',240,'Georgia',true);
+  dockText('No active shipments',150,y+39,15,dockPale,'center');
+  dockText('Hire a crew at a cleared rift portal.',150,y+60,13,'#bdcbd7','center',253,'Arial');
+  return
+ }
+ dockText('Rift miners · #'+crew.id,24,y+16,16,dockGold,'left',163,'Georgia',true);
+ if(crew.count>1){
+  for(const [x,arrow] of [[192,'‹'],[256,'›']]){
+   dockSlot(x,y+3,28,26,'#796040',true);dockText(arrow,x+14,y+15,22,dockGold,'center')
+  }
+  dockText((crew.page+1)+'/'+crew.count,238,y+16,13,dockPale,'center',34,'Arial')
+ }
+ const tint=crew.stage==='mining'?'#ffd490':crew.stage==='hauling'?'#a3dcff':dockMint;
+ dockText(crew.status,24,y+38,15,tint,'left',251,'Arial',true);
+ at(32,y+58,()=>shippingCrate(0,6,tint),.85,.85);
+ dockText(crew.town,47,y+58,15,dockPale,'left',228);
+ box(20,y+71,260,3,'#050b13');box(20,y+71,crew.progress,3,tint)
+}
+function paintSheet(crew){
+ dockFrame(sheetHeight());
+ const pack=pocket==='pack',armor=pocket==='gear',bags=pocket==='bags',title=bags?'Storage & crews':pack?'Inventory':armor?'Equipment':'Skills';
+ const metric=bags?'N · Toggle':pack?used()+' / '+packSize:armor?'Lv '+lv(10)+' Defense':'Total '+data.skills.reduce((n,s)=>n+s.l,0);
  dockText(title,18,24,20,dockPale);dockText(metric,244,25,13,dockGold,'right',103,'Arial,sans-serif');
  box(253,14,1,20,'#766445');dockText('×',273,24,24,dockGold,'center');
  line('#836b45',1,14,42,286,42);diamond(150,42,3,dockGold);
- if(pack)paintInventory();else if(armor)paintEquipment();else paintSkills();
+ if(bags){paintCrewCard(crew);at(0,minerHeight,paintBagSheet);return}
+ if(pack){
+  paintInventory();
+  const buttons=bagButtons();
+  if(buttons.length){paintBagButtons(buttons);return}
+ }else if(armor)paintEquipment();else paintSkills();
  dockSlot(14,417,272,30,'#776243',true);
  const label=pack?'Inspect items & craft':armor?'Compare & manage gear':'View skill milestones';
  dockText(label,148,432,14.5,dockGold,'center');dockText('›',269,430,22,dockGold,'center')
+}
+// The live sheet never opens a menu, so movement, targeting and work continue.
+function bagButtons(){
+ const owned=bagKinds.filter(k=>data.gatherBags[k]);
+ return owned.map((k,i)=>({k,x:14+i*94,w:owned.length===1?182:88}))
+}
+function bagRows(k){
+ const contents=data.gatherBags[k];
+ return bagTypes[k].ids.map((id,i)=>({id,name:goods[id][0],n:contents?.[i]||0}))
+}
+// Read the actual station inventories, even away from a bench. Recipe
+// availability and transfers still use the proximity checks in metalstore.js.
+function supplyPanels(){
+ return ['ore','furnace','wood','anvil'].map((k,i)=>{
+  const bag=bagTypes[k],bench=metalStoreTypes[k];
+  const counts=bag?data.gatherBags[k]:data.stock[k];
+  const names=k==='wood'?timbers:k==='anvil'?metals:minerals;
+  const rows=names.map(([name],j)=>({
+   id:bag?bag.ids[j]:bench.prefix+j,name:k==='wood'&&!j?'Logs':name,n:counts?.[j]||0
+  }));
+  const total=rows.reduce((s,r)=>s+r.n,0);
+  return {k,bag,title:bag?bag.name:bench.label,counts,rows,total,
+   tint:bag&&counts?bagTint(k):k==='furnace'?'#ffc07e':'#e2c2ff',
+   x:i%2?153:14,y:i<2?48:240,h:i<2?186:170}
+ })
+}
+function supplyDescription(p){
+ if(!p.counts)return p.title+' · '+p.bag.seller+' · '+bagPrice+' coins';
+ const head=p.bag?bagLabel(p.k):p.title+' · '+fmt(p.total)+' stored';
+ return head+' · '+(p.rows.filter(r=>r.n).map(r=>goods[r.id][0]+' × '+fmt(r.n)).join(', ')||'Empty')
+}
+function bagHint(k){
+ const rows=bagRows(k).filter(r=>r.n).map(r=>'<div class="bagPeek"><span>'+r.name+'</span><b>'+r.n+'</b></div>').join('');
+ return (rows||'Empty')+'<small class="bagShortcut">Click or press N for bags and storage</small>'
+}
+function bagTint(k){
+ return !bagSpace(k)?'#ffb261':k==='ore'?'#94d9fa':'#b5e892'
+}
+function paintBagButtons(buttons){
+ for(const {k,x,w} of buttons){
+  const n=bagCount(k),tint=bagTint(k);
+  dockSlot(x,414,w,34,'#6a624d',true);
+  dockIcon(toolIcon(k+'Bag'),x+17,430,27);
+  if(w>100){
+   dockText(bagTypes[k].name,x+36,430,15,dockPale);
+   dockText(n+'/'+bagLimit,x+w-8,430,15,tint,'right',68,'Arial',true)
+  }else{
+   dockText(k==='ore'?'Ore':'Logs',x+34,423,13,dockPale);
+   dockText(n+'/'+bagLimit,x+34,437,13,tint,'left',50,'Arial',true)
+  }
+  box(x+3,445,(w-6)*n/bagLimit,2,tint)
+ }
+ dockSlot(202,414,84,34,'#776243',true);
+ dockText('Inspect ›',244,431,15,dockGold,'center')
+}
+function paintBagSheet(){
+ for(const p of supplyPanels()){
+  const {k,bag,x,y,h,rows,total,counts,tint}=p;
+  dockSlot(x,y,133,h,'#495366');
+  if(bag)dockIcon(toolIcon(k+'Bag'),x+18,y+18,27);
+  else if(k==='anvil')at(x+18,y+18,()=>drawSkillMark(2,0,0),.85,.85);
+  else at(x+18,y+18,()=>{
+   box(-11,-8,22,18,'#704537');box(-8,-11,16,3,'#b88154');
+   box(-8,-5,16,15,'#251925');box(-10,8,20,3,'#b47748');
+   poly('#f16b30',-6,7,-6,-2,-2,1,1,-7,5,1,6,7);
+   poly('#ffe578',-3,7,0,0,3,7);glow(0,2,16,'#ff8038',.34)
+  });
+  dockText(p.title,x+36,y+12,15,dockPale,'left',93,'Georgia',true);
+  const sub=bag?counts?(total===bagLimit?'Full · ':'')+total+' / '+bagLimit:'Not owned':
+   fmt(total)+(k==='furnace'?' ore':' bars');
+  dockText(sub,x+36,y+27,13,counts?tint:dockGold,'left',93,'Arial',true);
+  box(x+5,y+36,123,2,'#425367');
+  if(bag&&counts)box(x+5,y+36,123*total/bagLimit,2,tint);
+  if(!counts){
+   dockText(bagPrice+' coins',x+66,y+91,15,dockGold,'center');
+   const sellers=bag.seller.split(' or ');
+   dockText(sellers[0],x+66,y+113,14,dockPale,'center',122);
+   dockText('or '+sellers[1],x+66,y+131,14,dockPale,'center',122);
+   continue
+  }
+  rows.forEach(({id,name,n},j)=>{
+   const top=y+41+18*j;
+   const digits=fmt(n),w=bag?28:min(55,max(27,8*digits.length));
+   if(j%2===0)box(x+3,top,127,18,'#ffffff09');
+   dockIcon(itemArt(id),x+14,top+9,17,n?1:.42);
+   dockText(name,x+26,top+9,13.5,n?dockPale:'#94a4b6','left',97-w);
+   dockText(digits,x+126,top+9,14,n?tint:'#8193a5','right',w,'Arial',true)
+  })
+ }
+ dockSlot(14,416,133,32,'#776243',true);dockSlot(153,416,133,32,'#776243',true);
+ dockText('‹ Inventory',80,432,15,dockGold,'center');dockText('Manage bags ›',219,432,15,dockGold,'center')
 }
 function paintInventory(){
  dockSlot(15,374,149,35,'#866239',true);dockSlot(169,374,116,35,'#857353',true);
@@ -9757,14 +10317,19 @@ function paintSkills(){
  })
 }
 // Render at twice the logical resolution. Only repaint after a data change.
-function paintDock(){
+function paintDock(crew=pocket==='bags'?crewSnapshot(Date.now()):null){
  const prev=c;
  function layer(id,draw){
   const cv=$(id);
   c=cv.getContext('2d');c.save();
   try{c.scale(2,2);c.imageSmoothingEnabled=false;draw()}finally{c.restore();c=prev}
  }
- layer('tabArt',paintTabs);if(pocket)layer('sheetArt',paintSheet)
+ layer('tabArt',paintTabs);
+ if(pocket){
+  const sheet=$('sheetArt'),h=2*sheetHeight();
+  if(sheet.height!==h)sheet.height=h;
+  layer('sheetArt',()=>paintSheet(crew))
+ }
 }
 
 // A work order owns no supplies. Every completed cycle checks and pays its own cost.
@@ -9783,7 +10348,7 @@ function batchButtons(){
 }
 function benchStrip(){
  const kinds=craft===3?['furnace','anvil']:craft===7?['furnace']:[0,1,4].includes(craft)?['anvil']:[];
- return '<div class="workbar">'+kinds.map(k=>action('locate-'+k,(atBench(benchFor(k))?'At ':'Find ')+stations[k],!atBench(benchFor(k)))).join('')+
+ return '<div class="workbar">'+metalStorageButtons()+kinds.filter(k=>!atBench(benchFor(k))).map(k=>action('locate-'+k,'Find '+stations[k])).join('')+
  (craft===7?action('openCuts','Cut gems'):'')+(craft>=4?batchButtons():'')+'</div>'
 }
 function startOrder(kind,label,seconds,count,finish,pose='hammer'){
@@ -9807,8 +10372,13 @@ function tickOrder(j,dt){
   burst(hero.x+hero.face*20,hero.y-12,k,6,52,3);tone(640,j.kind==='hammer'?220:920,.12,.14)
  }
  if(j.phase<1)return;
- if(!task.finish()){cancelWork();log('Work stopped · check your supplies.');return}
+ if(!task.finish()){
+  cancelWork();log(task.barGrade!=null&&barCount(task.barGrade)?'Pack full · smelting stopped.':'Work stopped · check your supplies.');return
+ }
  task.done++;save();
+ if(task.barGrade!=null&&barCount(task.barGrade)&&!smeltLimit(task.barGrade)){
+  cancelWork();sound('forge');log('Pack full · '+task.done+(task.done===1?' bar':' bars')+' made. Store bars at the anvil.','#ffcf85');return
+ }
  if(task.done===task.count){
   cancelWork();sound('loot');log(task.label+' · '+task.done+' complete','#bafacd')
  }else{j.phase=j.t=j.beats=0;hero.charge=.01}
@@ -9871,6 +10441,7 @@ function lightLog(id){
  },'kindle')
 }
 function lifeCommand(k){
+ if(metalStoreCommand(k))return true;
  if(k==='openTonics'){menu('apothecary');return true}
  if(k==='openCuts'){menu('cutting');return true}
  if(k==='openGardens'&&run.world){menu('gardens');return true}
@@ -11323,14 +11894,14 @@ function pressWorld(e){
    else log('Walk closer to recover '+pile.name);
    return
   }
-  const dest=loot||(gate&&hypot(gate.x-p.x,(gate.y-p.y)*Y-35)<36?gate:null);
+  const dest=foremanAt(p)||loot||(gate&&hypot(gate.x-p.x,(gate.y-p.y)*Y-35)<36?gate:null);
   if(dest){
    if(job)cancelWork();
-   if(dist(hero,dest)<46&&lineOpen(hero,dest)){
-    if(dest.item)takeDrop(dest);else leaveHunt()
+   if(dist(hero,dest)<(dest.leader?45:46)&&lineOpen(hero,dest)){
+    if(dest.leader)interact(dest);else if(dest.item)takeDrop(dest);else leaveHunt()
    }else if(mouseMoves()){
     clearTarget();interacting=dest;route(dest.x,dest.y)
-   }else log('Walk closer to '+(dest.item?'pick up gear.':'the portal.'));
+   }else log('Walk closer to '+(dest.item?'pick up gear.':dest.leader?'the foreman.':'the portal.'));
    return
   }
  }
@@ -11455,6 +12026,7 @@ function frame(now){
  if(run.world&&!run.home&&!mode)warmGround();
  if(now>nextHud){hud();nextHud=now+50}
  }
+ if(mode)refreshDigs();
  if(mode==='voyage')sailing(now);
  if(mode==='forge')forgeMotion(now);
  if(mode==='gardens'&&Date.now()-worldTime>=1000){
