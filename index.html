@@ -13,7 +13,9 @@ button:disabled{cursor:default;opacity:.45}
 main{position:relative;isolation:isolate}
 canvas{display:block}
 #world,#edge,#hurt,#modal,#hud{position:absolute;inset:0;width:100%;height:100%}
-#world,#face,.sprite{image-rendering:pixelated;cursor:crosshair}
+#world,#face,.sprite{image-rendering:pixelated}
+#face,.sprite{cursor:inherit}
+#world{cursor:crosshair}
 #edge,#hurt,#hud{pointer-events:none}
 #edge{background:radial-gradient(ellipse 71% 73% at 50% 49%,transparent 44%,#02071127 66%,#020611db 100%),linear-gradient(#030812bc,transparent 17%,transparent 76%,#030710e0)}
 #hurt{box-shadow:inset 0 0 10vw #ed3111;opacity:0}
@@ -1195,6 +1197,87 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #game .packGhost{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;filter:drop-shadow(0 4px 4px #000c) drop-shadow(0 0 4px #ffc56277)}
 #game .packGhost img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 
+/* Crosshair controls */
+#sightSettings{margin:12px 0 14px;padding-bottom:14px;border-bottom:1px solid #524630}
+.sightTitle,.sightRow,.sightColors,.sightCustom{display:flex;align-items:center}
+.sightTitle{margin-bottom:10px}
+#game #panel #sightHeading{margin:0;font-size:18px;color:#ffe0a7}
+.sightTitle:after{content:"";height:1px;flex:1;margin:0 12px;background:linear-gradient(90deg,#90764a99,#90764a33)}
+.sightTitle button{order:1;background:none;border:none;padding:3px 1px;color:#d6bd8d;font:13px Georgia,serif}
+.sightTitle button:hover{text-decoration:underline;color:#fff1cb}
+.sightLayout{display:grid;grid-template-columns:minmax(0,1fr) 155px;gap:16px}
+.sightFields{min-width:0;display:grid;gap:11px}
+.sightTiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.sightTiles button{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+ font:13px/1.1 Georgia,serif;color:#d5dee6;border:1px solid #59616a;border-radius:3px;
+ background:var(--iron-key);box-shadow:var(--iron-edge);padding:7px 0;min-width:0
+}
+.sightTiles img{pointer-events:none;display:block}
+.sightTiles button[aria-pressed=true]{background:var(--iron-teal);border-color:#efc476;box-shadow:var(--iron-lit);color:#ffecbe}
+.sightTiles button:hover,.sightCustom:hover,.sightCustom.on{border-color:#ecc381;color:#fff1bb}
+.sightRow{gap:0}.sightColors{margin:0 10px 0 5px}
+.sightRow .label{width:56px;flex:none;color:#dbbf91}
+.sightColors{flex:1;justify-content:space-between;gap:3px}
+.sightColors button{position:relative;flex:0 1 26px;min-width:18px;height:26px;border:0;background:none;padding:0}
+.sightColors button:before{content:"";display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+ width:17px;height:17px;border-radius:50%;background:var(--tint);border:2px solid #0a101b;box-shadow:0 0 0 1px #69717c,inset 0 2px 2px #fff5}
+.sightColors button[aria-pressed=true]:before{box-shadow:0 0 0 2px #ffdb84,0 0 9px #eac28245,inset 0 2px 2px #fff5}
+.sightColors button:hover:before{box-shadow:0 0 0 2px #fff2ca}
+.sightCustom{cursor:pointer;position:relative;border:1px solid #696150;background:var(--iron-key);box-shadow:var(--iron-edge);border-radius:3px;padding:5px 8px;color:#e3d4b7;font:13px/1 Georgia,serif}
+.sightCustom span{margin-left:6px}
+.sightCustom:before{content:"";width:15px;height:15px;box-sizing:border-box;border:1px solid #ffffff50;border-radius:50%;background:conic-gradient(#ff5341,#fcd364,#80fb4d,#3deee8,#527fff,#ff4fc4,#ff5341)}
+.sightCustom:focus-within{outline:2px solid #ffeead;outline-offset:2px}
+#sightSettings button:focus-visible{outline:2px solid #ffeead;outline-offset:2px}
+.sightCustom input{position:absolute;width:100%;height:100%;left:0;top:0;min-width:0;padding:0;border:0;opacity:0;cursor:pointer;margin:0}
+#sightSize{accent-color:#e7bd78;cursor:pointer;flex:1;min-width:0;height:20px;margin:0}
+#sightValue{width:45px;text-align:right;color:#f5d59d;font-variant-numeric:tabular-nums;font-size:14px}
+#sightStage{
+ display:grid;place-items:center;position:relative;overflow:hidden;min-height:120px;
+ background:#101824;border:1px solid #947548;border-radius:4px;box-shadow:0 0 0 2px #090e17
+}
+#sightStage canvas{position:absolute;left:50%;top:0;transform:translateX(-50%);width:auto;height:100%;image-rendering:pixelated;pointer-events:none}
+#sightStage:before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 21px 5px #070b16c9;z-index:1;pointer-events:none}
+#sightStage img{display:block;position:relative;z-index:2;pointer-events:none}
+@media(hover:hover) and (pointer:fine){#sightStage:hover img{visibility:hidden}}
+@media(max-width:680px){
+ .sightLayout{grid-template-columns:minmax(0,1fr) 124px;gap:10px}
+ .sightTiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sightColors{margin:0 7px 0 2px}.sightRow .label{width:44px}
+ .sightCustom{padding-inline:6px}
+ #sightStage{align-self:center;height:124px}
+}
+@media(max-width:585px){
+ .sightLayout{grid-template-columns:minmax(0,1fr);gap:12px}
+ #sightStage{height:106px;min-height:106px;width:100%}
+ .sightCustom span{display:none}
+ .sightColors button:before{width:14px;height:14px}
+}
+
+
+@media(min-width:601px){
+ #panel .preferences{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:24px}
+ #panel .preferences .row{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 34px;gap:7px 4px;align-items:stretch}
+ #panel .preferences .label{grid-column:1/-1}
+ #panel .preferences .row:last-child{grid-template-columns:1fr 1.8fr 1fr}
+ #panel .preferences .cityVolumeGroup{grid-template-columns:1fr auto;align-items:center}
+ #panel .preferences #cityVolume{width:100%;margin:0;min-width:0}
+ #panel .preferences button{padding:0 5px}
+}
+@media(max-width:600px){
+ #panel .preferences{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #panel .preferences .row{display:grid;grid-template-columns:1fr 70px 70px;gap:4px}
+ #panel .preferences .row:last-child{grid-template-columns:1fr 36px 64px 36px}
+ #panel .preferences .cityVolumeGroup{grid-template-columns:1fr 100px 44px}
+ #panel .preferences #cityVolume{width:100%;margin:0}
+ #panel .preferences button{padding:.35em 0}
+}
+@media(max-width:370px){
+ .sightColors{gap:1px;margin-right:5px}
+ .sightColors button{min-width:16px}
+ .sightRow .label{width:40px}
+}
+#panel .preferences .zoomMinus{display:inline-block;width:10px;height:2px;vertical-align:middle;background:currentColor}
 </style>
 </head>
 <body>
@@ -1910,7 +1993,7 @@ function flRelease(angle,source){
     bolts.push({x:hero.x,y:hero.y,a:angle+off,bow:true,echoShaft:true,col:v.col,dmg:source.dmg*.55,
      remaining:boltRange,focus:cast.focus,source,hits:new Set(),pierce:1})
    }
-   floating(hero,v.power,v.col);tone(920,1440,.12,.22)
+   tone(920,1440,.12,.22)
   }
  }
  if(i===2&&hero.windUntil>time){hero.windUntil=0;cast.scale=v.myth?1.65:1.4;effect('wave',hero,.3,v.col,44)}
@@ -1919,7 +2002,7 @@ function flRelease(angle,source){
 function flDash(){
  const v=flItem(data.gear[0]);
  if(data.training.style===1&&v?.school===2){
-  hero.windUntil=time+4;floating(hero,'Windstep',v.col);burst(hero.x,hero.y,v.col,14,64,12)
+  hero.windUntil=time+4;burst(hero.x,hero.y,v.col,14,64,12)
  }
 }
 function flImpact(cast,e,dmg,a,push,passed=0){
@@ -1960,7 +2043,7 @@ function flImpact(cast,e,dmg,a,push,passed=0){
  if(m.i===4&&e.type!==3&&e.hp>0&&time>=(e.flResist||0)){
   e.stun=max(e.stun||0,m.keen?.6:.35);e.flResist=time+3;effect('wave',e,.34,m.col,42)
  }
- if(m.i===5){const n=m.keen?6:4;hero.mp=min(100,hero.mp+n);floating(hero,'+'+n+' fury',m.col)}
+ if(m.i===5)hero.mp=min(100,hero.mp+(m.keen?6:4))
  return true
 }
 
@@ -4123,7 +4206,7 @@ function lapOnHit(e,critical,s,focus){
   if(hero.tideHits>=3){
    hero.tideHits=0;hero.tideAt=time+2;hero.mp=min(100,hero.mp+p[1]);
    if(p.celestial&2)hero.dashCd=max(0,(hero.dashCd||0)-.5);
-   burst(hero.x,hero.y,'#70ceff',8,56,8);floating(hero,'+'+p[1]+' fury','#70ceff')
+   burst(hero.x,hero.y,'#70ceff',8,56,8)
   }
  }
  if(p[3]&&critical&&time>=(hero.arcAt||0)){
@@ -8241,6 +8324,7 @@ function burst(x,y,k,n=8,v=60,z=8){
  fx.push({x,y,z,k,dx:cos(a)*s,dy:sin(a)*s,dz:range(13,75),t:range(.19,.61),s:Math.random()<.22?2:1})
  }
 }
+// Passive gear effects use combat visuals and the stat bars. Keep overhead text for direct outcomes.
 function floating(o,txt,col,big=false){numbers.push({x:o.x+range(-7,7),y:o.y,z:29+range(0,12),txt,col,big,t:.74})}
 function effect(kind,o,duration,k,size=1,a=0,extra=null){
  const v={kind,x:o.x,y:o.y,t:duration,d:duration,k,size,a,extra};
@@ -8252,15 +8336,15 @@ function heal(amount){hero.hp=min(stats().hp,hero.hp+amount)}
 function hurt(n){
  if(hero.inv>0||hero.hp<=0||run.won||run.world&&!run.home&&protectedFromWildlife())return;
  let s=stats();
- if(s.evade&&Math.random()*100<s.evade){floating(hero,'Evade','#9efedb');hero.inv=.18;return}
+ if(s.evade&&Math.random()*100<s.evade){hero.inv=.18;return}
  if(s.jewels[5]&&hero.hp<s.hp*.4&&time>=(hero.nightAt||0)){
   if(s.jewels.celestial&32)hero.dashCd=0;
-  hero.nightAt=time+s.jewels[5];hero.inv=1.25;effect('wave',hero,.6,'#ba9eff',84);floating(hero,'Nightwatch','#dbadff',true);return
+  hero.nightAt=time+s.jewels[5];hero.inv=1.25;effect('wave',hero,.6,'#ba9eff',84);return
  }
  if(s.arts.ward&&time>=(hero.artWard||0)){
-  hero.artWard=time+32-floor(s.arts.ward/3);hero.inv=.45;effect('wave',hero,.5,'#fff2bc',60);floating(hero,'Dawnshield',ivory);return
+  hero.artWard=time+32-floor(s.arts.ward/3);hero.inv=.45;effect('wave',hero,.5,'#fff2bc',60);return
  }
- if(s.has(3)&&hero.ward<=0){hero.ward=6;hero.inv=.5;hero.mp=min(100,hero.mp+25);effect('wave',hero,.4,'#ffe499',48);floating(hero,'Block',ivory);return}
+ if(s.has(3)&&hero.ward<=0){hero.ward=6;hero.inv=.5;hero.mp=min(100,hero.mp+25);effect('wave',hero,.4,'#ffe499',48);return}
  let loss=max(1,round(n*s.armor*(inRift()?riftPower():1+(run.tier-1)*.11)*(run.boons.includes(1)?.7:1)));
  if(job)cancelWork();
  hero.hp=max(0,hero.hp-loss);hero.inv=.52;shock(2);flash=.31;sound('hurt');floating(hero,'−'+loss,'#ff8365',true);
@@ -13479,7 +13563,10 @@ function renderMenu(){
  if(mode==='atlas'||mode==='voyage')chart($('seaChart'));
  if(mode==='map'&&run.world&&!run.home)bindSurvey();
  else if(mode==='resources'||mode==='map'||mode==='dens')drawMap($('large'),true);
- if(mode==='pause')$('loadFile').onchange=importFile;
+ if(mode==='pause'){
+  $('loadFile').onchange=importFile;
+  sightSample();syncSight()
+ }
  if(mode==='combat'||mode==='forge'&&craft>=4){
   const list=document.querySelector('.scrollBox'),on=list?.querySelector('.chosen');
   if(on?.offsetTop&&on.offsetTop+on.offsetHeight>list.clientHeight)list.scrollTop=on.offsetTop-70
@@ -13991,9 +14078,10 @@ function pauseView(){
   </div>
   <div class="row" role="group" aria-label="Camera zoom">
    <span class="label">Zoom</span>
-   ${action('zoomOut','−',controls.zoom>zoomMin)+action('zoomReset',controls.zoom+'%')+action('zoomIn','+',controls.zoom<zoomMax)}
+   ${action('zoomOut','<span class="zoomMinus" role="img" aria-label="Zoom out"></span>',controls.zoom>zoomMin)+action('zoomReset',controls.zoom+'%')+action('zoomIn','+',controls.zoom<zoomMax)}
   </div>
  </div>
+ ${sightSettings()}
  <p class="subtle"><kbd>Shift</kbd> Hold to walk &nbsp; <kbd>V</kbd> Switch movement &nbsp; <kbd>Wheel</kbd> Zoom &nbsp; <kbd>0</kbd> Reset zoom</p>
 `;
  if(run.world)return common+worldPause();
@@ -19619,11 +19707,150 @@ function turnedBooth(p){
 }
 
 // Movement and camera preferences belong to the player, independently of the character.
+// Cursor settings belong to this device, alongside camera zoom and movement.
+const sightStyles=['Compass','Cross','Split','Ring','Dot','Chevron'];
+const sightPalette=[
+ ['Mint','#34ffeb'],['Lime','#9aff43'],['Gold','#ffdb40'],['Orange','#ff853c'],
+ ['Pink','#ff4784'],['Violet','#c389ff'],['Sky','#4dc1ff'],['White','#ffffff']
+];
+function readSight(pref){
+ const style=sightStyles.includes(pref?.style)?pref.style:sightStyles[0];
+ const color=typeof pref?.color==='string'&&/^#[0-9a-f]{6}$/i.test(pref.color)?pref.color.toLowerCase():sightPalette[0][1];
+ const size=Number.isFinite(pref?.size)?clamp(round(pref.size/5)*5,50,175):100;
+ return {style,color,size}
+}
+// Draw once per change. Odd dimensions put the hotspot on the middle pixel.
+// The world, the sample and the six thumbnails all use this same artwork.
+function sightImage(style,color,pixels){
+ const v=document.createElement('canvas');
+ v.width=v.height=pixels;
+ const g=v.getContext('2d'),rgb=parseInt(color.slice(1),16);
+ const dark=((rgb>>16)*.213+((rgb>>8)&255)*.715+(rgb&255)*.072)<65;
+ const edge=dark?'#fffbee':'#050b19';
+ g.scale(pixels/37,pixels/37);
+ g.translate(18.5,18.5);g.lineJoin='round';
+ function circle(radius,fill,stroke,width){
+  g.beginPath();g.arc(0,0,radius,0,TAU);
+  if(fill){g.fillStyle=fill;g.fill()}
+  g.strokeStyle=stroke;g.lineWidth=width;g.stroke()
+ }
+ function trace(points,ink,width){
+  g.beginPath();g.moveTo(points[0],points[1]);
+  for(let i=2;i<points.length;i+=2)g.lineTo(points[i],points[i+1]);
+  g.strokeStyle=ink;g.lineWidth=width;g.stroke()
+ }
+ if(style==='Compass'||style==='Ring'){
+  const r=style==='Compass'?11:13.5;
+  circle(r,null,edge,5.55);circle(r,null,color,2.55)
+ }
+ if(style==='Compass'){
+  for(let i=0;i<4;i++){
+   g.beginPath();g.moveTo(0,-5.7);g.lineTo(-2.65,-9.4);g.lineTo(-2,-16.8);
+   g.lineTo(2,-16.8);g.lineTo(2.65,-9.4);g.closePath();
+   g.fillStyle='#fff3be';g.fill();g.strokeStyle='#050b19';g.lineWidth=2;g.stroke();
+   trace([0,-15,0,-9],'#fff',1.25);g.rotate(PI/2)
+  }
+  circle(2.25,'#fff','#050b19',1.7)
+ }else if(style==='Dot'){
+  circle(3.8,color,edge,1.9)
+ }else if(style==='Chevron'){
+  g.lineCap='round';
+  trace([-13,13,0,1.5,13,13],edge,7);
+  trace([-13,13,0,1.5,13,13],color,3.5)
+ }else if(style==='Cross'||style==='Split'){
+  const split=style==='Split';
+  for(const border of [true,false]){
+   const from=split?(border?3.5:5):0,to=border?17:15.5;
+   for(let i=0;i<4;i++){
+    trace([0,from,0,to],border?edge:color,border?6:3);
+    g.rotate(PI/2)
+   }
+  }
+ }
+ return v.toDataURL('image/png')
+}
+let sightArt;
+function applySight(){
+ const {style,color,size}=controls.crosshair;
+ const center=size/5,pixels=2*center+1;
+ const src=sightImage(style,color,pixels);
+ // Use a small bitmap fallback for browsers that limit cursor dimensions.
+ const small=pixels>31?'url("'+sightImage(style,color,31)+'") 15 15, ':'';
+ canvas.style.cursor='url("'+src+'") '+center+' '+center+', '+small+'crosshair';
+ const icons=sightArt?.color===color?sightArt.icons:sightStyles.map(s=>sightImage(s,color,27));
+ sightArt={color,icons,src}
+}
+function sightSettings(){
+ return `<section id="sightSettings" aria-labelledby="sightHeading">
+  <div class="sightTitle"><h3 id="sightHeading">Crosshair</h3>
+   <button type="button" data-do="sight-reset" aria-label="Reset crosshair to defaults">Reset</button></div>
+  <div class="sightLayout">
+   <div class="sightFields">
+    <div class="sightTiles" role="group" aria-label="Crosshair style">
+     ${sightStyles.map(name=>'<button type="button" data-do="sight-style" data-style="'+name+'"><img width="27" height="27" alt="">'+name+'</button>').join('')}
+    </div>
+    <div class="sightRow" role="group" aria-label="Crosshair color">
+     <span class="label">Color</span>
+     <div class="sightColors">${sightPalette.map(([name,k])=>'<button type="button" title="'+name+'" aria-label="'+name+'" data-do="sight-color" data-color="'+k+'" style="--tint:'+k+'"></button>').join('')}</div>
+     <label class="sightCustom"><input id="sightColor" type="color" aria-label="Custom crosshair color"><span>Custom</span></label>
+    </div>
+    <div class="sightRow">
+     <label for="sightSize" class="label">Size</label>
+     <input id="sightSize" type="range" min="50" max="175" step="5" aria-label="Crosshair size">
+     <output for="sightSize" id="sightValue"></output>
+    </div>
+   </div>
+   <div id="sightStage" role="img" aria-label="Crosshair preview at actual size">
+    <canvas width="380" height="74" aria-hidden="true"></canvas>
+    <img alt="">
+   </div>
+  </div>
+ </section>`
+}
+// An isolated sample of the rift, with no live monsters or combat events.
+function sightSample(){
+ const stage=$('sightStage'),bg=stage.querySelector('canvas');
+ if(!bg?.getContext)return;
+ const old=c,R=seeded(167);
+ c=bg.getContext('2d');
+ try{
+  c.translate(146,0);box(-146,0,380,74,'#111421');
+  for(let row=0;row<5;row++)for(let j=-5;j<7;j++)
+   floorTile(j*38+row%2*19-4,row*18-6,38,18,R,35);
+  lit(78,14,62,'#ff8d38',.53);
+  oval(44,55,23,9,'#07091899');oval(44,55,23,9,'#e58c59',.8);
+  demon({type:2,face:1,id:1,warn:0},44,55);
+  for(let i=0;i<16;i++)box(R()*88,R()*74,1,1,'#ffcd88b0')
+ }finally{c=old}
+}
+function syncSight(){
+ const pref=controls.crosshair,root=$('sightSettings');
+ const stage=$('sightStage');
+ root.querySelectorAll('[data-style]').forEach((b,i)=>{
+  b.setAttribute('aria-pressed',b.dataset.style===pref.style);
+  const img=b.querySelector('img');
+  if(img.getAttribute('src')!==sightArt.icons[i])img.src=sightArt.icons[i]
+ });
+ root.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===pref.color));
+ const picker=$('sightColor'),slider=$('sightSize');
+ if(picker.value!==pref.color)picker.value=pref.color;
+ root.querySelector('.sightCustom').classList.toggle('on',!sightPalette.some(([,k])=>k===pref.color));
+ slider.value=pref.size;slider.setAttribute('aria-valuetext',pref.size+'%');
+ $('sightValue').textContent=pref.size+'%';
+ stage.querySelector('img').src=sightArt.src;
+ stage.style.cursor=canvas.style.cursor
+}
+function editSight(patch){
+ controls.crosshair=readSight(patch?{...controls.crosshair,...patch}:null);
+ applySight();syncSight();storeControls()
+}
+
 const controlKey='cinderwake.controls.1',zoomMin=60,zoomMax=150;
 function loadControls(){
  let saved;
  try{saved=JSON.parse(localStorage.getItem(controlKey))}catch{}
  return {
+  crosshair:readSight(saved?.crosshair),
   music:Number.isInteger(saved?.music)?clamp(saved.music,0,100):10,
   radar:Number.isInteger(saved?.radar)?clamp(saved.radar,0,4):2,
   movement:saved?.movement==='mouse'?'mouse':'wasd',
@@ -19631,6 +19858,7 @@ function loadControls(){
  }
 }
 const controls=loadControls();
+applySight();
 const mouseMoves=()=>controls.movement==='mouse';
 const movementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 function storeControls(){
@@ -19864,7 +20092,10 @@ window.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'){if(e.code==='Enter'||e.code==='NumpadEnter')pickChoice('amount');return}
   if(movementKeys.has(e.code))closeChoices();else return
  }
- if(e.target.id==='cityVolume'&&e.code==='Escape'&&mode==='pause'){e.preventDefault();back();return}
+ if(mode==='pause'){
+  if(e.code==='Escape'&&['cityVolume','sightSize','sightColor'].includes(e.target.id)){e.preventDefault();back();return}
+  if(e.code==='Tab'||e.code==='Space'&&e.target.tagName==='BUTTON')return
+ }
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;
  if(mode==='skill'&&['Tab','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;
  let k=e.code;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(k))e.preventDefault();
@@ -19905,8 +20136,15 @@ window.addEventListener('keydown',e=>{
  const casts={KeyR:1,Space:2,KeyQ:3,KeyF:4};if(k in casts)cast(casts[k])
 });
 window.addEventListener('keyup',e=>keys[e.code]=false);
+document.addEventListener('change',e=>{
+ if(mode==='pause'&&e.target.id==='sightColor'&&e.target.value!==controls.crosshair.color)editSight({color:e.target.value})
+});
 document.addEventListener('input',e=>{
- if(e.target.id==='cityVolume')setCityVolume(e.target.valueAsNumber)
+ if(e.target.id==='cityVolume')setCityVolume(e.target.valueAsNumber);
+ if(mode==='pause'){
+  if(e.target.id==='sightSize')editSight({size:e.target.valueAsNumber});
+  if(e.target.id==='sightColor')editSight({color:e.target.value})
+ }
 });
 document.addEventListener('click',e=>{
  let el=e.target.closest('[data-do]');
@@ -19916,6 +20154,11 @@ document.addEventListener('click',e=>{
   closeChoices();return
  }
  if(!el||el.disabled)return;
+ if(mode==='pause'&&el.dataset.do.startsWith('sight-')){
+  const {style,color}=el.dataset;
+  editSight(style?{style}:color?{color}:null);
+  return
+ }
  el.blur?.();unlock();$('tip').hidden=true;let k=el.dataset.do;
  if(atCounter()&&counterItems.has(k)){
   const box=el.getBoundingClientRect?.();
