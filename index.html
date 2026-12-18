@@ -694,6 +694,82 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .artBench>div{min-width:0}
 .artTrait+.finishStats{margin-bottom:9px}
 #panel .artReveal .finishStats+ b{display:inline-block}
+
+/* Lapidary bench */
+#panel:has(.lapUI){padding:14px 20px}
+#panel:has(.lapUI) .title-row{margin-bottom:7px;padding-bottom:6px}
+#panel:has(.lapUI) .actions{margin-top:9px}
+.lapUI{font-size:14px;line-height:1.35;color:#d1dce2}
+.lapHeader,.lapTurn,.lapBill,.lapActions{display:flex;align-items:center;gap:8px}
+.lapHeader,.lapBill,.lapActions{justify-content:space-between}
+.lapHeader>div+div,.lapBill>div:first-child{display:flex;gap:5px;flex-wrap:wrap}
+#panel .lapHeader h2{font-size:27px;text-align:left;margin:2px 0}
+.lapKicker{color:#e1bd86;letter-spacing:.13em;text-transform:uppercase;font:11px/1.3 'Segoe UI',Arial,sans-serif}
+.lapUI .action,.lapGems button{font:14px/1.22 Georgia,serif;padding:7px 10px}
+.lapGems{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:9px 0 4px}
+.lapGems button{color:#c1cdde;background:#131d2b;border:1px solid #364454;white-space:nowrap;padding-inline:3px}
+.lapGems i{display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:linear-gradient(120deg,white,var(--lap) 43%,var(--lap) 62%,#302034);margin-right:9px}
+.lapGems .active,.lapGems button:hover{border-color:var(--lap);color:var(--lap);background:#202430}
+.lapGems .active i{box-shadow:0 0 10px var(--lap)}
+#panel .lapPieces .tabs{margin:0 0 8px;gap:4px}
+.lapPieces .tab{font-size:14px;padding:6px}
+.lapGrid{display:grid;grid-template-columns:44% 1fr;background:#0d1520;border:1px solid #485567}
+.lapTray{display:grid;grid-template-rows:1fr auto;place-items:center;min-width:0;padding:3px 0 9px;background:radial-gradient(ellipse at center,#263245 0%,#101623 65%,#070c14);border-right:1px solid #3d4654}
+.lapWheel{position:relative;width:min(100%,38vh,330px);aspect-ratio:1;min-width:240px}
+.lapWheel svg{width:100%;height:100%;display:block;overflow:visible}
+.lapWheel text{font:700 13px Georgia,serif;text-anchor:middle;pointer-events:none}
+.lapFacet,.lapFigure[data-do]{cursor:pointer}
+.lapFacet:hover,.lapFigure[data-do]:hover{filter:brightness(1.38)}
+.lapSocket{position:absolute;transform:translate(-50%,-50%);border:1px solid #b28a51;border-radius:50%;width:11%;aspect-ratio:1;background:#2a221d;box-shadow:inset 0 0 0 2px #191617;font:bold 14px Georgia;color:#f3dba6;padding:0}
+.lapSocket.bare{background:transparent;border-color:transparent;box-shadow:none}
+.lapSocket:hover,.lapSocket:focus-visible{border-color:#ffe397;box-shadow:0 0 12px #ffc45a69}
+.lapTurn{justify-content:center;min-height:32px;color:#d8c8b0}
+.lapTurn b{min-width:49px;text-align:center;color:#ffe3ac;font:16px Georgia}
+.lapTurn button{min-width:70px}
+.lapGuide{padding:14px 16px;align-self:center}
+.lapGuide .lapKicker{margin-bottom:8px}
+.lapChoices,.lapTargets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.lapChoices.frames{grid-template-columns:repeat(4,1fr)}
+.lapChoices button{padding:6px 3px}
+#panel .lapGuide p{font:13px/1.42 'Segoe UI',Arial,sans-serif;color:#b9ccda;margin:9px 0}
+.lapPairs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.lapPairs>div{display:grid;grid-template-columns:1fr auto auto;gap:1px 10px;align-items:center;border:1px solid #3a4856;padding:6px 9px;background:#172130;font-size:13px}
+.lapPairs span{grid-column:1;font-size:12px;color:#a8bfd0}
+.lapPairs strong,.lapPairs em{grid-row:1/3}
+.lapPairs strong{grid-column:2;font-size:16px}
+.lapPairs em{grid-column:3;font-style:normal}
+.lapTargets{grid-template-columns:1fr 1fr}
+.lapTargets button{display:grid;grid-template-columns:26px 1fr 15px;align-items:center;background:#192433;border:1px solid #354655;padding:7px;font:13px Georgia;color:#d4dee4;text-align:left}
+.lapTargets button b{color:#e1c28d;font:12px Georgia}
+.lapTargets strong{color:#8edfed}
+.lapTargets button:hover{border-color:#ffe29e}
+.lapUI .lit{background:#123632;border-color:#50bba1;color:#a1ffe1}
+.lapUI .miss{background:#412a2a;color:#ffba92;border-color:#ca745e}
+.lapPower{background:#192533;border-left:2px solid #c4a773;padding:8px 10px;margin:10px 0;font-size:13px;min-height:59px}
+.lapPower b{color:#9bebd8;font-size:15px}
+.lapBill{margin-top:9px;text-align:right;flex-wrap:wrap}
+.lapBill small,.lapHelp{font:12px/1.45 'Segoe UI',Arial,sans-serif;color:#b5c1cd}
+.lapHelp{display:block;margin-top:5px;text-align:center}
+@media(max-height:740px) and (min-width:761px){
+ #panel:has(.lapUI){padding:10px 14px}
+ .lapGuide{padding:8px 12px}.lapGuide .lapKicker{margin-bottom:4px}
+ .lapPairs>div,.lapTargets button{padding-block:4px}
+ .lapPower{min-height:46px;margin:6px 0;padding:5px 9px}
+ .lapUI .action,.lapGems button,.lapPieces .tab{padding-block:5px}
+ #panel .lapGuide p{margin:6px 0}
+}
+@media(max-width:760px){
+ .lapGrid{grid-template-columns:1fr}
+ .lapGems{grid-template-columns:repeat(4,1fr)}
+ .lapTray{border-right:0;border-bottom:1px solid #3d4654}
+ .lapHeader,.lapBill{flex-wrap:wrap}
+ .lapBill{text-align:left}
+ .lapWheel{width:min(100%,275px);min-width:0}
+ .lapGuide{padding:10px}
+ .lapTargets button{font-size:12px;grid-template-columns:22px 1fr 10px;padding:5px}
+ .lapPairs>div{gap:2px;padding:5px}
+ .lapPairs strong{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1600,7 +1676,7 @@ function traitDetail(g,t){
 function gearTraits(g,compact=false){
  if(!g.traits)return '';
  const note=affectsRate(g)?' · '+kitEffects[g.kit]:g.s===8?' · No rate penalty':'';
- const title=artTrait(g)+'<b style="color:'+kitTints[g.kit]+'">'+kitTitles[g.kit]+note+'</b>';
+ const title=(g.design?lapTrait(g):artTrait(g))+'<b style="color:'+kitTints[g.kit]+'">'+kitTitles[g.kit]+note+'</b>';
  if(compact)return title+'<br>'+g.traits.map(t=>finishTrait(g,t)).join('<br>');
  return '<div class="traitList">'+title+g.traits.map((t,i)=>'<div><span>'+(i===g.bound?'✧ ':'')+finishTrait(g,t)+'</span>'+(t[0]<5?'<small>'+traitDetail(g,t)+'</small>':'')+'</div>').join('')+'</div>'
 }
@@ -2914,6 +2990,7 @@ function resolveFinish(id,seq,kit){
 }
 const finishCache=new Map();
 function itemFinish(g){
+ if(g?.design)return lapItem(g);
  if(!g?.pattern||g.art==null)return null;
  const k=finishKey(g.art,g.pattern,g.kit);
  if(!finishCache.has(k)){
@@ -2941,10 +3018,12 @@ function mergeFinishes(worn){
 const finishRanks=['','Etched','Double forged','Masterwork','Transformed'];
 const finishColors=['','#79e4dd','#82cfff','#d998ff','#ff9378','#fff18a'];
 function gearColor(g){
+ if(g.design)return lapColors[lapItem(g).grade];
  const v=itemFinish(g);
  return v?finishColors[v.rank]:g.art!=null?(artOpening(g.art)?'#80ecc1':artSpec(g.art).color):colors[g.q]
 }
 function forgedName(g){
+ if(g.design)return lapItem(g).title+' · ';
  const v=itemFinish(g);
  if(!v)return g.art!=null?artSpec(g.art).name+' · ':'';
  const base=artSpec(g.art).name;
@@ -2982,7 +3061,7 @@ function finishTable(g){
   const extra=k==='intellect'?' · +'+traitPercent(n*.8)+'% spell damage':k==='vitality'?' · +'+(2*n)+' life':'';
   return '<div><span>'+finishStats[k][0]+'</span><del>'+from+unit+'</del><b>'+to+unit+'</b><em>+'+n+unit+extra+'</em></div>'
  }).join('');
- return '<section class="finishStats"><header>'+(v?finishRanks[v.grade]+' · '+v.title:'Technique bonus')+'</header><small>Same roll · standard → forged</small>'+list+
+ return '<section class="finishStats"><header>'+(v?(g.design?lapNames[v.grade]:finishRanks[v.grade])+' · '+v.title:'Technique bonus')+'</header><small>Same roll · standard → '+(g.design?'set':'forged')+'</small>'+list+
   (v?.mage?'<small>Use Magic or Melee. Your sword technique works in both styles.</small>':'')+'</section>'
 }
 function finishTrait(g,t){
@@ -3015,6 +3094,187 @@ function finishTrace(id,seq,kit){
  const {goal,route,locked}=finishInput(id,seq,kit);
  if(!locked)return '';
  return 'The ability held. Grain '+(workMetal(seq).grain+1)+' missed '+(goal+1)+'. Change the last stroke.'+(route?' An unusual form stirred.':'')
+}
+
+// Lapidary designs are spatial. Two paths to the same cut and mount produce
+// the same effect, independent of action order, inventory and character level.
+const lapCuts=[
+ ['Brilliant','Sunburst','Sunlion','#ffc765','The bell glowed for an instant each time six blows rang through the forge.'],
+ ['Step','Tideglass','Deepcaller','#70ceff','Three tides return what the shore has given up.'],
+ ['Rose','Briarflight','Wildheart','#90e6ac','A thorn rose opens behind the running hart.'],
+ ['Kite','Stormlink','Skybreaker','#f59aff','The storm jumped from one brass spire to another without touching the sand.'],
+ ['Pear','Winterveil','Hoarfrost','#a1ecff','When the watch was struck, the whole lake froze around it.'],
+ ['Marquise','Nightwatch','Eclipse','#ba9eff','The last lamp goes dark a heartbeat before the killing blow.']
+];
+const lapPieces=['Ring','Ward band','Pendant','Earring'];
+const lapFrames=['Crown','Bezel','Orbit','Halo'];
+const lapStats=[
+ ['might','crit','vitality','haste','guard','agility','fury','pace'],
+ ['guard','vitality','power','crit','intellect','agility','pace','haste'],
+ ['missile','pace','crit','haste','vitality','agility','fury','guard'],
+ ['intellect','fury','guard','power','crit','vitality','haste','agility']
+];
+const lapNames=['Awakened','Etched','Twin light','Masterwork','Celestial'];
+const lapColors=['#87ecc4','#86cfff','#ce9bff','#ffac68','#ffed8b'];
+const lapCompass=['N','NE','E','SE','S','SW','W','NW'];
+function newLap(){return {notes:0,draft:null,book:{},recent:[]}}
+function blankLap(gem=0,part=2){
+ return {gem,part,cut:0,faces:'11111111',mount:0,turn:0,clasps:'',stage:0}
+}
+// A fixed width numeric ID preserves leading zeroes, clockwise from north.
+// A saved draft may have 0–3 clasps. A finished piece always has exactly 3.
+function lapCode(d){return ''+d.gem+d.part+d.cut+d.faces+d.mount+d.turn+d.clasps}
+function lapDecode(s){
+ return {gem:+s[0],part:+s[1],cut:+s[2],faces:s.slice(3,11),mount:+s[11],turn:+s[12],clasps:s.slice(13),stage:1}
+}
+function lapCodeOK(code,draft=false){
+ if(typeof code!=='string'||!/^\d{13,16}$/.test(code)||!draft&&code.length!==16||
+  !/^[0-6][0-3][0-5][1-4]{8}[0-3][0-7][0-7]{0,3}$/.test(code))return false;
+ for(let j=14;j<code.length;j++)if(code[j-1]>=code[j])return false;
+ return true
+}
+function lapDraftOK(d){
+ if(!d||d.raw!==undefined&&typeof d.raw!=='boolean'||!['gem','part','cut','mount','turn','stage'].every(k=>Number.isInteger(d[k])&&d[k]>=0&&d[k]<10)||
+  d.stage>1||typeof d.faces!=='string'||d.faces.length!==8||typeof d.clasps!=='string')return false;
+ return lapCodeOK(lapCode(d),true)
+}
+function validLap(a){
+ return !!a&&nonnegative(a.notes)&&a.notes<64&&(a.draft===null||lapDraftOK(a.draft))&&
+ Array.isArray(a.recent)&&a.recent.length<=30&&a.recent.every(c=>lapCodeOK(c))&&
+ a.book&&typeof a.book==='object'&&!Array.isArray(a.book)&&Object.entries(a.book).every(([code,v])=>
+  lapCodeOK(code)&&v&&nonnegative(v.at)&&v.at<=8640000000000000&&nonnegative(v.n)&&v.n>0&&lapOutcome(lapDecode(code)))
+}
+function validLapItem(g,d){
+ if(g.design===undefined)return g.jewelNo===undefined;
+ if(!lapCodeOK(g.design)||g.art!==undefined||g.pattern!==undefined||g.empty||g.starter||g.gem!==+g.design[0]||g.s!==9+(+g.design[1]))return false;
+ const r=d.lap.book[g.design];return !!r&&nonnegative(g.jewelNo)&&g.jewelNo>0&&g.jewelNo<=r.n
+}
+// Opposite facets have matching depths or complementary depths. At least
+// one pair must be complementary, so a blank never solves a cut.
+function lapPairs(d){
+ const mask=[15,5,11,9,6,13][d.cut],shift=d.gem%4;
+ return Array.from({length:4},(_,i)=>{
+  const sum=!!(mask&(1<<((i+shift)%4))),a=+d.faces[i],b=+d.faces[i+4];
+  return {sum,a,b,lit:sum?a+b===5:a===b}
+ })
+}
+function lapDepth(d,i){return +d.faces[(i-d.turn+8)%8]}
+function lapTarget(d,i){
+ // Every bezel has two of each depth. Higher gems, slots and mounts alter
+ // their order without changing what a player learned about the cut.
+ const seq=['12342431','32414123','41322314','24313142'][d.mount];
+ return +seq[(i+d.gem*3+d.part*2+d.cut)%8]
+}
+function lapSignature(d){
+ // These three sockets are on independent axes. Therefore a solution
+ // always exists, even for the most demanding cut.
+ const rng=seeded(97123+((d.gem*4+d.part)*6+d.cut)*4+d.mount);
+ const axes=[0,1,2,3],sig=[];
+ for(let j=0;j<3;j++)sig.push(axes.splice(Math.floor(rng()*axes.length),1)[0]+(rng()<.5?0:4));
+ return sig
+}
+function lapMatches(d){
+ return [...d.clasps].map(Number).filter(i=>lapDepth(d,i)===lapTarget(d,i))
+}
+function lapPower(gem,celestial,cut){
+ const tier=gem+(celestial?3:0);
+ return [40+5*tier,4+tier,24+3*tier,30+4*tier,32+4*tier,24-tier][cut]
+}
+const lapUpgrades=[
+ 'Sunlion expands the blast radius by 50%.',
+ 'Deepcaller also cuts 0.5s off your remaining dash cooldown.',
+ 'Wildheart widens the fan to five thorns.',
+ 'Skybreaker arcs to a second enemy.',
+ 'Hoarfrost extends the chill to 3s.',
+ 'Eclipse instantly readies your dash when you block.'
+];
+function lapDescription(cut,p,rare=false){
+ return [
+  'Every sixth hit releases a solar burst for '+p+'% damage around the target.',
+  'Every third hit restores '+p+' fury. Cooldown 2s.',
+  'Dash to scatter '+(rare?'five':'three')+' piercing thorns for '+p+'% damage each.',
+  'Critical hits arc to a nearby enemy for '+p+'% damage. Cooldown 2s.',
+  'When hurt, blast nearby foes for '+p+'% damage and chill them for '+(rare?3:2)+'s. Cooldown 6s.',
+  'Below 40% life, block an incoming hit and gain a moment of safety. Cooldown '+p+'s.'
+ ][cut]+(rare&&cut!==2&&cut!==4?' '+lapUpgrades[cut]:'')
+}
+function lapOutcome(d){
+ if(d.clasps.length!==3||lapPairs(d).some(a=>!a.lit))return null;
+ const hits=lapMatches(d),rare=hits.length===3&&lapSignature(d).every(i=>hits.includes(i));
+ const grade=rare?4:hits.length,added={};
+ for(const i of hits){
+  const k=lapStats[d.mount][i],v=1+d.gem+grade+(lapDepth(d,i)-1)*.5;
+  added[k]=Math.ceil(v*(['guard','crit'].includes(k)?.22:['haste','pace'].includes(k)?.34:k==='fury'?.81:.69))
+ }
+ const [shape,ability,root,color]=lapCuts[d.cut],power=lapPower(d.gem,rare,d.cut);
+ const title=rare?root+' '+['Signet','Aegis','Heart','Drop'][d.part]:
+  ability+(hits.length?' of '+finishStats[lapStats[d.mount][hits[0]]][2]:'');
+ return {title,shape,ability,cut:d.cut,color,power,desc:lapDescription(d.cut,power,rare),added,grade,rare}
+}
+const lapCache=new Map();
+function lapItem(g){
+ if(!g?.design)return null;
+ if(!lapCache.has(g.design)){
+  if(lapCache.size>1024)lapCache.clear();
+  lapCache.set(g.design,lapOutcome(lapDecode(g.design)))
+ }
+ return lapCache.get(g.design)
+}
+function lapTrait(g){
+ const v=lapItem(g);
+ if(!v)return '';
+ const d=lapDecode(g.design);
+ return '<div class="artTrait" style="color:'+lapColors[v.grade]+'">✦ '+v.ability+' · '+v.shape+' / '+lapFrames[d.mount]+' · '+(g.jewelNo===1?'First edition':'No. '+g.jewelNo)+'<br>'+v.desc+'</div>'+finishTable(g)
+}
+// Passives of different types coexist. Repeated types use the most
+// powerful stone. Their independent flat bonuses always stack.
+function lapPowers(worn){
+ const p=[0,0,0,0,0,0];p.celestial=0;
+ for(const g of worn)if(g.design){
+  const v=lapItem(g),j=v.cut;
+  if(!p[j]||(j===5?v.power<p[j]:v.power>p[j])||v.power===p[j]&&v.rare){
+   p[j]=v.power;p.celestial=(p.celestial&~(1<<j))|(v.rare?1<<j:0)
+  }
+ }
+ return p
+}
+function lapStrike(c,p,origin,source,focus){
+ const tint=lapCuts[c][3],enhanced=source.jewels.celestial&(1<<c),r=c===4?109:enhanced?117:78;
+ effect('wave',origin,.44,tint,r);burst(origin.x,origin.y,tint,16,90,16);
+ for(const e of enemies){
+  if(run.won)break;
+  if(e.hp<=0||dist(e,origin)>r+e.radius||!attackLine(origin,e))continue;
+  if(c===4&&e.type!==3)e.chill=Math.max(e.chill||0,enhanced?3:2);
+  hit(e,source.dmg*p/100,angle(origin,e),10,false,focus,source,true)
+ }
+}
+function lapOnHit(e,critical,s,focus){
+ const p=s.jewels;if(!p||run.won||hero.hp<=0)return;
+ if(p[1]&&time>=(hero.tideAt||0)){
+  hero.tideHits=(hero.tideHits||0)+1;
+  if(hero.tideHits>=3){
+   hero.tideHits=0;hero.tideAt=time+2;hero.mp=min(100,hero.mp+p[1]);
+   if(p.celestial&2)hero.dashCd=max(0,(hero.dashCd||0)-.5);
+   burst(hero.x,hero.y,'#70ceff',8,56,8);floating(hero,'+'+p[1]+' fury','#70ceff')
+  }
+ }
+ if(p[3]&&critical&&time>=(hero.arcAt||0)){
+  const seen=new Set([e]);let from=e;
+  for(let jump=0;jump<(p.celestial&8?2:1)&&!run.won;jump++){
+   const next=nearChain(from,seen);if(!next)break;
+   hero.arcAt=time+2;seen.add(next);
+   effect('zap',from,.35,'#eca6ff',0,0,{x:next.x,y:next.y});
+   hit(next,s.dmg*p[3]/100,angle(from,next),9,false,focus,s,true);from=next
+  }
+ }
+ if(p[0]&&!run.won){
+  hero.sunHits=(hero.sunHits||0)+1;
+  if(hero.sunHits>=6){hero.sunHits=0;lapStrike(0,p[0],e,s,focus)}
+ }
+}
+function lapDash(s,a){
+ const p=s.jewels?.[2];if(!p)return;
+ for(const angle of (s.jewels.celestial&4?[a-.72,a-.36,a,a+.36,a+.72]:[a-.36,a,a+.36]))bolts.push({x:hero.x,y:hero.y,a:angle,thorn:true,col:'#92f7ad',dmg:s.dmg*p/100,remaining:205,focus:currentFocus(),source:s,hits:new Set(),pierce:2})
 }
 
 'use strict';
@@ -3057,7 +3317,7 @@ const skillInfo=[
  ['Land arrows for XP. Gain 3.2% more bow damage each level.',timbers.map((m,i)=>[m[1],m[0]+' bow and '+metals[i][0]+' arrows'])],
  ['Turn logs into bows or wooden arrows. Add heads made under Smithing.',timbers.map((m,i)=>[m[1],m[0]+' and '+metals[i][0]+' tips'])],
  ['Deal magic damage to strengthen your free Arc Bolt and unlock invocations. Make runes in the Forge.',spells.map(m=>[m[2],m[0]+' · '+m[1]])],
- ['Cut gems from your pack. Cast rings at the furnace. Make pendants and earrings in your pack. Practice with spare bars for shards and XP.',gems.map((g,i)=>[metals[i][1],g[0]+' jewelry · '+metals[i][0]+' bar'])],
+ ['Shape opposing facets in the Gem workshop to awaken an ability. Cast rings at a furnace or set pendants and earrings by hand. Ordinary crafting still works.',gems.map((g,i)=>[metals[i][1],g[0]+' jewelry · '+metals[i][0]+' bar'])],
  ['Mix herbs with reagents from your pack. Potions last ten real minutes, or five for Provocation. Different effects combine.',tonics.map(r=>[r.level,goods[r.id][0]+' · '+r.effect])],
  ['Complete monster assignments from the skull-marked master east of each plaza. Trade Slayer marks for trait rolls at an anvil.',masters.map(m=>[m.level,m.name+' · '+m.city])],
  ['Study manuscripts in city libraries and test new patterns at an anvil. Each technique can be repeated once discovered.',[[1,'Archive access · bronze primer'],[5,'Grain readings and finish targets'],[10,'Exceptional studies and transformation clues'],[20,'Forgotten studies'],[35,'Legendary studies'],[55,'Mythical studies'],[75,'Primordial studies'],[90,'Reduced manuscript costs'],[99,'Free manuscript study']]]
@@ -3091,6 +3351,7 @@ function migrate(d){
  upgradeTraining(d);
  if(d.skills?.length===16)d.skills.push({l:1,x:0});
  if(d.skills?.length===17)d.skills.push({l:1,x:0});
+ if(!('lap' in d))d.lap=newLap();
  if(!('arts' in d))d.arts=newArts();
  else if(d.arts&&typeof d.arts==='object'&&!('finishes' in d.arts))d.arts.finishes={};
  if(!('slayer' in d))d.slayer=newSlayer();
@@ -3150,15 +3411,15 @@ function validEstate(e){
  return !!e&&['wood','fish','grain','tools'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.tools<=5&&[-1,0,1,2].includes(e.meal)
  &&[e.plots,e.rest].every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length<20000&&Object.entries(o).every(([id,t])=>/^n[0-9]{1,5}$/.test(id)&&Number.isSafeInteger(t)&&t>=0))
 }
-function fresh(){return {v:1,arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:1,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
+function fresh(){return {v:1,lap:newLap(),arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:1,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
  gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
  if(!d||d.v!==1||!Number.isInteger(d.land)||d.land<0||d.land>5||d.equipmentVersion!==2||!['gold','ore','dust','seal','kills','clears','best','high','rune'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=(k==='rune'?-1:0))||d.high<1||d.high>100||d.best>100||d.rune>3||!Array.isArray(d.gear)||d.gear.length!==slots.length||!validTraining(d.training)||!Array.isArray(d.gems)||d.gems.length!==7||!d.gems.every(nonnegative)||!Array.isArray(d.bag)||d.bag.length>1000||!Array.isArray(d.skills)||d.skills.length!==disciplines.length||!validEstate(d.estate)||!validStock(d)||!validGarden(d)||!validJourney(d.journey)||!Array.isArray(d.seen))return false;
- if(!validArts(d.arts)||!validBags(d.gatherBags)||!validTrade(d.trade)|| !validSurveys(d.surveys)||d.trade.digs.some(o=>o.mine!=null?o.id<=100000000||o.id>100000000+d.surveys.clears:o.id>d.clears)||d.traitVersion!==1||!validSlayer(d.slayer)||!validStorms(d))return false;
+ if(!validLap(d.lap)||!validArts(d.arts)||!validBags(d.gatherBags)||!validTrade(d.trade)|| !validSurveys(d.surveys)||d.trade.digs.some(o=>o.mine!=null?o.id<=100000000||o.id>100000000+d.surveys.clears:o.id>d.clears)||d.traitVersion!==1||!validSlayer(d.slayer)||!validStorms(d))return false;
  if(!Array.isArray(d.flags)||d.flags.length>1||!d.flags.every(f=>f&&nonnegative(f.land)&&f.land<6&&[f.x,f.y].every(v=>Number.isSafeInteger(v)&&abs(v)<6500)))return false;
  if(d.training.style===2&&d.skills[13]?.l<spells[d.training.element][2])return false;
  if(!d.seen.every(n=>Number.isInteger(n)&&n>=0&&n<8)||!d.skills.every(s=>s&&Number.isInteger(s.l)&&s.l>=1&&s.l<=99&&Number.isFinite(s.x)&&s.x>=0))return false;
- return [...d.gear,...d.bag,...d.journey.vault.gear].every((g,i)=>g&&validArtItem(g,d)&&validTraits(g)&&[g.s,g.q,g.il,g.r,g.p].every(Number.isInteger)&&g.s>=0&&g.s<=SHIELD&&(i>=slots.length||i===slotFor(g))
+ return [...d.gear,...d.bag,...d.journey.vault.gear].every((g,i)=>g&&validLapItem(g,d)&&validArtItem(g,d)&&validTraits(g)&&[g.s,g.q,g.il,g.r,g.p].every(Number.isInteger)&&g.s>=0&&g.s<=SHIELD&&(i>=slots.length||i===slotFor(g))
  &&(jewelSlots.includes(g.s)?g.empty===true?g.gem==null:nonnegative(g.gem)&&g.gem<7&&g.p===-1&&g.affix==null&&g.material==null:g.gem==null)
  &&(g.empty===undefined||g.empty===true&&i<slots.length&&g.s!==4&&g.p===-1&&g.r===0&&g.affix==null&&g.prize==null&&g.trophy==null)
  &&(g.starter===undefined||g.starter===true&&g.s===0&&g.p===-1)
@@ -3210,7 +3471,7 @@ function stats(){
  if(t.style===2&&!worn.includes(data.gear[0]))finish.intellect+=itemFinish(data.gear[0])?.added.intellect||0;
  const bonus=equipmentBonuses(worn,t.style,finish),bow=data.gear[0].s===4;
  const base=[(bow||data.gear[0].empty?5:g[0])*(1+.0325*(combatSkill(9)+arts.force-1)),bow?(g[0]+arrowBonus[t.ammo])*(1+.032*(combatSkill(11)-1)):0,19+2*(combatSkill(13)-1)][t.style];
- return {arts,finish,bonus,regen:bonus.regen,prize,evade:min(42,g[8]+(run?.boons.includes(6)?20:0)),elite:(1+aff(0)*.1)*(relic(0)?1.45:1),armor:(1-min(35,arts.guard+finish.guard)/100)*(buff(2)?.88:1)*(1-g[10]/100)*(1-g[4]/100)*pow(.95,aff(1))*(prize(1)?.85:1)/(1+.004*(combatSkill(10)-1))*(relic(1)?.72:1),killFury:2*aff(2),vortex:(1+aff(3)*.12)*(relic(2)?1.85:1),fury:aff(4)*2+(relic(2)?4:0),critical:1.85+(arts.bonus+finish.fury)/100+bonus.critical+(run?.boons.includes(7)?1.1:0)+aff(5)*.06,
+ return {jewels:lapPowers(worn),arts,finish,bonus,regen:bonus.regen,prize,evade:min(42,g[8]+(run?.boons.includes(6)?20:0)),elite:(1+aff(0)*.1)*(relic(0)?1.45:1),armor:(1-min(35,arts.guard+finish.guard)/100)*(buff(2)?.88:1)*(1-g[10]/100)*(1-g[4]/100)*pow(.95,aff(1))*(prize(1)?.85:1)/(1+.004*(combatSkill(10)-1))*(relic(1)?.72:1),killFury:2*aff(2),vortex:(1+aff(3)*.12)*(relic(2)?1.85:1),fury:aff(4)*2+(relic(2)?4:0),critical:1.85+(arts.bonus+finish.fury)/100+bonus.critical+(run?.boons.includes(7)?1.1:0)+aff(5)*.06,
  hp:round((140+arts.health+bonus.life+g[11]+g[1]+g[5]+g[6]+g[13]+(lv(0)-1)*3)),dmg:base*bonus.damage*(buff(6)?1.2:1)*(buff([1,3,4][t.style])?[1.15,1.18,1.2][t.style]:1)*(1+(g[7]+g[12])/100)*(r(0)?lv(3)>=50?1.24:1.12:1)*(run?.boons.includes(0)?1.3:1),
  speed:(1+min(30,arts.move+finish.pace)/100)*bonus.move*(buff(5)?1.15:1)*(run?.world?222:174)*(1+g[2]/100)*(run?.boons.includes(3)?1.32:1),crit:min(100,arts.crit+finish.crit+bonus.crit+(buff(0)?8:0)+g[3]+g[9]+(lv(8)>=50?15:0)+(run?.boons.includes(2)?24:0)),p,has:i=>p.includes(i),
  cd:(r(2)?.85:1)*(run?.boons.includes(4)?.66:1)*[.29,.32,.36][t.style]/bonus.attack/(1+(arts.haste+finish.haste)/100),tide:r(1),cost:round((t.style?65:r(3)?60:100)*(run?.boons.includes(5)?.55:1)),reach:t.style?265:lv(8)>=3?64:57}
@@ -5284,8 +5545,8 @@ function tickCasts(dt){
    for(const e of enemies){
     const width=b.moon?16:6;
     if(e.hp<=0||abs(e.x-b.x)>e.radius+width||dist(e,b)>e.radius+width||b.hits.has(e.id)||!projectileLine(b,e))continue;
-    if(!b.moon&&!b.hits.size){hero.mp=min(100,hero.mp+12);tone(195,55,.17,.16,'triangle')}
-    b.hits.add(e.id);hit(e,b.dmg,b.a,28,true,b.focus,b.source);burst(b.x,b.y,b.col,5,43,13);
+    if(!b.thorn&&!b.moon&&!b.hits.size){hero.mp=min(100,hero.mp+12);tone(195,55,.17,.16,'triangle')}
+    b.hits.add(e.id);hit(e,b.dmg,b.a,28,true,b.focus,b.source,!!b.thorn);burst(b.x,b.y,b.col,5,43,13);
     if(b.hits.size>=b.pierce||run.won){b.remaining=0;break}
    }
   }
@@ -5302,6 +5563,9 @@ function boltArt(b){
  const col=b.col;
  at(b.x,b.y*Y-14,()=>{
   c.rotate(atan2(sin(b.a)*Y,cos(b.a)));
+  if(b.thorn){
+   lit(0,0,17,col,.8);poly('#86ffb4',-20,0,-7,-3,4,0,-7,3);line(ivory,1,-9,0,4,0);return
+  }
   if(b.moon){
    lit(0,0,23,col,.75);poly('#70dcff88',-19,-23,0,-13,6,0,0,13,-19,23,-6,8,-4,0,-6,-8);
    line(ivory,2,-16,-21,0,-12,5,0,0,12,-16,21);return
@@ -5441,6 +5705,10 @@ function hurt(n){
  if(hero.inv>0||hero.hp<=0||run.won||run.world&&!run.home&&protectedFromWildlife())return;
  let s=stats();
  if(s.evade&&Math.random()*100<s.evade){floating(hero,'Evade','#9efedb');hero.inv=.18;return}
+ if(s.jewels[5]&&hero.hp<s.hp*.4&&time>=(hero.nightAt||0)){
+  if(s.jewels.celestial&32)hero.dashCd=0;
+  hero.nightAt=time+s.jewels[5];hero.inv=1.25;effect('wave',hero,.6,'#ba9eff',84);floating(hero,'Nightwatch','#dbadff',true);return
+ }
  if(s.arts.ward&&time>=(hero.artWard||0)){
   hero.artWard=time+32-floor(s.arts.ward/3);hero.inv=.45;effect('wave',hero,.5,'#fff2bc',60);floating(hero,'Dawnshield',ivory);return
  }
@@ -5449,10 +5717,13 @@ function hurt(n){
  if(job)cancelWork();
  hero.hp=max(0,hero.hp-loss);hero.inv=.52;shock(2);flash=.31;sound('hurt');floating(hero,'−'+loss,'#ff8365',true);
  if(hero.hp<=0){finish();return}
+ if(s.jewels[4]&&time>=(hero.iceAt||0)){
+  hero.iceAt=time+6;lapStrike(4,s.jewels[4],hero,s,currentFocus())
+ }
  if(s.arts.ice||s.arts.thorns)artPulse(s,min(95,s.arts.ice+s.arts.thorns),s.arts.ice>0);
  if(s.has(2))nova(hero,1.8,88,'#ff7955',false)
 }
-function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached){
+function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,secondary=false){
  if(e.hp<=0||e.vortex&&e.king!=null&&run.elapsed-e.emerged<.56)return false;
  let critical=crit&&Math.random()*100<source.crit;
  const n=max(1,round(dmg*resistance(e)*range(.94,1.08)*(critical?source.critical:1)*(e.type>=2||e.rank?source.elite:1)));
@@ -5475,9 +5746,10 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached){
   if(lv(10)>=8)hero.mp=min(100,hero.mp+2);
   burst(e.x,e.y,'#f78e54',21,71);effect('smoke',e,.5,'#c93e49',22);
   if(source.has(7))effects.push({kind:'pyre',focus,source,x:e.x,y:e.y,t:.14,d:.14,k:'#ff7936',size:47});
+  if(!secondary)lapOnHit(e,critical,source,focus);
   return true
  }
- if(e.stone){stoneKill(e);burst(e.x,e.y,run.hue,18,74);return true}
+ if(e.stone){stoneKill(e);burst(e.x,e.y,run.hue,18,74);if(!secondary)lapOnHit(e,critical,source,focus);return true}
  onKill(e);
 
  awardGold(e.type===3?32+run.tier:1+(Math.random()<.15?1:0));
@@ -5490,6 +5762,7 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached){
  
  
  }
+ if(!secondary)lapOnHit(e,critical,source,focus);
  return true
 }
 let cached;
@@ -5571,7 +5844,7 @@ function cast(i){
  }
  if(i===2&&hero.dashCd<=0){
  let [x,y]=direction(),a=x||y?atan2(y,x):mouse.active?angle(hero,cursorPoint()):hero.a;
- hero.da=a;hero.dash=.18;hero.dashCd=s.has(5)?1.12:1.72;hero.inv=max(hero.inv,.32);hero.face=cos(a)>0?1:-1;
+ lapDash(s,a);hero.da=a;hero.dash=.18;hero.dashCd=s.has(5)?1.12:1.72;hero.inv=max(hero.inv,.32);hero.face=cos(a)>0?1:-1;
  if(s.has(4))effect('star',hero,.43,'#ffb781',75);
  burst(hero.x,hero.y,'#61d9ff',9);sound('dash')
  }
@@ -9036,7 +9309,7 @@ function packGrid(bank=false,modeName='browse'){
   const stack=bank||goods[id][2];
   for(let j=0;j<(stack?1:n);j++)cell(id,goods[id][0],itemArt(id),stack?n:1,'',stack)
  }
- if(!bank||bankTab!==1)b.forEach((g,i)=>cell('item'+i,nameOf(g)+(g.lock?' · Locked':''),gearArt(g),1,'quality'+g.q+(g.trophy!=null?' prize':''),false,g.art!=null?gearColor(g):''));
+ if(!bank||bankTab!==1)b.forEach((g,i)=>cell('item'+i,nameOf(g)+(g.lock?' · Locked':''),gearArt(g),1,'quality'+g.q+(g.trophy!=null?' prize':''),false,g.art!=null||g.design?gearColor(g):''));
  const count=bank?max(24,Math.ceil(slotsHtml.length/6)*6):28;
  while(slotsHtml.length<count)slotsHtml.push('<span class="cell"></span>');
  return '<div class="slotGrid '+(bank?'stashGrid':'')+'">'+slotsHtml.join('')+'</div>'
@@ -9089,6 +9362,7 @@ function inventoryCommand(k,quantity=bankAmount){
 
 // Relics retain their own silhouettes in the pack, comparison view, bank and journal.
 function gearArt(g){
+ if(g.design)return lapIcon(g,lapItem(g));
  if(itemFinish(g)?.form)return forgedIcon(g,itemFinish(g));
  if(g.gem!=null)return gemArt(g.gem,g.s);
  if(g.trophy==null)return icon(g.starter?'Wood':itemKind(g),g.material==null?g.q:g.material+4,armorFamily(g)?g.kit:-1);
@@ -10414,13 +10688,13 @@ function back(){
 }
 function renderMenu(){
  if(atCounter())return renderCounter($('panel'));
- let panel=$('panel'),wide=['experiment','library','notebook','market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
+ let panel=$('panel'),wide=['gemwork','gemnotes','gemlore','experiment','library','notebook','market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
  panel.className=mode==='mineDesk'||mode==='mouth'?'minePanel':mode==='fishing'?'fishingPanel':mode==='map'&&run.world&&!run.home?'surveyPanel':wide?'':'narrow';
  let close=mode==='results'?'':`<button data-do="back" aria-label="Close" class="close">×</button>`;
  let head=`<div class="title-row"><span class="label">✦ &nbsp;Cinderwake</span>${wide?'<div class="wallet">'+purse(true)+'</div>':'<span class="label">'+(run.home?'Willowgate':run.world?realms[run.land].name:run.mine?'Sinkhole':run.instance?bosses[run.lair].place:'Rift '+roman(run.tier))+'</span>'}${close}</div>`;
  if(mode==='mineDesk'||mode==='mouth')head='<div class="title-row"><span class="label">'+(mode==='mineDesk'?'Mining assignment':'Sinkhole entrance')+'</span>'+close+'</div>';
  if(mode in tabNames)head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
- let body=({experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+ let body=({gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind)body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',mode==='experiment'?'Back to smithing':run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Resume fight':'Resume rift')}</div>`:'');
@@ -10435,7 +10709,7 @@ function renderMenu(){
  }
  panel.scrollTop=0
 }
-function qualityName(g){return itemFinish(g)?finishRanks[itemFinish(g).grade]:g.art!=null?artRanks[artSpec(g.art).rank]:g.starter?'Starter':g.material!=null||g.gem!=null?'Crafted':qualities[g.q]}
+function qualityName(g){return g.design?lapNames[lapItem(g).grade]:itemFinish(g)?finishRanks[itemFinish(g).grade]:g.art!=null?artRanks[artSpec(g.art).rank]:g.starter?'Starter':g.material!=null||g.gem!=null?'Crafted':qualities[g.q]}
 function nameOf(g){return forgedName(g)+(armorFamily(g)&&g.kit!=null?kitTitles[g.kit]+' ':'')+(g.s===0&&itemFinish(g)?.form?metals[g.material][0]:g.name)+(g.r?' +'+temperRank(g):'')}
 function itemRow(g,key=null,on=false,comparison=false){
  let a=key?'button':'div',old=equippedFor(g),d=num(value(g)-value(old));
@@ -10470,7 +10744,7 @@ function skillsView(){
  <div class="track"><i style="width:${v.l===99?100:v.x/need(v.l)*100}%"></i></div></span></button>`).join('')}
  <p class="subtle">Skills persist through every rift, including defeats. Each caps at level 99.</p></div>
  <div><h3>${disciplines[d]} &nbsp;·&nbsp; Level ${l}</h3><p>${skillInfo[d][0]}</p>
- ${d===17?researchActions():d===1&&run.surveyor?action('seekSurveyor','Find Mine Surveyor · '+run.surveyor.name)+'<p id="surveyStatus">'+surveyStatus()+'</p>':d===5&&run.world&&!run.home?action('waters','Fishing waters'):d===16?assignmentCard()+(run.world&&!run.home?action('masterRoute','Find local master'):''):d===15?action('openTonics','Brew potions'):d===14?action('openCuts','Cut gems'):d===6&&run.world?action('openGardens','Find patches'):''}
+ ${d===17?researchActions():d===1&&run.surveyor?action('seekSurveyor','Find Mine Surveyor · '+run.surveyor.name)+'<p id="surveyStatus">'+surveyStatus()+'</p>':d===5&&run.world&&!run.home?action('waters','Fishing waters'):d===16?assignmentCard()+(run.world&&!run.home?action('masterRoute','Find local master'):''):d===15?action('openTonics','Brew potions'):d===14?'<div class="actions compact">'+action('openCuts','Cut gems')+lapLink()+'</div>':d===6&&run.world?action('openGardens','Find patches'):''}
  <ul class="features">${skillInfo[d][1].map(([n,t])=>`<li class="${n<=l?'positive':''}"><em>${n<=l?'✓ ':''}${n}</em>${t}</li>`).join('')}</ul></div></div>`
 }
 function forgeView(){
@@ -10584,7 +10858,7 @@ function act(k){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lootSnapshot())],{type:'application/json'}));a.download='Cinderwake-character.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return
  }
  if(k==='import'){$('loadFile').click();return}
- if(artCommand(k)||surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
+ if(lapCommand(k)||artCommand(k)||surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
  if(k==='down'||k==='up'){chosen=clamp(chosen+(k==='down'?-1:1),1,data.high)}
  let held=data.bag[selection],n=Number(k.match(/\d+$/)?.[0]);
  if(k.startsWith('boon')&&mode==='shrine'&&!run.boons.length&&!run.shrine?.spent&&run.shrine?.choices.includes(n)){
@@ -10593,7 +10867,7 @@ function act(k){
  if(k==='yes'){
  let job=confirmAction;confirmAction='';
  if(job==='import'&&importCandidate){
- data=importCandidate;syncChronicle();importCandidate=null;chosen=data.high;save();goHome();notice('Character restored');return
+ data=importCandidate;syncChronicle();syncLapHistory();importCandidate=null;chosen=data.high;save();goHome();notice('Character restored');return
  }
  if(job==='retire'){recoverDrops();save();goHome();return}
  if(job==='salvage'&&held&&!held.lock){data.bag.splice(selection,1);salvage(held);selection=0;feedback='Salvaged '+held.name+' for '+salvageText(held)+'.';sound('forge')}
@@ -11060,7 +11334,7 @@ function paintEquipment(){
  }
  for(const [i,col,row] of bodyMap){
   const g=data.gear[i],x=20+(col-1)*93,y=47+(row-1)*55;
-  const dim=g.empty,tint=dim?'#5d5d5d':g.art!=null?gearColor(g):equipmentTint(g);
+  const dim=g.empty,tint=dim?'#5d5d5d':g.art!=null||g.design?gearColor(g):equipmentTint(g);
   dockSlot(x,y,74,51,dim?'#615948':tint,!dim);
   dockIcon(gearArt(g),x+37,y+20,32,dim ? .53 : 1);
   dockText(slots[i],x+37,y+42.2,12.5,dim?'#c6c4b7':dockPale,'center',68);
@@ -11140,7 +11414,7 @@ function batchButtons(){
 function benchStrip(){
  const kinds=craft===3?['furnace','anvil']:craft===7?['furnace']:[0,1,4].includes(craft)?['anvil']:[];
  return '<div class="workbar">'+(craft===4?action('art-start','Experimental smithing',true,true)+action('art-notes','Forge journal'):'')+metalStorageButtons()+kinds.filter(k=>!atBench(benchFor(k))).map(k=>action('locate-'+k,'Find '+stations[k])).join('')+
- (craft===7?action('openCuts','Cut gems'):'')+(craft>=4?batchButtons():'')+'</div>'
+ (craft===7?action('openCuts','Cut gems')+lapLink():craft===3?(data.lap.draft?action('lap-resume','Resume jewelry',true,true):action('lap-open','Gem workshop')):'')+(craft>=4?batchButtons():'')+'</div>'
 }
 function startOrder(kind,label,seconds,count,finish,pose='hammer'){
  if(!count||hero.hp<=0||run.complete)return;
@@ -11198,7 +11472,7 @@ function apothecaryView(){
  return '<h2>Apothecary</h2>'+skillMeter(15)+'<p class="hint">Brew in your pack. Provocation lasts five minutes. Other potions last ten. Different effects combine.</p>'+batchButtons()+recipeList(tonics,'tonic')
 }
 function cutView(){
- return '<h2>Gem cutting</h2>'+skillMeter(14)+'<p class="hint">Cut rough stones anywhere. Make earrings and pendants by hand or cast rings at the furnace.</p>'+action('bench7','Make jewelry')+batchButtons()+recipeList(cuts(),'cutGem')
+ return '<h2>Gem cutting</h2>'+skillMeter(14)+'<p class="hint">Cut rough stones anywhere. Make earrings and pendants by hand or cast rings at the furnace.</p>'+action('bench7','Make jewelry')+lapLink()+batchButtons()+recipeList(cuts(),'cutGem')
 }
 function plantView(){
  const n=run.station;
@@ -11298,7 +11572,7 @@ function useGood(id){
   else updateDock(true);
   return
  }
- if(id.startsWith('uncut')){menu('cutting');return}
+ if(id.startsWith('uncut')){benchIndex[7]=+id.at(-1);menu('cutting');return}
  if(/^(herb|hide|bloom|resin|core)/.test(id)){menu('apothecary');return}
  if(plants[id]||id==='fish'||id.startsWith('catch')||id==='meat'){
   if(atBench(benchFor('range')))useStation(benchFor('range'));
@@ -13764,7 +14038,7 @@ function nextMark(id,seq){
  return stage>=2||stage===1&&i===0?p.marks[i]:undefined
 }
 function researchActions(){
- return '<div class="actions compact">'+action('art-notes','Forge journal')+action('art-route','Find library',!!run.library,true)+'</div>'
+ return '<div class="actions compact">'+action('art-notes','Forge journal')+action('lap-book','Jewelry journal')+action('art-route','Find library',!!run.library,true)+'</div>'
 }
 function openLibrary(){
  if(!atBench(run.library))return;
@@ -13805,7 +14079,7 @@ function libraryView(){
  <div class="actions compact">${c.stage<3?action('art-read','Read '+(c.stage+1)+'/3 · '+(c.cost?c.cost+' rune dust':'Free')+' · +'+c.x+' XP',c.ok,true):'<b>Fully studied</b>'}
  ${c.stage||k?action('art-track',a.focus===id?'Tracked ✓':'Track at anvil',a.focus!==id):''}</div>
  ${c.stage<3&&(!c.ok)?'Requires Research '+c.level+' · You carry '+data.dust+' rune dust.':''}</article></div>
- <div class="actions compact">${action('art-chronicle','Chronicle · '+Object.keys(chronicle).length)+action('art-notes','Forge journal')+action('art-anvil','Find anvil',run.world,true)}</div></section>`
+ <div class="actions compact">${action('lap-guide','Gemcutting · '+lapCuts[run.land][0])+action('art-chronicle','Chronicle · '+Object.keys(chronicle).length)+action('art-notes','Forge journal')+action('art-anvil','Find anvil',run.world,true)}</div></section>`
 }
 function seqText(seq){return [...seq].map(i=>+i+1).join(' ')}
 function attemptNote(item){
@@ -14015,6 +14289,346 @@ function artCommand(k){
  renderMenu();return true
 }
 
+// The workshop saves a plan, never materials or a pre-rolled piece.
+let lapWork=null,lapResult=null,lapRecent=false,lapPage=0,lapRaw=false;
+const lapHistory={},lapHistoryKey=saveKey+'.jewelLore';
+function syncLapHistory(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(lapHistoryKey)||'{}');
+  for(const [key,v] of Object.entries(stored)){
+   if(/^[0-6][0-3][0-5][0-3]$/.test(key)&&nonnegative(v?.at)&&v.at<=8640000000000000&&nonnegative(v.mark)&&(!lapHistory[key]||lapHistory[key].at>v.at))lapHistory[key]={at:v.at,mark:v.mark}
+  }
+ }catch{}
+ let changed=false;
+ for(const [code,r] of Object.entries(data.lap.book)){
+  const d=lapDecode(code),k=lapLine(d);
+  if(lapOutcome(d)?.rare&&(!lapHistory[k]||lapHistory[k].at>r.at)){
+   lapHistory[k]={at:r.at,mark:makerMark(data.arts.seed)};changed=true
+  }
+ }
+ if(changed)try{localStorage.setItem(lapHistoryKey,JSON.stringify(lapHistory))}catch{}
+}
+function lapLine(d){return ''+d.gem+d.part+d.cut+d.mount}
+syncLapHistory();
+function lapClueCount(d){
+ const r=lapHistory[lapLine(d)],days=r?(Date.now()-r.at)/86400000:0;
+ const free=days>=90?3:days>=30?2:days>=7?1:0;
+ const study=data.lap.notes&(1<<d.cut)?1+(lv(17)>=10)+(lv(17)>=30):0;
+ return Math.max(free,study)
+}
+function lapLink(){
+ return action('lap-open','Gem workshop',true,true)+action('lap-book','Jewelry journal')+
+  (data.lap.draft?action('lap-resume','Resume design'):'')
+}
+function lapStart(d,raw){
+ lapWork={...d};lapResult=null;
+ lapRaw=raw??(!carry('gem'+d.gem)&&!!carry('uncut'+d.gem));
+ menu('gemwork')
+}
+function lapSupply(d){
+ const i=d.gem,ring=d.part<2,station=!ring||!!atBench(benchFor('furnace'));
+ const stone=(lapRaw?'uncut':'gem')+i,code=lapCode(d),old=data.lap.book[code];
+ const outcome=old?lapOutcome(d):null;
+ const dust=outcome&&outcome.grade>1?outcome.grade-1:0;
+ const cost={[stone]:1,['b'+i]:1};if(dust)cost.dust=dust;
+ const recipe={skill:14,level:metals[i][1],cost,xp:gemXP[i]+(lapRaw?cuts()[i].xp:0)};
+ return {station,ring,stone,dust,recipe,ok:station&&canMake(recipe)&&d.stage===1&&lapCodeOK(code)&&hero.hp>0&&!run.complete}
+}
+function lapComplete(){
+ if(mode!=='gemwork'||lapResult||!lapDraftOK(lapWork))return;
+ const d=lapWork,{recipe,ok}=lapSupply(d);
+ if(!ok)return;
+ const code=lapCode(d),v=lapOutcome(d),a=data.lap;
+ for(const [id,n] of Object.entries(recipe.cost))spendMaterial(id,n);
+ const g=blessPiece(jewel(9+d.part,d.gem));
+ let first=false,research=0;
+ if(v){
+  if(!a.book[code]){
+   a.book[code]={n:0,at:Date.now()};first=true;
+   research=(45+35*v.grade)*(d.gem+1)**2;
+   if(v.rare)syncLapHistory()
+  }
+  g.design=code;g.jewelNo=++a.book[code].n;g.lock=true
+ }
+ a.recent.unshift(code);a.recent.length=Math.min(a.recent.length,30);
+ xp(14,recipe.xp);if(research)xp(17,research);
+ give(g);a.draft=null;
+ lapResult={g,first,research,craftXP:recipe.xp,bank:!data.bag.includes(g)};
+ if(first){sound('level');log('Jewelry discovered · '+v.title,gearColor(g))}
+ save()
+}
+function lapGeometry(shape,angle){
+ const x=Math.sin(angle),y=-Math.cos(angle);
+ const s=shape===1?Math.min(1/Math.max(Math.abs(x),.001),.78/Math.max(Math.abs(y),.001)):
+  shape===2?.93+.09*Math.cos(8*angle):shape===3?1.08/(1.26*Math.abs(x)+Math.abs(y)):
+  shape===4?.86+.15*y:shape===5?.91/(Math.abs(x)*1.3+Math.abs(y)*.72):1;
+ return [x*s*(shape===4?.92:1),y*s*(shape===4?1.14:1)]
+}
+function lapXY(j,r){return [Math.sin(j*Math.PI/4)*r,-Math.cos(j*Math.PI/4)*r]}
+function lapPoint(pt){return pt.map(n=>n.toFixed(2)).join(',')}
+function lapPolygon(points,fill,stroke='none',width=1){
+ const paint=(attr,color)=>color.length===9&&color[0]==='#'?
+  attr+'="'+color.slice(0,7)+'" '+attr+'-opacity="'+(parseInt(color.slice(7),16)/255).toFixed(3)+'"':
+  attr+'="'+color+'"';
+ return '<polygon points="'+points.map(lapPoint).join(' ')+'" '+paint('fill',fill)+' '+paint('stroke',stroke)+' stroke-width="'+width+'"/>'
+}
+function lapStoneSVG(d){
+ const gem=gems[d.gem][1],metal=metals[d.gem][5],turn=d.stage?d.turn:0;
+ const pt=(j,r)=>{
+  const [x,y]=lapGeometry(d.cut,(j-turn)*Math.PI/4),a=turn*Math.PI/4;
+  return [r*(x*Math.cos(a)-y*Math.sin(a)),r*(x*Math.sin(a)+y*Math.cos(a))]
+ };
+ const around=(r,n=32)=>Array.from({length:n},(_,i)=>pt(i*8/n,r));
+ const pairs=lapPairs(d),hits=lapMatches(d),ink='#111725';
+ let svg=`<svg viewBox="-155 -155 310 310" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" text-anchor="middle" font-size="13" font-weight="bold">
+ <defs><radialGradient id="lapGlow"><stop stop-color="${gem}" stop-opacity=".48"/><stop offset="1" stop-color="${gem}" stop-opacity="0"/></radialGradient>
+ <linearGradient id="lapGold" x1=".1" y1=".1" x2=".7" y2="1"><stop stop-color="#fff0b6"/><stop offset=".4" stop-color="${metal}"/><stop offset=".66" stop-color="#875339"/><stop offset="1" stop-color="#fce7a8"/></linearGradient>
+ <linearGradient id="lapShine" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ffffff" stop-opacity=".86"/><stop offset=".33" stop-color="${gem}"/><stop offset="1" stop-color="#10152f" stop-opacity=".78"/></linearGradient></defs>
+ <circle r="150" fill="url(#lapGlow)"/><circle r="147" fill="none" stroke="#8a6d48" stroke-width=".7"/>
+ <circle r="141" fill="none" stroke="#bb9858" stroke-dasharray="1 5.151"/><circle r="124" fill="none" stroke="#b79057" stroke-width=".8"/>`;
+ for(let i=0;i<8;i++){
+  const c=lapXY(i,123);
+  svg+='<path d="M0 0L'+lapPoint(c)+'" stroke="#a58c65" stroke-dasharray="2 4"/>'
+ }
+ if(d.stage){
+  const width=[3,9,3,6][d.mount];
+  svg+='<circle r="99" fill="#101621" stroke="url(#lapGold)" stroke-width="'+width+'"/>';
+  if(d.mount===2)svg+='<circle r="105" fill="none" stroke="url(#lapGold)" stroke-width="2"/>';
+  if(d.mount===3)for(let j=0;j<24;j++){
+   const [x,y]=lapXY(j/3,101);
+   svg+='<circle cx="'+x+'" cy="'+y+'" r="3.2" fill="#fff2bf" stroke="#be885a"/>'
+  }
+  svg+=lapPolygon(around(90),'#211b25','url(#lapGold)',5)
+ }
+ svg+=lapPolygon(around(86),gem,'#fff1bc',1.3);
+ for(let j=0;j<8;j++){
+  const depth=+d.faces[(j-turn+8)%8],left=pt(j-.5,85),peak=pt(j,85),right=pt(j+.5,85),core=pt(j,12+depth*6);
+  const u=pt(j-.5,27),w=pt(j+.5,27);
+  svg+='<g '+(d.stage?'':'data-do="lap-face-'+j+'" class="lapFacet"')+'>';
+  svg+=lapPolygon([[0,0],left,peak,right],gem,ink,.7);
+  svg+=lapPolygon([left,peak,core,u],['#ffffff90','#ffffff55','#ffffff25','#0a062933'][depth-1]);
+  svg+=lapPolygon([right,peak,core,w],['#06092b35','#06092b59','#06092b8a','#020622bf'][depth-1]);
+  svg+=lapPolygon([left,u,core,w,right],'#08092530','#ffffff88',.65);
+  svg+='</g>'
+ }
+ svg+=lapPolygon(around(25,8),'url(#lapShine)','#fff6d8',1.2);
+ svg+=lapPolygon([[0,-13],[2,-2],[10,0],[2,2],[0,13],[-2,2],[-10,0],[-2,-2]],'#fffce6');
+ for(let i=0;i<8;i++){
+  const seated=d.stage&&d.clasps.includes(String(i)),on=d.stage?hits.includes(i):pairs[i%4].lit;
+  const [x,y]=lapXY(i,57),[u,v]=lapXY(i,123);
+  if(seated)svg+='<g transform="rotate('+i*45+')"><path d="M-7 -116L-5 -86L0 -78L5 -86L7 -116Z" fill="url(#lapGold)" stroke="#4f331e"/><circle cy="-90" r="4" fill="'+(on?'#85ffd3':'#e98e64')+'"/></g>';
+  svg+='<g class="lapFigure" '+(!d.stage?'data-do="lap-face-'+i+'"':'')+'><circle cx="'+x+'" cy="'+y+'" r="11" fill="#081527" fill-opacity=".88" stroke="'+(on?'#8cffe0':'#fff6cb')+'"/><text x="'+x+'" y="'+(y+5)+'" fill="white">'+d.faces[(i-turn+8)%8]+'</text></g>';
+  if(d.stage){
+   const [sx,sy]=lapXY(i,147);
+   svg+='<text x="'+sx+'" y="'+(sy+4)+'" fill="'+(seated?'#a7ffe1':'#f3dba6')+'" style="font-size:11px;paint-order:stroke;stroke:#101622;stroke-width:3">'+lapCompass[i]+'</text>'
+  }
+  if(!d.stage)svg+='<text x="'+u+'" y="'+(v+5)+'" fill="'+(on?'#97f8cf':'#f1dfb9')+'">'+lapCompass[i]+'</text>'
+ }
+ return svg+'</svg>'
+}
+function lapWheel(d){
+ const hits=lapMatches(d);
+ return '<div class="lapWheel">'+lapStoneSVG(d)+Array.from({length:8},(_,j)=>{
+  const [x,y]=lapXY(j,d.stage?123:124),active=d.clasps.includes(String(j));
+  const label=d.stage?lapCompass[j]+' · '+finishStats[lapStats[d.mount][j]][0]+' · depth '+lapTarget(d,j):'Cut '+lapCompass[j]+' · depth '+d.faces[j];
+  return '<button title="'+label+'" aria-label="'+label+'" data-do="lap-'+(d.stage?'clasp':'face')+'-'+j+'" class="lapSocket '+(d.stage?(active?(hits.includes(j)?'lit':'miss'):''):'bare')+'" style="left:'+(50+x/3.1)+'%;top:'+(50+y/3.1)+'%">'+(d.stage?lapTarget(d,j):'')+'</button>'
+ }).join('')+'</div>'
+}
+function lapHint(d){
+ const n=lapClueCount(d),sig=lapSignature(d);
+ if(!n)return 'The '+archives[d.cut][0]+' in '+realms[d.cut].city+' holds a clue to this mount.';
+ return 'Celestial sockets · '+sig.map((k,i)=>i<n?lapCompass[k]:'?').join(' / ')+(n===3?'':' · More at Research '+(n===1?10:30))
+}
+function lapCutView(d){
+ const pairs=lapPairs(d),n=pairs.filter(a=>a.lit).length,shape=lapCuts[d.cut];
+ return `<div class="lapKicker">01 &nbsp; / &nbsp; Facet the stone</div>
+ <div class="lapChoices">${lapCuts.map(([name],i)=>action('lap-cut-'+i,name,true,d.cut===i)).join('')}</div>
+ <p>Click a facet or press <b>1–8</b> clockwise from north. Depth cycles from 1 to 4. Light all four opposite pairs.</p>
+ <div class="lapPairs">${pairs.map((t,i)=>'<div class="'+(t.lit?'lit':'')+'"><b>'+lapCompass[i]+' ↔ '+lapCompass[i+4]+'</b><span>'+(t.sum?'Sum to 5':'Equal')+'</span><strong>'+t.a+' '+(t.sum?'+':t.lit?'=':'≠')+' '+t.b+'</strong><em>'+(t.lit?'✓':'◇')+'</em></div>').join('')}</div>
+ <div class="lapPower"><b style="color:${shape[3]}">${shape[1]} · ${n}/4</b><br>${lapDescription(d.cut,lapPower(d.gem,false,d.cut))}</div>
+ <div class="lapActions">${action('lap-reset','Reset')+action('lap-next',n===4?'Set the stone →':'Set a standard piece →',true,n===4)}</div>`
+}
+function lapSetView(d){
+ const stats=lapStats[d.mount],hits=lapMatches(d),solved=lapPairs(d).every(t=>t.lit);
+ const {station,ring,recipe,ok}=lapSupply(d);
+ return `<div class="lapKicker">02 &nbsp; / &nbsp; Seat the gem</div>
+ <div class="lapChoices frames">${lapFrames.map((name,i)=>action('lap-mount-'+i,name,true,d.mount===i)).join('')}</div>
+ <p>Rotate the gem. Place three clasps on the outer numbers. Match each to the inner depth beside it. Click again to remove.</p>
+ <div class="lapTargets">${stats.map((s,i)=>{
+  const lit=hits.includes(i),placed=d.clasps.includes(String(i)),matching=lapDepth(d,i)===lapTarget(d,i);
+  return '<button data-do="lap-clasp-'+i+'" class="'+(lit?'lit':placed?'miss':'')+'"><b>'+lapCompass[i]+'</b><span>'+finishStats[s][0]+'</span><strong>'+(lit?'✓':placed?'×':matching?'◆':'·')+'</strong></button>'
+ }).join('')}</div>
+ <div class="lapPower">${solved?'<b>'+lapCuts[d.cut][1]+' secured · '+hits.length+' aligned</b><br>'+lapHint(d):'<b>Standard jewelry</b><br>Return to cutting and light all four pairs to awaken this stone.'}</div>
+ <div class="lapActions">${action('lap-return','← Recut')+(!station&&ring?action('lap-route','Find furnace',run.world,true):action('lap-finish',lv(14)<recipe.level?'Crafting '+recipe.level:d.clasps.length<3?'Place '+(3-d.clasps.length)+' more':!ok?'Check supplies':solved?'Set jewel':'Make standard',ok,true))}</div>`
+}
+function lapDesignName(d){
+ return gems[d.gem][0]+' '+lapPieces[d.part]+' · '+lapCuts[d.cut][0]+' / '+lapFrames[d.mount]
+}
+function lapRecipeText(d){
+ return 'Depths '+[...d.faces].join(' ')+' · '+d.turn*45+'° · '+[...d.clasps].map(i=>lapCompass[i]).join(' / ')
+}
+function lapReveal(){
+ const {g,first,research,craftXP,bank}=lapResult,v=lapItem(g),d=lapWork;
+ const title=first?(v.rare?'Celestial design discovered':'Jewelry discovered'):v?'Design repeated':'Crafting complete';
+ return `<section class="artUI lapUI"><h2>${title}</h2>
+ <div class="artReveal ${first?'artRare':''}">${gearArt(g)}
+ <h3 style="color:${gearColor(g)}">${nameOf(g)}</h3><small>${qualityName(g)} · ${describe(g)}</small>
+ ${gearTraits(g,true)}<p>${v?lapRecipeText(d):'Light every opposite pair before setting to awaken an ability.'}</p>
+ <small>+${fmt(craftXP)} Crafting XP${research?' · +'+fmt(research)+' Research XP':''} · ${bank?'Banked':'In backpack'}</small>
+ ${first?'<p>Saved in the jewelry journal.'+(v.rare?' The '+archives[d.cut][0]+' has recorded your mark.':'')+'</p>':''}</div>
+ <div class="actions compact">${action('lap-remount','Keep cut',true,true)+action('lap-replay','Repeat design')+action('lap-fresh','New design')+action('lap-book','Jewelry journal')}</div></section>`
+}
+function gemworkView(){
+ if(lapResult)return lapReveal();
+ const d=lapWork,i=d.gem,stage=d.stage,{recipe,ring,station}=lapSupply(d);
+ const price=Object.entries(recipe.cost).map(([id,n])=>'<span class="'+(materialCount(id)>=n?'positive':'negative')+'">'+goods[id][0]+' '+materialCount(id)+' / '+n+'</span>').join(' · ');
+ return `<section class="lapUI"><div class="lapHeader"><div><div class="lapKicker">Crafting ${lv(14)} &nbsp; ✦ &nbsp; Research ${lv(17)}</div><h2>Gem workshop</h2></div>
+ <div>${action('lap-book','Jewelry journal')+action('bench7','Standard recipes')}</div></div>
+ <div class="lapGems">${gems.map(([name,hue],j)=>'<button data-do="lap-gem-'+j+'" class="'+(i===j?'active':'')+'" style="--lap:'+hue+'"><i></i>'+name+'</button>').join('')}</div>
+ <div class="lapPieces">${tabs(lapPieces,d.part,'lap-part-')}</div>
+ <div class="lapGrid"><div class="lapTray">
+ ${lapWheel(d)}
+ <div class="lapTurn">${stage?action('lap-left','↶ 45°')+'<b>'+d.turn*45+'°</b>'+action('lap-right','45° ↷'):'<b>'+lapCuts[d.cut][0]+' cut</b> · '+gems[i][0]}</div></div>
+ <div class="lapGuide">${stage?lapSetView(d):lapCutView(d)}</div></div>
+ <div class="lapBill"><div>${action('lap-raw','Rough',true,lapRaw)+action('lap-polished','Cut',true,!lapRaw)}</div>
+ <div>${price}<br><small>Crafting ${recipe.level} · ${ring?(station?'Furnace ready':'Furnace required'):'Set by hand'} · +${fmt(recipe.xp)} XP</small></div></div>
+ <small class="lapHelp">Only the final setting spends supplies. ${lapRaw?'Rough gems also earn cutting XP.':'Recutting an existing gem gives no extra cutting XP.'} ${data.lap.draft?'Draft saved.':''}</small></section>`
+}
+function lapEntries(){
+ return lapRecent?data.lap.recent:Object.keys(data.lap.book).sort((a,b)=>data.lap.book[b].at-data.lap.book[a].at)
+}
+function lapBookView(){
+ const rows=lapEntries(),pages=Math.max(1,Math.ceil(rows.length/12));lapPage=Math.min(pages-1,lapPage);
+ const list=rows.slice(lapPage*12,lapPage*12+12).map((code,i)=>{
+  const d=lapDecode(code),v=lapOutcome(d),record=data.lap.book[code];
+  return '<article><div class="row"><b style="color:'+(v?lapColors[v.grade]:'#ddccac')+'">'+(v?v.title:'Standard')+' · '+lapDesignName(d)+'</b>'+action('lap-load-'+(lapPage*12+i),'Load design')+'</div>'+
+  (v?'<div>'+v.desc+'</div><span class="raisedTrait">'+finishSummary(v)+'</span>':'Incomplete cut · '+lapPairs(d).filter(t=>t.lit).length+' pairs')+
+  '<div><small>'+lapRecipeText(d)+(record?' · '+record.n+' made':'')+'</small></div></article>'
+ }).join('');
+ return `<section class="artUI lapUI"><h2>Jewelry journal</h2>${skillMeter(17)}
+ <p>Light four opposite pairs to secure a power. Each matching clasp adds its stat. Three matching clasps in a hidden arrangement awaken a Celestial form. Only the strongest copy of each power triggers.</p>
+ ${tabs(['Discoveries · '+Object.keys(data.lap.book).length,'Recent designs · '+data.lap.recent.length],lapRecent?1:0,'lap-list-')}
+ <div class="artList">${list||'<article>Start with a Brilliant cut. Each opposite pair must add up to five. Try depths 1 and 4 or 2 and 3.</article>'}</div>
+ ${pages>1?'<div class="row">'+action('lap-prev','Previous',lapPage>0)+(lapPage+1)+' / '+pages+action('lap-more','Next',lapPage+1<pages)+'</div>':''}
+ <div class="actions compact">${action('lap-open','New design',true,true)+(data.lap.draft?action('lap-resume','Resume design'):'')+action('art-route','Find library',!!run.library)}</div></section>`
+}
+function lapLibraryView(){
+ const cut=run.land,[shape,ability,root,color,lore]=lapCuts[cut],known=data.lap.notes&(1<<cut);
+ const records=Object.entries(lapHistory).filter(([k])=>+k[2]===cut).sort((a,b)=>a[1].at-b[1].at);
+ return `<section class="artUI lapUI"><h2>${archives[cut][0]} · Gemcutting</h2><div class="artBook"><article>
+ <span class="label">${archives[cut][1]} · ${realms[cut].city}</span><h3 style="color:${color}">${shape} cut · ${ability}</h3>
+ <p><i>“${lore}”</i></p>${skillMeter(17)}
+ <p>${lapDescription(cut,lapPower(0,false,cut))} Higher gems and Celestial settings strengthen the effect.</p>
+ ${action('lap-study',known?'Studied ✓':'Study · +100 Research XP',!known,true)}</article>
+ <article><h3>The ${root} designs</h3>
+ <p>Every design has three hidden sockets. Match those depths to unlock its Celestial form. ${lapUpgrades[cut]}</p>
+ <p>Studying this book reveals one socket for all ${shape} cuts. Research 10 reveals a second and Research 30 reveals the third. Read the compass hints when setting the gem.</p>
+ <p>When a design is discovered, the library restores its three clues after 7, 30 and 90 days for other characters in this browser.</p>
+ ${action('lap-lesson','Try this cut',true,true)}</article></div>
+ <div class="artList">${records.map(([k,v])=>{
+  const d={...blankLap(+k[0],+k[1]),cut,mount:+k[3]};
+  return '<article><b>'+lapDesignName(d)+'</b><br>First mark '+v.mark.toString(36).toUpperCase()+' · '+new Date(v.at).toLocaleDateString()+'<br>'+lapHint(d)+'</article>'
+ }).join('')}</div><div class="actions compact">${action('lap-shelves','Smithing shelves')+action('lap-book','Jewelry journal')}</div></section>`
+}
+function lapSaveDraft(){
+ if(!lapWork||lapResult)return;
+ data.lap.draft={...lapWork,raw:lapRaw};save()
+}
+function lapCommand(k){
+ if(!k.startsWith('lap-'))return false;
+ const [,cmd,arg]=k.split('-'),i=Number(arg),within=n=>Number.isInteger(i)&&i>=0&&i<n;
+ const a=data.lap,d=lapWork,scroll=$('panel').scrollTop;
+ if(cmd==='open'){
+  let gem=benchIndex[7];
+  if(mode!=='forge'&&mode!=='cutting'){
+   const held=gems.findIndex((_,j)=>carry('gem'+j)||carry('uncut'+j));if(held>=0)gem=held
+  }
+  lapStart(blankLap(gem));return true
+ }
+ if(cmd==='resume'&&a.draft){lapStart(a.draft,a.draft.raw);return true}
+ if(cmd==='book'){
+  lapPage=0;lapRecent=false;menu('gemnotes');return true
+ }
+ if(cmd==='shelves'&&atBench(run.library)){openLibrary();return true}
+ if(cmd==='guide'&&mode==='library'&&atBench(run.library)){
+  syncLapHistory();menu('gemlore');return true
+ }
+ if(mode==='gemlore'&&atBench(run.library)){
+  if(cmd==='study'&&!(a.notes&(1<<run.land))){
+   a.notes|=1<<run.land;xp(17,100);sound('level');save()
+  }
+  if(cmd==='lesson'){lapStart({...blankLap(),cut:run.land});return true}
+ }else if(mode==='gemnotes'){
+  if(cmd==='list'&&within(2)){lapRecent=!!i;lapPage=0}
+  if(cmd==='prev')lapPage=Math.max(0,lapPage-1);
+  if(cmd==='more')lapPage++;
+  if(cmd==='load'&&within(lapEntries().length)){lapStart(lapDecode(lapEntries()[i]));return true}
+ }else if(mode==='gemwork'&&d){
+  if(lapResult){
+   if(cmd==='replay')lapStart(d);
+   if(cmd==='fresh')lapStart(blankLap(d.gem,d.part));
+   if(cmd==='remount')lapStart({...d,clasps:'',turn:0});
+   return true
+  }
+  if(cmd==='gem'&&within(7)&&d.gem!==i){
+   d.gem=benchIndex[7]=i;d.stage=0;d.clasps='';d.turn=0;lapRaw=!carry('gem'+i)&&!!carry('uncut'+i)
+  }
+  if(cmd==='part'&&within(4)&&d.part!==i){d.part=i;d.clasps=''}
+  if(cmd==='raw'||cmd==='polished')lapRaw=cmd==='raw';
+  if(!d.stage){
+   if(cmd==='cut'&&within(6)){d.cut=i;d.clasps='';d.turn=0}
+   if(cmd==='reset'){d.faces='11111111';d.clasps='';d.turn=0}
+   if(cmd==='face'&&within(8)){
+    d.faces=d.faces.slice(0,i)+(+d.faces[i]%4+1)+d.faces.slice(i+1);
+    tone(460+100*d.faces[i],620+100*d.faces[i],.08,.15);
+    if(lapPairs(d).every(t=>t.lit))tone(940,1450,.12,.33)
+   }
+   if(cmd==='next')d.stage=1
+  }else{
+   if(cmd==='return')d.stage=0;
+   if(cmd==='mount'&&within(4)){d.mount=i;d.clasps=''}
+   if(cmd==='left'||cmd==='right')d.turn=(d.turn+(cmd==='left'?7:1))%8;
+   if(cmd==='clasp'&&within(8)){
+    if(d.clasps.includes(arg))d.clasps=d.clasps.replace(arg,'');
+    else if(d.clasps.length<3){d.clasps=[...d.clasps,arg].sort().join('');tone(480,lapDepth(d,i)===lapTarget(d,i)?1050:280,.1,.22)}
+    else feedback='Remove a clasp before seating a new one.'
+   }
+   if(cmd==='route'){lapSaveDraft();pointTo('furnace');return true}
+   if(cmd==='finish')lapComplete()
+  }
+  lapSaveDraft()
+ }
+ renderMenu();
+ if(mode==='gemwork'&&!lapResult)$('panel').scrollTop=scroll;
+ return true
+}
+// Paint the actual silhouette, orientation and contacts onto the jewelry icon.
+function lapIcon(g,v){
+ const d=lapDecode(g.design),key='lap-'+g.design;
+ if(!icons[key]){
+  const base=tileFor(gemArt(d.gem,g.s)),k=gems[d.gem][1];
+  icons[key]=cacheArt(buffer(40,40,()=>{
+   if(base)c.drawImage(base,0,0);
+   const x=20,y=[12,12,25,26][d.part];
+   at(x,y,()=>{
+    oval(0,0,10,10,'#0e1524');oval(0,0,10,10,lapColors[v.grade],1);
+    at(0,0,()=>{
+     c.rotate(d.turn*Math.PI/4);
+     for(let i=0;i<8;i++){
+      const a=lapGeometry(d.cut,(i-.5)*Math.PI/4),b=lapGeometry(d.cut,(i+.5)*Math.PI/4);
+      poly(k,0,0,8*a[0],8*a[1],8*b[0],8*b[1]);
+      poly(['#ffffffaa','#ffffff33','#09002844','#09002899'][+d.faces[i]-1],0,0,8*a[0],8*a[1],8*b[0],8*b[1])
+     }
+    });
+    diamond(0,0,3,ivory);
+    for(const i of d.clasps){const [u,w]=lapXY(+i,9);diamond(u,w,1.8,'#ffdc95')}
+    if(v.rare)lit(0,0,18,k,.55)
+   })
+  }))
+ }
+ return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
+}
+
 // Movement and camera preferences belong to the player, independently of the character.
 const controlKey='cinderwake.controls.1',zoomMin=60,zoomMax=150;
 function loadControls(){
@@ -14184,6 +14798,12 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;
  let k=e.code;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(k))e.preventDefault();
  if(e.repeat)return;
+ if(mode==='gemwork'&&!lapResult){
+  if(/^(Digit|Numpad)[1-8]$/.test(k)){
+   e.preventDefault();unlock();act('lap-'+(lapWork.stage?'clasp':'face')+'-'+(+k.at(-1)-1));return
+  }
+  if(lapWork.stage&&['ArrowLeft','ArrowRight'].includes(k)){act(k==='ArrowLeft'?'lap-left':'lap-right');return}
+ }
  if(mode==='experiment'&&/^(Digit|Numpad)[1-8]$/.test(k)){e.preventDefault();unlock();act('art-hit-'+(+k.at(-1)-1));return}
  unlock();
  if(!mode&&pocket&&k==='Escape'){toggleDock('');return}
@@ -14218,7 +14838,7 @@ document.addEventListener('click',e=>{
   closeChoices();return
  }
  if(!el||el.disabled)return;
- el.blur();unlock();$('tip').hidden=true;let k=el.dataset.do;
+ el.blur?.();unlock();$('tip').hidden=true;let k=el.dataset.do;
  if(atCounter()&&counterItems.has(k)){
   const box=el.getBoundingClientRect?.();
   counterChoices(k,e.clientX||box?.right||0,e.clientY||box?.top||0,true);return
