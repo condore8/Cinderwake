@@ -15477,12 +15477,7 @@ function flCommand(k){
 
 // One score follows the listener between settlements. All fades run on the
 // Web Audio clock, even when menus pause the game clock or a tab stops painting.
-const cityThemeKey='cinderwake.city-music.rest';
-const cityTrack={buffer:null,loading:false,failed:false,voice:null,offset:0,entry:null,restUntil:0};
-try{
- const until=Number(sessionStorage.getItem(cityThemeKey));
- if(until>Date.now()&&until<=Date.now()+240000)cityTrack.restUntil=until
-}catch{}
+const cityTrack={buffer:null,loading:false,failed:false,voice:null,offset:0,entry:null};
 function inMusicalTown(){
  if(!run?.world||run.home||run.complete||mode==='voyage'||!hero)return false;
  // An interior can extend outside its facade. Use the building's location.
@@ -15506,17 +15501,10 @@ function cityMusicFailed(e){
  console.warn('City music could not play.',e)
 }
 function finishCityVoice(v){
- if(cityTrack.voice!==v)return;
+ // Keep the playhead at the end of the fade, even after multiple loops.
+ cityTrack.offset=(cityTrack.offset+v.until-v.started)%cityTrack.buffer.duration;
  cityTrack.voice=null;
- v.source.onended=null;v.source.disconnect();v.gain.disconnect();v.tail.disconnect();
- const remaining=v.end-v.stop;
- if(remaining<=4){
-  // Do not resume a few seconds of the closing cadence after an exit.
-  cityTrack.offset=0;cityTrack.entry=null;
-  const now=Date.now();
-  cityTrack.restUntil=now+120000+Math.floor(seeded(now)()*120001);
-  try{sessionStorage.setItem(cityThemeKey,String(cityTrack.restUntil))}catch{}
- }else cityTrack.offset=cityTrack.buffer.duration-remaining
+ v.source.stop();v.source.disconnect();v.gain.disconnect()
 }
 function fadeCityVoice(v,level,duration){
  const t=audio.currentTime;
@@ -15526,20 +15514,13 @@ function fadeCityVoice(v,level,duration){
  param.cancelScheduledValues(t);param.setValueAtTime(from,t);
  param.linearRampToValueAtTime(level,t+duration);
  v.since=t;v.until=t+duration;v.from=from;v.level=level;
- const stop=level?v.end:min(v.end,v.until);
- // Re-entering during a fade replaces the pending stop on this same source.
- if(stop!==v.stop){v.stop=stop;v.source.stop(stop)}
 }
 function startCityVoice(level){
- const source=audio.createBufferSource(),gain=audio.createGain(),tail=audio.createGain();
- const now=audio.currentTime,end=now+cityTrack.buffer.duration-cityTrack.offset;
- source.buffer=cityTrack.buffer;source.loop=false;
+ const source=audio.createBufferSource(),gain=audio.createGain(),now=audio.currentTime;
+ source.buffer=cityTrack.buffer;source.loop=true;
  gain.gain.value=0;
- // Separate end envelope so changing volume cannot undo the closing fade.
- tail.gain.setValueAtTime(1,max(now,end-4));tail.gain.linearRampToValueAtTime(0,end);
- source.connect(gain);gain.connect(tail);tail.connect(audio.destination);
- const v={source,gain,tail,end,stop:end,level:0,from:0,since:now,until:now};
- source.onended=()=>finishCityVoice(v);
+ source.connect(gain);gain.connect(audio.destination);
+ const v={source,gain,started:now,level:0,from:0,since:now,until:now};
  source.start(now,cityTrack.offset);cityTrack.voice=v;
  fadeCityVoice(v,level,5)
 }
@@ -15550,12 +15531,13 @@ function syncCityMusic(hiding=false){
  const level=!muted&&inMusicalTown()?controls.music/100:0;
  if(!level)cityTrack.entry=null;
  if(v){
-  if(now>=v.stop)return; // The audio thread has already queued onended.
-  if(level!==v.level||muted&&v.stop>now+.12)
+  // Leave the source reversible until the fade reaches silence.
+  if(!v.level&&now>=v.until){finishCityVoice(v);return}
+  if(level!==v.level||muted&&v.until>now+.12)
    fadeCityVoice(v,level,muted?.12:!level?3:v.level?.2:5);
   return
  }
- if(!level||audio.state!=='running'||Date.now()<cityTrack.restUntil)return;
+ if(!level||audio.state!=='running')return;
  if(cityTrack.entry===null)cityTrack.entry=now;
  if(!cityTrack.buffer){loadCityTrack();return}
  // Briefly crossing the edge of a settlement should not launch the track.
