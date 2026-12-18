@@ -770,6 +770,72 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  .lapPairs>div{gap:2px;padding:5px}
  .lapPairs strong{font-size:13px}
 }
+
+/* Bowyer’s bench and outdoor test range */
+#panel:has(.flUI){padding:12px 18px}
+#panel:has(.flUI) .title-row{padding-bottom:6px;margin-bottom:7px}
+#panel:has(.flUI) .actions{margin-top:9px}
+.flUI{font-size:14px;color:#c6d5e1;line-height:1.38}
+.flHeading,.flButtons,.flFooter,.flTune,.flBatch,.flHeading>div:last-child{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.flHeading,.flTune{margin-bottom:8px}
+#panel .flHeading h2{text-align:left;margin:0;font-size:27px;letter-spacing:.04em}
+.flK{font:11px/1.5 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#d7b98c}
+.flUI .action{font:14px/1.22 Georgia,serif;letter-spacing:0;padding:7px 10px;min-width:0}
+.flPick,.flShave,.flSchools,.flMeters,.flKnots,.flDial{display:grid;gap:4px;margin:5px 0 8px}
+.flPick,.flDial{grid-auto-flow:column;grid-auto-columns:1fr}
+.flPick .action,.flShave .action,.flDial .action,.flSchools .action,.flKnots .action{padding:7px 2px}
+.flPick .action:not(.primary),.flDial .action:not(.primary),.flShave .action,.flKnots .action:not(.primary),.flSchools .action:not(.primary){background:#151f2c;border-color:#364758;color:#bfd1dc}
+.flUI .action:hover:not(:disabled),.flUI .action:focus-visible{border-color:#f0c986;color:white}
+.flWorkspace{display:grid;grid-template-columns:54% 46%;border:1px solid #465767;background:#0b1420}
+.flDrawing,.flGuide{min-width:0;align-self:center;padding:12px}
+.flDrawing{align-self:stretch;background:linear-gradient(#13293966,#08131c);display:flex;flex-direction:column;justify-content:center;border-right:1px solid #394e59}
+.flDrawing svg{display:block;width:100%;border:1px solid #495a5e}
+.flGrip{cursor:pointer}
+.flGrip:hover circle{fill:#694325;stroke:white}
+.flShave{grid-template-columns:repeat(6,1fr);margin:6px 0}
+.flShave b{display:block;font-weight:normal}
+.flShave small{display:block;color:#9bb0bd;font:11px 'Segoe UI',sans-serif;margin-top:3px}
+.flNote,.flHelp{font:12px/1.35 'Segoe UI',Arial,sans-serif;color:#b8c9d7;text-align:center;display:block;margin:6px 0 1px}
+.flDrawing .flNote{color:#e6c999}
+.flSchools,.flMeters{grid-template-columns:repeat(3,1fr)}
+.flSchools i{height:7px;width:7px;display:inline-block;background:var(--fc);margin-right:6px;transform:rotate(45deg)}
+.flSchools .primary i{box-shadow:0 0 9px var(--fc)}
+#panel .flGuide p{font-size:13px;margin:8px 0;line-height:1.36}
+.flMeters div,.flTune span{border:1px solid #455265;background:#162331;padding:5px;text-align:center;color:#edce97;flex:1;font-size:12px}
+.flMeters strong{display:block;font:17px Georgia,serif;color:inherit;margin-top:2px}
+.flUI .correct{background:#193834;color:#99ffd7;border-color:#60ab94}
+.flBadge{padding:8px 10px;background:linear-gradient(105deg,#1d2e40,#121f2d);border-left:2px solid var(--school);font-size:13px;margin:8px 0}
+.flBadge b{font:16px/1.25 Georgia,serif;color:var(--school)}
+.flBadge small{font-size:12px;color:#b4cbd2;display:block;margin-top:4px}
+.flKnots{grid-template-columns:repeat(2,1fr)}
+.flDial{grid-template-columns:59px;align-items:center;font-size:12px}
+.flDial .action{padding:6px 0}
+.flFooter{margin-top:9px}
+.flBatch,.flFooter small{color:#bccbd6;font-size:12px}
+.flFooter b{font-weight:500}
+@media (max-height:755px) and (min-width:781px){
+ #panel:has(.flUI){padding:8px 13px}
+ .flPick,.flDial,.flHeading,.flTune,.flKnots,.flSchools{margin:3px 0 5px}
+ .flDrawing,.flGuide{padding:8px}
+ .flUI .action{padding-block:5px}
+ .flBadge{margin:6px 0;padding:6px 9px}
+ .flFooter{margin-top:6px}
+ #panel .flHeading h2{font-size:22px}
+}
+@media (max-width:780px){
+ .flWorkspace{grid-template-columns:1fr}
+ .flDrawing{border:0;padding:8px}
+ .flDrawing svg{max-width:460px;align-self:center}
+ .flPick{grid-template-columns:repeat(4,1fr);grid-auto-flow:row}
+ .flUI .action{font-size:13px}
+ .flGuide{padding:8px}
+ .flDial{grid-template-columns:55px;gap:2px}
+ .flShave{gap:2px}
+ .flShave b{font-size:12px}
+}
+
+.flKnots .action small{display:block;font:11px/1.25 'Segoe UI',Arial,sans-serif;color:#a6bccf;margin:3px 0 0}
+.flKnots .action.primary small{color:#ffdaa2}
 </style>
 </head>
 <body>
@@ -1222,9 +1288,243 @@ function manufacture(r){
   const twice=r.skill===12&&r.id.startsWith('arr')&&data.surveys.until[14]>Date.now()||r.skill===15&&data.surveys.until[15]>Date.now();
   lootGood(r.id,r.n*(twice?2:1));
   const t=data.training;
-  if(r.id.startsWith('arr')&&!t.arrows[t.ammo]&&lv(11)>=r.level)t.ammo=Number(r.id.slice(3))
+  if(r.id.startsWith('arr')&&!carry(flAmmoId())&&lv(11)>=r.level){data.fletch.slot=-1;t.ammo=Number(r.id.slice(3))}
  }
  xp(r.skill,r.xp);sound('forge');return true
+}
+
+// The shot remembers the bow and the specific bundle selected at release.
+// Keep the original eight arrow counts intact for standard recipes and saves.
+const flSchools=[
+ ['Kestrel','Twinflight','The Sky Choir','#82e3ff','Cinder','A kestrel splits from its shadow over the wheat. The string sings twice.'],
+ ['Hornbeam','Borethrough','The Quarry Key','#ffc375','Rime','The quarry never yielded to the first stroke. The second went clean through.'],
+ ['Swift','Windstep','The Gale Runner','#93f2ae','Skip','The harbor runners tied their strings mid-stride, catching the wind in the loop.'],
+ ['Harrier','Hunt mark','The Red Pursuit','#fc9790','Fang','Once the falcon marks its quarry, each dive comes closer than the last.'],
+ ['Longbow','Far sight','The Last Horizon','#e4b0ff','Drum','On a winter morning the far bank feels close enough to touch.'],
+ ['Siege','Thunderhead','The Bell Ringer','#ffe680','Rush','The tower shook at the fifth note, though no hand had touched the bell.']
+];
+const flKnots=['Timber hitch','Bowline','Flemish twist','Double loop'];
+const flTraits=[['missile','fury'],['crit','agility'],['haste','pace'],['agility','vitality']];
+const flRanks=['Awakened','Strung','Tuned','Masterwork','Mythic'];
+const flColors=['#81e5bd','#83c9ff','#ce9aff','#ffad61','#ffea8c'];
+const flFeathers=['#ff9560','#73daff','#a6f2a4','#fc809b','#c19cff','#ffdc69'];
+function flBowText(i,myth=false){
+ return [
+  'Every fourth cast fires '+(myth?'four':'two')+' extra arrows at 55% damage each.',
+  'Pierce '+(myth?'three':'two')+' extra enemies. Deal '+(myth?35:20)+'% more damage past the first.',
+  'After a dash, the next cast within 4s deals '+(myth?65:40)+'% more damage.',
+  'Consecutive casts on one target add '+(myth?10:6)+'% damage per hit, up to four stacks. Fades after 3s.',
+  'Deal '+(myth?35:21)+'% extra damage beyond 155 distance.',
+  'Every fifth cast blasts the first impact for '+(myth?100:65)+'% bow damage and pushes foes back.'
+ ][i]
+}
+function flArrowText(i,trueflight=false){
+ return [
+  'Burn a small area for '+(trueflight?34:21)+'% bow damage.',
+  'Chill ordinary foes for '+(trueflight?3:1.6)+'s.',
+  'Bounce to another foe for '+(trueflight?60:38)+'% bow damage.',
+  'Deal '+(trueflight?40:25)+'% extra damage to targets below 35% life.',
+  'Stagger ordinary foes for '+(trueflight?.6:.35)+'s. Each foe resists for 3s.',
+  'Gain '+(trueflight?6:4)+' fury on impact.'
+ ][i]
+}
+function flArrowSlot(i,grade,tier){return ((grade===2?6:0)+i)*8+tier}
+function flAmmo(j){
+ const tier=j%8,i=Math.floor(j/8)%6,keen=j>=48;
+ return {j,tier,i,keen,col:flFeathers[i],id:'quill'+j,name:(keen?'Trueflight ':'')+flSchools[i][4]+' '+(tier?metals[tier-1][0]:'Wooden')+' arrows',
+  text:(keen?'+6% shot damage. ':'')+flArrowText(i,keen)+(i===3?'':' Once per cast.')}
+}
+function addQuills(list){
+ for(let j=0;j<96;j++){
+  const o=flAmmo(j);list[o.id]=[o.name,'fletch.stack.'+j,true,'Ranged '+(o.tier?metals[o.tier-1][1]:1)+' · +'+arrowBonus[o.tier]+' damage. '+o.text+' Pair with '+flSchools[o.i][0]+' for +5% damage.']
+ }
+}
+function newFletch(){return {slot:-1,stack:Array(96).fill(0),book:{},recent:[],notes:0,bow:null,arrow:null}}
+function flBlank(kind='B',wood=0,school=0){
+ return kind==='B'?{kind,wood,school,carve:'000000',knot:0,twist:4,brace:3,stage:0}:
+  {kind,wood,school,head:0,trim:'333'}
+}
+// Fixed-length recipes have no dependence on the order of clicks.
+function flKey(d){
+ return d.kind+d.wood+d.school+(d.kind==='B'?d.carve+d.knot+d.twist+d.brace:d.head+d.trim)
+}
+function flOK(k){return typeof k==='string'&&/^(B[0-6][0-5][0-4]{6}[0-3][0-8][0-6]|A([0-6][0-5]0|0[0-5][1-7])[0-6]{3})$/.test(k)}
+function flPlan(k){
+ const d=flBlank(k[0],+k[1],+k[2]);
+ return k[0]==='B'?{...d,carve:k.slice(3,9),knot:+k[9],twist:+k[10],brace:+k[11],stage:1}:
+  {...d,head:+k[3],trim:k.slice(4)}
+}
+function flValidPlan(d,kind){
+ if(!d||d.kind!==kind||!flOK(flKey(d)))return false;
+ const p=flPlan(flKey(d));
+ return Object.keys(p).every(k=>k==='stage'?[0,1].includes(d[k]):d[k]===p[k])
+}
+function validFletch(f,t){
+ return !!f&&Number.isInteger(f.slot)&&f.slot>=-1&&f.slot<96&&(f.slot===-1||t.ammo===f.slot%8)&&
+  Array.isArray(f.stack)&&f.stack.length===96&&f.stack.every(nonnegative)&&nonnegative(f.notes)&&f.notes<64&&
+  (f.bow===null||flValidPlan(f.bow,'B'))&&(f.arrow===null||flValidPlan(f.arrow,'A'))&&
+  Array.isArray(f.recent)&&f.recent.length<=30&&f.recent.every(flOK)&&
+  f.book&&typeof f.book==='object'&&!Array.isArray(f.book)&&Object.entries(f.book).every(([code,v])=>flOK(code)&&v&&
+   nonnegative(v.at)&&v.at<=8640000000000000&&nonnegative(v.n)&&v.n>0&&!!flEval(flPlan(code)))
+}
+function validBowWork(g,d){
+ if(g.stave===undefined)return g.bowNo===undefined;
+ if(!flOK(g.stave)||g.stave[0]!=='B'||g.s!==4||g.material!==+g.stave[1]||g.p!==-1||g.art!=null||g.design!=null||g.starter||g.empty)return false;
+ const r=d.fletch.book[g.stave];return !!r&&nonnegative(g.bowNo)&&g.bowNo>0&&g.bowNo<=r.n
+}
+// A tip shaving contributes three times as much bend as a shaving by the grip.
+// Use a playable reference cut for each school and timber. Other solutions
+// produce the same ability, with different tuning points and bonus stats.
+function flReference(d){
+ const rand=seeded(6117+d.school*71+d.wood*131);
+ const carve=!d.school&&!d.wood?'321123':Array.from({length:6},()=>1+Math.floor(rand()*3)).join('');
+ return {carve,knot:Math.floor(rand()*4)}
+}
+function flReadings(s){
+ const [a,b,c,d,e,f]=Array.from(s,Number);
+ return [a+b+c,d+e+f,3*(a+f)+2*(b+e)+c+d]
+}
+function flBend(d){
+ const master=flReference(d),target=flReadings(master.carve),now=flReadings(d.carve);
+ const cut=now.every((n,i)=>n===target[i]);
+ const [a,b,c,u,v,w]=Array.from(d.carve,Number);
+ const twist=(d.wood*7+d.school*2+3*d.knot+2*a+v+c*4)%9;
+ const brace=(d.wood*2+d.school*3+2*d.knot+w*2+b+u*4)%7;
+ const pitch=d.twist===twist,height=d.brace===brace;
+ return {master,target,now,cut,twist,brace,pitch,height,myth:cut&&pitch&&height&&d.carve===master.carve&&d.knot===master.knot}
+}
+function flBow(d){
+ const {cut,pitch,height,myth}=flBend(d);
+ if(!cut)return null;
+ const [profile,power,legend,col]=flSchools[d.school],grade=myth?4:pitch&&height?3:pitch?1:height?2:0;
+ const added={},t=d.wood+1+(myth?2:0);
+ if(pitch){
+  const k=flTraits[d.knot][0];
+  added[k]=Math.ceil((t+Number(d.carve[0])*.5)*(k==='crit'?.31:k==='haste'?.54:1.24))
+ }
+ if(height){
+  const k=flTraits[d.knot][1];
+  added[k]=Math.ceil((t+Number(d.carve[5])*.4)*(k==='pace'?.5:1.2))
+ }
+ if(pitch&&height)added.edge=1+Math.floor(d.wood/2)+(myth?2:0);
+ const suffix=Object.keys(added)[0];
+ return {grade,added,profile,power,col,school:d.school,myth,desc:flBowText(d.school,myth),
+  title:myth?legend:power+(suffix?' of '+finishStats[suffix][2]:'')}
+}
+// Each trim dial changes where the shaft crosses its gate and all later gates.
+// The three triangular equations guarantee one exact flight in every wind.
+function flWind(d){
+ const rng=seeded(9121+d.head*43+d.school*311+d.wood*97);
+ const target=Array.from({length:3},()=>Math.floor(rng()*7));
+ // A new blank must never meet the two-gate requirement by itself.
+ const blank=[3-target[0],3-target[1],3-target[2]];
+ if([2*blank[0],blank[0]+2*blank[1],blank[0]+blank[1]+2*blank[2]].filter(v=>Math.abs(v)<=1).length>=2){
+  target[0]=target[0]>3?6:0;target[1]=target[0]
+ }
+ const [a,b,c]=Array.from(d.trim,(k,i)=>Number(k)-target[i]);
+ const error=[2*a,a+2*b,a+b+2*c],gates=error.map(v=>Math.abs(v)<=1);
+ const score=gates.filter(Boolean).length,perfect=error.every(v=>v===0);
+ return {target,error,gates,score,perfect}
+}
+function flArrow(d){
+ const {score,perfect}=flWind(d);if(score<2)return null;
+ const grade=perfect?2:1,ammo=flAmmo(flArrowSlot(d.school,grade,d.head));
+ return {ammo,grade,title:ammo.name,desc:ammo.text,col:ammo.col}
+}
+function flEval(d){return d.kind==='B'?flBow(d):flArrow(d)}
+const flCache=new Map();
+function flItem(g){
+ if(!g?.stave)return null;
+ if(!flCache.has(g.stave)){
+  if(flCache.size>1024)flCache.clear();
+  flCache.set(g.stave,flBow(flPlan(g.stave)))
+ }
+ return flCache.get(g.stave)
+}
+function flTrait(g){
+ const v=flItem(g),d=flPlan(g.stave);
+ return '<div class="artTrait" style="color:'+flColors[v.grade]+'">➶ '+v.profile+' · '+v.power+' · '+flKnots[d.knot]+' · No. '+g.bowNo+'<br>'+v.desc+'</div>'+finishTable(g)
+}
+function flAmmoId(){return data.fletch.slot<0?'arr'+data.training.ammo:'quill'+data.fletch.slot}
+function flEquip(j){
+ if(!nonnegative(j)||j>=96||!data.fletch.stack[j]||lv(11)<ammoLevel(j%8)||!canSwitchTo(1))return false;
+ return chooseStyle(1,j%8,j)
+}
+function flSelection(){
+ const j=data.fletch.slot;
+ return j<0?null:flAmmo(j)
+}
+function flPaired(v,a){return !!(v&&a&&v.school===a.i)}
+function flMultiplier(v,a){return (a?.keen?1.06:1)*(flPaired(v,a)?1.05:1)}
+// One release is shared by every shaft in a fan and every Arrowfall target.
+// Damage uses the equipment at launch. Echoes never spend ammunition or proc again.
+function flRelease(angle,source){
+ const v=flItem(data.gear[0]),ammo=flSelection();
+ if(!v&&!ammo)return null;
+ const cast={v,ammo,x:hero.x,y:hero.y,source,focus:currentFocus(),done:false,scale:1,shock:false,
+  col:ammo?.col||v?.col,lit:new Map()};
+ const i=v?.school;
+ if(i===0||i===5){
+  const id=i===0?'kestrel':'bell',period=i===0?4:5;
+  hero[id]=((hero[id]||0)+1)%period;
+  if(!hero[id]){
+   if(i===5)cast.shock=true;
+   else for(const off of (v.myth?[-.34,-.17,.17,.34]:[-.17,.17])){
+    bolts.push({x:hero.x,y:hero.y,a:angle+off,bow:true,echoShaft:true,col:v.col,dmg:source.dmg*.55,
+     remaining:boltRange,focus:cast.focus,source,hits:new Set(),pierce:1})
+   }
+   floating(hero,v.power,v.col);tone(920,1440,.12,.22)
+  }
+ }
+ if(i===2&&hero.windUntil>time){hero.windUntil=0;cast.scale=v.myth?1.65:1.4;effect('wave',hero,.3,v.col,44)}
+ return cast
+}
+function flDash(){
+ const v=flItem(data.gear[0]);
+ if(data.training.style===1&&v?.school===2){
+  hero.windUntil=time+4;floating(hero,'Windstep',v.col);burst(hero.x,hero.y,v.col,14,64,12)
+ }
+}
+function flImpact(cast,e,dmg,a,push,passed=0){
+ if(!cast)return false;
+ const {v,ammo:m,source,focus}=cast;
+ let scale=cast.scale;
+ if(v?.school===1&&passed)scale*=v.myth?1.35:1.2;
+ if(v?.school===4&&dist(cast,e)>155)scale*=v.myth?1.35:1.21;
+ if(m?.i===3&&e.hp<e.max*.35)scale*=m.keen?1.4:1.25;
+ if(v?.school===3){
+  if(!cast.lit.has(e)){
+   const n=hero.huntId===e.id&&hero.huntTime>time?min(4,hero.huntStack+1):0;
+   cast.lit.set(e,n);hero.huntStack=n;hero.huntId=e.id;hero.huntTime=time+3;
+   if(n)floating(e,'Mark ×'+n,v.col)
+  }
+  scale*=1+cast.lit.get(e)*(v.myth?.1:.06)
+ }
+ hit(e,dmg*scale,a,push,true,focus,source);
+ if(cast.done||run.won)return true;
+ cast.done=true;
+ const splash=(r,k,amount,kick)=>{
+  effect('wave',e,.42,k,r);burst(e.x,e.y,k,16,93,15);
+  for(const f of enemies){
+   if(run.won)break;
+   if(f.hp>0&&dist(e,f)<=r+f.radius&&projectileLine(e,f))hit(f,source.dmg*amount,angle(e,f),kick,false,focus,source,true)
+  }
+ };
+ if(cast.shock)splash(99,v.col,v.myth?1:.65,145);
+ if(!m||run.won)return true;
+ if(m.i===0)splash(58,m.col,m.keen?.34:.21,4);
+ if(m.i===1&&e.type!==3&&e.hp>0){
+  e.chill=max(e.chill||0,m.keen?3:1.6);burst(e.x,e.y,m.col,12,39,16)
+ }
+ if(m.i===2){
+  const f=nearChain(e,new Set([e]));
+  if(f){effect('zap',e,.34,m.col,0,0,{x:f.x,y:f.y});hit(f,source.dmg*(m.keen?.6:.38),angle(e,f),12,false,focus,source,true)}
+ }
+ if(m.i===4&&e.type!==3&&e.hp>0&&time>=(e.flResist||0)){
+  e.stun=max(e.stun||0,m.keen?.6:.35);e.flResist=time+3;effect('wave',e,.34,m.col,42)
+ }
+ if(m.i===5){const n=m.keen?6:4;hero.mp=min(100,hero.mp+n);floating(hero,'+'+n+' fury',m.col)}
+ return true
 }
 
 // Appended item IDs preserve the original trout, prepared dishes and saves.
@@ -1484,7 +1784,7 @@ const goods={
 minerals.forEach(([name],i)=>goods['m'+i]=[name+(i===3?'':' ore'),'stock.raw.'+i,false,'Smelt at the furnace on the left inside Ironbell Smithy.']);
 metals.forEach(([name],i)=>goods['b'+i]=[name+' bar','stock.bars.'+i,false,'Smith at an anvil or cast a ring at the furnace.']);
 timbers.forEach(([name],i)=>goods['l'+i]=[i?name+' log':'Logs','stock.logs.'+i,false,'Right-click to light a campfire or fletch. Trade · '+logPrices[i]+' gold.']);
-addSupplies(goods);addFarmGoods(goods);
+addSupplies(goods);addFarmGoods(goods);addQuills(goods);
 const goodIds=Object.keys(goods);
 const recipeBook=[
  ['Brew bloodroot',{hide:2,bloom:1},{balm:2}],
@@ -1676,7 +1976,7 @@ function traitDetail(g,t){
 function gearTraits(g,compact=false){
  if(!g.traits)return '';
  const note=affectsRate(g)?' · '+kitEffects[g.kit]:g.s===8?' · No rate penalty':'';
- const title=(g.design?lapTrait(g):artTrait(g))+'<b style="color:'+kitTints[g.kit]+'">'+kitTitles[g.kit]+note+'</b>';
+ const title=(g.stave?flTrait(g):g.design?lapTrait(g):artTrait(g))+'<b style="color:'+kitTints[g.kit]+'">'+kitTitles[g.kit]+note+'</b>';
  if(compact)return title+'<br>'+g.traits.map(t=>finishTrait(g,t)).join('<br>');
  return '<div class="traitList">'+title+g.traits.map((t,i)=>'<div><span>'+(i===g.bound?'✧ ':'')+finishTrait(g,t)+'</span>'+(t[0]<5?'<small>'+traitDetail(g,t)+'</small>':'')+'</div>').join('')+'</div>'
 }
@@ -2024,6 +2324,7 @@ function merchantBid(id){
   if(line)return line[2]
  }
  const tier=Number(id.match(/\d+$/)?.[0]||0);
+ if(id.startsWith('quill'))return 1+floor((+id.slice(5)%8)/2);
  if(/^uncut/.test(id))return 9*(tier+1);
  if(/^gem/.test(id))return 12*(tier+1);
  if(/^food/.test(id))return 5+tier;
@@ -2990,6 +3291,7 @@ function resolveFinish(id,seq,kit){
 }
 const finishCache=new Map();
 function itemFinish(g){
+ if(g?.stave)return flItem(g);
  if(g?.design)return lapItem(g);
  if(!g?.pattern||g.art==null)return null;
  const k=finishKey(g.art,g.pattern,g.kit);
@@ -3018,11 +3320,13 @@ function mergeFinishes(worn){
 const finishRanks=['','Etched','Double forged','Masterwork','Transformed'];
 const finishColors=['','#79e4dd','#82cfff','#d998ff','#ff9378','#fff18a'];
 function gearColor(g){
+ if(g.stave)return flColors[flItem(g).grade];
  if(g.design)return lapColors[lapItem(g).grade];
  const v=itemFinish(g);
  return v?finishColors[v.rank]:g.art!=null?(artOpening(g.art)?'#80ecc1':artSpec(g.art).color):colors[g.q]
 }
 function forgedName(g){
+ if(g.stave)return flItem(g).title+' · ';
  if(g.design)return lapItem(g).title+' · ';
  const v=itemFinish(g);
  if(!v)return g.art!=null?artSpec(g.art).name+' · ':'';
@@ -3061,7 +3365,7 @@ function finishTable(g){
   const extra=k==='intellect'?' · +'+traitPercent(n*.8)+'% spell damage':k==='vitality'?' · +'+(2*n)+' life':'';
   return '<div><span>'+finishStats[k][0]+'</span><del>'+from+unit+'</del><b>'+to+unit+'</b><em>+'+n+unit+extra+'</em></div>'
  }).join('');
- return '<section class="finishStats"><header>'+(v?(g.design?lapNames[v.grade]:finishRanks[v.grade])+' · '+v.title:'Technique bonus')+'</header><small>Same roll · standard → '+(g.design?'set':'forged')+'</small>'+list+
+ return '<section class="finishStats"><header>'+(v?(g.stave?flRanks[v.grade]:g.design?lapNames[v.grade]:finishRanks[v.grade])+' · '+v.title:'Technique bonus')+'</header><small>Same roll · standard → '+(g.stave?'strung':g.design?'set':'forged')+'</small>'+list+
   (v?.mage?'<small>Use Magic or Melee. Your sword technique works in both styles.</small>':'')+'</section>'
 }
 function finishTrait(g,t){
@@ -3315,7 +3619,7 @@ const skillInfo=[
  ['Choose Strength in Combat. Each level adds 3.25% melee damage.',[[10,'+29.25% melee damage'],[20,'Vortex strikes 25% harder'],[41,'+130% melee damage'],[99,'Double Nova damage']]],
  ['Choose Defense in Combat. Every level reduces incoming damage and unlocks stronger armor.',[...metals.map(m=>[m[1],m[0]+' armor and shields']),[8,'Restore 2 fury on each kill']].sort((a,b)=>a[0]-b[0])],
  ['Land arrows for XP. Gain 3.2% more bow damage each level.',timbers.map((m,i)=>[m[1],m[0]+' bow and '+metals[i][0]+' arrows'])],
- ['Turn logs into bows or wooden arrows. Add heads made under Smithing.',timbers.map((m,i)=>[m[1],m[0]+' and '+metals[i][0]+' tips'])],
+ ['Balance the limbs and string your bow at the bowyer’s bench. Tune arrow flight through three wind gates. Smith metal heads at an anvil.',timbers.map((m,i)=>[m[1],m[0]+' and '+metals[i][0]+' tips'])],
  ['Deal magic damage to strengthen your free Arc Bolt and unlock invocations. Make runes in the Forge.',spells.map(m=>[m[2],m[0]+' · '+m[1]])],
  ['Shape opposing facets in the Gem workshop to awaken an ability. Cast rings at a furnace or set pendants and earrings by hand. Ordinary crafting still works.',gems.map((g,i)=>[metals[i][1],g[0]+' jewelry · '+metals[i][0]+' bar'])],
  ['Mix herbs with reagents from your pack. Potions last ten real minutes, or five for Provocation. Different effects combine.',tonics.map(r=>[r.level,goods[r.id][0]+' · '+r.effect])],
@@ -3351,6 +3655,7 @@ function migrate(d){
  upgradeTraining(d);
  if(d.skills?.length===16)d.skills.push({l:1,x:0});
  if(d.skills?.length===17)d.skills.push({l:1,x:0});
+ if(!('fletch' in d))d.fletch=newFletch();
  if(!('lap' in d))d.lap=newLap();
  if(!('arts' in d))d.arts=newArts();
  else if(d.arts&&typeof d.arts==='object'&&!('finishes' in d.arts))d.arts.finishes={};
@@ -3411,15 +3716,15 @@ function validEstate(e){
  return !!e&&['wood','fish','grain','tools'].every(k=>Number.isSafeInteger(e[k])&&e[k]>=0)&&e.tools<=5&&[-1,0,1,2].includes(e.meal)
  &&[e.plots,e.rest].every(o=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length<20000&&Object.entries(o).every(([id,t])=>/^n[0-9]{1,5}$/.test(id)&&Number.isSafeInteger(t)&&t>=0))
 }
-function fresh(){return {v:1,lap:newLap(),arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:1,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
+function fresh(){return {v:1,fletch:newFletch(),lap:newLap(),arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:1,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
  gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
  if(!d||d.v!==1||!Number.isInteger(d.land)||d.land<0||d.land>5||d.equipmentVersion!==2||!['gold','ore','dust','seal','kills','clears','best','high','rune'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=(k==='rune'?-1:0))||d.high<1||d.high>100||d.best>100||d.rune>3||!Array.isArray(d.gear)||d.gear.length!==slots.length||!validTraining(d.training)||!Array.isArray(d.gems)||d.gems.length!==7||!d.gems.every(nonnegative)||!Array.isArray(d.bag)||d.bag.length>1000||!Array.isArray(d.skills)||d.skills.length!==disciplines.length||!validEstate(d.estate)||!validStock(d)||!validGarden(d)||!validJourney(d.journey)||!Array.isArray(d.seen))return false;
- if(!validLap(d.lap)||!validArts(d.arts)||!validBags(d.gatherBags)||!validTrade(d.trade)|| !validSurveys(d.surveys)||d.trade.digs.some(o=>o.mine!=null?o.id<=100000000||o.id>100000000+d.surveys.clears:o.id>d.clears)||d.traitVersion!==1||!validSlayer(d.slayer)||!validStorms(d))return false;
+ if(!validFletch(d.fletch,d.training)||!validLap(d.lap)||!validArts(d.arts)||!validBags(d.gatherBags)||!validTrade(d.trade)|| !validSurveys(d.surveys)||d.trade.digs.some(o=>o.mine!=null?o.id<=100000000||o.id>100000000+d.surveys.clears:o.id>d.clears)||d.traitVersion!==1||!validSlayer(d.slayer)||!validStorms(d))return false;
  if(!Array.isArray(d.flags)||d.flags.length>1||!d.flags.every(f=>f&&nonnegative(f.land)&&f.land<6&&[f.x,f.y].every(v=>Number.isSafeInteger(v)&&abs(v)<6500)))return false;
  if(d.training.style===2&&d.skills[13]?.l<spells[d.training.element][2])return false;
  if(!d.seen.every(n=>Number.isInteger(n)&&n>=0&&n<8)||!d.skills.every(s=>s&&Number.isInteger(s.l)&&s.l>=1&&s.l<=99&&Number.isFinite(s.x)&&s.x>=0))return false;
- return [...d.gear,...d.bag,...d.journey.vault.gear].every((g,i)=>g&&validLapItem(g,d)&&validArtItem(g,d)&&validTraits(g)&&[g.s,g.q,g.il,g.r,g.p].every(Number.isInteger)&&g.s>=0&&g.s<=SHIELD&&(i>=slots.length||i===slotFor(g))
+ return [...d.gear,...d.bag,...d.journey.vault.gear].every((g,i)=>g&&validBowWork(g,d)&&validLapItem(g,d)&&validArtItem(g,d)&&validTraits(g)&&[g.s,g.q,g.il,g.r,g.p].every(Number.isInteger)&&g.s>=0&&g.s<=SHIELD&&(i>=slots.length||i===slotFor(g))
  &&(jewelSlots.includes(g.s)?g.empty===true?g.gem==null:nonnegative(g.gem)&&g.gem<7&&g.p===-1&&g.affix==null&&g.material==null:g.gem==null)
  &&(g.empty===undefined||g.empty===true&&i<slots.length&&g.s!==4&&g.p===-1&&g.r===0&&g.affix==null&&g.prize==null&&g.trophy==null)
  &&(g.starter===undefined||g.starter===true&&g.s===0&&g.p===-1)
@@ -3470,7 +3775,7 @@ function stats(){
  // A sword inscribed with Intellect channels that stat even while casting.
  if(t.style===2&&!worn.includes(data.gear[0]))finish.intellect+=itemFinish(data.gear[0])?.added.intellect||0;
  const bonus=equipmentBonuses(worn,t.style,finish),bow=data.gear[0].s===4;
- const base=[(bow||data.gear[0].empty?5:g[0])*(1+.0325*(combatSkill(9)+arts.force-1)),bow?(g[0]+arrowBonus[t.ammo])*(1+.032*(combatSkill(11)-1)):0,19+2*(combatSkill(13)-1)][t.style];
+ const base=[(bow||data.gear[0].empty?5:g[0])*(1+.0325*(combatSkill(9)+arts.force-1)),bow?(g[0]+arrowBonus[t.ammo])*flMultiplier(flItem(data.gear[0]),flSelection())*(1+.032*(combatSkill(11)-1)):0,19+2*(combatSkill(13)-1)][t.style];
  return {jewels:lapPowers(worn),arts,finish,bonus,regen:bonus.regen,prize,evade:min(42,g[8]+(run?.boons.includes(6)?20:0)),elite:(1+aff(0)*.1)*(relic(0)?1.45:1),armor:(1-min(35,arts.guard+finish.guard)/100)*(buff(2)?.88:1)*(1-g[10]/100)*(1-g[4]/100)*pow(.95,aff(1))*(prize(1)?.85:1)/(1+.004*(combatSkill(10)-1))*(relic(1)?.72:1),killFury:2*aff(2),vortex:(1+aff(3)*.12)*(relic(2)?1.85:1),fury:aff(4)*2+(relic(2)?4:0),critical:1.85+(arts.bonus+finish.fury)/100+bonus.critical+(run?.boons.includes(7)?1.1:0)+aff(5)*.06,
  hp:round((140+arts.health+bonus.life+g[11]+g[1]+g[5]+g[6]+g[13]+(lv(0)-1)*3)),dmg:base*bonus.damage*(buff(6)?1.2:1)*(buff([1,3,4][t.style])?[1.15,1.18,1.2][t.style]:1)*(1+(g[7]+g[12])/100)*(r(0)?lv(3)>=50?1.24:1.12:1)*(run?.boons.includes(0)?1.3:1),
  speed:(1+min(30,arts.move+finish.pace)/100)*bonus.move*(buff(5)?1.15:1)*(run?.world?222:174)*(1+g[2]/100)*(run?.boons.includes(3)?1.32:1),crit:min(100,arts.crit+finish.crit+bonus.crit+(buff(0)?8:0)+g[3]+g[9]+(lv(8)>=50?15:0)+(run?.boons.includes(2)?24:0)),p,has:i=>p.includes(i),
@@ -5456,7 +5761,7 @@ function styleFailure(){
  if(t.style!==1)return '';
  if(data.gear[0].s!==4)return 'Equip a bow first · B to fletch, I to equip';
  if(lv(11)<ammoLevel(t.ammo))return 'Select lower tier arrows in Combat · C';
- if(!t.arrows[t.ammo])return 'Out of arrows · C to select or B to fletch';
+ if(!carry(flAmmoId()))return 'Out of arrows · C to select or B to fletch';
  return ''
 }
 function focusPoint(){
@@ -5473,11 +5778,11 @@ function launchShot(fan=false){
  if(problem){
   if(!hero.cd){log(problem);hero.cd=.55}return
  }
- const a=aim(),col=bow?(metals[t.ammo-1]?.[5]||'#ffd48f'):'#8edaff';
- if(bow)adjust('arr'+t.ammo,-1);
- for(let j=0;j<n;j++)bolts.push({x:hero.x,y:hero.y,a:a+(j-(n-1)*.5)*.142,bow,col,
+ const a=aim(),flight=bow?flRelease(a,cached):null,col=flight?.col||(bow?(metals[t.ammo-1]?.[5]||'#ffd48f'):'#8edaff');
+ if(bow)adjust(flAmmoId(),-1);
+ for(let j=0;j<n;j++)bolts.push({x:hero.x,y:hero.y,a:a+(j-(n-1)*.5)*.142,bow,col,flight,
   dmg:cached.dmg*(fan?1.32:1),remaining:boltRange,focus:currentFocus(),source:cached,hits:new Set(),
-  pierce:(fan?3:bow?1:2)+(cached.prize(0)?2:0)});
+  pierce:(flight?.v?.school===1?(flight.v.myth?3:2):0)+(fan?3:bow?1:2)+(cached.prize(0)?2:0)});
  if(!bow&&!fan&&itemFinish(data.gear[0])?.mage){
   hero.combo=hero.chain>0?(hero.combo+1)%3:0;hero.chain=1.05;
   artSwing(cached,a,nearChain(hero,new Set()))
@@ -5494,13 +5799,13 @@ function invocation(ultimate){
  const fail=styleFailure();
  if(fail){log(fail);return}
  if(!bow&&lv(13)<spell[2]){log('Requires Magic '+spell[2]);return}
- const id=bow?'arr'+t.ammo:'cast'+index;
+ const id=bow?flAmmoId():'cast'+index;
  if(carry(id)<cost){log('Need '+cost+' × '+goods[id][0]+' · B to craft');return}
  const p=focusPoint();if(!p){log('Aim at visible ground.');return}
  adjust(id,-cost);dirty=true;
- const col=bow?'#ffd488':spell[3],r=(bow?102:spell[6])*(ultimate?1.22:1);
+ const flight=bow?flRelease(angle(hero,p),cached):null,col=flight?.col||(bow?'#ffd488':spell[3]),r=(bow?102:spell[6])*(ultimate?1.22:1);
  const wind=ultimate?.64:.45;
- rites.push({...p,index,col,r,focus:currentFocus(),source:cached,age:0,wind,ultimate,
+ rites.push({...p,index,col,r,flight,focus:currentFocus(),source:cached,age:0,wind,ultimate,
   dmg:cached.dmg*(bow?5:spell[7]*(cached.prize(2)?1.35:1)*(ultimate?1.85:1)),pulses:0});
  hero.a=angle(hero,p);hero.face=cos(hero.a)>0?1:-1;hero.swing=.21;
  if(ultimate){hero.mp-=cached.cost;hero.inv=max(hero.inv,.38)}else hero.spinCd=3.8;
@@ -5525,9 +5830,10 @@ function resolveSpell(o){
   }
  }
  for(const e of targets){
-  if(e.hp<=0||run.won)break;
+  if(run.won)break;if(e.hp<=0)continue;
   const a=angle(o,e),mul=first?(v===6&&e.hp<e.max*.5?2:1):.31;
-  hit(e,o.dmg*mul,a,v===2?-min(570,dist(e,o)*5):v===6?-90:38,true,o.focus,o.source);
+  if(o.flight)flImpact(o.flight,e,o.dmg*mul,a,38);
+  else hit(e,o.dmg*mul,a,v===2?-min(570,dist(e,o)*5):v===6?-90:38,true,o.focus,o.source);
   if(e.type!==3){
    if(v===4)e.chill=5;
    if(v===3||v===2||v<0){e.warn=0;e.stun=v===3?1.6:.65}
@@ -5545,8 +5851,11 @@ function tickCasts(dt){
    for(const e of enemies){
     const width=b.moon?16:6;
     if(e.hp<=0||abs(e.x-b.x)>e.radius+width||dist(e,b)>e.radius+width||b.hits.has(e.id)||!projectileLine(b,e))continue;
-    if(!b.thorn&&!b.moon&&!b.hits.size){hero.mp=min(100,hero.mp+12);tone(195,55,.17,.16,'triangle')}
-    b.hits.add(e.id);hit(e,b.dmg,b.a,28,true,b.focus,b.source,!!b.thorn);burst(b.x,b.y,b.col,5,43,13);
+    if(!b.echoShaft&&!b.thorn&&!b.moon&&!b.hits.size){hero.mp=min(100,hero.mp+12);tone(195,55,.17,.16,'triangle')}
+    b.hits.add(e.id);
+    if(b.flight)flImpact(b.flight,e,b.dmg,b.a,28,b.hits.size-1);
+    else hit(e,b.dmg,b.a,28,true,b.focus,b.source,!!(b.thorn||b.echoShaft));
+    burst(b.x,b.y,b.col,5,43,13);
     if(b.hits.size>=b.pierce||run.won){b.remaining=0;break}
    }
   }
@@ -5572,6 +5881,7 @@ function boltArt(b){
   }
   poly(col+'88',-37,0,2,-2,2,2);
   if(b.bow){
+   if(b.flight||b.echoShaft){lit(-5,0,14,col,.65);line(col,1,-35,0,-4,0)}
    line(ivory,1.5,-19,0,3,0);poly(col,5,0,-3,-3,-3,3);line(col,2,-21,-2,-16,0,-21,2)
   }else{
    lit(0,0,24,col);oval(0,0,4.5,4.5,ivory);
@@ -5844,7 +6154,7 @@ function cast(i){
  }
  if(i===2&&hero.dashCd<=0){
  let [x,y]=direction(),a=x||y?atan2(y,x):mouse.active?angle(hero,cursorPoint()):hero.a;
- lapDash(s,a);hero.da=a;hero.dash=.18;hero.dashCd=s.has(5)?1.12:1.72;hero.inv=max(hero.inv,.32);hero.face=cos(a)>0?1:-1;
+ flDash();lapDash(s,a);hero.da=a;hero.dash=.18;hero.dashCd=s.has(5)?1.12:1.72;hero.inv=max(hero.inv,.32);hero.face=cos(a)>0?1:-1;
  if(s.has(4))effect('star',hero,.43,'#ffb781',75);
  burst(hero.x,hero.y,'#61d9ff',9);sound('dash')
  }
@@ -9266,6 +9576,7 @@ function gemArt(i,slot=-1){
  return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
 }
 function itemArt(id){
+ if(id.startsWith('quill'))return flQuillIcon(+id.slice(5));
  if(goods[id]?.[1].startsWith('stores.'))return freshArt(id);
  if(id.startsWith('gem'))return gemArt(+id[3]);
  if(/^(cast|head|arr)\d$/.test(id))return icon(id.slice(0,-1),+id.slice(-1));
@@ -9309,7 +9620,7 @@ function packGrid(bank=false,modeName='browse'){
   const stack=bank||goods[id][2];
   for(let j=0;j<(stack?1:n);j++)cell(id,goods[id][0],itemArt(id),stack?n:1,'',stack)
  }
- if(!bank||bankTab!==1)b.forEach((g,i)=>cell('item'+i,nameOf(g)+(g.lock?' · Locked':''),gearArt(g),1,'quality'+g.q+(g.trophy!=null?' prize':''),false,g.art!=null||g.design?gearColor(g):''));
+ if(!bank||bankTab!==1)b.forEach((g,i)=>cell('item'+i,nameOf(g)+(g.lock?' · Locked':''),gearArt(g),1,'quality'+g.q+(g.trophy!=null?' prize':''),false,g.art!=null||g.stave||g.design?gearColor(g):''));
  const count=bank?max(24,Math.ceil(slotsHtml.length/6)*6):28;
  while(slotsHtml.length<count)slotsHtml.push('<span class="cell"></span>');
  return '<div class="slotGrid '+(bank?'stashGrid':'')+'">'+slotsHtml.join('')+'</div>'
@@ -9362,6 +9673,7 @@ function inventoryCommand(k,quantity=bankAmount){
 
 // Relics retain their own silhouettes in the pack, comparison view, bank and journal.
 function gearArt(g){
+ if(g.stave)return flBowIcon(g);
  if(g.design)return lapIcon(g,lapItem(g));
  if(itemFinish(g)?.form)return forgedIcon(g,itemFinish(g));
  if(g.gem!=null)return gemArt(g.gem,g.s);
@@ -10098,7 +10410,7 @@ function arenaLand(){
 const benchIndex={4:0,5:0,6:0,7:0};
 function styleSummary(){
  const t=data.training;
- return [meleeFocus[t.stance]+' · '+lv(8+t.stance),goods['arr'+t.ammo][0].split(' ')[0]+' × '+fmt(t.arrows[t.ammo]),spells[t.element][0]+' × '+fmt(t.runes[t.element])][t.style]
+ return [meleeFocus[t.stance]+' · '+lv(8+t.stance),(data.fletch.slot>=0?flSchools[flSelection().i][4]:goods['arr'+t.ammo][0].split(' ')[0])+' × '+fmt(carry(flAmmoId())),spells[t.element][0]+' × '+fmt(t.runes[t.element])][t.style]
 }
 function readyWeapon(kind){
  return data.bag.findIndex(g=>g.s===kind&&wearable(g))
@@ -10126,7 +10438,7 @@ function canSwitchTo(style){
  const weapon=data.gear[0];
  return style===2||style===1&&(weapon.s===4||readyWeapon(4)>=0)||style===0&&(weapon.s!==4||readyWeapon(0)>=0)
 }
-function chooseStyle(style,choice){
+function chooseStyle(style,choice,special=-1){
  const t=data.training;
  if(hero.spin){
   if(!mode){log('Finish Vortex first.');return false}
@@ -10143,7 +10455,7 @@ function chooseStyle(style,choice){
   }
  }
  if(style===0&&meleeFocus[choice])t.stance=choice;
- if(style===1&&arrowBonus[choice]!=null&&lv(11)>=ammoLevel(choice))t.ammo=choice;
+ if(style===1&&arrowBonus[choice]!=null&&lv(11)>=ammoLevel(choice)){t.ammo=choice;data.fletch.slot=special}
  if(style===2&&spells[choice]&&lv(13)>=spells[choice][2])t.element=choice;
  t.style=style;hero.combo=hero.chain=0;clearTarget();keys.Mouse0=false;
  cached=stats();save();combatButtons();hud(true);
@@ -10158,11 +10470,15 @@ function cycleStyle(change){
   chooseStyle(style);return
  }
  if(t.style===0){chooseStyle(0,(t.stance+1)%3);return}
- for(let j=1;j<=8;j++){
-  const i=((t.style===1?t.ammo:t.element)+j)%8;
-  if(t.style===1?lv(11)>=ammoLevel(i)&&t.arrows[i]:lv(13)>=spells[i][2]&&t.runes[i]){
-   chooseStyle(t.style,i);return
+ if(t.style===1){
+  const options=Array.from({length:104},(_,i)=>i).filter(i=>lv(11)>=ammoLevel(i%8)&&(i<8?t.arrows[i]:data.fletch.stack[i-8]));
+  if(options.length){
+   const j=options[(options.indexOf(data.fletch.slot===-1?t.ammo:8+data.fletch.slot)+1)%options.length];
+   chooseStyle(1,j%8,j<8?-1:j-8);return
   }
+ }else for(let j=1;j<=8;j++){
+  const i=(t.element+j)%8;
+  if(lv(13)>=spells[i][2]&&t.runes[i]){chooseStyle(2,i);return}
  }
  log('No usable '+(t.style===1?'arrows':'runes')+' · B to craft')
 }
@@ -10184,7 +10500,7 @@ function skillTile(i){
 function styleTip(key){
  const t=data.training,sp=spells[t.element];
  if(key==='Combat')return 'C opens Combat. Z switches style. Y changes focus, arrows or spell.';
- if(key==='Loose arrow')return 'Fire one '+goods['arr'+t.ammo][0].toLowerCase().slice(0,-1)+' at your target.';
+ if(key==='Loose arrow')return 'Fire one '+goods[flAmmoId()][0].toLowerCase().slice(0,-1)+' at your target.';
  if(key==='Fan shot')return 'R · Spend 1 arrow on a piercing spread.';
  if(key==='Arrowfall')return 'Q · Spend 1 arrow and 65 fury to stun a pack.';
  if(key==='Arc Bolt')return 'Free · Pierces two targets. Grows stronger with Magic.';
@@ -10199,15 +10515,15 @@ function combatView(){
   const l=v===1?ammoLevel(i):v===2?row[2]:1;
   const art=v?itemArt(id):icon(['Blade','Hands','Chest'][i],1);
   const name=v===0?row+' · '+lv(8+i):v===1?goods[id][0]:row[1];
-  const on=i===[t.stance,t.ammo,t.element][v],lock=lv(skill)<l;
+  const on=(v!==1||data.fletch.slot===-1)&&i===[t.stance,t.ammo,t.element][v],lock=lv(skill)<l;
   const desc=v===0?['Wield better blades','Hit harder with melee attacks','Wear armor and resist damage'][i]:v===1?'Ranged '+l+' · +'+row+' damage':row[0]+' · Magic '+l;
   return '<button class="entry '+(on?'chosen':'')+'" data-do="focus'+i+'" '+(lock?'disabled':'')+'>'+art+'<span class="flex"><b>'+name+'</b><small>'+desc+'</small></span><small class="end">'+(lock?'Locked':v?fmt(carry(id))+' left':on?'Active':'')+'</small></button>'
  }).join('');
  let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Switch with Y to work toward a different upgrade.</p><p class="subtle">Attack unlocks blades. Strength adds 3.25% melee damage per level. Defense unlocks armor and shields.</p>':
- v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p><p class="subtle">Fletch 2 logs into a bow and another log into arrows. Click the bow in Inventory to equip it. Smith arrowheads from bars and add them in Fletching.</p>':
+ v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p>'+flCombatInfo():
  '<p style="color:'+sp[3]+'">'+sp[1]+' · '+sp[0]+'</p><p>'+sp[8]+'</p><p class="subtle">Arc Bolt is free. Make '+sp[0]+' runes in Runecrafting for powerful spells.</p>';
  const keyRows=currentBar().map((name,i)=>[name,i]).filter(([n,i])=>[0,1,3].includes(i)).map(([n,i])=>'<div class="tech">'+skillTile(i)+'<span><b>'+n+'</b><small>'+([['Build fury','Spin through enemies','','Spend '+s.cost+' fury'],['1 arrow','1 arrow · Pierces','','1 arrow + 65 fury'],['Free · Pierces','1 rune','','3 runes + 65 fury']][v][i])+'</small></span><kbd>'+buttons[i]+'</kbd></div>').join('');
- return tabs(styles,v,'style')+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+choices+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
+ return tabs(styles,v,'style')+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+(v===1?flAmmoChoices():'')+choices+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
  (styleFailure()?'<div class="negative">'+styleFailure()+'</div>':'')+'<div class="actions compact">'+action('bench'+(4+v),['Smith gear','Fletch','Make runes'][v])+action('gear','Equipment')+'</div></section></div><p class="hint">Z · Switch combat style &nbsp; ◆ &nbsp; Y · Cycle focus, arrows or spell</p>'
 }
 function benchView(){
@@ -10344,9 +10660,11 @@ function drawHeldBow(p,swing){
   c.rotate(p.angle);c.lineJoin='round';c.lineCap='round';
   const limbs=[-5,-11,-1,-8,1,-3,1,3,-1,8,-5,11];
   line('#482a23',3.1,...limbs);line(k,1.85,...limbs);
-  line('#ffe1ad',.75,-5,-11,-6-3*draw,0,-5,11);
+  const design=flItem(g);
+  line(design?.col||'#ffe1ad',.75,-5,-11,-6-3*draw,0,-5,11);
+  if(design)for(const k of [-1,1])diamond(-4,10*k,design.myth?2.5:1.5,design.col);
   line('#ebc492',1.3,-7-3*draw,0,9,0);
-  poly('#e5e0c4',12,0,7,-2,8,0,7,2);
+  poly(flSelection()?.col||'#e5e0c4',12,0,7,-2,8,0,7,2);
   line('#543026',3,1,-2,1,2);
   box(-1,-1,3,3,hand);box(-1,-1,2,1,'#ffdaa2')
  })
@@ -10688,13 +11006,13 @@ function back(){
 }
 function renderMenu(){
  if(atCounter())return renderCounter($('panel'));
- let panel=$('panel'),wide=['gemwork','gemnotes','gemlore','experiment','library','notebook','market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
+ let panel=$('panel'),wide=['bowyer','flJournal','flLore','gemwork','gemnotes','gemlore','experiment','library','notebook','market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
  panel.className=mode==='mineDesk'||mode==='mouth'?'minePanel':mode==='fishing'?'fishingPanel':mode==='map'&&run.world&&!run.home?'surveyPanel':wide?'':'narrow';
  let close=mode==='results'?'':`<button data-do="back" aria-label="Close" class="close">×</button>`;
  let head=`<div class="title-row"><span class="label">✦ &nbsp;Cinderwake</span>${wide?'<div class="wallet">'+purse(true)+'</div>':'<span class="label">'+(run.home?'Willowgate':run.world?realms[run.land].name:run.mine?'Sinkhole':run.instance?bosses[run.lair].place:'Rift '+roman(run.tier))+'</span>'}${close}</div>`;
  if(mode==='mineDesk'||mode==='mouth')head='<div class="title-row"><span class="label">'+(mode==='mineDesk'?'Mining assignment':'Sinkhole entrance')+'</span>'+close+'</div>';
  if(mode in tabNames)head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
- let body=({gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+ let body=({bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,voyage:voyageView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind)body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',mode==='experiment'?'Back to smithing':run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Resume fight':'Resume rift')}</div>`:'');
@@ -10709,7 +11027,7 @@ function renderMenu(){
  }
  panel.scrollTop=0
 }
-function qualityName(g){return g.design?lapNames[lapItem(g).grade]:itemFinish(g)?finishRanks[itemFinish(g).grade]:g.art!=null?artRanks[artSpec(g.art).rank]:g.starter?'Starter':g.material!=null||g.gem!=null?'Crafted':qualities[g.q]}
+function qualityName(g){return g.stave?flRanks[flItem(g).grade]:g.design?lapNames[lapItem(g).grade]:itemFinish(g)?finishRanks[itemFinish(g).grade]:g.art!=null?artRanks[artSpec(g.art).rank]:g.starter?'Starter':g.material!=null||g.gem!=null?'Crafted':qualities[g.q]}
 function nameOf(g){return forgedName(g)+(armorFamily(g)&&g.kit!=null?kitTitles[g.kit]+' ':'')+(g.s===0&&itemFinish(g)?.form?metals[g.material][0]:g.name)+(g.r?' +'+temperRank(g):'')}
 function itemRow(g,key=null,on=false,comparison=false){
  let a=key?'button':'div',old=equippedFor(g),d=num(value(g)-value(old));
@@ -10744,7 +11062,7 @@ function skillsView(){
  <div class="track"><i style="width:${v.l===99?100:v.x/need(v.l)*100}%"></i></div></span></button>`).join('')}
  <p class="subtle">Skills persist through every rift, including defeats. Each caps at level 99.</p></div>
  <div><h3>${disciplines[d]} &nbsp;·&nbsp; Level ${l}</h3><p>${skillInfo[d][0]}</p>
- ${d===17?researchActions():d===1&&run.surveyor?action('seekSurveyor','Find Mine Surveyor · '+run.surveyor.name)+'<p id="surveyStatus">'+surveyStatus()+'</p>':d===5&&run.world&&!run.home?action('waters','Fishing waters'):d===16?assignmentCard()+(run.world&&!run.home?action('masterRoute','Find local master'):''):d===15?action('openTonics','Brew potions'):d===14?'<div class="actions compact">'+action('openCuts','Cut gems')+lapLink()+'</div>':d===6&&run.world?action('openGardens','Find patches'):''}
+ ${d===17?researchActions():d===1&&run.surveyor?action('seekSurveyor','Find Mine Surveyor · '+run.surveyor.name)+'<p id="surveyStatus">'+surveyStatus()+'</p>':d===5&&run.world&&!run.home?action('waters','Fishing waters'):d===16?assignmentCard()+(run.world&&!run.home?action('masterRoute','Find local master'):''):d===15?action('openTonics','Brew potions'):d===12?'<div class="actions compact">'+flLinks()+'</div>':d===14?'<div class="actions compact">'+action('openCuts','Cut gems')+lapLink()+'</div>':d===6&&run.world?action('openGardens','Find patches'):''}
  <ul class="features">${skillInfo[d][1].map(([n,t])=>`<li class="${n<=l?'positive':''}"><em>${n<=l?'✓ ':''}${n}</em>${t}</li>`).join('')}</ul></div></div>`
 }
 function forgeView(){
@@ -10858,7 +11176,7 @@ function act(k){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lootSnapshot())],{type:'application/json'}));a.download='Cinderwake-character.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return
  }
  if(k==='import'){$('loadFile').click();return}
- if(lapCommand(k)||artCommand(k)||surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
+ if(flCommand(k)||lapCommand(k)||artCommand(k)||surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
  if(k==='down'||k==='up'){chosen=clamp(chosen+(k==='down'?-1:1),1,data.high)}
  let held=data.bag[selection],n=Number(k.match(/\d+$/)?.[0]);
  if(k.startsWith('boon')&&mode==='shrine'&&!run.boons.length&&!run.shrine?.spent&&run.shrine?.choices.includes(n)){
@@ -10867,7 +11185,7 @@ function act(k){
  if(k==='yes'){
  let job=confirmAction;confirmAction='';
  if(job==='import'&&importCandidate){
- data=importCandidate;syncChronicle();syncLapHistory();importCandidate=null;chosen=data.high;save();goHome();notice('Character restored');return
+ data=importCandidate;syncChronicle();syncLapHistory();flSyncLore();importCandidate=null;chosen=data.high;save();goHome();notice('Character restored');return
  }
  if(job==='retire'){recoverDrops();save();goHome();return}
  if(job==='salvage'&&held&&!held.lock){data.bag.splice(selection,1);salvage(held);selection=0;feedback='Salvaged '+held.name+' for '+salvageText(held)+'.';sound('forge')}
@@ -10978,7 +11296,7 @@ function gearHint(g,worn=false){
 }
 function goodHint(id){
  if(id==='balm'||id==='spark')return goods[id][3]+' Click to use.';
- if(id.startsWith('arr')||id.startsWith('cast'))return goods[id][3]+' Click to select.';
+ if(id.startsWith('quill')||id.startsWith('arr')||id.startsWith('cast'))return goods[id][3]+' Click to select.';
  if(id.startsWith('brew')||id.startsWith('food'))return goods[id][3]+' Click to consume.';
  if(id.startsWith('uncut')||id.startsWith('gem')||id.startsWith('herb'))return goods[id][3]+' Click for recipes.';
  return goods[id][3]+' Right-click for actions.'
@@ -11028,7 +11346,7 @@ function useDock(id,inspect=false){
   }else{
    const k=cell.id;
    if(!carry(k))return;
-   if(goods[k][1].startsWith('stores.')||k.startsWith('gem')){useGood(k);return}
+   if(k.startsWith('quill')||goods[k][1].startsWith('stores.')||k.startsWith('gem')){useGood(k);return}
    if(k==='balm'||k==='spark'){if(!drink(k))log('Already full.')}
    else if(k.startsWith('arr')){
     const ammo=+k.slice(-1);
@@ -11060,7 +11378,7 @@ function updateDock(force=false){
  const t=data.training;
  const s=pocket==='gear'?stats():null;
  const crew=pocket==='bags'?crewSnapshot(Date.now()):null;
- const state=pocket==='pack'?[goodIds.map(id=>carry(id)),data.gatherBags,data.bag,data.gear,t.ammo,t.element,t.style,lv(8),lv(10),lv(11),lv(14)]:
+ const state=pocket==='pack'?[goodIds.map(id=>carry(id)),data.gatherBags,data.bag,data.gear,t.ammo,data.fletch.slot,t.element,t.style,lv(8),lv(10),lv(11),lv(14)]:
   pocket==='bags'?[data.gatherBags,data.stock.furnace,data.stock.anvil,crew]:pocket==='skill'?[data.skills,currentFocus()]:pocket==='gear'?[data.gear,t.style,s.hp,num(s.dmg),s.armor,lv(10)]:'';
  const stamp=pocket+JSON.stringify(state);
  if(!force&&stamp===dockStamp)return;
@@ -11320,7 +11638,7 @@ function paintInventory(){
     box(x+2,y+2,min(60,8+v.length*8),15,'#080c18da');dockText(v,x+5,y+10,13.5,'#ffdf79','left',55,'Arial,sans-serif',true)
    }
    const t=data.training;
-   if(t.style===1&&id==='arr'+t.ammo||t.style===2&&id==='cast'+t.element)diamond(x+54,y+34,4,dockMint)
+   if(t.style===1&&id===flAmmoId()||t.style===2&&id==='cast'+t.element)diamond(x+54,y+34,4,dockMint)
   }
  }
 }
@@ -11334,7 +11652,7 @@ function paintEquipment(){
  }
  for(const [i,col,row] of bodyMap){
   const g=data.gear[i],x=20+(col-1)*93,y=47+(row-1)*55;
-  const dim=g.empty,tint=dim?'#5d5d5d':g.art!=null||g.design?gearColor(g):equipmentTint(g);
+  const dim=g.empty,tint=dim?'#5d5d5d':g.art!=null||g.stave||g.design?gearColor(g):equipmentTint(g);
   dockSlot(x,y,74,51,dim?'#615948':tint,!dim);
   dockIcon(gearArt(g),x+37,y+20,32,dim ? .53 : 1);
   dockText(slots[i],x+37,y+42.2,12.5,dim?'#c6c4b7':dockPale,'center',68);
@@ -11414,7 +11732,7 @@ function batchButtons(){
 function benchStrip(){
  const kinds=craft===3?['furnace','anvil']:craft===7?['furnace']:[0,1,4].includes(craft)?['anvil']:[];
  return '<div class="workbar">'+(craft===4?action('art-start','Experimental smithing',true,true)+action('art-notes','Forge journal'):'')+metalStorageButtons()+kinds.filter(k=>!atBench(benchFor(k))).map(k=>action('locate-'+k,'Find '+stations[k])).join('')+
- (craft===7?action('openCuts','Cut gems')+lapLink():craft===3?(data.lap.draft?action('lap-resume','Resume jewelry',true,true):action('lap-open','Gem workshop')):'')+(craft>=4?batchButtons():'')+'</div>'
+ (craft===5?flLinks():craft===7?action('openCuts','Cut gems')+lapLink():craft===3?(data.lap.draft?action('lap-resume','Resume jewelry',true,true):action('lap-open','Gem workshop')):'')+(craft>=4?batchButtons():'')+'</div>'
 }
 function startOrder(kind,label,seconds,count,finish,pose='hammer'){
  if(!count||hero.hp<=0||run.complete)return;
@@ -11578,6 +11896,10 @@ function useGood(id){
   if(atBench(benchFor('range')))useStation(benchFor('range'));
   else if(run.world)pointTo('range');else explainItem(goods[id][3]);return
  }
+ if(id.startsWith('quill')){
+  if(!flEquip(+id.slice(5)))return explainItem('Carry a usable bow and reach Ranged '+ammoLevel(+id.slice(5)%8)+'.');
+  if(mode)renderMenu();else updateDock(true);return
+ }
  if(/^(cast|arr)\d$/.test(id)){
   const j=+id.at(-1),bow=id.startsWith('arr');
   if(bow&&(!canSwitchTo(1)||lv(11)<ammoLevel(j)))return explainItem('Check your bow and Ranged level.');
@@ -11616,7 +11938,7 @@ function showChoices(key,x=0,y=0){
   if(worn!==undefined)add('remove','Remove');
   else{add('equip','Equip',wearable(g));add('lock',g.lock?'Unlock':'Lock')}
  }else{
-  const label=/^l\d$/.test(id)?'Fletch':id.startsWith('uncut')?'Cut gem':id.startsWith('gem')?'Craft jewelry':id.startsWith('herb')?'Brew potion':id.startsWith('food')?'Eat':id.startsWith('brew')?'Drink':/^m\d$/.test(id)?'Smelt':/^b\d$/.test(id)?'Smith':plants[id]||id==='fish'||id.startsWith('catch')||id==='meat'?'Cook':'';
+  const label=/^l\d$/.test(id)?'Fletch':id.startsWith('quill')?'Equip arrows':id.startsWith('uncut')?'Cut gem':id.startsWith('gem')?'Craft jewelry':id.startsWith('herb')?'Brew potion':id.startsWith('food')?'Eat':id.startsWith('brew')?'Drink':/^m\d$/.test(id)?'Smelt':/^b\d$/.test(id)?'Smith':plants[id]||id==='fish'||id.startsWith('catch')||id==='meat'?'Cook':'';
   add('use','Use'+(label?' · '+label:''));
   if(/^l\d$/.test(id))add('fire','Light log');
   if(id==='grain'||id.startsWith('fruit'))add('brew','Apothecary')
@@ -14038,7 +14360,7 @@ function nextMark(id,seq){
  return stage>=2||stage===1&&i===0?p.marks[i]:undefined
 }
 function researchActions(){
- return '<div class="actions compact">'+action('art-notes','Forge journal')+action('lap-book','Jewelry journal')+action('art-route','Find library',!!run.library,true)+'</div>'
+ return '<div class="actions compact">'+action('art-notes','Forge journal')+action('lap-book','Jewelry journal')+action('fl-book','Fletching journal')+action('art-route','Find library',!!run.library,true)+'</div>'
 }
 function openLibrary(){
  if(!atBench(run.library))return;
@@ -14079,7 +14401,7 @@ function libraryView(){
  <div class="actions compact">${c.stage<3?action('art-read','Read '+(c.stage+1)+'/3 · '+(c.cost?c.cost+' rune dust':'Free')+' · +'+c.x+' XP',c.ok,true):'<b>Fully studied</b>'}
  ${c.stage||k?action('art-track',a.focus===id?'Tracked ✓':'Track at anvil',a.focus!==id):''}</div>
  ${c.stage<3&&(!c.ok)?'Requires Research '+c.level+' · You carry '+data.dust+' rune dust.':''}</article></div>
- <div class="actions compact">${action('lap-guide','Gemcutting · '+lapCuts[run.land][0])+action('art-chronicle','Chronicle · '+Object.keys(chronicle).length)+action('art-notes','Forge journal')+action('art-anvil','Find anvil',run.world,true)}</div></section>`
+ <div class="actions compact">${action('fl-lore','Fletching · '+flSchools[run.land][0])+action('lap-guide','Gemcutting · '+lapCuts[run.land][0])+action('art-chronicle','Chronicle · '+Object.keys(chronicle).length)+action('art-notes','Forge journal')+action('art-anvil','Find anvil',run.world,true)}</div></section>`
 }
 function seqText(seq){return [...seq].map(i=>+i+1).join(' ')}
 function attemptNote(item){
@@ -14629,6 +14951,408 @@ function lapIcon(g,v){
  return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
 }
 
+// One unfinished bow and one unfinished arrow pattern can travel with a character.
+let flWork=null,flResult=null,flBatch=1,flTest=false,flPage=0,flRecent=false;
+const flHistory={},flHistoryKey=saveKey+'.bowLore';
+function flSyncLore(){
+ try{
+  const other=JSON.parse(localStorage.getItem(flHistoryKey)||'{}');
+  for(const [k,t] of Object.entries(other))if(/^[0-6][0-5]$/.test(k)&&nonnegative(t)&&t<=8640000000000000)flHistory[k]=min(flHistory[k]??Infinity,t)
+ }catch{}
+ let write=false;
+ for(const [code,v] of Object.entries(data.fletch.book)){
+  if(code[0]!=='B'||!flBow(flPlan(code))?.myth)continue;
+  const k=code.slice(1,3);
+  if(!flHistory[k]||flHistory[k]>v.at){flHistory[k]=v.at;write=true}
+ }
+ if(write)try{localStorage.setItem(flHistoryKey,JSON.stringify(flHistory))}catch{}
+}
+flSyncLore();
+function flHints(d){
+ const t=flHistory[''+d.wood+d.school],days=t?(Date.now()-t)/86400000:0;
+ const n=max(days>=90?3:days>=30?2:days>=7?1:0,(data.fletch.notes&(1<<d.school))?1+(lv(17)>=10)+(lv(17)>=30):0);
+ const r=flReference(d);
+ if(!n)return 'Mythic clue · Visit '+archives[d.school][0]+' in '+realms[d.school].city+'.';
+ return 'Mythic cut · '+[...r.carve.slice(0,3)].join(' ')+(n>=2?'  /  '+[...r.carve.slice(3)].join(' '):'  /  ? ? ?')+
+  (n===3?' · '+flKnots[r.knot]:' · '+(data.fletch.notes&(1<<d.school)?'More at Research '+(n===1?10:30):'Study at '+realms[d.school].city))
+}
+function flLinks(){
+ return action('fl-bow','Bow bench',true,true)+action('fl-arrow','Arrow range')+action('fl-book','Fletching journal')
+}
+function flBegin(d){
+ flWork={...d};flResult=null;flTest=false;flBatch=1;menu('bowyer')
+}
+function flStart(kind){
+ const j=mode==='forge'&&craft===5?benchIndex[5]:max(0,timbers.findIndex((_,i)=>materialCount('l'+i)));
+ const old=kind==='B'?data.fletch.bow:data.fletch.arrow;
+ flBegin(old||flBlank(kind,j))
+}
+function flStore(){
+ if(!flWork||flResult)return;
+ data.fletch[flWork.kind==='B'?'bow':'arrow']={...flWork};save()
+}
+function flMaterial(d){
+ return d.kind==='B'?(d.wood?timbers[d.wood][0]:'Wooden')+' bow':d.head?metals[d.head-1][0]+' arrows':'Wooden arrows · '+(d.wood?timbers[d.wood][0]:'regular')+' logs'
+}
+function flInstructions(d){
+ return d.kind==='B'?'Cuts '+[...d.carve].join(' ')+' · '+flKnots[d.knot]+' · Twist '+(d.twist+1)+' / Brace '+(d.brace+1):
+  'Trim '+[...d.trim].map(n=>+n+1).join(' / ')+' · '+flSchools[d.school][4]+' vanes'
+}
+function flCost(d){
+ const bow=d.kind==='B',v=flEval(d),q=bow?1:flBatch;
+ const recipe=recipesFor(5,bow||!d.head?d.wood:d.head-1)[bow?0:d.head?2:1];
+ const cost=Object.fromEntries(Object.entries(recipe.cost).map(([k,n])=>[k,n*q]));
+ if(bow&&v&&v.grade>=3&&data.fletch.book[flKey(d)])cost.dust=v.myth?3:1;
+ const plan={...recipe,cost,xp:recipe.xp*q};
+ return {plan,v,n:bow?1:recipe.n*q*(data.surveys.until[14]>Date.now()?2:1),id:bow?'':v?.ammo.id||recipe.id,
+  ok:(!bow||d.stage===1)&&hero.hp>0&&!run.complete&&canMake(plan)}
+}
+function flMake(){
+ const d=flWork;
+ if(mode!=='bowyer'||flResult||!flValidPlan(d,d.kind))return;
+ const {ok,plan,v,n,id}=flCost(d);if(!ok)return;
+ const code=flKey(d),f=data.fletch,bow=d.kind==='B',first=!!v&&!f.book[code];
+ for(const [key,cost] of Object.entries(plan.cost))spendMaterial(key,cost);
+ let g=null,bank=0,research=0;
+ if(first){
+  f.book[code]={at:Date.now(),n:0};
+  research=(bow?50+35*v.grade:12+10*v.grade)*(1+(d.head?d.head-1:d.wood))**2;
+  if(v.myth)flSyncLore()
+ }
+ if(v)f.book[code].n+=bow?1:flBatch;
+ if(bow){
+  g=blessPiece(tierGear(4,d.wood,1));
+  if(v){g.stave=code;g.bowNo=f.book[code].n;g.lock=true}
+  give(g);bank=data.bag.includes(g)?0:1;f.bow=null
+ }else{
+  const start=carry(id),empty=!carry(flAmmoId());
+  lootGood(id,n);bank=n-(carry(id)-start);
+  if(empty&&carry(id)&&lv(11)>=ammoLevel(d.head)){
+   data.training.ammo=d.head;f.slot=v?.ammo.j??-1;cached=stats()
+  }
+  f.arrow=null
+ }
+ f.recent.unshift(code);if(f.recent.length>30)f.recent.pop();
+ xp(12,plan.xp);if(first){xp(17,research);log('Fletching discovery · '+v.title,bow?flColors[v.grade]:v.col)}
+ flResult={g,id,n,bank,research,first,xp:plan.xp,v};sound(first?'level':'forge');save()
+}
+function flAmmoChoices(){
+ return data.fletch.stack.map((n,j)=>{
+  if(!n)return '';
+  const a=flAmmo(j),l=ammoLevel(a.tier);
+  return '<button class="entry '+(j===data.fletch.slot?'chosen':'')+'" data-do="fl-choose-'+j+'" '+(lv(11)<l?'disabled':'')+'>'+itemArt(a.id)+
+   '<span class="flex"><b style="color:'+a.col+'">'+a.name+'</b><small>Ranged '+l+' · +'+arrowBonus[a.tier]+' damage · '+a.text+'</small></span><small class="end">'+fmt(n)+' left</small></button>'
+ }).join('')
+}
+function flCombatInfo(){
+ const v=flItem(data.gear[0]),a=flSelection();
+ if(!v&&!a)return '<p class="subtle">Fletch two logs into a bow. Make wooden arrows from another log or add metal heads. Try the bow bench and arrow range for special effects.</p>';
+ return (v?'<p style="color:'+v.col+'">'+v.power+' · '+v.desc+'</p>':'')+
+  (a?'<p style="color:'+a.col+'">'+a.name+' · '+a.text+'</p>':'')+
+  (flPaired(v,a)?'<b class="positive">Matched set · +5% shot damage</b>':'<small>Match '+flSchools[v?.school??a.i][0]+' with '+flSchools[v?.school??a.i][4]+' for +5% damage.</small>')
+}
+function flBowIcon(g){
+ const key='stave'+g.stave,v=flItem(g),wood=heartwood[g.material];
+ if(!icons[key])icons[key]=cacheArt(buffer(40,40,()=>{
+  box(0,0,40,40,'#0b141c');glow(21,22,23,v.col,.36);
+  const limbs=[4,7,10,6,16,8,25,15,32,24,34,30,33,36];
+  line('#2c1b19',6,...limbs);line(wood,4,...limbs);line('#ffe7ba',1.1,...limbs);
+  line(v.col,1.3,4,7,13,27,33,36);line('#522c2a',5,20,11,29,20);
+  for(const [x,y] of [[4,7],[33,36],[19,10],[30,21]])diamond(x,y,2.6,v.col);
+  line(ivory,1.1,9,31,32,8);poly(v.col,34,6,26,9,31,14);
+  if(v.myth)lit(26,15,13,v.col,.82)
+ }));
+ return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
+}
+function flQuillIcon(j){
+ const key='flVane'+j,{col,tier,keen}=flAmmo(j),head=metals[tier-1]?.[5]||'#eac88b';
+ if(!icons[key])icons[key]=cacheArt(buffer(40,40,()=>{
+  box(0,0,40,40,'#0c1422');glow(20,19,22,col,.32);
+  for(let k of [-5,5])at(20+k,21+k,()=>{
+   c.rotate(-.81);line('#392926',4,-16,0,13,0);line('#ecc28c',1.8,-16,0,13,0);
+   poly(head,18,0,9,-4,11,0,9,4);line('#fff1cb',1,10,-3,18,0);
+   poly(col,-5,0,-10,-4,-18,-4,-14,0,-18,4,-10,4);line(ivory,1,-16,0,-6,0)
+  });
+  if(keen){lit(30,10,10,col,.9);diamond(32,8,3.6,ivory)}
+ }));
+ return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
+}
+// The diagrams are drawn from the actual settings on the bench.
+function flBoard(col){
+ return `<svg viewBox="0 0 480 242" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fletching workbench" font-family="Georgia,serif" text-anchor="middle">
+ <defs><linearGradient id="flSky" x2="0" y2="1"><stop offset="0" stop-color="#0a1523"/><stop offset="1" stop-color="#21383b"/></linearGradient>
+ <pattern id="flGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#6c9ba7" opacity=".15" fill="none"/></pattern>
+ <linearGradient id="flBrass" x2="0" y2="1"><stop offset="0" stop-color="#fff1b9"/><stop offset=".48" stop-color="#bb8a49"/><stop offset="1" stop-color="#70482b"/></linearGradient></defs>
+ <rect width="480" height="242" fill="url(#flSky)"/><ellipse cx="240" cy="120" rx="260" ry="154" fill="${col}" opacity=".04"/>
+ <rect width="480" height="242" fill="url(#flGrid)"/>
+ <path stroke="#bc9761" d="M9 35V9H35M445 9H471V35M9 207V233H35M445 233H471V207" fill="none"/>`
+}
+function flBowDiagram(d){
+ const r=flBend(d),col=flSchools[d.school][3],wood=heartwood[d.wood],n=Array.from(d.carve,Number),strung=d.stage;
+ const [tip,belly,root,weight,curve]=[[94,59,43,13,6],[106,69,36,17,1],[82,47,61,10,15],[95,82,47,12,10],[113,67,49,10,-4],[108,87,56,18,12]][d.school];
+ const points=[35,99,163,317,381,445],a=n.map((dep,i)=>[points[i],Math.round([tip,belly,root,root,belly,tip][i]+dep*5+(strung?d.brace*1.6:0))]);
+ const ends=[a[0][1]+9,a[5][1]+9],mid=186+d.twist*3;
+ let out=flBoard(col)+`<path d="M240 23V222" stroke="#8ca8a5" stroke-dasharray="3 5"/>
+ <path d="M50 122H430" stroke="#d8b67d" stroke-opacity=".25"/><text fill="#dac8a3" x="240" y="20" font-size="11" letter-spacing="3">${strung?'STRING TENSION':'TILLERING BOARD'}</text>`;
+ for(let x=20;x<=460;x+=10)out+=`<path d="M${x} 227v${x%50===0?-9:-4}" stroke="#bb9660" stroke-width="1"/>`;
+ out+=`<rect x="231" y="47" width="18" height="171" rx="4" fill="#241e1d" stroke="#826a49"/>
+ <path d="M237 52V214" stroke="#cbb687" opacity=".5"/>`;
+ for(let i=0;i<9;i++)out+=`<circle cx="240" cy="${115+11*i}" r="3.2" stroke="#bba37b" fill="#121720"/>`;
+ for(const [j,side] of [[0,1],[1,-1]]){
+  const l=side===1?a:a.slice().reverse(),y=ends[j];
+  const path=`M212 46 C193 46 187 ${l[2][1]} 163 ${l[2][1]} S120 ${l[1][1]-8} 99 ${l[1][1]} S59 ${l[0][1]-13} 35 ${l[0][1]} Q26 ${y+curve} 15 ${y-4}`;
+  out+=`<g transform="${side===1?'translate(0 0)':'translate(480 0) scale(-1 1)'}">
+   <path d="${path}" fill="none" stroke="#151519" stroke-width="${weight+5}" stroke-linecap="round"/>
+   <path d="${path}" fill="none" stroke="${wood}" stroke-width="${weight}" stroke-linecap="round"/>
+   <path d="${path}" transform="translate(0 -3)" fill="none" stroke="#fff1c2" stroke-opacity=".8" stroke-width="2"/>
+   <path d="${path}" transform="translate(0 3)" fill="none" stroke="#4d2316" stroke-opacity=".53" stroke-width="3"/>
+   ${strung?`<path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="${[3,14,6,2,23,5][d.school]} 9"/>`:''}
+   <path d="M17 ${y-10}l-5 8 11 5 4-11Z" fill="url(#flBrass)"/>
+   <path d="M193 39l4 17m4-18 4 16" stroke="url(#flBrass)" stroke-width="5"/></g>`
+ }
+ const string=`M18 ${ends[0]-1} L240 ${mid} L462 ${ends[1]-1}`;
+ const animate=flTest&&!data.calm?`<animate attributeName="d" values="${string};${string.replace('L240 '+mid,'L240 222')};${string.replace('L240 '+mid,'L240 153')};${string}" dur=".55s" keyTimes="0;.5;.61;1"/>`:'';
+ out+=`<path d="${string}" stroke="${strung?col:'#aaa593'}" stroke-width="${strung?2.5:1.1}" fill="none">${animate}</path>`;
+ if(strung){
+  out+=`<path d="${string}" stroke="#fff9d2" stroke-dasharray="${[3,7,9,11][d.knot]} 5" stroke-width="1.6" fill="none">${animate}</path>
+   <g>${animate?`<animateTransform attributeName="transform" type="translate" values="0 0;0 ${222-mid};0 ${153-mid};0 0" dur=".55s" keyTimes="0;.5;.61;1"/>`:''}<path d="M225 ${mid-6}L240 ${mid} 255 ${mid-6}" stroke="#d69451" stroke-width="6" fill="none"/>
+   <circle cx="240" cy="${mid}" r="6" fill="url(#flBrass)"/><circle cx="240" cy="${mid}" r="3" fill="${col}"/></g>`;
+  for(let i=0;i<d.knot+2;i++)out+=`<path d="M${29+6*i} ${ends[0]+(mid-ends[0])*(11+6*i)/222-7}l-4 11" stroke="#e2b077" stroke-width="3"/>`
+ }
+ out+=`<rect x="207" y="35" width="66" height="22" rx="7" fill="#582f29" stroke="#cb9553" stroke-width="2"/>`;
+ for(let i=0;i<9;i++)out+=`<path d="M${217+i*6} 36l-6 19" stroke="#9b6445" stroke-width="3"/>`;
+ out+=`<path d="M240 34L252 46 240 58 228 46Z" fill="${r.cut?col:'#433a31'}" stroke="#ffe69a"/><circle cx="240" cy="46" r="3" fill="#faf5d9"/>`;
+ if(!strung)for(let j=0;j<6;j++){
+  const [x,y]=a[j];
+  out+=`<g data-do="fl-shave-${j}" class="flGrip"><circle cx="${x}" cy="${y}" r="16" fill="#101e2b" stroke="${r.cut?'#7cf4bf':'#ffda99'}" stroke-width="2"/>
+  <text x="${x}" y="${y+6}" font-size="18" fill="#ffedc8">${n[j]}</text></g>`
+ }
+ return out+'</svg>'
+}
+function flRangeDiagram(d){
+ const {error,gates,target}=flWind(d),col=flFeathers[d.school],head=metals[d.head-1]?.[5]||'#ffc782';
+ const xs=[130,268,410],ys=target.map((v,i)=>100+((v*13+33*i+d.school*11)%47)-23);
+ const fly=ys.map((y,i)=>y+33*Math.tanh(error[i]/7));
+ let out=flBoard(col)+`<circle cx="429" cy="47" r="26" fill="#ffe4a2" opacity=".21"/>
+ <path d="M0 133L58 94 75 108 103 86 161 139 216 102 224 107 286 62 341 118 365 98 403 119 480 76V192H0Z" fill="#243c45"/>
+ <path d="M0 155L93 136 166 159 247 132 342 166 412 135 480 153V190H0Z" fill="#142732"/>
+ <path d="M0 176Q240 158 480 176V242H0Z" fill="#0b151e"/>
+ <text x="240" y="20" font-size="11" letter-spacing="3" fill="#ecd7aa">WIND TRIAL</text>`;
+ for(let i=0;i<3;i++){
+  const x=xs[i],y=ys[i],k=gates[i]?'#8bface':'#ffc58a';
+  out+=`<path d="M${x} ${y+12}V173" stroke="#6c5140" stroke-width="5"/>
+   <path d="M${x-7} 173H${x+7}" stroke="#a37e4e" stroke-width="4"/>
+   <rect x="${x-7}" y="${y-7}" width="14" height="14" rx="7" fill="#0f1c2b" stroke="${k}" stroke-width="2"/>
+   <path d="M${x-15} ${y}h30" stroke="${k}" stroke-dasharray="3 3"/>
+   <text x="${x}" y="43" font-size="13" fill="${k}">${['I','II','III'][i]} · ${error[i]===0?'Center':Math.abs(error[i])+(error[i]>0?' low':' high')}</text>`
+ }
+ let path='M20 102',last=102;
+ for(let i=0;i<3;i++){
+  const x=xs[i],y=fly[i];
+  path+=` C${x-83} ${last} ${x-43} ${y} ${x} ${y}`;last=y
+ }
+ path+=' l46 0';
+ out+=`<path d="${path}" fill="none" stroke="${col}" stroke-dasharray="5 4" stroke-width="2"/>`;
+ for(let j=0;j<3;j++)out+=`<circle cx="${xs[j]}" cy="${fly[j]}" r="4" stroke="#0e1621" fill="${gates[j]?'#a2ffdd':'#ffc78d'}"/>`;
+ if(flTest&&!data.calm)out+=`<g><path d="M-33 0H0" stroke="#fff3c1" stroke-width="2"/><path d="M6 0L-4 -5V5Z" fill="${head}"/><path d="M-22 0L-34 -5V5Z" fill="${col}"/><animateMotion dur="1.1s" fill="freeze" rotate="auto" path="${path}"/></g>`;
+ const spine=+d.trim[1],pitch=+d.trim[2],tip=+d.trim[0]*4+379;
+ out+=`<path d="M69 205H412" stroke="#4b3024" stroke-width="${spine+4}"/><path d="M69 203H412" stroke="#f6ce8f" stroke-width="${1+spine*.45}"/>
+ <path d="M${tip} 193L438 205 ${tip} 217 ${tip+8} 205Z" fill="${head}" stroke="#ffecc5"/>`;
+ for(let sign of [-1,1])for(let j=0;j<9;j++){
+  const x=86+10*j,h=[17-j,11+6*Math.sin(j*.4),7+1.6*j,j%3===0?18:9,15,5+12*Math.sin(j*.37)][d.school];
+  out+=`<path d="M${x} 205l${-4-pitch*2} ${(sign*h).toFixed(1)}h-8L${x-9} 205Z" fill="${col}" opacity="${1-j*.055}"/>`
+ }
+ return out+'<path d="M63 205H188" stroke="#ffe8b9" stroke-width="2"/></svg>'
+}
+function flSelect(list,selected,cmd){
+ return '<div class="flPick">'+list.map((s,i)=>action('fl-'+cmd+'-'+i,s,true,i===selected)).join('')+'</div>'
+}
+function flDial(text,n,max,key){
+ return '<div class="flDial"><span>'+text+'</span>'+Array.from({length:max},(_,i)=>action('fl-'+key+'-'+i,i+1,true,n===i)).join('')+'</div>'
+}
+function flChooseSchool(d){
+ const bow=d.kind==='B';
+ return '<div class="flSchools">'+flSchools.map((s,i)=>'<button class="action '+(d.school===i?'primary':'')+'" data-do="fl-school-'+i+'" style="--fc:'+(bow?s[3]:flFeathers[i])+'"><i></i>'+(bow?s[0]:s[4])+'</button>').join('')+'</div>'
+}
+function flBadge(d){
+ const s=flSchools[d.school],bow=d.kind==='B',v=flEval(d);
+ return `<div class="flBadge"><b>${bow?(v?.myth?s[2]:s[1])+' · '+(v?'Secured':'Balance the bow'):s[4]+' · '+(v?.grade===2?'Trueflight':v?'Special':'Find two gates')}</b><br>
+ ${bow?flBowText(d.school,v?.myth):v?.desc||flArrowText(d.school)}
+ <small>${bow?'Pair with '+s[4]+' arrows':'Pair with a '+s[0]+' bow'} for +5% shot damage.</small></div>`
+}
+function flBowGuide(d){
+ const r=flBend(d),v=flBow(d);
+ if(!d.stage){
+  const meters=['Left limb','Right limb','Total bend'].map((name,i)=>{
+   const same=r.now[i]===r.target[i];
+   return `<div class="${same?'correct':''}"><span>${name}</span><strong>${r.now[i]} / ${r.target[i]} ${same?'✓':''}</strong></div>`
+  }).join('');
+  return `<div class="flK">01 · Carve the limbs</div>${flChooseSchool(d)}
+   <p>Click the six cuts or press <b>1–6</b> from left to right. A cut adds one to its limb. Tip, middle and root cuts add <b>3, 2 and 1</b> bend. Match all three targets.</p>
+   <div class="flMeters">${meters}</div>${flBadge(d)}
+   <div class="flButtons">${action('fl-reset','Reset cuts')+action('fl-next',r.cut?'String the bow →':'String standard bow →',true,r.cut)}</div>`
+ }
+ const tune=(ok,n,goal,name)=>'<span class="'+(ok?'correct':'')+'">'+name+' '+(ok?'✓':n<goal?'↑ Raise':'↓ Lower')+'</span>';
+ return `<div class="flK">02 · Bind the string</div>
+ <div class="flKnots">${flKnots.map((s,i)=>action('fl-knot-'+i,s+'<small>'+flTraits[i].map(k=>finishStats[k][0]).join(' · ')+'</small>',true,d.knot===i)).join('')}</div>
+ ${flDial('Twist',d.twist,9,'twist')+flDial('Brace',d.brace,7,'brace')}
+ <div class="flTune">${tune(r.pitch,d.twist,r.twist,'Twist')+tune(r.height,d.brace,r.brace,'Brace')}</div>
+ <div class="flBadge">${v?'<b style="color:'+flColors[v.grade]+'">'+flRanks[v.grade]+' · '+v.title+'</b><br>'+(finishSummary(v)||'Tune the string for bonus stats.'):'<b>Standard bow</b><br>Return to carving to secure an ability.'}</div>
+ <div class="flButtons">${action('fl-back','← Recarve')+flFinishButton(d)}</div>`
+}
+function flArrowGuide(d){
+ const w=flWind(d);
+ return `<div class="flK">02 · Set the vanes</div>${flChooseSchool(d)}
+ <p>Adjust from left to right. Higher numbers lower the shot. Each setting affects its gate and the ones beyond it.</p>
+ ${['I · Tip','II · Spine','III · Pitch'].map((s,i)=>flDial(s,+d.trim[i],7,'trim'+i)).join('')}
+ <div class="flTune">${w.gates.map((g,j)=>'<span class="'+(g?'correct':'')+'">'+(j+1)+' · '+(w.error[j]===0?'Center':w.error[j]>0?'Decrease':'Increase')+'</span>').join('')}</div>
+ <div class="flButtons">${action('fl-test','Test shot')+flFinishButton(d)}</div>`
+}
+function flFinishButton(d){
+ const {ok,v,plan,n}=flCost(d);
+ const name=lv(12)<plan.level?'Fletching '+plan.level:!ok?'Check supplies':d.kind==='B'?(v?'Finish bow':'Make standard'):'Make '+n+(v?' special':' plain');
+ return action('fl-make',name,ok,true)
+}
+function flWorkshopView(){
+ if(flResult)return flReveal();
+ const d=flWork,bow=d.kind==='B',s=flSchools[d.school],{plan}=flCost(d);
+ const costs=Object.entries(plan.cost).map(([k,n])=>'<b class="'+(materialCount(k)>=n?'positive':'negative')+'">'+goods[k][0]+' '+materialCount(k)+' / '+n+'</b>').join(' · ');
+ const wood=flSelect(timbers.map((t,i)=>i?t[0]:'Logs'),d.wood,'wood');
+ const head=flSelect(['Wood',...metals.map(m=>m[0])],d.head,'head');
+ return `<section class="flUI" style="--school:${bow?s[3]:flFeathers[d.school]}">
+ <div class="flHeading"><div><div class="flK">Fletching ${lv(12)} &nbsp; ✦ &nbsp; Research ${lv(17)}</div><h2>${bow?'Bowyer’s bench':'Arrow range'}</h2></div>
+ <div>${action(bow?'fl-arrow':'fl-bow',bow?'Arrow range':'Bow bench')+action('fl-book','Journal')+action('bench5','Standard recipes')}</div></div>
+ ${bow?wood:'<div class="flK">01 · Choose the tip</div>'+head+(!d.head?wood:'')}
+ <div class="flWorkspace"><div class="flDrawing">
+ ${bow?flBowDiagram(d):flRangeDiagram(d)}
+ ${bow?(!d.stage?'<div class="flShave">'+Array.from(d.carve,(dep,i)=>'<button class="action" data-do="fl-shave-'+i+'"><b>'+['Tip','Mid','Root','Root','Mid','Tip'][i]+' '+dep+'</b><small>'+(dep==='4'?'Reset':'+ Cut')+'</small></button>').join('')+'</div>':flBadge(d))+
+ '<div class="flNote">'+flHints(d)+'</div>':
+ '<div class="flNote">'+(flTest?(flWind(d).perfect?'All three centered · Trueflight':flWind(d).score+' / 3 gates cleared'):'Clear two gates for a special bundle. Center all three for Trueflight.')+'</div>'+flBadge(d)}
+ </div><div class="flGuide">${bow?flBowGuide(d):flArrowGuide(d)}</div></div>
+ <div class="flFooter"><div>${costs}<br><small>Fletching ${plan.level} · +${fmt(plan.xp)} XP · ${bow?'Two logs per bow':d.head?'20 shafts per bundle':'One log per bundle'}</small></div>
+ ${bow?action('fl-pluck','Test draw'):'<div class="flBatch">Bundles '+[1,5,10].map(n=>action('fl-batch-'+n,'×'+n,true,n===flBatch)).join('')+'</div>'}</div>
+ <small class="flHelp">Practice is free. Only finishing spends materials. ${bow?'Each cut cycles from 0 to 4.':'Special arrows are separate stacks. Choose them in Combat with C.'}</small></section>`
+}
+function flReveal(){
+ const {g,id,n,bank,research,first,xp,v}=flResult,bow=!!g;
+ const name=bow?nameOf(g):n+' × '+goods[id][0],col=bow?gearColor(g):v?.col||'#ecd3aa';
+ return `<section class="artUI"><h2>${first?(v.myth?'Mythic bow discovered':'Fletching discovery'):v?'Design repeated':'Fletching complete'}</h2>
+ <div class="artReveal ${first?'artRare':''}">${bow?gearArt(g):itemArt(id)}
+ <h3 style="color:${col}">${name}</h3>
+ ${bow?'<small>'+qualityName(g)+' · '+describe(g)+'</small>'+gearTraits(g,true):'<p>'+goods[id][3]+'</p>'}
+ <p>${flInstructions(flWork)}</p>
+ <small>+${fmt(xp)} Fletching XP${research?' · +'+fmt(research)+' Research XP':''} · ${bank?bank+' sent to bank':'In backpack'}</small>
+ ${first?'<p>Recorded in the Fletching journal.'+(v.myth?' The capital library has preserved this pattern.':'')+'</p>':''}</div>
+ <div class="actions compact">${action('fl-repeat','Repeat design',true,true)+(bow?action('fl-rebind','Keep cut'):(v&&carry(id)?action('fl-choose-'+v.ammo.j,'Equip arrows',canSwitchTo(1)&&lv(11)>=ammoLevel(v.ammo.tier)):''))+action('fl-new','New design')+action('fl-book','Journal')+action(bow?'fl-arrow':'fl-bow',bow?'Arrow range':'Bow bench')}</div></section>`
+}
+function flEntries(){
+ const f=data.fletch;
+ return flRecent?f.recent:Object.keys(f.book).sort((a,b)=>f.book[b].at-f.book[a].at)
+}
+function flJournalView(){
+ const rows=flEntries(),pages=max(1,Math.ceil(rows.length/12));
+ flPage=min(flPage,pages-1);
+ const list=rows.slice(flPage*12,flPage*12+12).map((k,i)=>{
+  const d=flPlan(k),v=flEval(d),bow=d.kind==='B',r=data.fletch.book[k];
+  const title=v?(bow?flRanks[v.grade]+' · '+v.title:v.title):'Standard';
+  return `<article><div class="row"><b style="color:${v?(bow?flColors[v.grade]:v.col):'#dec8ab'}">${title}${bow||!v?' · '+flMaterial(d):d.head?'':' · '+(d.wood?timbers[d.wood][0]:'Regular')+' logs'}</b>
+   ${action('fl-load-'+(flPage*12+i),'Load design')}</div>
+   ${v?'<div>'+v.desc+'</div>'+(bow?'<span class="raisedTrait">'+finishSummary(v)+'</span>':''):''}
+   <div><small>${bow?flSchools[d.school][0]+' · ':''}${flInstructions(d)}${r?' · '+r.n+(bow?' made':' bundles'):''}</small></div></article>`
+ }).join('');
+ return `<section class="artUI"><h2>Fletching journal</h2>${skillMeter(17)}
+ <p>Balance your bow, then change knots to pursue different stats. Repeating a Masterwork costs one rune dust and a Mythic costs three. Arrow patterns only require ordinary supplies.</p>
+ ${tabs(['Discoveries · '+Object.keys(data.fletch.book).length,'Recent · '+data.fletch.recent.length],flRecent?1:0,'fl-list-')}
+ <div class="artList">${list||'<article>Try a Kestrel bow with regular logs. Shave three cuts at each tip, two at each middle and one near each side of the grip. Then find the pitch and brace height.</article>'}</div>
+ ${pages>1?'<div class="row">'+action('fl-prev','Previous',flPage>0)+(flPage+1)+' / '+pages+action('fl-more','Next',flPage+1<pages)+'</div>':''}
+ <div class="actions compact">${action('fl-bow',data.fletch.bow?'Resume bow':'Bow bench',true,true)+action('fl-arrow',data.fletch.arrow?'Resume arrows':'Arrow range')+action('art-route','Find library',!!run.library)}</div></section>`
+}
+function flLoreView(){
+ const i=run.land,s=flSchools[i],known=data.fletch.notes&(1<<i);
+ const records=Object.keys(flHistory).filter(k=>+k[1]===i);
+ return `<section class="artUI"><h2>${archives[i][0]} · Fletching</h2>
+ <div class="artBook"><article><span class="label">${realms[i].city} · ${archives[i][1]}</span>
+ <h3 style="color:${s[3]}">${s[0]} · ${s[1]}</h3><p><i>“${s[5]}”</i></p>${skillMeter(17)}
+ <p>${flBowText(i)} The ${s[4]} vane pairs with this bow for +5% damage.</p>
+ ${action('fl-study',known?'Studied ✓':'Study · +100 Research XP',!known,true)}</article>
+ <article><h3>${s[2]}</h3><p>${flBowText(i,true)}</p><p>Study the diagram to reveal the left limb. Research 10 reveals the other limb. At 30 the master knot becomes legible. Match both string readings to complete the pattern.</p>
+ <p>After a Mythic discovery, the library restores these clues for other local characters after 7, 30 and 90 days.</p>
+ ${action('fl-lesson','Try this bow',true,true)+action('fl-vane','Try '+s[4]+' vanes')}</article></div>
+ <div class="artList">${records.map(k=>'<article>'+timbers[+k[0]][0]+' · '+new Date(flHistory[k]).toLocaleDateString()+' · '+flHints(flBlank('B',+k[0],i))+'</article>').join('')}</div>
+ <div class="actions compact">${action('fl-shelf','Smithing shelves')+action('fl-book','Fletching journal')}</div></section>`
+}
+function flCommand(k){
+ if(!k.startsWith('fl-'))return false;
+ const [,cmd,arg]=k.split('-'),i=Number(arg),within=n=>nonnegative(i)&&i<n,d=flWork,f=data.fletch;
+ const scroll=$('panel').scrollTop;
+ if(cmd==='bow'||cmd==='arrow'){flStart(cmd==='bow'?'B':'A');return true}
+ if(cmd==='book'){flPage=0;flRecent=false;menu('flJournal');return true}
+ if(cmd==='choose'&&within(96)){
+  if(!flEquip(i)){explainItem('Carry a usable bow and arrows and check your Ranged level.');return true}
+  menu('combat');return true
+ }
+ if(cmd==='lore'&&mode==='library'&&atBench(run.library)){flSyncLore();menu('flLore');return true}
+ if(mode==='flLore'&&atBench(run.library)){
+  if(cmd==='shelf'){openLibrary();return true}
+  if(cmd==='study'&&!(f.notes&(1<<run.land))){f.notes|=1<<run.land;xp(17,100);sound('level');save()}
+  if(cmd==='lesson'||cmd==='vane'){flBegin(flBlank(cmd==='lesson'?'B':'A',0,run.land));return true}
+ }else if(mode==='flJournal'){
+  if(cmd==='list'&&within(2)){flRecent=!!i;flPage=0}
+  if(cmd==='prev')flPage=max(0,flPage-1);
+  if(cmd==='more')flPage++;
+  if(cmd==='load'&&within(flEntries().length)){flBegin(flPlan(flEntries()[i]));return true}
+ }else if(mode==='bowyer'&&d){
+  const bow=d.kind==='B';
+  if(flResult){
+   if(cmd==='repeat')flBegin(d);
+   if(cmd==='rebind'&&bow)flBegin({...d,stage:flBend(d).cut?1:0,twist:4,brace:3,knot:0});
+   if(cmd==='new')flBegin(flBlank(d.kind,d.wood));
+   return true
+  }
+  flTest=false;
+  if(cmd==='wood'&&within(7)&&!d.head&&i!==d.wood){d.wood=i;if(bow)d.stage=0}
+  if(cmd==='school'&&within(6)&&!d.stage)d.school=i;
+  if(bow){
+   if(cmd==='pluck'){
+    flTest=true;
+    const r=flBend(d),hz=128+11*d.twist+5*d.brace+3*r.now[2];
+    tone(hz,hz*.96,.15,.46,'triangle');tone(hz*1.5,hz*1.5,.09,.39,'sine',.08);
+    if(r.cut)tone(hz*2,hz*2,.1,.37,'sine',.15);
+    feedback=r.cut?'Balanced · '+flSchools[d.school][1]+' secured.':'Draw uneven · match both limbs and the bend.'
+   }
+   if(!d.stage){
+    if(cmd==='reset')d.carve='000000';
+    if(cmd==='shave'&&within(6)){
+     d.carve=d.carve.slice(0,i)+((+d.carve[i]+1)%5)+d.carve.slice(i+1);
+     tone(850,155,.09,.09,'noise');
+     if(flBend(d).cut)tone(650,990,.15,.35)
+    }
+    if(cmd==='next')d.stage=1
+   }else{
+    if(cmd==='back')d.stage=0;
+    if(cmd==='knot'&&within(4))d.knot=i;
+    if(cmd==='twist'&&within(9))d.twist=i;
+    if(cmd==='brace'&&within(7))d.brace=i;
+    if(cmd==='twist'||cmd==='brace')tone(150+28*d.twist+8*d.brace,150+28*d.twist+8*d.brace,.1,.23,'triangle')
+   }
+  }else{
+   if(cmd==='head'&&within(8)){d.head=i;if(i)d.wood=0}
+   if(/^trim[0-2]$/.test(cmd)&&within(7)){
+    const j=+cmd.at(-1);d.trim=d.trim.slice(0,j)+i+d.trim.slice(j+1)
+   }
+   if(cmd==='batch'&&[1,5,10].includes(i))flBatch=i;
+   if(cmd==='test'){
+    flTest=true;tone(1500,320,.14,.56,'noise');
+    flWind(d).gates.forEach((g,j)=>{if(g)tone(460+j*210,460+j*210,.12,.22,'sine',.29+.32*j)})
+   }
+  }
+  if(cmd==='make')flMake();
+  flStore()
+ }
+ renderMenu();if(mode==='bowyer'&&!flResult)$('panel').scrollTop=scroll;
+ return true
+}
+
 // Movement and camera preferences belong to the player, independently of the character.
 const controlKey='cinderwake.controls.1',zoomMin=60,zoomMax=150;
 function loadControls(){
@@ -14798,6 +15522,9 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;
  let k=e.code;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(k))e.preventDefault();
  if(e.repeat)return;
+ if(mode==='bowyer'&&!flResult&&flWork.kind==='B'&&!flWork.stage&&/^(Digit|Numpad)[1-6]$/.test(k)){
+  e.preventDefault();unlock();act('fl-shave-'+(+k.at(-1)-1));return
+ }
  if(mode==='gemwork'&&!lapResult){
   if(/^(Digit|Numpad)[1-8]$/.test(k)){
    e.preventDefault();unlock();act('lap-'+(lapWork.stage?'clasp':'face')+'-'+(+k.at(-1)-1));return
