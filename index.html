@@ -1461,6 +1461,43 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #activeBrews::-webkit-scrollbar-thumb{background:#ab8956;border:1px solid #342c23;border-radius:4px}
 </style><style>.cwTitle,.cwList button,.cwFoot{display:flex;align-items:center;justify-content:space-between;gap:6px}.cwTitle span,.cwFoot{font-size:12px;color:#d3c49e}.cwAtlas{display:grid;grid-template-columns:21% 44% 1fr;gap:12px;align-items:start}.cwList{max-height:min(48vh,380px);overflow:auto;scrollbar-width:thin}.cwList button{font-size:13px;width:100%;min-height:32px;padding:5px 7px;border:1px solid #b09a6720;background:#0c15237a;text-align:left}.cwList small{margin-left:auto;color:#a8bbce}.cwList .chosen,.cwList button:hover{background:#384b4a;border-color:#c49b5e}.cwAtlas canvas{width:100%;height:auto;border:1px solid #997950;cursor:pointer}.cwDetails{padding:10px;background:#0a1220b0;border-left:2px solid #937248}.cwDetails h2{margin:6px 0 12px;color:#ffdf9b;font:22px Georgia}.cwLore{font:15px/1.4 Georgia;color:#dfd7c5;margin:8px 0 14px}.cwSites{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.cwSites button{padding:6px 8px;font-size:13px;flex:auto}.cwFoot{border-top:1px solid #90745177;padding:9px 2px}.cwAtlas .hint{font-size:12px;line-height:1.45;margin:7px 0}@media(max-width:730px){.cwAtlas{grid-template-columns:37% 1fr}.cwDetails{grid-column:1/-1}.cwTitle{display:block}.cwList button{font-size:11px}}
 .cwFavor{border-top:1px solid #bb8a4366;margin-top:8px;padding-top:8px;font-size:13px;color:#ffdb91}.cwFavor small{display:block;font-size:12px;line-height:1.4;color:#d4d9d9;margin-top:4px}.cwFavor button{font-size:13px;margin-top:6px;padding:6px}.cwAtlas .cwList button{display:flex;justify-content:flex-start;align-items:center;gap:7px}.cwAtlas .cwList small{margin-left:auto}.cwAtlas .cwSites{display:flex;gap:4px}.cwAtlas .cwSites .action{margin:0}
+</style><style>
+#panel.ward31{width:min(684px,96vw);max-height:91vh;overflow:auto}
+.wardContent{padding:6px 12px 12px;color:#e4e6e3;line-height:1.45;font-size:14px}
+.wardContent h2{font:23px Georgia,serif;color:#ffe1a7;margin:10px 0}
+.wardContent h3{font:19px Georgia,serif;color:#ffdc9a}
+.wardContent p{line-height:1.55;color:#d4dfec}
+.wardContent small,.wardContent em{display:block;color:#a3c6d6;line-height:1.5;font:13px/1.4 Georgia}
+.wardMsg{color:#a3ead7;min-height:21px;margin-top:10px;text-align:center}
+.routes31{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.routes31 button,.game31 button{border-radius:3px;border:1px solid #78634a;background:linear-gradient(#233646,#111a28);padding:10px;color:#dbe3ea;text-align:left}
+.routes31 button:hover,.game31 button:enabled:hover{background:#2b464c;border-color:#eabf6c}
+.routes31 b,.routes31 span{display:block}
+.routes31 b{font:16px Georgia;color:#ffdfa5}
+.routes31 span{font:13px/1.3 Arial;margin:5px 0}
+.routes31 em{color:#9de1bf}
+.deal31{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 3px;border-top:1px solid #b795594d}
+.deal31 .flex{flex:1;min-width:105px}
+.deal31 .action{padding:6px 9px;min-width:0;margin:0}
+.game31{text-align:center;max-width:440px;margin:auto}
+.game31 button{min-width:45px;text-align:center;margin:3px;font:16px Georgia}
+.game31 button strong{display:block;font:27px Arial;padding:6px 0}
+.game31 p{margin:6px auto 13px}
+.game31 .lit31{color:#ffde94;border-color:#e7c783;background:linear-gradient(#316760,#20404c)}
+.grid31{display:grid;grid-template-columns:repeat(var(--n),auto);justify-content:center;margin:6px auto}
+.grid31 i{background:#111c2c;width:16px;height:12px;margin:1px;border:1px solid #44505f}
+.grid31 i.lit31{background:#f6d38c}
+.grid31 button{font-size:18px}
+.meter31{margin:25px auto;width:90%;position:relative;height:14px;background:linear-gradient(90deg,#365366 37%,#f2c574 37%,#f2c574 63%,#365366 63%)}
+@keyframes strike31{0%,100%{left:0}50%{left:100%}}
+.meter31 i{animation:strike31 linear infinite;position:absolute;top:-7px;width:5px;height:29px;box-shadow:0 0 4px 2px #142535;background:white}
+@media(max-width:530px){.routes31{grid-template-columns:1fr}.wardContent{padding:4px}.deal31{gap:4px}.deal31 .action{font-size:12px}}
+
+
+#panel.ward31 .deal31 img.sprite,#panel.ward31 .deal31 img{height:40px!important;width:40px!important;flex:0 0 40px;image-rendering:pixelated;border:1px solid #695741}
+#panel.ward31 .deal31 .action{min-width:0;padding:7px 10px}
+#panel.ward31 .actions{gap:7px}
+
 </style></head>
 <body>
 <main id="game" aria-label="Cinderwake action RPG">
@@ -5560,7 +5597,7 @@ function freightView(){
  const phase=f.phase,stage=phase<52?0:phase<105?1:phase<129?2:phase<arrivalTime?3:4;
  const labels=['Collecting village goods','Taking exports to the quay','Crossing the sea','Delivering to the general store','Unloading complete'];
  const shipment=(o,name,local=false)=>'<div><h3>'+name+'</h3>'+o.map(({id,n},j)=>'<div class="cargoRow">'+itemArt(id)+'<span>'+goods[id][0]+(local?'<small>'+villageNames[run.land][j<2?0:1]+'</small>':'')+'</span><b>× '+n+'</b></div>').join('')+'</div>';
- return (mode==='freight'?'<h2>'+f.hub.title+'</h2>':'')+digBoard()+
+ return (mode==='freight'?'<h2>'+f.hub.title+'</h2>'+action('ward-routes','Road clearance contracts',true,true):'')+digBoard()+
  '<div class="routeList">'+labels.map((s,i)=>'<span class="'+(stage===i?'moving':'')+'">'+s+'</span>').join('')+'</div>'+
  '<p class="hint">'+villageNames[run.land].join(' and ')+' supply the shipping house. The next leg starts in '+Math.ceil([52,105,129,174,180][stage]-phase)+'s. Routes advance while the overworld is running.</p>'+
  '<div class="manifest">'+shipment(f.exports,'To '+city(f.to),true)+shipment(f.imports,'From '+city(f.from))+'</div>'+
@@ -7332,7 +7369,10 @@ function paint(){
  glow(x,y-4,77,'#ffbd67',.14,Y);lit(x,y-14,42,'#ff9036',.11);
  oval(x,y,19,12,'#f5d383a6',1);
  let actors=[...visible,hero];
- if(run.reach)for(const o of run.reach.near)if(onScreen(o.x,o.y,280))actors.push(o);
+ if(run.reach)for(const o of run.reach.near){
+  if(o.cw==='convoy'){convoyPosition(o);if(o.hidden)continue}
+  if(onScreen(o.x,o.y,280))actors.push(o)
+ }
  if(run.reach)cwTraffic(actors);
  if(run.crew)actors.push(...run.crew);
  // Indoor items are drawn on the room floor under its roof. Outdoor items
@@ -9519,7 +9559,7 @@ const riverEdge=(x,y)=>abs(x-river(y))-(86+15*sin(y*.016));
 const lakeEdge=(x,y,a,b,w,h)=>hypot((x-a)/w,(y-b)/h)-(1+.045*sin(.037*x+.031*y));
 function waterAt(x,y){
  if(run.reach&&cwOuter(x,y))return cwWater(x,y)<0?1:0;
- if(seaEdge(x,y)<0)return 1;
+ if(!run.reach&&seaEdge(x,y)<0)return 1;
  if(run.land)return 0;
  if(riverEdge(x,y)<0)return 2;
  for(const [a,b,w,h] of lakes)if(abs(x-a)<w*1.12&&abs(y-b)<h*1.12&&lakeEdge(x,y,a,b,w,h)<0)return 1;
@@ -9629,6 +9669,7 @@ function refreshStations(){
 function growing(n){return (data.estate.plots[n.id]||0)>worldTime}
 function stationRange(n){return n.cw&&n.kind==='post'?63:n.south?54:n.hall?52:['forge','cook','market','portal','deed','vault','return','lair'].includes(n.kind)?54:n.kind==='farm'?(n.wide?56:39):47}
 function stationName(n){
+ if(n.blockId)return localName(n);
  if(n.cw&&n.kind==="post")return cwTitle(n);
  if(n.south)return southName(n);
  if(n.stall)return 'Trade · '+n.merchant.title;
@@ -9657,7 +9698,7 @@ function nearStation(){
  }
  let best,low=Infinity;
  for(let n of nodes){
-  if(abs(hero.x-n.x)>56||abs(hero.y-n.y)>56||!withinShop(n)||n.south&&!hfReach(n))continue;
+  if(abs(hero.x-n.x)>63||abs(hero.y-n.y)>63||!withinShop(n)||n.south&&!hfReach(n))continue;
   const d=dist(hero,n);if(d>=stationRange(n))continue;
   const score=d+(n.spent||growing(n)?16:0)+(trained(n)?0:12)-(pin===n?21:0);
   if(score<low){low=score;best=n}
@@ -9673,6 +9714,7 @@ function nearStation(){
  return best
 }
 function stationUnder(p){
+ if(run.reach&& !hero.room){const n=streetUnder(p);if(n)return n}
  const marker=southUnder(p);if(marker)return marker;
  if(!hero.room&&!run.home){
   const npc=run.surveyor;
@@ -11061,6 +11103,7 @@ function streetPlan(){
     }
    }
   }
+  const arteryCount=lines.length;
   // Start from the whole road network. Each frontage joins its nearest
   // reachable street instead of running parallel to it back to the plaza.
   let tail=0;
@@ -11093,7 +11136,7 @@ function streetPlan(){
      verge[k]=min(verge[k],max(abs(x-b.x)-b.w-12,top-y,y-front))
     }
   }
-  run.avenues={side,radius,gridLines:lines,major,verge};
+  run.avenues={side,radius,gridLines:lines,major,verge,arteryCount};
   shapeStreets(run.avenues,blocked,doors)
  }
  return {reserve,pave}
@@ -11645,11 +11688,11 @@ function road(x,y,sideStreets=true){
   if(max(abs(x),abs(y))<(a.radius-1)*grid){
    const paved=avenueDistance(x,y,a.major);
    let d=sideStreets?min(paved,avenueDistance(x,y)+(run.land?6:10)):paved;
-   if(reach>streetReach-100)d=min(d,max(streetReach-reach,oldRoad(x,y)));
+   if(!run.reach&&reach>streetReach-100)d=min(d,max(streetReach-reach,oldRoad(x,y)));
    return d
   }
  }
- return oldRoad(x,y)
+ return run.reach?145:oldRoad(x,y)
 }
 // Keep the old road survey for save-compatible resource seeding and the
 // countryside. Straight lines to shop centers never reach the town renderer.
@@ -11715,9 +11758,12 @@ function biomeTint(rgb,x,y){
  tintGround(rgb,grade(2450,2930,dx),114,55,49);
  tintGround(rgb,grade(-2400,-2920,dy),154,186,206);
  if(run.land)tintGround(rgb,.63+landNoise(x/380,y/370)*.19,...realms[run.land].rgb)
+ else if(run.reach&&hypot(x,y)>2360){
+  const tone=[];cwField(tone,x,y);tintGround(rgb,grade(2360,4200,hypot(x,y)),...tone)
+ }
 }
 function coastDistance(x,y){
- if(run.reach&&cwOuter(x,y))return cwWater(x,y);
+ if(run.reach)return cwWater(x,y);
  if(run.land)return seaEdge(x,y);
  let d=min(seaEdge(x,y),riverEdge(x,y));
  for(let i=0;i<lakes.length;i++){
@@ -11727,13 +11773,14 @@ function coastDistance(x,y){
  return d
 }
 function pathEdge(x,y){
- if(run.reach&&cwOuter(x,y))return cwDistance(x,y)-45+landNoise(x/73,y/73)*9;
+ const radius=run.reach?hypot(x,y):0;
+ if(radius>=3260)return mergePath(x,y,radius,145);
  const bend=landNoise(x/87+13,y/87-97)*11+landNoise(x/23,y/23)*5;
  // The original dirt pad is still part of resource seeding. In the
  // finished capital, only the new approaches lead onto the paving.
  const edge=min(road(x,y)-32,!run.land&&run.avenues?Infinity:hypot(x/1.55,y-17)-96)+bend;
- if(!run.avenues||edge>40)return edge;
- return max(edge,58-1.95*avenueDistance(x,y,run.avenues.verge))
+ const heart=!run.avenues||edge>40?edge:max(edge,58-1.95*avenueDistance(x,y,run.avenues.verge));
+ return radius>2060?mergePath(x,y,radius,heart):heart
 }
 function sampleGround(rgb,x,y){
  const coast=coastDistance(x,y);
@@ -11750,9 +11797,6 @@ function sampleGround(rgb,x,y){
   return
  }
  biomeTint(rgb,x,y);
- if(run.reach&&cwOuter(x,y)&&hypot(x,y)<=4200){
-  const tone=[];cwField(tone,x,y);tintGround(rgb,grade(2900,4200,hypot(x,y)),...tone)
- }
  const sun=landNoise((x-.27*y)/168,(y+.27*x)/168);
  const grass=landNoise((x+.54*y)/54,(y-.54*x)/54);
  const gild=landNoise(x/85-88,y/114)*.5+.5;
@@ -11857,7 +11901,7 @@ function* scatterGround(ox,oy,w,h){
      continue
     }
     const fertile=landNoise(X/69+31,Z/63-11);
-    const climate=run.reach&&cwOuter(X,Z)?cwZone(X,Z).b:'';
+    const climate=run.reach&&hypot(X,Z)>2700+sin(X*4+Z*7)*410?cwZone(X+sin(7*Z+X)*466,Z+cos(5*X+Z)*487).b:'';
     const snow=climate?Number(climate==='glacier'):grade(-2350,-2870,Z+132*fertile);
     const ridge=climate?Number(['glacier','ash','crags','badlands'].includes(climate)):grade(-406,-870,Z+110*fertile);
     const dry=climate?Number(['dunes','badlands','ash','heath'].includes(climate)):grade(1200,1700,X)+grade(270,690,Z);
@@ -12250,7 +12294,7 @@ function buildAtlas(){
     else if(water[i]||run.structures.some(b=>abs(b.x-x)<=b.w&&abs(b.y-y)<=b.h))tintGround(rgb,1,180,137,85);
     else tintGround(rgb,.28,12,32,32)
    }
-   out[k++]=rgb[0];out[k++]=rgb[1];out[k++]=rgb[2];out[k++]=255
+   out[k++]=rgb[0];out[k++]=rgb[1];out[k++]=rgb[2];out[k++]=run.reach?255*grade(2850,2140,hypot(x,y)):255
   }
   c.putImageData(image,0,0)
  })
@@ -12262,7 +12306,8 @@ function villageMap(can,full){
  box(0,0,w,h,'#102735');
  at(w/2-mid.x*s,h/2-mid.y*s,()=>{
  const dim=N*grid*s;
- if(!full&&run.reach&&(cwOuter(mid.x,mid.y)||hypot(mid.x,mid.y)>2160))cwRadar(mid,s,w);else if(worldMap)c.drawImage(worldMap,-dim/2,-dim/2,dim,dim);
+ if(!full&&run.reach&&(run.reach.cave||hypot(mid.x,mid.y)+w*.73/s>=2100))cwRadar(mid,s,w);
+ if(worldMap&&(!run.reach||!run.reach.cave&&hypot(mid.x,mid.y)<2860+w*.73/s))c.drawImage(worldMap,-dim/2,-dim/2,dim,dim);
  for(let n of nodes){
   if(n.spent||growing(n)||!full&&(n.hall||dist(mid,n)>85/s)||full&&collecting(n))continue;
   if(n.south){
@@ -13446,6 +13491,7 @@ function wildernessTick(dt){
  enemies=enemies.filter(e=>e.hp>0)
 }
 function wildKill(e){
+ 
  if(e.worm)return;
  if(e.brood)markBroodBurst(e);
  const i=e.wild,r=species[i],s=speciesSlots[i];
@@ -13460,6 +13506,7 @@ function wildKill(e){
  }
  if(e.cwId){
   const r=run.reach;r.live.delete(e.cwId);r.timers.set(e.cwId,run.elapsed+(e.champion?120:delay));
+  if(e.roadGuard)shippingKill(e);
   if(e.champion){r.cleared??=new Set();r.cleared.add(e.den);dropGear(e,makeItem(s,2,r[4]),true);notice('Guardian defeated · Search the hoard')}
  }else wildDead.push(e);
  slayerKill(e);
@@ -14510,6 +14557,7 @@ function back(){
  if(run.complete)menu('results');else closeMenu()
 }
 function renderMenu(){
+ if(mode==='district'&&run.reach){wardPanel();return}
  $('tip').hidden=true;
  if(mode==='skill')return renderSkills($('panel'));
  if(atCounter())return renderCounter($('panel'));
@@ -15164,6 +15212,7 @@ async function importFile(e){
 }
 function act(k){
  feedback='';
+ if(k.startsWith('ward-')&&run.reach){wardCommand(k);return}
  if(k.startsWith('cw-')&&run.reach){cwAction(k);return}
  if(k==='lf-open'&&mode==='pause'){lootPageIndex=0;menu('lootFilter');return}
  if(mode==='lootFilter'&&k.startsWith('lf-')){changeLootFilter(k);return}
@@ -16336,7 +16385,7 @@ function finishCity(){
  nodes.push({kind:'waystone',...plazaSites[id].beacon,id:'beacon'+id});
  nodes.push({kind:'slayer',...plazaSites[id].master,id:'master'+id});
  journalIndex=id?12+5*(id-1):0;
- layPlazaTrim();refreshStations();populateStreets();startFreight();buildAtlas()
+ layPlazaTrim();refreshStations();populateStreets();startFreight();if(run.land)buildAtlas()
 }
 function makeOverseas(){
  const id=run.land,r=realms[id],R=seeded(80301+id*799);
@@ -23045,17 +23094,13 @@ function cwZone(x,y){
  return cwNearest(u,v)
 }
 function cwSafe(x,y){return run.reach.stops.some(a=>abs(x-a.x)<510&&abs(y-a.y)<460)}
-function cwField(rgb,x,y){
- const m=run.reach.colors,u=clamp(x/384+120,0,239.99),v=clamp(y/384+120,0,239.99),k=3*(floor(v)*241+floor(u)),l=u%1,h=v%1;
- for(let i=0;i<3;i++){
-  const n=k+i;
-  rgb[i]=(m[n]*(1-l)+m[n+3]*l)*(1-h)+(m[n+723]*(1-l)+m[n+726]*l)*h
- }
-}
-// The old port now faces the inland lake. A chain of large lakes feeds the southern sea.
+
 const cwLakes=[[4300,-168,805,1040],[7000,9850,1680,1010],[-8700,-18800,1230,2140],[21400,8280,1640,870],[-21000,4650,1090,1920],[21800,-21000,1320,820],[-18200,21100,1840,910],[-2230,25340,1260,2650],[3700,29300,1280,1930],[-24300,-7900,1780,960]];
 function cwWater(x,y){
  let v=cwSea(x,y);
+ if(abs(x)<3100&&abs(y)<3000)for(const [a,b,w,h] of lakes){
+  if(abs(x-a)<w*1.58&&abs(y-b)<h*1.58)v=min(v,lakeEdge(x,y,a,b,w,h)*min(w,h))
+ }
  if(abs(y)<4900&&abs(x-1320)<520)v=min(v,max(riverEdge(x,y),abs(y)-4560));
  for(const [u,w,a,b] of cwLakes)if(abs(x-u)<a+360&&abs(y-w)<b+360)v=min(v,(hypot((x-u)/a,(y-w)/b)-1)*min(a,b)+sin(x*.009+y*.007)*23);
  return v
@@ -23094,10 +23139,7 @@ function cwBuild(){
  const r=run.reach={wall:new Uint8Array(cwSide*cwSide),trail:new Uint8Array(cwSide*cwSide).fill(145),colors:new Uint8Array(241*241*3),lines:[],art:[],stops:[],camps:[],chunks:new Map(),timers:new Map(),key:null};
  data.march??={open:[],seals:[],caches:[],echoes:[],lore:[]};
  townTiles.clear();warming=null;cwLakes.length=10;
- for(let j=-120;j<=120;j++)for(let i=-120;i<=120;i++){
-  const a=cwZone(i*384,j*384),k=((j+120)*241+i+120)*3;
-  for(let t=0;t<3;t++)r.colors[k+t]=a.cl[t]
- }
+ climateGrid(r);
  const link=(i,j)=>cwRoad(cwProvinces[i],cwProvinces[j]);
  for(const [start,count] of [[1,4],[5,8],[13,12]]){
   for(let n=0;n<count;n++){
@@ -23106,7 +23148,8 @@ function cwBuild(){
    if(start===1){
     const gates=[null,[-2860,96],[0,-2860],[2920,0],[360,2860]],g=gates[i];
     cwRoad({x:g[0],y:g[1]},i===3?{x:4080,y:1230}:a,false);
-    if(i===3)cwRoad({x:4080,y:1230},a,false)
+    r.lines.at(-1).gate=true;
+    if(i===3){cwRoad({x:4080,y:1230},a,true)}
    }else{
     const prev=cwProvinces.slice(start===5?1:5,start).sort((p,q)=>dist(p,a)-dist(q,a));
     link(i,prev[0].i)
@@ -23121,15 +23164,15 @@ function cwBuild(){
   for(const p of [a.fort,a.mouth,a.secret]){
    if(hypot(p.x,p.y)<4230||cwWater(p.x,p.y)<470){p.x=x-p.x+x;p.y=y-p.y+y}
   }
+  const planned=a.mouth;
+  for(let j=0;j<28;j++){
+   const u=j*2.4,p={x:round(planned.x+cos(u)*j*44),y:round(planned.y+sin(u)*j*44)};
+   if(cwWater(p.x,p.y)>360&&dist(a,p)>1100&&r.lines.every(l=>!l.wide||l.points.every(q=>abs(q.x-p.x)>395||abs(q.y-p.y)>423))){a.mouth=p;break}
+  }
   cwRoad(a,a.fort,false);cwRoad(a,a.mouth,false);
   cwVillage(a,x,y,a.town,true);
   const camp=cwNode(a,'relic',a.fort.x,a.fort.y);
-  for(let j=0;j<6;j++){
-   const q=j*1.0472-.23,X=camp.x+round(254*cos(q)),Z=camp.y+round(215*sin(q));
-   if(abs(Z-camp.y)<64)continue;
-   const art=[1,12].includes(i)?'hut':[5,13].includes(i)?'hall':[2,8,21].includes(i)?'tent':i%3===0?'tower':i%3===1?'ruin':'totem';
-   cwBlock(a,art,X,Z,art==='tent'?49:40,36,{type:j})
-  }
+
   cwNode(a,'den',a.mouth.x,a.mouth.y);cwBlock(a,'mount',a.mouth.x,a.mouth.y-102,98,68,{big:true});
   cwNode(a,'lost',a.secret.x,a.secret.y);
   for(let j=0;j<5;j++)cwPlace(a,'standing',a.secret.x+cos(3.14+j*.79)*94,a.secret.y+sin(3.14+j*.79)*94);
@@ -23154,30 +23197,8 @@ function cwBuild(){
   r.camps.push({x,y,a,s:a.local[j%a.local.length],pack:600000+j});
   if(j%5===2)cwPlace(a,j%3?'cartwreck':'campfire',x,y)
  }
- cwExtras();cwStream(true)
+ cwExtras();shippingSetup();buildAtlas();cwStream(true)
 }
-function cwVillage(a,x,y,name,major){
- const r=run.reach;
- r.stops.push({x,y,name,a,major});
- const shape=a.b==='dunes'?'tower':a.b==='rain'||a.b==='fen'?'hut':'hall';
- const sign=major?1:-1;
- for(const j of [-1,1]){
-  cwBlock(a,shape,x+231*j,y-164,82,66,{type:j+1});
-  if(major)cwBlock(a,a.i%3?'hall':'tower',x+j*285,y+217,73,55,{type:1});
-  cwRoad({x:x+sign*5,y:y+4},{x:x+j*235,y:y-86},false);
-  if(major)cwRoad({x,y},{x:x+j*280,y:y+285},false);
-  cwPlace(a,'light',x+104*j,y-112);
-  cwPlace(a,'villager',x+152*j,y+28,{phase:a.i+j*2,ox:x+165*j,oy:y+40})
- }
- cwNode(a,'hearth',x,y-32,{name,major});
- cwNode(a,'bank',x-217,y-71,{kind:'vault'});
- cwNode(a,'fire',x+219,y-71,{kind:'fire'});
- if(major)cwNode(a,'host',x+67,y-39);
- cwPlace(a,'cartwreck',x-224,y+92,{whole:true});
- cwPlace(a,'banner',x-55,y-48)
-}
-
-
 
 function cwPass(x,y,projectile=false){
  const r=run.reach;
@@ -23262,22 +23283,24 @@ function cwChunk(i,j){
  const xy=()=>[round(x0+rand()*1151),round(y0+rand()*1151)];
  const inhabitants=a.i?a.local:[0,1,2,3],density=forest?82:mount?44:desert?13:29;
  // Group vegetation by seed tree, leaving open glades and sight lines.
- for(let k=0;k<density;k++){
+ for(let k=0;k<82;k++){
   if(k%6===0){out.root=xy()}
   const x=round(out.root[0]+rand()*344-172),y=round(out.root[1]+rand()*344-172);
-  if(!clear(x,y,mount?130:83)||r.wall[cwIndex(x,y)])continue;
+  const biome=cwZone(x+sin(y*3+x)*512,y+cos(x*3-y)*512),b=biome.b;
+  const mount=['crags','ash','glacier'].includes(b),desert=['badlands','dunes'].includes(b);
+  if(k>=(mount?44:desert?13:['grove','pines','rain','autumn','blossom'].includes(b)?82:29)||!clear(x,y,mount?130:95)||r.wall[cwIndex(x,y)])continue;
   const t=rand(),scale=.68+rand()*.64;
   let art=mount?t<.46?'stone':'pine':desert?t<.58?'cactus':'stone':b==='pines'?'pine':b==='rain'||b==='reef'?t<.4?'oak':'palm':b==='night'||b==='fen'?'mushroom':'oak';
   if(b==='ash'&&art==='pine')art='spire';
   if(t>.94)art='stone';
-  add(art,x,y,{scale,type:k%4})
+  add(art,x,y,{scale,type:k%4,a:biome})
  }
  for(let k=0;k<4;k++){
   const [x,y]=xy();if(!clear(x,y,67))continue;
   const h=rand(),w=rand();if(!walkable(x,y))continue;
   if(k===0&&a.i&&h<.39){
    const art=['campfire','cartwreck','ruin','totem','standing','tent','spire'][floor(w*7)];
-   add(art,x,y);
+   if(roadFree(x,y-24,art==='tent'?58:31,40))add(art,x,y);
    if(h<.14&&walkable(x+34,y+38)){
     const n=add('cache',x+34,y+38,{id:'box'+key,kind:'post',cache:key});out.list.push(n)
    }
@@ -23328,6 +23351,7 @@ function cwStream(force=false){
  for(const [id,t] of r.timers)if(t<=run.elapsed)r.timers.delete(id);
  const pack=p=>{
   if(p.deep||abs(hero.x-p.x)>2780||abs(hero.y-p.y)>2780||dist(hero,p)>2860)return;
+  if(!p.kind&&r.jobs.some(h=>dist(h,p)<285))return;
   const count=p.group|| (p.kind?3:2);
   for(let j=0;j<count;j++)cwSpawn({x:p.x+j*57,y:p.y+j%2*58},(p.kind&&p.s===p.a.first+3&&j>0?p.a.first+j:p.s),'m'+p.pack+'.'+j,p.pack)
  };
@@ -23340,6 +23364,7 @@ function cwStream(force=false){
 }
 function cwTick(dt){
  cwStream();
+ streetTick(dt);shippingTick(dt);
  const r=run.reach,m=data.march;
  if(!r.cave)for(const a of cwProvinces.slice(1))if(abs(hero.x-a.x)<440&&abs(hero.y-a.y)<385&&!m.open.includes(a.i)){
   m.open.push(a.i);notice(a.town+' · Post route unlocked');sound('loot');save()
@@ -23411,8 +23436,7 @@ function cwExtras(){
  const m=data.march;m.lights??=[];m.favors??=[];
  for(const a of cwProvinces.slice(1)){
   if(a.old>0){
-   cwNode(a,'archive',a.x-244,a.y+284);
-   cwNode(a,'hunter',a.x+246,a.y+284,{kind:'slayer'});
+
    // A small local fishery, with both banks selected using the painted shoreline.
    const x=a.x+1320,y=a.y+1992;
    const lake=[x,y,542,378];
@@ -23425,7 +23449,7 @@ function cwExtras(){
      cwNode(a,'fish',px,py,{id:'n'+(91000+10*a.old+j),kind:'fish',waterId:6+a.old,waterX:round(x+cos(t)*456),waterY:round(y+sin(t)*300)});break
     }
    }
-   cwRoad(a,{x:x-544,y:y-270},false)
+   cwRoad(a,{x:x-544,y:y-270},false);r.lines.at(-1).fishery=a.town+' fishery'
   }
   if(a.i<13)continue;
   const u=Math.atan2(a.y,a.x)+.04;
@@ -23437,6 +23461,7 @@ function cwExtras(){
   cwRoad(a,p);
   for(let j of [-1,1])cwPlace(a,'standing',p.x+j*75,p.y+26)
  }
+ joinRoads();
  // Add escorts and sentries on the four starting roads, minor spurs, and isolated long legs.
  let id=800000;
  for(const {points} of r.lines){
@@ -23460,7 +23485,7 @@ function cwExtras(){
   const key=cwChunkKey(i,j),list=[];
   for(let k=0;k<(ridge?6:8);k++){
    const x=round(x0+k*(ridge?86:41)),y=round(y0+sin(i+j+k*.64)*80+k*27);
-   if(r.trail[cwIndex(x,y)]<110||cwWater(x,y)<120||cwSafe(x,y)||r.art.some(p=>p.kind&&abs(x-p.x)<240&&abs(y-p.y)<240)||r.camps.some(p=>p.kind&&abs(x-p.x)<220&&abs(y-p.y)<220))continue;
+   if(r.trail[cwIndex(x,y)]<(ridge?142:110)||cwWater(x,y)<120||cwSafe(x,y)||r.art.some(p=>p.kind&&abs(x-p.x)<240&&abs(y-p.y)<240)||r.camps.some(p=>p.kind&&abs(x-p.x)<220&&abs(y-p.y)<220))continue;
    const o=cwObj(list,a,ridge?'mount':a.b==='pines'?'pine':'oak',x,y,{type:1,scale:.91+R()*.39});
    cwStamp(o,ridge?62:15,ridge?36:15)
   }
@@ -23564,11 +23589,11 @@ function cwTraffic(actors){
  if(run.reach.cave)return;
  let lane=0;
  for(const l of run.reach.lines){
-  if(!l.wide)continue;
+  if(!l.wide&&!l.gate)continue;
   const pts=l.points,len=pts.length-1;
   if(len<18)continue;
   const t=((run.elapsed*.69+lane*13.6)%(len*2)),out=t<len,f=out?t:2*len-t,i=min(len-1,floor(f)),b=pts[i+1],p=pts[i];lane++;
-  if(!onScreen(p.x,p.y,208)||cwSafe(p.x,p.y))continue;
+  if(!onScreen(p.x,p.y,208)||cwSafe(p.x,p.y)||shippingBlocked(p))continue;
   const x=p.x+(b.x-p.x)*(f-i),y=p.y+(b.y-p.y)*(f-i);
   if(walkable(x,y))actors.push({kind:'cart',x,y,angle:angle(p,b)+(out?0:PI),d:run.elapsed*83,origin:lane%6,index:lane%4,moving:true,load:[1]})
  }
@@ -23629,19 +23654,10 @@ function cwDetails(p){
 const cwInk='#221e29',cwWood='#57382e',cwPale='#ffd78b';
 function cwGround(){
  const r=run.reach;
- for(const p of r.stops)if(onScreen(p.x,p.y,590)){
-  at(p.x,p.y*Y,()=>{
-   for(let i=0;i<4;i++)oval(0,4,334-30*i,219-23*i,'#c5945025');
-   for(let i=0;i<19;i++)for(let j=0;j<13;j++){
-    const x=(i-9)*18+9*(j%2),y=(j-6)*12;
-    if(hypot(x,y*1.4)>125-20*sin(i*11+j*7))continue;
-    box(x,y,17,11,'#5641345c');box(x,y-2,16,10,(i+j)%3?'#ceab7c75':'#e7c89960');box(x,y-2,15,1,'#f5e8a444')
-   }
-   oval(0,-21,34,16,'#554136',5);oval(0,-21,33,15,'#e3b470',2)
-  })
- }
+ for(const p of r.stops)if(onScreen(p.x,p.y,720))districtGround(p);
+ for(const p of r.near)if(p.encampment&&onScreen(p.x,p.y,228))campBase(p);
  for(const p of r.near)if(onScreen(p.x,p.y,280)){
-  if(p.cw==='hearth'||p.cw==='relic')cwDetails(p);
+  if(p.cw==='relic')campVerge(p);
   if(p.cw==='relic'||p.cw==='lost'){
    const u=p.cw==='lost';
    oval(p.x,p.y*Y,164,97,'#57423024');oval(p.x,p.y*Y,113,71,'#6545344c');
@@ -23795,6 +23811,8 @@ function cwFawn(o){
  },rabbit?.55:.87,rabbit?.55:.87)
 }
 function cwDraw(o){
+ if(o.cw==='tent'&&o.a.i){at(o.x,o.y*Y,()=>{if(hero.y<o.y&&abs(o.x-hero.x)<71&&o.y-hero.y<167)c.globalAlpha*=.38;canvasTent(o)});return}
+ if(o.verge||(o.blockId||o.cw==='streetProp')&&drawDistrictObject(o)||o.roadSign&&roadArt(o))return;
  const {a,x}=o,y=o.y*Y,k=o.cw,b=a.b,hue=a.cl[3],f=o.scale||1,t=o.type||0;
  if(k==='fish'){fishingSpot(o);return}
  if(k==='hunter'){drawMaster(x,y,a.old);return}
@@ -23952,6 +23970,7 @@ function cwSprite(s,t,wind){
  if(s===a.first+4){diamond(0,-45,6,dark);diamond(0,-45,4,tone)}
 }
 function cwBeast(e,x,y){
+ if(e.roadGuard)at(x,y-61+sin(time*3)*2,()=>{diamond(0,0,10,'#301722');diamond(0,0,8,'#b53328');skullMark(0,0,'#ffe397')},.86,.86);
  const a=cwHomes.get(e.wild),k=a.keys[e.wild-a.first],z=(e.champion?1.54:e.type===2?1.12:1)*(k==='whelp'?.55:k==='goblin'?.75:1);
  if(e.champion){circleArt(x,y,46,a.cl[3],.68,time*.42,Y);lit(x,y-22,80,a.cl[3],.26)}
  at(x,y,()=>cwSprite(e.wild,time+e.id*.52,e.warn>0?1-e.warn/e.wind:0),e.face*z,z)
@@ -23973,6 +23992,7 @@ function cwHunt(s){
  cwFlag(p,p.deep?p.a.den:species[s][0])
 }
 function cwTitle(n){
+ if(n.blockId)return localName(n);
  const a=n.a;
  return ({beacon:'Light '+n.name,archive:'Study at '+a.town,host:'Talk to '+a.host,hearth:n.name+' · Post roads',relic:'Inspect '+a.site,lost:'Read the hidden stone',den:'Enter '+a.den,out:'Return to '+a.name,hoard:'Search the hoard',cache:data.march.caches.includes(n.cache)?'Empty cache':'Open traveler’s cache'})[n.cw]
 }
@@ -23981,6 +24001,7 @@ function cwOnce(list,i,coins){
  list.push(i);awardGold(coins);sound('loot');save();return ' · +'+coins+' coins'
 }
 function cwUse(n){
+ if(n.blockId&&districtUse(n))return;
  const a=n.a,m=data.march;
  if(n.cw==='beacon'){cwLight(n);return}
  if(n.cw==='archive'){run.readingAt=n;openLibrary();return}
@@ -24013,10 +24034,11 @@ function cwAction(k){
  }
  if(cmd==='book'){journalIndex=recordId(i?a.first:0);run.keepBook=true;menu('journal');run.keepBook=false}
  if(cmd==='mark')cwFlag(a,a.town);
- if(cmd==='camp'&&i)cwFlag(a.fort,a.site);
+ if(cmd==='camp'&&i)cwFlag(a.sign||a.fort,a.site);
  if(cmd==='cave'&&i)cwFlag(a.mouth,a.den)
 }
 function cwHud(){
+ if(shippingHud())return;
  const r=run.reach,a=cwHere(),d=r.cave;
  if(active.length||data.slayer.task||run.vortex&&dist(run.vortex,hero)<560)return;
  if(d){
@@ -24032,14 +24054,19 @@ function cwHud(){
  }
  dom('task',a.name+' · Lv '+huntLevel(a.t)+'+');
  const q=r.stops.find(p=>dist(hero,p)<420);
- dom('goal',q?'Bank west · Cook east':a.town+' · '+round(dist(a,hero)/10)+' m · P')
+ dom('goal',q?(q.major?q.z.landmark:q.name)+' · P':a.town+' · '+round(dist(a,hero)/10)+' m · P')
 }
 function cwSpotName(p){
+ for(const h of run.reach.jobs)if(dist(p,h)<15)return h.title;
+ for(const t of run.reach.stops)if(abs(p.x-t.x)<531&&abs(p.y-t.y)<470){
+  for(const n of t.places)if(dist(n,p)<4)return localName(n);
+  if(dist(t,p)<12)return t.name
+ }
  for(const n of run.reach.lights)if(dist(n,p)<40)return n.name;
  for(const a of cwProvinces){
   if(dist(p,a)<35)return a.town;
   if(!a.i)continue;
-  if(dist(p,a.fort)<45)return a.site;
+  if(dist(p,a.fort)<45||a.sign&&dist(p,a.sign)<45)return a.site;
   if(dist(p,a.mouth)<45)return a.den
  }
  return ''
@@ -24050,7 +24077,7 @@ function cwBearing(p,q){
 }
 function cwAtlas(){
  const m=data.march,a=cwProvinces[cwChoice]||cwHere(),i=a.i;
- const unlocked=i<=4||m.open.includes(i),clue=i?cwBearing(a.fort,a.secret):'';
+ const unlocked=i<=4||m.open.includes(i),clue=i?cwBearing(a.sign||a.fort,a.secret):'';
  const b=(cmd,label,prime=false)=>action('cw-'+cmd+'-'+i,label,true,prime);
  const dir=cwProvinces.map(p=>'<button data-do="cw-list-'+p.i+'" class="'+(p.i===i?'chosen':'')+'"><span style="color:'+(m.open.includes(p.i)||p.i<=4?'#ffe09c':'#82939e')+'">'+(m.seals.includes(p.i)?'✦':p.i<=4||m.open.includes(p.i)?'◆':'◇')+'</span> '+p.town+' <small>'+huntLevel(p.t)+'</small></button>').join('');
  const intro=cwPage==='lost'?'“'+a.host+' kept the '+a.name+' watch. Let the bells remember.”<br>Echo '+m.echoes.length+' / 24'+cwNote:
@@ -24060,8 +24087,8 @@ function cwAtlas(){
  '<p class="hint">Start west for goblins, north for robbers, east for lost knights or south for the Honeycomb Fair.</p>';
  return '<div class="cwTitle"><h3>Caldris &nbsp;·&nbsp; Post roads</h3><span>'+m.open.length+'/24 towns &nbsp; · &nbsp; '+m.seals.length+'/24 fragments &nbsp; · &nbsp; '+m.echoes.length+'/24 echoes &nbsp; · &nbsp; '+m.lights.length+'/12 beacons</span></div>'+
  '<div class="cwAtlas"><div class="cwList">'+dir+'</div><section><canvas id="cwMap" width="960" height="960" aria-label="Choose a town in Caldris"></canvas><p class="hint">◆ Open route &nbsp; ◇ Visit to unlock &nbsp; ✦ Den cleared</p></section>'+
- '<section class="cwDetails"><small style="color:'+a.cl[3]+'">'+a.name+' &nbsp; · &nbsp; Lv '+huntLevel(a.t)+'+</small><h2>'+a.town+'</h2><div class="cwLore">'+(cwPage==='host'?'<b>'+a.host+'</b><br>':'')+intro+(a.old>0?'<p class="hint">South square · Archive west, Slayer Master east. Fishery to the southeast.</p>':'')+(i>=13?'<p class="hint">Each coastal beacon gives +2% road speed outside combat.</p>':'')+'</div>'+
- '<div class="cwSites">'+(unlocked?b('travel',i?'Travel to '+a.town:'Return to town',true):b('mark','Mark town on map',true))+b('focus','View region')+b('book','Open bestiary')+'</div>'+trails+(i?cwQuest(a):'')+'</section></div>'+
+ '<section class="cwDetails"><small style="color:'+a.cl[3]+'">'+a.name+' &nbsp; · &nbsp; Lv '+huntLevel(a.t)+'+</small><h2>'+a.town+'</h2><div class="cwLore">'+(cwPage==='host'?'<b>'+a.host+'</b><br>':'')+intro+(a.old>0?'<p class="hint">Archive and Slayer Master in town. Fishery to the southeast.</p>':'')+(i>=13?'<p class="hint">Each coastal beacon gives +2% road speed outside combat.</p>':'')+'</div>'+
+ '<div class="cwSites">'+(i?action('ward-book-'+i,'Town guide'):'')+action('ward-routes','Shipping contracts')+(unlocked?b('travel',i?'Travel to '+a.town:'Return to town',true):b('mark','Mark town on map',true))+b('focus','View region')+b('book','Open bestiary')+'</div>'+trails+(i?cwQuest(a):'')+'</section></div>'+
  '<div class="cwFoot">'+(m.seals.length===24?'✦ Keeper of the Sun Bell · All 24 fragments recovered.':'Recover the Sun Bell, one fragment from each den. The first four mail routes are free. Every town you reach opens a permanent route.')+'</div>'
 }
 function cwAtlasBase(){
@@ -24075,7 +24102,7 @@ function cwAtlasBase(){
     const m=clamp(1+edge/3400,0,1),wave=sin(edge/63)>0.94?6:0;
     v[k]=13+noise+m*14;v[k+1]=34+noise+m*63+wave;v[k+2]=52+noise+m*62+wave
    }else{
-    cwField(rgb,x,y);
+    biomeTint(rgb,x,y);
     const ridge=sin((x+sin(y/650)*880)/610)*cos(y/722),h=ridge*12+noise+min(1,edge/1170)*14;
     v[k]=rgb[0]*.8+h;v[k+1]=rgb[1]*.82+h;v[k+2]=rgb[2]*.81+h+5;
     if(edge<235){v[k]=222;v[k+1]=192;v[k+2]=131}
@@ -24107,11 +24134,12 @@ function cwMapPaint(mid,k,w,h,mini){
   oval(x,y,a,b,'#235975');oval(x,y,a,b,'#8bcac6',min(40,1/k))
  }
  c.beginPath();for(let y=-4560;y<=4560;y+=65)c.lineTo(river(y),y);c.strokeStyle='#398993';c.lineWidth=134;c.stroke();
- for(let j=0;j<2;j++)for(const l of r.lines){
-  if(!l.wide&&k<.014)continue;
-  c.beginPath();for(const p of l.points)c.lineTo(p.x,p.y);
-  c.lineWidth=max(j?59:108,(j?.95:2.3)/k);c.strokeStyle=j?'#f3d193ae':'#482d2c91';c.stroke()
+ c.restore();
+ if(!mini&&worldMap&&k>=.034){
+  c.save();
+  const dim=N*grid*k;c.drawImage(worldMap,u-dim*.5,v-dim*.5,dim,dim);c.restore()
  }
+ c.save();c.translate(u,v);c.scale(k,k);drawPostRoads(r,k,mini);
  c.restore();
  const proj=p=>({x:u+p.x*k,y:v+p.y*k});
  const label=(x,y,t,hue,size)=>{
@@ -24119,16 +24147,12 @@ function cwMapPaint(mid,k,w,h,mini){
   c.strokeText(t,x,y);c.fillStyle=hue;c.fillText(t,x,y)
  };
  const marks=mini?[]:survey.marks,labels=[];
- if(!mini&&worldMap&&k>=.034){
-  c.save();c.beginPath();c.arc(u,v,2880*k,0,TAU);c.clip();
-  const dim=N*grid*k;c.drawImage(worldMap,u-dim*.5,v-dim*.5,dim,dim);c.restore()
- }
- function mark(p,title,color,style=0){
+ function mark(p,title,color,style=0,target=p){
   const {x,y}=proj(p);
   if(x<0||x>w||y<0||y>h)return;
   const rad=style===0?mini?5:4:3;
   const selected=mini&&p.i===cwChoice;
-  marks.push({x,y,name:title,pos:{land:0,x:round(p.x),y:round(p.y)},id:p.i});
+  marks.push({x,y,name:title,pos:{land:0,x:round(target.x),y:round(target.y)},id:p.i});
   if(selected){oval(x,y,13,13,'#ffe495',2);oval(x,y,10,10,'#ffaf397d')}
   diamond(x,y,rad+1.8,'#221925');diamond(x,y,rad,color);
   if(mini&&!selected||style&&k<.023)return;
@@ -24145,18 +24169,19 @@ function cwMapPaint(mid,k,w,h,mini){
  }
  for(const a of cwProvinces)mark(a,a.town,a.i<=4||data.march.open.includes(a.i)?'#ffe29c':'#f4f1d6');
  if(!mini&&k>=.012){
+  chartTowns(mark,proj,k,w,h);
   for(const a of cwProvinces.slice(1)){
-   mark(a.mouth,a.den,'#efa5ff',1);mark(a.fort,a.site,'#ffac7d',1);
+   mark(a.mouth,a.den,'#efa5ff',1);mark(k<.125?a.fort:a.sign||a.fort,a.site,'#ffac7d',1,a.sign||a.fort);
    if(data.march.echoes.includes(a.i))mark(a.secret,'Stone ring','#8df7e4',1)
   }
   for(const p of r.lights)mark(p,p.name,'#ffdc86',1);
   for(const p of r.stops)if(!p.major)mark(p,p.name,'#ffdf9c',1);
   for(const p of nodes)if(p.cw==='fish'&&p.kind==='fish'&&p.id.endsWith('0'))mark(p,schoolName(p),'#6cedfa',1);
   for(const p of bosses)mark(p,p.place,'#e4a7ff',1);
-  for(const p of nodes)if(!p.cw&&(p.hall||['slayer','portal','sinkhole','surveyor','ship','waystone'].includes(p.kind)))mark(p,p.hall?.title||stations[p.kind]||stationName(p),'#99eeef',1);
+  if(k>=.11)for(const p of nodes)if(!p.cw&&(p.hall||['slayer','portal','sinkhole','surveyor','ship','waystone'].includes(p.kind)))mark(p,p.hall?.title||stations[p.kind]||stationName(p),'#99eeef',1);
   if(run.vortex)mark(run.vortex,'Vortex','#ff7964',1);
   mark({x:550,y:1310},'Honeyfields','#ffcf79',1);
-  if(k>.058){
+  if(k>.11){
    for(const [name,x,y] of [...mineSites,...groves])mark({x,y},name,'#c9f097',1);
    for(const p of r.near)if(p.cw==='rock'||p.cw==='log')mark(p,resourceName(p),'#c9f097',1)
   }
@@ -24196,15 +24221,1187 @@ function cwRadar(mid,s,w){
   for(const [a,b] of d.spans)line('#776457',190*s,(a.x+d.x)*s,(a.y+d.y)*s,(b.x+d.x)*s,(b.y+d.y)*s);
   return
  }
- const step=max(12,round(3/s));
+ const step=max(12,round(3/s)),mix=[];
  for(let y=floor((mid.y-h)/step)*step;y<mid.y+h;y+=step)
  for(let x=floor((mid.x-h)/step)*step;x<mid.x+h;x+=step){
-  const j=cwIndex(x,y),r=run.reach,l=cwOuter(x,y),b=l?cwZone(x,y).cl:cwClimates.meadow;
-  const col=(l?r.trail[j]<55:road(x,y)<30)?'#c6a26c':coastDistance(x,y)<0?'#27617a':r.wall[j]?'#483739':'rgb('+b[0]+','+b[1]+','+b[2]+')';
+  const j=cwIndex(x,y),r=run.reach,b=mix;biomeTint(mix,x,y);
+  const col=(pathEdge(x,y)<3)?'#c6a26c':coastDistance(x,y)<0?'#27617a':r.wall[j]?'#483739':'rgb('+b[0]+','+b[1]+','+b[2]+')';
   box(x*s,y*s,step*s+1,step*s+1,col)
  }
 }
 
+
+
+// Each plan lists its own doorsteps in world coordinates. The road spurs and
+// collision hulls are derived from those doorsteps and checked before use.
+const quays=[null,
+// roof, wall, trim, fabric, landmark, trade, trader, goods, inn, innkeeper, meal, local, commission, payment, instructions
+['burrow','6b993f ce934b ffb743 37877a','Button press','Thimble & Twine','Dottie','cloth leather hide l1 arr1','The Hollow Cup','Wilf','food6 food14 fruit0','Bess','l0',3,'The press eats wooden blanks. Three logs ought to keep it quiet until dusk.'],
+['stockade','355969 865031 d64432 c39b58','Signal mast','The Yew & Feather','Kest','arr0 arr1 arr2 head1 l1','The Last Post','Bramble','food16 food1 meat','Osric','head0',4,'The couriers keep losing arrows in the pines. I can salvage the shafts if you replace the heads.'],
+['windmill','57809b d8b37e f3cd71 6081b0','Tilt yard','The Gilded Spur','Kit','leather hide b0 head0 brew0','The Windward Mare','Alys','food2 food7 fruit1','Renn','hide',3,'Two saddles split in the last heat. I need three hides for the straps.'],
+['hive','ba772b e3b045 f9db78 c24c37','Queen hive','The Wax Pantry','Jonquil','grain crop1 herb0 fruit0 worm','The Golden Comb','Matty','food3 food0 fruit1','Pru','fruit0',4,'The queen bees follow apple blossom. Four windfalls will draw the swarm back.'],
+['fjord','72362b 925329 fab958 45698b','Oath drum','Wolf Axe Outfitters','Haldis','b1 leather pelt m3 arr2','The Copper Stag','Orvar','food16 food18 meat','Leif','b0',2,'The bronze hoops on the oath drum have split. I need a bar for either side.'],
+['forge','4a5663 81736b f38a35 d3743d','Steam hammer','Chain & Crucible','Durn','m2 m3 b0 b1 head2','The Black Apron','Gilda','food2 food1 crop2','Mott','m3',4,'Four lumps of coal will get the counterweight furnace hot again.'],
+['yurt','bd6637 e0c392 7ac5c8 2b838d','Falcon mews','Skyhook Saddlery','Tal','arr2 arr3 head2 quill0 brew3','The Canvas Moon','Suri','food17 food8 fruit2','Ashan','leather',2,'The falconers bind a fresh leather jess to each foot before the autumn flight.'],
+['pueblo','943d2d c47746 f5c362 348787','Potter’s wheel','The Red Kiln','Mica','m0 m1 b2 gem0 dust','The Broken Jug','Jory','food9 food4 fruit3','Otto','m0',4,'Ground copper makes the green glaze. Four chunks will cover the entire commission.'],
+['pagoda','5c4659 dfa77c f29cb6 b54c58','Mirror pool','The Silk Pavilion','Yori','cloth bloom cast1 herb4 gem1','Plum Tea House','Sayo','food8 food7 fruit2','Eno','cloth',3,'We cover the oldest mirrors with silk at night. We still need three lengths.'],
+['canopy','24725e 91603a dbb657 d76665','Orchid lift','The Hanging Garden','Iria','herb1 herb2 bloom resin brew2','The Root Kitchen','Nilo','food32 food10 fruit4','Aru','herb0',4,'Mint keeps the sap beetles out of the flower baskets. Four bunches, if you have them.'],
+['stilt','3e645c 89634a faba46 6ccbb5','Lantern ferry','Mirelight Tackle','Ebin','worm flybait fish catch2 l2','The Crooked Reed','Willa','food24 food21 catch5','Moss','fish',3,'The night crew eats when the lanterns go up. Three trout will feed them.'],
+['bower','455927 966338 bdd773 d98039','Council oak','The Talking Timber','Puck','l1 l2 l3 resin arr2','Acorn Assembly','Merri','food6 food14 fruit0','Rowe','l1',3,'The council asked for a bench big enough to seat three generations. Start with three oak logs.'],
+['lodge','374c49 69422d db944c 9cb7a0','Wolf totems','Bearskin Mercantile','Hild','hide leather pelt head3 arr3','The Sleeping Bear','Bruni','food18 food25 meat','Dag','hide',6,'Six hides will line the winter sleds. The cubs travel on the softest one.'],
+['ice','5884a3 89766c b7edff d35135','Icebreaker bow','The Blue Harpoon','Yrsa','flybait catch16 catch17 l4 brew2','Keel & Kettle','Bjorn','food35 food36 crop6','Liv','l2',3,'The old shipwright wants willow ribs for a boat that can flex in the pack ice.'],
+['spire','435482 99b4c2 b1eeff af85d5','Star telescope','Polaris Optics','Orel','gem1 dust cast4 cast3 herb4','The Polar Night','Fara','food5 food35 fruit5','Rime','gem1',1,'A single sapphire will bring the North Star into focus.'],
+['basalt','442d38 62404a ff7b32 d44829','Dragon forge','The Fire Debt','Arden','m3 m4 b3 head4 arr4','The Salted Ember','Soot','food16 food5 crop4','Emil','b2',3,'Three steel bars for a bell that can stand the heat of a dragon’s throat.'],
+['spirestorm','40576b 938679 ffd956 69c8e9','Storm conductor','The Copper Coil','Iona','m0 b0 spark cast2 gem3','The Storm Cellar','Gust','food4 food28 crop5','Kip','resin',3,'Three drops of storm resin will seal the cracked insulators on the west rod.'],
+['dome','258c90 deaa69 ffcd64 d36032','Brass scales','Ninth Hour Bazaar','Nadir','gem0 gem1 dust cloth herb3','Saffron Table','Rafi','food10 food33 fruit4','Aya','gem0',2,'Two pieces of amber, one for each side of the old spice scales.'],
+['glass','548ba4 e4bc8a 8de2e6 89599e','Oasis cistern','Glass & Grit','Amal','gem2 gem3 cast0 cast1 brew4','The Tenth Cup','Meena','food11 food34 fruit5','Rafiq','bloom',3,'The glassmakers steep three ghost petals in every batch of mirror silver.'],
+['terrace','287568 a78c60 f6c74d d14755','Jaguar sundial','Cloudstep Botanics','Tala','herb3 herb4 herb5 brew3 brew5','The Wild Fig','Celi','food12 food32 fruit6','Paz','fruit2',4,'Four plums make a purple dye dark enough to mark the sundial.'],
+['bamboo','917038 a27443 f5be60 398c9b','Rain wheel','The Pepper Exchange','Indra','flybait worm herb3 catch12 catch13','Monsoon Galley','Jin','food31 food32 fruit3','Teo','grain',5,'The old rain wheel is turning again. Five measures of grain should test the stones.'],
+['harbor','33768a d3b588 ffc76c de6651','Shell lighthouse','The Pearl Diver','Maren','catch10 catch11 flybait worm gem1','The Wreckers’ Inn','Gil','food29 food30 catch10','Cal','l0',6,'Six logs for the lighthouse brazier. Tonight we light the real harbor first.'],
+['moth','61516e 826956 dfbcec 73dac5','Moth lantern','The Night Loom','Vivi','cloth bloom herb4 cast4 resin','The Silk Cocoon','Leto','food24 food11 fruit5','Rue','cloth',5,'Five lengths of cloth will make a screen large enough to catch the moths’ shadows.'],
+['gothic','493557 726682 c994f6 b95785','Eclipse organ','Starfall Reliquary','Nyx','dust gem5 cast3 cast5 herb6','The Waning Moon','Corin','food37 food38 fruit6','Vesper','dust',8,'Eight measures of rune dust will wake the silent pipes. Stand back when they sing.']
+].map((v,i)=>v&&{i,style:v[0],colors:v[1].split(' ').map(x=>'#'+x),landmark:v[2],shop:v[3],vendor:v[4],stock:v[5].split(' '),inn:v[6],cook:v[7],food:v[8].split(' '),local:v[9],need:v[10],qty:v[11],line:v[12]});
+// B bank, S shop, I inn, A archive, G hunter, D home, P post, L landmark, H host.
+// Axes run east and south. These are service positions, just outside each building.
+const streetPlans=[null,
+ 'B-242,-16 S36,-160 I258,20 D-377,249 D-149,343 D308,327 P-112,166 L-78,-30 H85,35',
+ 'B250,-115 S-204,60 I-345,-197 D-135,-283 D366,147 D-264,361 P189,145 L39,-88 H-99,77',
+ 'B-345,40 S222,35 I-138,-163 D-310,329 D360,291 D328,-234 P135,226 L86,-83 H-104,2',
+ 'B-33,-194 S-237,-57 I195,40 D-382,199 D-100,338 D122,368 D393,222 P-192,159 L-63,2 H83,-21',
+ 'B250,120 S-251,122 I0,-205 D-282,-192 D315,-170 D-356,380 D341,389 P-138,-123 L48,-49 H-113,102',
+ 'B-290,-177 S-59,-205 I270,-22 D-310,106 D-280,370 D245,341 P123,-112 L-129,21 H83,50',
+ 'B-284,240 S277,169 I79,-193 D-155,-222 D-379,-12 D370,-133 P-183,-23 L124,18 H-93,90',
+ 'B-350,-95 S-134,-100 I255,154 D-357,180 D103,-274 D369,-167 P132,-76 L-58,109 H68,-10',
+ 'B301,19 S-227,16 I25,-270 D-343,-231 D-223,324 D228,324 D335,-224 P17,236 L15,-48 H-115,72',
+ 'B-268,-40 S220,-186 I281,101 A-306,249 G113,276 D-64,-276 D-67,370 P-146,125 L60,15 H-80,-74',
+ 'B177,-183 S-316,114 I-169,-161 D-359,383 D112,315 D356,109 P235,125 L-121,8 H99,44',
+ 'B-259,179 S-245,-127 I190,-105 D-16,-287 D296,186 D26,384 D-398,388 P107,185 L-61,-21 H79,73',
+ 'B-53,-196 S260,45 I-272,75 D-304,-217 D316,-220 D303,338 D-328,343 P157,-83 L-118,41 H33,-35',
+ 'B-323,60 S261,-58 I66,-233 A-318,361 G244,245 D-169,-244 D64,366 P-175,-28 L108,57 H-57,43',
+ 'B294,-89 S-310,-69 I-146,281 D-54,-276 D348,178 D145,337 D-369,271 P-155,40 L-14,-53 H114,82',
+ 'B-282,26 S173,-190 I267,161 D-342,308 D-125,-255 D-57,390 D390,-105 P-160,-126 L90,-10 H-82,85',
+ 'B-247,-127 S310,100 I-260,146 D-120,396 D92,-252 D302,-195 D230,368 P135,147 L-119,4 H53,-75',
+ 'B142,-198 S-229,62 I255,100 A-313,-223 G-148,306 D-36,-270 D365,-167 D326,362 P147,277 L47,-36 H-99,94',
+ 'B-295,154 S258,-42 I-325,-117 D-60,-247 D353,238 D-134,380 D98,363 P139,152 L-111,-7 H79,17',
+ 'B-343,13 S172,-128 I-122,-218 D365,-258 D305,141 D379,378 D-274,315 P-127,192 L-82,47 H76,104',
+ 'B283,88 S-214,149 I44,-246 A-272,-129 G356,-222 D6,389 D-339,390 P-104,-102 L99,-43 H-85,67',
+ 'B-204,-141 S272,-156 I-270,122 D205,156 D-139,380 D-391,-250 D43,-289 D364,398 P87,235 L-116,16 H66,-59',
+ 'B-50,-228 S-288,129 I304,2 D-296,-190 D-345,381 D192,332 D372,-264 P-153,-101 L78,74 H-65,-21',
+ 'B-246,104 S-266,-170 I284,-112 A-29,-282 G262,162 D-353,378 D170,397 D-74,388 P135,-122 L-77,-27 H75,53'
+];
+const restPlans=[
+ 'S-206,-28 B192,16 I0,-205 P73,78','S-47,-165 B-235,56 I236,26 P-96,94','S193,82 B184,-171 I-159,-96 P-105,131',
+ 'S-282,79 B135,-68 I-112,-189 P65,133','S263,-97 B-64,-137 I-250,143 P170,156','S-138,76 B178,40 I-313,-172 P47,-111',
+ 'S71,-180 B203,136 I-254,52 P-132,-76','S-194,-37 B103,-204 I289,64 P47,111','S-267,149 B-238,-127 I172,11 P-91,42',
+ 'S-226,-139 B36,-203 I246,-81 P-86,40','S211,31 B-128,203 I-190,-99 P36,-106','S111,-143 B-223,31 I236,154 P-70,-44'
+];
+const restNames=['Fen','Veikko','Una','Kora','Pelle','Javed','Nia','Orin','Pico','Bran','Linn','Yva'];
+const pierStyles=['stilt','harbor','canopy','bamboo','moth'];
+function cwVillage(a,x,y,name,major){
+ const r=run.reach,z=quays[a.i],id=major?a.i:a.i+12;
+ const town={x,y,name,a,z,id,major,places:[],lots:[],walks:[],vendors:[]};
+ r.stops.push(town);
+ const plan=major?streetPlans[a.i]:restPlans[a.i-13];
+ const station=(key,u,v,meta={})=>{
+  const n=cwNode(a,key,x+u,y+v,{blockId:id,townName:name,major,id:'ward'+id+key,...meta});town.places.push(n);return n
+ };
+ for(const spot of plan.split(' ')){
+  const key=spot[0],[u,v]=spot.slice(1).split(',').map(Number);
+  const role=({B:'bank',I:'fire',S:'merchant',A:'archive',G:'hunter',H:'host',L:'activity',P:'hearth'})[key];
+  const short=key==='D',pad=key==='G';
+  if('BSIADG'.includes(key)){
+   const lot=cwPlace(a,'facade',x+u,y+v-53,{blockId:id,role:key,major,style:z.style,facadeIndex:town.lots.length});
+   lot.w=pad?50:short?62:key==='I'?84:72;lot.deep=short?83:pad?64:97;
+   cwStamp({x:lot.x,y:lot.y-lot.deep/2},lot.w-3,lot.deep/2);
+   town.lots.push(lot)
+  }
+  if(role){
+   const n=station(role,u,v,{kind:({B:'vault',I:'fire',G:'slayer'})[key]||'post',name});
+   if(key==='S'){n.vendor=major?z.vendor:restNames[a.i-13];n.label=major?z.shop:name+' Outfitter';town.vendors.push(n)}
+   if(key==='I'){
+    const dir=u>0?-1:1;
+    const inn=station('inn',u+dir*69,v+11,{label:major?z.inn:name+' Kitchen',vendor:major?z.cook:restNames[(a.i-9)%12]});
+    town.vendors.push(inn)
+   }
+   if(key==='L')town.icon=n
+  }
+ }
+}
+function districtAt(p=hero){
+ if(!run?.reach||run.reach.cave)return;
+ return run.reach.stops.find(t=>abs(t.x-p.x)<505&&abs(t.y-p.y)<458)
+}
+function districtFor(n){return run.reach.stops.find(t=>t.id===n.blockId)}
+function localName(n){
+ const z=quays[n.a.i];
+ return n.cw==='merchant'||n.cw==='inn'?n.label+' · '+n.vendor:n.cw==='activity'?z.landmark:n.cw==='neighbor'?n.person:n.cw==='fire'?'Cook at '+(n.major?z.inn:n.townName):n.cw==='bank'?n.townName+' bank':n.cw==='archive'?archives[n.a.old][0]:n.cw==='hunter'?masters[n.a.old].name:n.cw==='host'?n.a.host:n.townName
+}
+
+
+
+// Survey the road network once. Junction coordinates are shared by the ground,
+// atlas, carts and radar. Town plots are reserved before routing a single street.
+function streetPaint(a,b){
+ const r=run.reach,n=max(1,Math.ceil(dist(a,b)/13));
+ for(let k=0;k<=n;k++){
+  const x=a.x+(b.x-a.x)*k/n,y=a.y+(b.y-a.y)*k/n;
+  const j=cwIndex(x,y),dx=round(x/24)*24-x,dy=round(y/24)*24-y;
+  for(let q=-4;q<=4;q++)for(let z=-4;z<=4;z++){
+   const id=j+q*cwSide+z,v=round(Math.sqrt((z*24+dx)**2+(q*24+dy)**2));
+   if(r.trail[id]>v)r.trail[id]=v
+  }
+ }
+}
+function joinRoads(){
+ const r=run.reach,road=r.lines;
+ const nearestSpur=(home,to)=>{
+  let start=home,low=dist(home,to)*.88;
+  for(const l of road)if(l.wide||l.gate){
+   for(const q of l.points){
+    if(abs(q.x-home.x)>2450||abs(q.y-home.y)>2450||dist(q,home)<630||cwWater(q.x,q.y)<110)continue;
+    const d=dist(q,to);
+    if(d<low){start=q;low=d}
+   }
+  }
+  return start
+ };
+ // Some side roads used to shadow a highway all the way to its origin.
+ for(const l of road){
+  if(l.wide||l.gate)continue;
+  const a=l.points[0],b=l.points.at(-1);
+  if(!r.stops.some(t=>dist(t,a)<1))continue;
+  const p=nearestSpur(a,b);
+  if(p!==a)l.points=streetSample([p,b])
+ }
+ // Continue the original curving Green March lanes smoothly into the post roads.
+ for(const l of road)if(l.gate){
+  const p=l.points[0],a=l.points[1],pts=[],vert=abs(p.y)>abs(p.x),sign=Math.sign(vert?p.y:p.x);
+  const target=vert?(sign>0?{x:-22,y:2488}:{x:72,y:-2568}):{x:sign*2568,y:72};
+  const start=run.avenues.vertices.reduce((best,v)=>dist(target,v)<dist(target,best)?v:best);
+  const edge=sign*(vert?start.y:start.x);
+  for(let i=edge;i<3232;i+=32){
+   const u=i*sign,t=grade(2730,3232,i),f=grade(edge,edge+284,i);
+   const x=vert?start.x+(100*sin(.004*u)-start.x)*f:u,y=vert?u:start.y+(31+65*cos(.007*u)-start.y)*f;
+   const k=vert?(u-p.y)/(a.y-p.y):(u-p.x)/(a.x-p.x);
+   pts.push({x:x+(p.x+(a.x-p.x)*k-x)*t,y:y+(p.y+(a.y-p.y)*k-y)*t})
+  }
+  l.points=pts.concat(l.points.filter(q=>abs(vert?q.y:q.x)>=3232))
+ }
+ // Approach a den from its threshold. Keep the carved rock behind the entrance.
+ for(const a of cwProvinces.slice(1)){
+  const p=a.mouth,l=road.find(o=>dist(o.points.at(-1),p)<2);
+  if(!l)continue;
+  const pts=l.points.filter(q=>dist(q,p)>355),v=pts.at(-1);
+  if(!v)continue;
+  const sign=v.x<p.x?-1:1;
+  if(v.y<p.y+15)pts.push({x:p.x+sign*220,y:p.y-27});
+  pts.push({x:p.x+sign*128,y:p.y+58},{x:p.x,y:p.y+24},p);l.points=streetSample(pts)
+ }
+ for(const t of r.stops)districtLanes(t);
+ r.trail.fill(145);
+ for(const l of road)for(let j=1;j<l.points.length;j++)streetPaint(l.points[j-1],l.points[j]);
+ for(const a of cwProvinces.slice(1))districtCamp(a);
+ // Short weathered verges lead off the lanes rather than through front doors.
+ for(const t of r.stops){districtGreens(t);if(t.major)villageFootpath(t)}
+ for(const d of r.art)if(d.cw==='cartwreck'||d.cw==='campfire')d.verge=cwDistance(d.x,d.y)<85
+}
+function streetSample(nodes,step=110){
+ const pts=[nodes[0]];
+ for(let i=1;i<nodes.length;i++){
+  const a=nodes[i-1],b=nodes[i],n=Math.ceil(dist(a,b)/step);
+  for(let j=1;j<=n;j++)pts.push({x:a.x+(b.x-a.x)*j/n,y:a.y+(b.y-a.y)*j/n})
+ }
+ return pts
+}
+function districtLanes(t){
+ const r=run.reach,D=31,W=63,N=W*W,mid=D*W+D;
+ const loc=i=>({x:t.x+(i%W-D)*24,y:t.y+(floor(i/W)-D)*24});
+ const ind=p=>round((p.x-t.x)/24)+round((p.y-t.y)/24)*W+mid;
+ const parent=new Int32Array(N).fill(-1),queue=[mid];
+ function clear(x,y,pad){
+  for(const b of t.lots)if(abs(x-b.x)<b.w+pad&&y>b.y-b.deep-pad&&y<b.y+pad)return false;
+  return true
+ }
+ const pass=new Uint8Array(N);
+ for(let i=0;i<N;i++){const p=loc(i);pass[i]=Number(clear(p.x,p.y,46))}
+ parent[mid]=mid;
+ for(let k=0;k<queue.length;k++){
+  const p=queue[k];
+  for(const d of [W,-W,1,-1,W-1,W+1,-W+1,-W-1]){
+   const j=p+d;
+   if(!pass[j]||parent[j]!==-1||abs(j%W-p%W)>1)continue;
+   if(abs(d)>1&&abs(d)!==W&&(!pass[p+Math.sign(d)*W]||!pass[j-Math.sign(d)*W]))continue;
+   parent[j]=p;queue.push(j)
+  }
+ }
+ function path(p){
+  let j=ind(p);
+  if(parent[j]<0||j<0||j>=N){
+   let best=Infinity;
+   for(const u of queue){const v=dist(p,loc(u));if(v<best){j=u;best=v}}
+  }
+  let pts=[];
+  while(j!==mid){
+   const prev=parent[j];
+   if(!pts.length||j-prev!==prev-parent[prev])pts.push(loc(j));
+   j=prev
+  }
+  pts.push(loc(mid));
+  if(dist(pts[0],p)>12&&clear(p.x,p.y,42))pts.unshift(p);
+  return streetSample(pts.reverse(),80)
+ }
+ const near=p=>max(abs(p.x-t.x),abs(p.y-t.y))<568;
+ for(const l of r.lines){
+  if(l.town)continue;
+  const pts=l.points,start=pts.findIndex(near);if(start<0)continue;
+  let end=start;
+  while(end+1<pts.length&&near(pts[end+1]))end++;
+  const before=pts.slice(0,max(0,start-1)),after=pts.slice(end+2);
+  const left=start?path(pts[start-1]).reverse():[loc(mid)];
+  const right=end===pts.length-1?[]:path(pts[end+1]).slice(1);
+  l.points=before.concat(left,right,after)
+ }
+ for(const b of t.lots){
+  const pts=path({x:b.x,y:b.y+69});r.lines.push({points:pts,wide:false,town:t.id});
+  t.walks.push(pts)
+ }
+ const first=t.walks[1],last=t.walks[0];
+ if(t.major){
+  const street=streetSample(last.slice().reverse().concat(first.slice(1)),24);
+  const n=cwNode(t.a,'neighbor',street[0].x,street[0].y,{blockId:t.id,person:t.z.local,course:street,townName:t.name});
+  t.places.push(n)
+ }
+}
+function districtGreens(t){
+ const R=seeded(2649+t.id),a=t.a;
+ for(let j=0;j<105;j++){
+  const x=round(t.x+R()*946-473),y=round(t.y+R()*858-429);
+  if(!walkable(x,y)||cwDistance(x,y)<85||cwWater(x,y)<50||hypot(x-t.x,y-t.y)<130||
+    t.lots.some(b=>abs(x-b.x)<b.w+38&&abs(y-b.y+32)<162)||
+    t.places.some(p=>hypot(p.x-x,p.y-y)<73))continue;
+  const type=j%5,art=type===0?'garden':type===1?'boxes':type===2?'lamp':type===3?'tree':'barrel';
+  if(t.garden?.some(p=>hypot(p.x-x,p.y-y)<85))continue;
+  const p=cwPlace(a,'streetProp',x,y,{art,type:j%4,blockId:t.id});
+  (t.garden??=[]).push(p)
+ }
+}
+// Reserve the full projected lot including the overhanging roof, even on bends.
+function roadFree(x,y,w,h,extra=0){
+ const r=run.reach;
+ for(let u=-w;u<=w+16;u+=16)for(let v=-h;v<=h+16;v+=16){
+  const q=cwIndex(x+u,y+v);if(r.wall[q]||r.trail[q]<78+extra)return false
+ }
+ return cwWater(x,y)>max(w,h)+48
+}
+function districtCamp(a){
+ const i=a.i,r=run.reach,p=a.fort;
+ const art=[1,12].includes(i)?'hut':[5,13].includes(i)?'hall':[2,8,21].includes(i)?'tent':i%3===0?'tower':i%3===1?'ruin':'totem';
+ const w=art==='tent'?59:art==='hut'?70:art==='hall'||art==='tower'?82:30;
+ const lots=[];
+ for(let j=0;j<45&&lots.length<4;j++){
+  const q=j*2.399+i,rad=232+floor(j/9)*42,x=round(p.x+cos(q)*rad),y=round(p.y+sin(q)*rad);
+  if(cwSafe(x,y)||!roadFree(x,y-39,w+8,76)||lots.some(l=>abs(l.x-x)<w*2+54&&abs(l.y-y)<213))continue;
+  const b=cwPlace(a,art,x,y,{type:lots.length,encampment:true});
+  cwStamp({x,y:y-34},w-5,45);lots.push(b);
+  if(cwDistance(x+w-6,y+30)>78)cwPlace(a,'streetProp',x+w-6,y+30,{art:j%2?'boxes':'barrel',type:j%3})
+ }
+ const marker=r.art.find(n=>n.a===a&&n.cw==='relic');
+ marker.campLots=lots;
+ for(let j=0;j<72;j++){
+  const u=2.4*j+i,rad=95+floor(j/12)*24,x=round(p.x+cos(u)*rad),y=round(p.y+sin(u)*rad);
+  if(cwDistance(x,y)<87||!walkable(x,y)||!roadFree(x,y,12,15)||lots.some(l=>abs(l.x-x)<w+38&&abs(l.y-y)<153))continue;
+  marker.x=x;marker.y=y;break
+ }
+ a.sign={x:marker.x,y:marker.y}
+}
+// Climate weights are continuous across provincial borders. The second noise
+// field is shared by color sampling, vegetation, weather and radar.
+function climateGrid(r){
+ const step=256,n=361;
+ const color=r.colors=new Float32Array(n*n*3);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const x=(i-180)*step,y=(j-180)*step,dx=x+sin(y/1470)*590+sin(y/403+x/585)*201,dy=y+sin(x/1770)*650+cos(y/313-x/479)*210;
+  let closest=1e10;
+  const d=[];
+  for(const a of cwProvinces){const v=Math.sqrt((dx-a.x)**2+(dy-a.y)**2);d.push(v);closest=min(v,closest)}
+  const k=(j*n+i)*3;let total=0;
+  for(const a of cwProvinces){
+   const gap=d[a.i]-closest;if(gap>2200)continue;
+   const w=(1-gap/2200)**2;total+=w;
+   for(let c=0;c<3;c++)color[k+c]+=a.cl[c]*w
+  }
+  for(let c=0;c<3;c++)color[k+c]/=total
+ }
+}
+function cwField(rgb,x,y){
+ const m=run.reach.colors;
+ const u=clamp(x/256+180+.46*sin(y/232)+.23*sin((x+y)/89),0,359.99);
+ const v=clamp(y/256+180+.46*cos(x/257)+.2*sin((x-y)/113),0,359.99);
+ const k=3*(floor(v)*361+floor(u)),l=u%1,h=v%1;
+ for(let i=0;i<3;i++){
+  const n=k+i;
+  rgb[i]=(m[n]*(1-l)+m[n+3]*l)*(1-h)+(m[n+1083]*(1-l)+m[n+1086]*l)*h
+ }
+}
+function mergePath(x,y,d,heart){
+ const post=cwDistance(x,y)-42+landNoise(x/73,y/73)*7;
+ if(d>=3260)return post;
+ // A shared shoulder carries traffic through both masks. Let abandoned trails
+ // narrow to a footpath, then disappear in grass before the survey runs out.
+ const fading=max(heart,grade(2640,3220,d)*123-48);
+ return min(fading,post+grade(2304,2060,d)*174)
+}
+
+// Plan pedestrian routes after the lots and market fixtures are in place. Prefer
+// the paving, and leave room in front of the teller and around tall monuments.
+function villageFootpath(t){
+ const n=t.places.find(o=>o.cw==='neighbor'),W=55,M=W*W,open=new Uint8Array(M);
+ const point=j=>({x:t.x+(j%W-27)*18,y:t.y+(floor(j/W)-27)*18});
+ const bank=t.places.find(o=>o.cw==='bank'),stall=t.vendors.find(o=>o.cw==='merchant');
+ let a=-1,b=-1,lo=Infinity,hi=Infinity;
+ for(let j=0;j<M;j++){
+  const p=point(j);
+  if(abs(p.y-t.y)>430||!walkable(p.x,p.y)||t.lots.some(o=>abs(o.x-p.x)<o.w+19&&p.y>o.y-o.deep-38&&p.y<o.y+23))continue;
+  if(t.places.some(o=>o!==n&&hypot(o.x-p.x,(o.y-p.y+(o.cw==='activity'?16:0))*.77)<(o.cw==='activity'?59:38))||
+    t.garden?.some(o=>hypot(o.x-p.x,(o.y-p.y)*.77)<34))continue;
+  const d=cwDistance(p.x,p.y);
+  open[j]=d<43?1:d<86?2:4;
+  const cost=o=>hypot(o.x-p.x,o.y+67-p.y)+d*.46;
+  if(cost(bank)<lo){a=j;lo=cost(bank)}
+  if(cost(stall)<hi){b=j;hi=cost(stall)}
+ }
+ if(a<0||b<0||a===b)return;
+ const price=new Float64Array(M).fill(Infinity),from=new Int32Array(M).fill(-1),q=[a],inQueue=new Uint8Array(M);
+ price[a]=0;
+ for(let k=0;k<q.length;k++){
+  const j=q[k];inQueue[j]=0;
+  for(const d of [-1,1,-W,W,W+1,W-1,-W+1,-W-1]){
+   const m=j+d;if(!open[m]||abs(m%W-j%W)>1)continue;
+   const diag=abs(d)!==1&&abs(d)!==W;
+   if(diag&&(!open[j+Math.sign(d)*W]||!open[m-Math.sign(d)*W]))continue;
+   const v=price[j]+open[m]*(diag?14:10);
+   if(v>=price[m])continue;
+   price[m]=v;from[m]=j;if(!inQueue[m]){q.push(m);inQueue[m]=1}
+  }
+ }
+ if(from[b]<0)return;
+ const lane=[];for(let j=b;j!==-1;j=from[j])lane.push(point(j));
+ n.course=lane.reverse();n.x=lane[0].x;n.y=lane[0].y
+}
+
+
+
+// Freight disputes are persistent. Each retained bit represents a particular guard,
+// so leaving a stream cell, recalling or reloading cannot reset the fight or pay twice.
+const hauls=[
+ [1,'Acornwick payroll','Copper Post',1,'Button thieves have stopped a wagon carrying the millers’ pay.'],
+ [2,'The Robber Pines','Pinewatch Mail',2,'Red Scarves are searching the post bags for a list of informants.'],
+ [4,'Buttermead toll','Barleybell Co-op',1,'The orchard carts are being held for a ransom in honey.'],
+ [5,'Copperfell crossing','Wolf Axe Freight',2,'A breakaway shield crew is charging both sides of the pass.'],
+ [8,'Red Knife Camp','Redwater Freight',2,'Drive the Red Knives off the ore route before the furnace goes cold.'],
+ [7,'The kite trail','Skyhook Express',2,'Keep the caravan moving before the riders cut its lines.'],
+ [13,'The bearskin trail','Skeld Outfitters',2,'A raiding party is turning the winter supply sleds around.'],
+ [18,'The saffron road','Nine Wells Guild',2,'A gang of sand thieves took the well keeper’s water cart.'],
+ [19,'Mirage pass','Glassmakers Union',3,'Recover a load of lens glass bound for the observatory.'],
+ [23,'Last light','Mothlight Ferries',3,'A night patrol has cut off the route to the last ferry.']
+];
+function shippingSetup(){
+ if(!data.districts||!Array.isArray(data.districts.requests)||!Array.isArray(data.districts.activities))data.districts={requests:[],activities:[]};
+ const r=run.reach;
+ if(!data.roadWork||!Array.isArray(data.roadWork)||data.roadWork.length!==hauls.length||
+  !data.roadWork.every(q=>q&&[q.mask,q.count,q.until].every(nonnegative)&&q.mask<=31))
+  data.roadWork=hauls.map(()=>({mask:0,count:0,until:0}));
+ r.jobs=[];
+ hauls.forEach(([i,title,company,rank,reason],id)=>{
+  const a=cwProvinces[i],site=i===2||i===8,choices=[];
+  for(const l of r.lines){
+   if(l.town||!l.wide&&!l.gate&&(!site||dist(l.points.at(-1),a.fort)>10))continue;
+   for(let j=1;j<l.points.length-1;j++){
+    const p=l.points[j],gap=dist(p,a);
+    if(gap<990||gap>4250||cwWater(p.x,p.y)<300||cwSafe(p.x,p.y)||dist(p,a.mouth)<600||!walkable(p.x,p.y))continue;
+    const dir=angle(l.points[j-1],l.points[j+1]);
+    const offset=(t,s)=>({x:round(p.x+t*cos(dir)-s*sin(dir)),y:round(p.y+t*sin(dir)+s*cos(dir))});
+    const posts=[offset(-70,-5),offset(-8,15),offset(46,-14),offset(107,13),offset(-132,11)];
+    if(posts.some(q=>!walkable(q.x,q.y)||cwDistance(q.x,q.y)>54))continue;
+    const left=offset(0,173),right=offset(0,-173);
+    const room=[left,right].filter(q=>roadFree(q.x,q.y-25,66,55));
+    const quality=site?abs(dist(a.fort,p)-178)+(l.wide?1350:0):abs(gap-1910)+390*(2-room.length)+abs(j%3)*60;
+    choices.push({quality,posts,room,p,dir,offset,l})
+   }
+  }
+  const best=choices.sort((a,b)=>a.quality-b.quality)[0];
+  if(!best)throw Error('Missing route to '+a.town);
+  const {p,posts,dir,room,offset,l}=best;
+  const ids=({1:[1,1,3],2:[1,2,1,2],4:[0,0,0],5:[1,2,1,3],8:[1,1,1,3],7:[1,2,1,2],13:[0,2,0,3],18:[1,1,1,1],19:[1,2,1,2,1],23:[3,1,3,1,3]})[i].map(v=>a.first+v);
+  const road={x:round(p.x),y:round(p.y),a,id,title,company,reason,rank,ids,posts,dir,route:l,gold:55+rank*15+12*a.t,xp:24+a.t*6,cleared:-100};
+  r.jobs.push(road);
+  if(!site){
+   for(const q of room){
+    const e=cwPlace(a,'tent',q.x,q.y,{encampment:true,bandStand:true});
+    cwStamp({x:q.x,y:q.y-24},55,29)
+   }
+  }
+  const w=offset(-187,30);cwPlace(a,'convoy',w.x,w.y,{roadSign:true,jobId:id});
+  // Camp sentries guarding the same parcel are represented by the contract party.
+  // Keep one hunting group on a flank for the bestiary and Slayer tasks.
+  if(site)for(const sentry of r.camps)if(sentry.kind==='hunt'&&sentry.a===a&&dist(sentry,p)<319){
+   for(let j=0;j<32;j++){
+    const q=offset(160*sin(j),j%2?485:-485);
+    if(![0,1,2].every(u=>walkable(q.x+57*u,q.y+58*(u%2))))continue;
+    sentry.x=q.x;sentry.y=q.y;break
+   }
+  }
+  const q=offset(17,-78);cwPlace(a,'pennant',q.x,q.y,{roadSign:true,jobId:id});
+  // The site's native habitat still appears in the journal. Displace only filler packs.
+  r.camps=r.camps.filter(c=>c.kind||dist(c,p)>220)
+ })
+}
+function isOpenRoad(h){return data.roadWork[h.id].until>Date.now()}
+function shippingBlocked(p){return run.reach.jobs.some(h=>abs(h.x-p.x)<280&&abs(h.y-p.y)<280&&!isOpenRoad(h))}
+function shippingTick(){
+ const r=run.reach;if(r.cave)return;
+ for(const h of r.jobs){
+  if(abs(hero.x-h.x)>2260||abs(hero.y-h.y)>2260)continue;
+  const q=data.roadWork[h.id];
+  if(q.until){
+   if(isOpenRoad(h))continue;
+   if(dist(h,hero)<380)continue;
+   q.until=q.mask=0;dirty=true
+  }
+  for(let j=0;j<h.ids.length;j++){
+   if(q.mask&(1<<j))continue;
+   const p=h.posts[j];cwSpawn(p,h.ids[j],'toll'+h.id+'.'+j,990000+h.id,{roadGuard:true,contract:h.id,rankInGang:j})
+  }
+ }
+}
+function shippingKill(e){
+ const h=run.reach.jobs[e.contract],q=data.roadWork[e.contract],bit=1<<e.rankInGang;
+ if(!h||!q||q.until||(q.mask&bit))return;
+ q.mask|=bit;
+ if(q.mask===(1<<h.ids.length)-1){
+  q.count++;q.until=Date.now()+600000;h.cleared=run.elapsed;
+  awardGold(h.gold);xp(16,h.xp);burst(e.x,e.y,'#fbe1a0',26);sound('loot');
+  notice(h.company+' paid '+h.gold+' coins · +'+h.xp+' Slayer XP');
+  if(data.flags[0]&&dist(data.flags[0],h)<12)data.flags=[]
+ }
+ save()
+}
+function roadLeft(h){return h.ids.reduce((n,s,j)=>n+Number(!(data.roadWork[h.id].mask&(1<<j))),0)}
+function shippingHud(){
+ const r=run.reach;if(r.cave)return false;
+ const h=r.jobs.find(h=>dist(h,hero)<378&&(!isOpenRoad(h)||run.elapsed-h.cleared<7));
+ if(!h)return false;
+ dom('task',h.company);
+ dom('goal',isOpenRoad(h)?'Road clear · '+h.gold+' coins':roadLeft(h)+' of '+h.ids.length+' raiders left · '+h.gold+' coins');
+ return true
+}
+function convoyPosition(o){
+ const h=run.reach.jobs[o.jobId],open=isOpenRoad(h),dt=run.elapsed-h.cleared;
+
+  // Follow the same road through bends as the caravan departs.
+  o.hidden=open&&dt>7.2;if(o.hidden)return;
+  const route=h.route.points;
+  let j=route.findIndex(p=>dist(p,h)<1);if(j<0)j=1;
+  let x=h.x,y=h.y,a=h.dir,offset=open?min(600,dt*99)-191:-191;
+  const reverse=dist(route.at(-1),h)<435;
+  if(reverse){offset=-offset;a+=PI}
+  const sign=offset<0?-1:1;offset=abs(offset);
+  while(offset>0&&route[j+sign]){
+   const p=route[j],q=route[j+sign],l=dist(p,q);
+   if(l>0){
+    const d=min(1,offset/l);x=p.x+(q.x-p.x)*d;y=p.y+(q.y-p.y)*d;
+    a=angle(p,q)+((sign<0)!==reverse?PI:0);offset-=l
+   }
+   j+=sign
+  }
+  o.x=x-sin(a)*32;o.y=y+cos(a)*32;o.angle=a;o.d=dt*84;o.origin=h.id%6;o.index=h.id%4;o.moving=open;o.load=[1,1]
+}
+function roadArt(o){
+ const h=run.reach.jobs[o.jobId],open=isOpenRoad(h);
+ if(o.cw==='convoy'){
+  if(o.angle==null)convoyPosition(o);if(!o.hidden)drawCart(o);
+  return true
+ }
+ at(o.x,o.y*Y,()=>{
+  line('#362223',6,0,0,0,-57);line('#c88443',2,0,0,0,-58);
+  poly(open?'#407f67':'#993833',2,-54,29,-51,22,-42,30,-30,2,-34);
+  line('#f9c57a',2,2,-53,28,-50);
+  if(!open)skullMark(13,-43,'#ffc672');else line('#ffe6a0',3,6,-43,13,-37,22,-47)
+ });return true
+}
+function shippingBoard(){
+ const m=data.roadWork;
+ return '<p>Look for a red pennant and a stranded wagon. Defeat the marked raiders in any order. The company pays immediately and the road stays clear for ten minutes.</p><div class="routes31">'+run.reach.jobs.map(h=>{
+  const q=m[h.id],open=isOpenRoad(h),lv= min(...h.ids.map(s=>huntLevel(species[s][4])));
+  return '<button data-do="ward-road-'+h.id+'"><b>'+h.title+' · Lv '+lv+'+</b><small>'+h.company+' · '+h.a.town+'</small><span>'+h.reason+'</span><em>'+(open?'Clear · '+Math.ceil((q.until-Date.now())/60000)+' min':roadLeft(h)+' left · '+h.gold+' coins · '+h.xp+' Slayer XP')+'</em></button>'
+ }).join('')+'</div>'
+}
+
+
+function drawPostRoads(r,k,mini){
+ // One path per stroke covers every branch at once. No dark seams at junctions.
+ c.lineCap='round';c.lineJoin='round';c.beginPath();
+ for(const l of r.lines){
+  if(l.town&&(mini||k<.115))continue;
+  if(!l.wide&&!l.gate&&(mini||k<.012))continue;
+  const pts=l.points;
+  for(let j=0;j<pts.length;j++){
+   const p=pts[j];
+   if(l.gate&&j===0&&k<.034){c.moveTo(0,0);c.lineTo(p.x,p.y)}
+   else if(j===0)c.moveTo(p.x,p.y);else c.lineTo(p.x,p.y);
+
+  }
+ }
+ if(k>=.034&&!mini){
+  // At regional scales show the through streets. Show front walks at street scale.
+  const A=run.avenues;
+  for(let z=0;z<(k<.144?A.arteryCount:A.lines.length);z++){
+   const line=A.lines[z];
+   c.moveTo(line[0][0],line[0][1]);
+   for(let j=1;j<line.length;j++)c.lineTo(line[j][0],line[j][1])
+  }
+ }
+ c.lineWidth=max(100,2.2/k);c.strokeStyle='#61452f';c.stroke();
+ c.lineWidth=max(72,1.18/k);c.strokeStyle='#d9b883';c.stroke();
+ if(k>=.115&&!mini)for(const t of r.stops)for(const b of t.lots){
+  box(b.x-b.w-7,b.y-b.deep-6,b.w*2+14,b.deep+12,'#342630');
+  box(b.x-b.w,b.y-b.deep,b.w*2,b.deep,t.z.colors[0]);box(b.x-b.w,b.y-b.deep,b.w*2,16,t.z.colors[2])
+ }
+}
+function chartTowns(mark,proj,k,w,h){
+ const r=run.reach;
+ for(const l of r.lines)if(l.fishery)mark(l.points.at(-1),l.fishery,'#7be9f4',1);
+ for(const p of r.jobs)if(!isOpenRoad(p))mark(p,p.title+' · '+roadLeft(p)+' raiders','#ff8664',1);
+ if(k<.12)return;
+ for(const t of r.stops){
+  const q=proj(t);if(q.x< -650||q.x>w+650||q.y< -650||q.y>h+650)continue;
+  for(const o of t.places)if(!['neighbor','host','hearth'].includes(o.cw))mark(o,localName(o),o.cw==='activity'?'#ffe680':'#99eeef',1)
+ }
+}
+
+
+const wardInk='#291f27',beam31='#593727',gold31='#ffd382';
+function stain(k,d){
+ const n=parseInt(k.slice(1),16);
+ return '#'+[16,8,0].map(i=>round(clamp(((n>>i)&255)+d,0,255)).toString(16).padStart(2,'0')).join('')
+}
+function timber31(x,y,x2,y2,w=6,k='#7c4930'){
+ line(wardInk,w+3,x,y,x2,y2);line(k,w,x,y,x2,y2);line(stain(k,56),max(1,w*.22),x-1,y-1,x2-1,y2-1)
+}
+function planks31(x,y,w,h,k,pitch=8,brick=false){
+ box(x-2,y-2,w+4,h+4,wardInk);
+ const shade=stain(k,-32),lit=stain(k,30);
+ for(let i=0;i<h;i+=pitch){
+  const v=min(h-i,pitch);
+  box(x,y+i,w,v,shade);box(x,y+i,w,v-2,k);box(x,y+i,w,1,lit);
+  if(brick)for(let j=9+(i/pitch%2)*13;j<w;j+=26){
+   box(x+j,y+i,2,v,shade);box(x+j+2,y+i+1,1,max(1,v-3),lit)
+  }
+ }
+}
+function wardAwning(w,y,col,alt){
+ const tiles=9;
+ for(let j=0;j<tiles;j++){
+  const x=-w+j*2*w/tiles,z=-w-10+j*2*(w+10)/tiles,k=j%2?alt:col,d=2*(w+10)/tiles;
+  poly(k,x,y,x+2*w/tiles+1,y,z+d+1,y+20,z,y+20);
+  box(z,y+20,d+1,6,stain(k,-34));box(z+1,y+25,d-2,3,stain(k,-46));box(z,y+18,d+1,2,stain(k,20))
+ }
+ line(beam31,3,-w,y,w,y)
+}
+function barrel31(x,y,k='#9f5b32'){
+ oval(x,y,15,5,'#20162180');box(x-12,y-26,24,26,wardInk);
+ for(let u=-11;u<11;u+=4)box(x+u,y-25,3,24,stain(k,round(-u*2)));
+ for(let v of [-22,-8]){box(x-13,y+v,26,4,'#463c3a');box(x-12,y+v,24,1,'#ae9572')}
+ oval(x,y-26,12,5,wardInk);oval(x,y-26,10,4,stain(k,35));oval(x,y-25,8,3,stain(k,-30))
+}
+function wardArch(w,h,x,y,plaster,k){
+ box(x-w-3,y-h,2*w+6,h+3,wardInk);oval(x,y-h,w+3,w+2,wardInk);
+ oval(x,y-h,w,w,plaster);box(x-w,y-h,w*2,h,plaster);
+ for(let j=-w+3;j<w;j+=6)box(x+j,y-h,1,h,'#17142164');
+ box(x-w,y-9,2*w,4,k);diamond(x+w*.47,y-h*.5,2.5,gold31)
+}
+function tiledRoof(w,h,y,k,ratio,flare=0){
+ for(let j=0;j<h;j+=7){
+  const t=j/h,u=round(w*(ratio+(1-ratio)*t)+flare*t*t*t),z=y-h+j;
+  box(-u-3,z-2,2*u+6,11,wardInk);box(-u,z,2*u,8,stain(k,round(14-26*t)));
+  box(-u,z,2*u,1,stain(k,37));
+  for(let a=-u+6+(j%2)*6;a<u-2;a+=13){
+   box(a,z+2,1,5,'#21172675');if((a+j)%4===0)box(a+1,z+1,9,4,'#f9c98819')
+  }
+ }
+ timber31(-w-flare,y,w+flare,y,5,'#77422c');
+ const cap=w*ratio;
+ if(cap>6)timber31(-cap-2,y-h-2,cap+2,y-h-2,4)
+}
+function wardFront(o){
+ const a=o.a,z=quays[a.i],b=z.style,w=o.w,R=seeded(o.x*451+o.y*7),role=o.role;
+ const [roof,wall,trim,fabric]=z.colors,k=role==='I'?stain(roof,-20):role==='S'?stain(roof,12):roof;
+ const wet=pierStyles.includes(b),rounder=['burrow','hive','moth','yurt'].includes(b);
+ const brick=['windmill','forge','basalt','terrace','gothic','pueblo','spire','spirestorm','dome','glass'].includes(b);
+ const h=role==='D'?54:role==='A'?89:role==='G'?46:69;
+ const alpine=['stockade','fjord','lodge','ice'].includes(b),mint=['canopy','bower','burrow','bamboo'].includes(b);
+ const top=-h-(wet?14:0);
+ if(wet){
+  for(let x=-w+8;x<w;x+=26)timber31(x,1,x,-39,8);
+  planks31(-w-6,-19,2*w+12,11,'#8c5637',5)
+ }
+ const bottom=wet?-20:-6;
+ if(rounder){
+  oval(0,(top+bottom)/2,w+2,h*.645,wardInk);oval(0,(top+bottom)/2,w,h*.62,wall);
+  for(let i=0;i<6;i++){
+   const u=w*(.8+.17*sin(i*.57));box(-u,bottom-5-9*i,2*u,3,stain(wall,-30))
+  }
+ }else{
+  planks31(-w+4,top,2*w-8,bottom-top,wall,brick?10:8,brick);
+  for(const x of [w-8,22])for(const s of [-1,1])timber31(s*x,bottom,s*x,top,brick?4:7,brick?stain(wall,-34):beam31)
+ }
+ if(!wet){box(-w+3,-10,w*2-6,10,'#46333a');box(-w+5,-10,w*2-10,4,'#967963')}
+ box(-w+4,top,w*2-8,14,'#20182355');
+ for(let s of [-1,1]){
+  const x=round(w*.63)*s;
+  if(b==='hive')for(let j=0;j<3;j++)diamond(x+5,-31+j*8,6,'#f6ca61');
+  if(b==='stockade'||b==='lodge')timber31(x-15,-14,x+15,top+7,4);
+  if(rounder){oval(x,bottom-28,13,14,wardInk);oval(x,bottom-28,10,11,'#ffdb87')}
+  else {box(x-12,bottom-42,24,30,wardInk);box(x-9,bottom-39,18,22,'#ffb857');box(x-8,bottom-37,16,17,'#ffe8a1')}
+  box(x-1,bottom-40,3,25,beam31);box(x-10,bottom-29,20,3,beam31);box(x-14,bottom-16,28,4,beam31);
+  lit(x,bottom-29,41,'#ff9b3d',.31);
+  if(mint||b==='pagoda')planter(x,bottom-8,trim)
+ }
+ wardArch(rounder?16:14,30,0,bottom,'#673824','#482a27');
+ for(let j=0;j<(wet?5:3);j++){box(-20-2*j,bottom+j*5,40+j*4,5,beam31);box(-20-2*j,bottom+j*5,40+j*4,2,'#e3ae6c')}
+ if(role==='G'){
+  wardAwning(w,top-12,fabric,'#ead39c');
+  for(const s of [-1,1]){timber31(s*w,-4,s*w,top-32,3);poly(fabric,s*w,top-31,s*w+19,top-26,s*w,top-20)}
+  skullMark(0,top-13,trim);return
+ }
+ if(b==='dome'||b==='glass'||b==='pueblo'||b==='terrace'){
+  if(b==='pueblo'||b==='terrace'){
+   for(let j=0;j<(b==='pueblo'?2:4);j++){
+    const v=w-11-j*(b==='pueblo'?19:12),y=top-(j+1)*18;
+    planks31(-v,y,2*v,16,stain(wall,8*j),8,true);box(-v-4,y-2,2*v+8,5,roof);box(-v-4,y-2,2*v+8,1,trim);
+    for(let i=-v+10;i<v-5;i+=23)box(i,y+6,6,7,wardInk)
+   }
+   if(b==='pueblo')for(let j of [-1,1])timber31(w*j,top+5,w*j,top-22,4);
+   else diamond(0,top-78,10,trim)
+  }else{
+   const u=w*.68;
+   oval(0,top-16,u+3,47,wardInk);oval(0,top-18,u,44,roof);
+   for(let j=-3;j<=3;j++)line(stain(roof,34),2,0,top-62,u*j/3*.82,top-39,u*j/3,top-16);
+   box(-w-3,top-18,2*w+6,19,wall);box(-w-6,top-19,2*w+12,5,trim);
+   for(let j=-w+4;j<w;j+=14)diamond(j,top-7,5,fabric);
+   line(trim,3,0,top-78,0,top-57);diamond(0,top-78,5,gold31);
+   if(b==='glass')for(const s of [-1,1])crystal(s*(w-12),top-16,2.3,trim,'#fff2de',fabric,s*.12)
+  }
+ }else if(['forge','basalt','stockade'].includes(b)){
+  planks31(-w-5,top-23,2*w+10,25,k,9,true);
+  if(b==='stockade'){
+   for(let j=-w;j<=w-10;j+=19)planks31(j,top-38,14,16,wall,9);
+   for(let j of [-1,1]){planks31(j*(w-17)-11,top-58,22,42,wall);poly(k,j*(w-17)-19,top-56,j*(w-17),top-83,j*(w-17)+19,top-56)}
+  }else{
+   for(const s of [-1,1]){
+    const x=s*(w-21),v=top-(s>0?79:55);
+    planks31(x-12,v,24,top-v-15,k,9,true);box(x-16,v,32,7,wardInk);
+    for(let i=0;i<3;i++)box(x-8+6*i,top-18,3,10,trim);
+    for(let j=0;j<4;j++){
+     const t=(time*.27+j*.25+s+3)%1;oval(x+t*17+sin(t*8)*3,v-3-t*40,3+t*7,3+t*6,'rgba(218,201,175,'+(.29*(1-t))+')')
+    }
+   }
+   if(b==='basalt')for(let j of [-1,1])poly(trim,0,top-17,j*33,top-45,j*22,top-19)
+  }
+  timber31(-w-9,top,w+9,top,6);diamond(0,top-13,15,wardInk);diamond(0,top-13,10,trim)
+ }else if(b==='pagoda'||b==='canopy'){
+  for(let j=1;j>=0;j--){
+   const v=w+5-j*23,u=top-j*32;
+   tiledRoof(v,40,u,k,.38,13);
+   for(let s of [-1,1])line(trim,4,0,u,s*v,u-3,s*(v+16),u-16)
+  }
+  if(b==='pagoda'){for(const s of [-1,1]){line(beam31,2,s*w,top,s*w,top+26);oval(s*w,top+19,6,9,'#e64f42');box(s*w-5,top+16,10,4,'#ffe79b')}}
+  else for(let j=-w;j<w;j+=8)line('#467341',3,j,top,j+sin(j)*6,top+R()*27)
+ }else if(['spire','spirestorm','gothic','moth'].includes(b)){
+  for(let j of [-1,1]){
+   const x=(w-18)*j;planks31(x-15,top-23,30,50,wall,10,true);
+   poly(wardInk,x-25,top-18,x,top-81,x+25,top-18);poly(k,x-21,top-21,x,top-77,x+21,top-21);
+   line(trim,2,x-18,top-22,x,top-75,x,top-93);diamond(x,top-89,4,trim)
+  }
+  tiledRoof(w-16,62,top,k,.12);
+  oval(0,top-18,16,16,wardInk);oval(0,top-18,12,12,trim);
+  for(let j=0;j<4;j++)line('#50364d',2,0,top-18,cos(j*1.571)*12,top-18+sin(j*1.571)*12);
+  if(b==='gothic'){line(trim,3,0,top-60,0,top-100);diamond(0,top-91,7,trim)}
+  if(b==='spirestorm')line(gold31,2,-w+18,top-83,0,top-63,w-18,top-83)
+ }else if(['burrow','bower','hive','yurt'].includes(b)){
+  const tiers=b==='hive'?8:6;
+  for(let i=0;i<tiers;i++){
+   const y=top-i*9-3,u=round((w+9)*Math.sqrt(1-(i/tiers)**1.6));
+   oval(0,y,u+2,14,wardInk);oval(0,y-2,u,12,stain(k,round(i*5-7)));
+   for(let j=0;j<18;j++)box(round(u*(R()*1.7-.85)),y+R()*7,3+R()*8,2,stain(k,i*4+24))
+  }
+  if(b==='hive'){for(let i=-1;i<=1;i++)diamond(i*13,top-14,7,trim)}
+  else if(b==='yurt'){for(let s of [-1,1])timber31(s*(w-12),top+5,-s*10,top-74,3)}
+  else{
+   timber31(0,top-50,6,top-81,6);
+   for(let j=0;j<13;j++)oval(6+sin(j*34)*18,top-75+cos(j*3)*8,12,6,canopy[0][1+j%5]);
+   if(b==='bower')for(let j=-w+8;j<w;j+=13)line('#447137',3,j,top-6,j+4,top+R()*23)
+  }
+ }else{
+  const steep=b==='ice'||b==='lodge'||b==='fjord';
+  tiledRoof(w+8,steep?80:59,top,k,b==='bamboo'?.17:b==='harbor'?.68:.49);
+  const d=steep?46:32;
+  poly(wardInk,-d,top+5,0,top-d-12,d,top+5);poly(wall,-d+6,top+2,0,top-d-5,d-6,top+2);
+  for(let j of [-1,1])timber31(j*d,top+7,b==='fjord'?-j*12:0,top-d-(b==='fjord'?26:10),4);
+  diamond(0,top-12,9,wardInk);diamond(0,top-12,5,trim);
+  if(b==='ice'||b==='lodge'){box(-w-10,top-4,2*w+20,6,'#dbeef2');for(let j=-w;j<w;j+=8)poly('#b3dce9',j,top,j+5,top,j+2,top+R()*14)}
+  if(b==='harbor'||b==='stilt'){line('#3c2824',3,-w,top,0,top+18,w,top);for(let j=-3;j<=3;j++)diamond(j*16,top+17-abs(j)*4,5,j%2?fabric:trim)}
+  if(b==='bamboo')for(let i=-w;i<w;i+=5)line('#e6bd62',2,i,top-8,i+4,top+R()*12)
+ }
+ if(role==='S'){wardAwning(w-6,top+10,fabric,'#f8d99b');for(let s of [-1,1])timber31(s*w,-3,s*w,top+34,4)}
+ if(role==='I'){barrel31(-w+9,1);barrel31(w-8,-4)}
+ if(role==='B'||role==='A'){
+  box(-17,top-6,34,21,wardInk);box(-15,top-4,30,17,roof);
+  if(role==='A')bookBadge(0,top+5,.69);else for(let j of [-1,0,1])oval(j*6,top+5-abs(j)*2,4,5,gold31)
+ }
+}
+function districtGround(t){
+ const {x,y,z}=t,wet=pierStyles.includes(z.style),dry=['pueblo','dome','glass','basalt'].includes(z.style),R=seeded(4662+t.id);
+ const shade=dry?'#ad653e12':wet?'#24433914':'#ac7f5011',d=t.major?1:.72;
+ for(let j=0;j<7;j++)oval(x,y*Y,d*(487-27*j),d*(309-15*j),shade);
+ for(const l of t.lots){
+  if(!onScreen(l.x,l.y,270))continue;
+  const u=l.x,v=l.y*Y,w=l.w;
+  for(let i=0;i<5;i++)oval(u+5,v-9,w+32-6*i,49-4*i,'#27172521');
+  if(wet){
+   planks31(u-w-9,v-15,w*2+18,42,'#966942',8);
+   for(let j of [-1,1]){box(u+j*w-2,v+14,7,12,beam31);oval(u+j*w+1,v+14,4,2,'#cb9c71')}
+  }else{
+   for(let i=-4;i<=4;i++)for(let j=0;j<3;j++){
+    if(abs(i)>1&&R()<.29)continue;
+    const a=u+i*16+(j%2?6:0),b=v+j*9;
+    box(a,b,15,9,'#43353b66');box(a,b-1,14,7,dry?'#dba47588':'#c7ab898f');box(a,b-1,14,1,'#fcd7b966')
+   }
+  }
+ }
+ if(t.icon){
+  const p=t.icon,u=p.x,v=p.y*Y;
+  const stone=['forge','dome','gothic','pueblo','terrace','basalt','spire','windmill','spirestorm'].includes(z.style);
+  for(let j=0;j<4;j++)oval(u,v,107-j*8,65-j*5,'#47312321');
+  if(stone){
+   for(let j=0;j<28;j++){
+    const q=j*TAU/28;at(u+cos(q)*85,v+sin(q)*51,()=>{c.scale(1,.62);c.rotate(q);box(-10,-9,21,18,'#68524985');box(-10,-10,19,16,'#c2986c99');box(-9,-8,15,1,'#fbefca99')})
+   }
+  }
+  if(wet)planks31(u-54,v-26,108,46,'#8c5d39',7)
+ }
+}
+function campBase(p){
+ const x=p.x,y=p.y*Y,z=quays[p.a.i],R=seeded(p.x+41019*p.y);
+ for(let j=0;j<8;j++)oval(x+7,y-8,110-7*j,53-j*4,'#291d2013');
+ for(let j=0;j<40;j++){
+  const x1=x+(R()-.5)*204,y1=y+R()*37-11;
+  box(x1,y1,4+R()*6,2,'#57362455');if(j%4===0)box(x1+1,y1,4,1,'#f3ce7366')
+ }
+}
+function canvasTent(p){
+ const a=p.a,band=a.i===8||a.i===2||p.bandStand,j=p.type||0;
+ const cloth=band?['#934131','#ab5542','#855035','#824343'][j%4]:stain(quays[a.i].colors[3],j*7-8);
+ if(j%3===1)c.scale(.9,.8);else if(j%3===2)c.scale(.88,1.05);
+ for(let j of [-1,1]){line('#412528',2,0,-81,j*73,1);box(j*73-2,-6,5,8,'#643f2c')}
+ poly(wardInk,-63,-1,-7,-88,10,-88,65,0);poly(cloth,-59,-4,-6,-85,7,-85,61,-4);
+ poly(stain(cloth,25),-59,-4,-6,-85,-19,-5);poly(stain(cloth,-27),7,-85,30,-3,61,-3);
+ for(let j of [-1,1]){
+  line('#562d29',2,j*6,-85,j*43,-6);line('#e7b16c',2,j*5,-85,j*30,-7);
+  line('#e4b260',3,j*58,-9,j*21,-9,j*2,-58);
+  timber31(j*8,-78,-j*4,-99,3)
+ }
+ poly('#241927',-15,-4,0,-49,15,-4);box(-19,-5,39,5,'#462735');
+ for(let j=0;j<4;j++)box(-13,-4+j*3,26,3,j%2?'#b46d3e':'#834426');
+ diamond(0,-68,7,wardInk);diamond(0,-68,4,'#ffcd77')
+}
+
+
+function campVerge(p){
+ if(![2,5,8,13,1,4,9,12].includes(p.a.i))return;
+ // Tie short sections to the timber lots. Test every upright including the rails.
+ for(const b of p.campLots){
+  const x=b.x,y=b.y;
+  const side=Math.sign(p.x-x)||1;
+  let last;
+  for(let j=0;j<6;j++){
+   const u=x+side*(91+13*j),v=y-46+sin(j*.6)*8;
+   if(cwDistance(u,v)<89||run.reach.wall[cwIndex(u,v)])break;
+   const top=v*Y-36-(j%2)*5;
+   if(last){line('#402725',6,last.x,last.y-19,u,v*Y-19);line('#af7443',2,last.x,last.y-21,u,v*Y-21)}
+   if([1,4,9,12].includes(p.a.i)){
+    if(!j||j===5)timber31(u,v*Y,u,top,4);
+    poly(['#e6b74b','#d36048','#92ad78'][j%3],u,v*Y-16,u+11*side,v*Y-16,u+6*side,v*Y-6)
+   }else{
+    timber31(u,v*Y,u,top,7);poly('#c58956',u-4,top,u,top-9,u+4,top)
+   }
+   last={x:u,y:v*Y}
+  }
+ }
+}
+
+
+
+function drawDistrictObject(o){
+ const k=o.cw;
+ if(!['facade','merchant','inn','neighbor','activity','streetProp'].includes(k))return false;
+ const z=quays[o.a.i],i=o.a.i,[roof,wall,trim,cloth]=z.colors;
+ if(k==='neighbor'){
+  drawCitizen({...o,kind:'citizen',index:i+40,phase:i,store:i%5,tint:cloth,step:time*7+i});
+  if(!data.districts.requests.includes(i))at(o.x,o.y*Y-52,()=>{diamond(0,0,5,wardInk);diamond(0,0,3,'#9ff7df')});
+  return true
+ }
+ c.save();
+ if(o.y>hero.y&&o.y-hero.y<(k==='facade'?237:138)&&abs(o.x-hero.x)<(o.w||29)+14)c.globalAlpha*=.37;
+ at(o.x,o.y*Y,()=>{
+  if(k==='facade'){wardFront(o);return}
+  oval(1,0,k==='activity'?35:23,8,'#23161952');
+  if(k==='activity'){localMonument(i,roof,wall,trim,cloth);return}
+  if(k==='streetProp'){
+   if(o.art==='garden')planter(0,0,cloth);
+   if(o.art==='boxes')shippingCrate(0,0,wall);
+   if(o.art==='barrel')barrel31(0,0);
+   if(o.art==='lamp'){
+    timber31(0,0,0,-54,6);box(-10,-53,20,21,wardInk);box(-7,-51,14,16,trim);box(-4,-49,7,12,'#ffedb5');
+    poly(roof,-14,-51,0,-65,14,-51);diamond(0,-64,3,gold31);lit(0,-43,40,'#ffc561',.29)
+   }
+   if(o.art==='tree'){
+    if(['ice','fjord','lodge'].includes(z.style))cwPine(0,true);
+    else if(['pueblo','dome','glass','basalt'].includes(z.style))crystal(0,0,.8,trim,'#fff5cb',wall,.14);
+    else oak(0,0,.75,i===9?6:i===23?3:o.type%2)
+   }
+   return
+  }
+  const food=k==='inn';
+  at(0,-3,()=>keeper({index:i+(food?44:17),store:(i+Number(food))%5,tint:food?trim:cloth,kind:'citizen'},time));
+  planks31(-21,-9,42,14,beam31,6);box(-23,-11,46,4,wardInk);box(-22,-10,44,2,gold31);
+  box(-9,-8,18,12,cloth);diamond(0,-2,4,trim);
+  for(let j=-1;j<2;j++){
+   let x=j*13;
+   if(food){oval(x,-14,6,4,j===0?'#c07836':'#97462e');line('#f3c56d',2,x-4,-16,x,-17,x+2,-15)}
+   else if(i%3===0){box(x-4,-20,9,9,[trim,roof,cloth][j+1]);box(x-2,-23,5,3,gold31);box(x-3,-19,2,4,'#fff5d7')}
+   else if(i%3===1){box(x-5,-20,10,10,[trim,cloth,roof][j+1]);box(x-2,-20,2,10,gold31)}
+   else {line(wardInk,4,x-2,-11,x+3,-24);line(trim,2,x-2,-11,x+3,-24);box(x-5,-16,9,2,gold31)}
+  }
+ });
+ c.restore();return true
+}
+function localMonument(i,r,w,g,f){
+ const t=time,b=sin(t*2),ink=wardInk,H='#fff0bf',s='#6c4633';
+ const post=(x,h)=>{timber31(x,0,x,-h,8,w);box(x-6,-7,12,7,ink);box(x-5,-6,10,2,g);diamond(x,-h,6,g)};
+ const basin=(y,col)=>{oval(0,y+6,34,12,ink);oval(0,y+3,33,12,w);oval(0,y,34,12,g);oval(0,y,29,9,col)};
+ const rim=(x,y,r1,col)=>{oval(x,y,r1+2,r1+2,ink);oval(x,y,r1,r1,col)};
+ const spin=(x,y,len,n,speed)=>{
+  for(let j=0;j<n;j++){
+   const a=t*speed+j*2*PI/n,u=x+cos(a)*len,v=y+sin(a)*len;
+   timber31(x,y,u,v,4,w);diamond(u,v,5,g)
+  }diamond(x,y,7,H)
+ };
+ if([1,6,10,16].includes(i)){
+  post(-24,64);post(24,64);timber31(-28,-65,28,-65,7);planks31(-24,-14,48,16,s);
+  if(i===10){
+   let h=-30+12*b;
+   line(g,2,-18,-61,-18,h,18,h,18,-61);
+   planks31(-22,h,44,11,w);
+   for(let j=-1;j<=1;j++){diamond(j*10,h-6,7,'#6bb577');diamond(j*10+1,h-10,5,'#ffa3db')}
+  }else{
+   let h=-34+12*b;timber31(0,-61,0,h,6,g);planks31(-14,h,28,9,i===1?w:'#675c60',4);
+   oval(0,-15,16,5,i===1?g:'#ff822b');oval(0,-17,10,3,H);
+   if(i===1)for(let x of [-4,4])oval(x,-17,1.7,1.3,ink);
+   if(i!==1)lit(0,-18,40,'#ff832f',.4);
+   if(i===16)for(let dir of [-1,1])poly(g,dir*21,-60,dir*35,-85,dir*33,-61,dir*26,-48,dir*9,-40)
+  }
+ }else if([2,7,13].includes(i)){
+  for(let d of i===13?[-1,0,1]:[0]){
+   let x=25*d,h=81-abs(d)*25;post(x,h);
+   timber31(x-18,-h+10,x+19,-h+10,5,w);
+   if(i===2)for(let j=0;j<3;j++){const y=-68+j*20;poly([g,r,f][j],3,y,32+b*4,y+3,21,y+9,33+b*4,y+18,3,y+15)}
+   else {
+    const y=-h+3;
+    poly(ink,x-16,y-16,x-4,y-10,x+4,y-10,x+16,y-16,x+10,y+6,x,y+17,x-10,y+6);
+    poly(i===7?w:r,x-12,y-11,x,y-6,x+12,y-11,x+8,y+6,x,y+13,x-8,y+6);
+    for(let u of [-5,5])diamond(x+u,y+2,3,H);diamond(x,y+8,4,g);
+    if(i===7)for(let u of [-1,1])poly(s,u*7,y+1,u*35,y+14+4*b,u*23,y+16,u*36,y+24,u*11,y+19)
+   }
+  }
+ }else if([3,5,8,21].includes(i)){
+  for(let x of [-16,16])timber31(x,0,0,-48,6,w);
+  if(i===5||i===8){
+   basin(-14,w);basin(-23,H);
+   if(i===8){oval(0,-43,17,20,'#b15d39');oval(0,-60,13,6,g);oval(0,-61,9,3,s);line(g,3,-15,-42,-5,-39,6,-39,15,-42)}
+   else {for(let u of [-1,1])timber31(28*u,-56+b*7*u,10*u,-31+b*7*u,4,g)}
+  }else {
+   if(i===3){for(let j=0;j<5;j++)rim(0,-37,28-j*6,j%2?'#c04c3c':H);line(ink,3,0,-37,20,-55);diamond(20,-55,4,f)}
+   else {rim(0,-39,30,w);rim(0,-39,25,r);spin(0,-39,28,9,.54)}
+  }
+ }else if([4,12,23].includes(i)){
+  post(0,54);
+  if(i===4){
+   for(let j=0;j<7;j++)oval(0,-17-j*7,27-j*2.2,9,j%2?'#d28c2d':g);
+   oval(0,-18,6,8,ink)
+  }else if(i===12)oak(0,0,1.03,1);
+  else {planks31(-16,-57,32,37,r);box(-10,-55,20,33,g);diamond(0,-39,11,H);poly(f,-27,-55,0,-80,27,-55);lit(0,-39,41,'#ffc590',.48)}
+  for(let j=0;j<5;j++){
+   let a=t*1.15+j*4.9,x=34*cos(a),y=-46+17*sin(a*2+j);
+   diamond(x,y,3,g);box(x-3,y-3,3,2,H);box(x+2,y-3,3,2,H)
+  }
+ }else if([9,11,14,19,20].includes(i)){
+  basin(-7,i===20?w:'#43868e');
+  if(i===14||i===11){post(0,70);poly(f,4,-65,4,-23,33,-23);poly(H,-3,-55,-21,-23,-3,-23);poly(i===14?'#b1e9fd':s,-42,-22,-19,-16,25,-16,43,-25,24,-6,-26,-6);diamond(0,-69,6,g)}
+  if(i===20){poly(ink,-6,-7,0,-52,5,-7);line(ink,2,0,-7,26*cos(t*.3),-7+6*sin(t*.3));for(let j=0;j<12;j++)diamond(31*cos(j*PI/6),-7+10*sin(j*PI/6),2,H)}
+  if(i===19){post(-26,52);post(26,52);poly(r,-38,-49,0,-77,38,-49);line(g,2,0,-50,0,-28);barrel31(0,-19)}
+  if(i===9){for(let j=-1;j<=1;j++){diamond(j*14,-10+j*4+b,6,'#ffb5c5');diamond(j*14,-12+j*4+b,3,H)}}
+ }else if([15,17,18,22].includes(i)){
+  post(0,64);
+  if(i===15){for(let d of [-1,1])timber31(0,-37,d*18,0,7);timber31(-23,-35,27,-72,13,g);timber31(0,-52,28,-73,18,r);rim(27,-72,9,'#b1fbff')}
+  if(i===17){for(let j=0;j<4;j++)oval(0,-23-j*9,20-j,4,g);rim(0,-67,10,H);line(f,3,-20,-36,6*b,-61,0,-55,18,-88);lit(0,-63,49,f,.44)}
+  if(i===18){timber31(-31,-51+b*5,31,-51-b*5,5,g);for(let u of [-1,1]){let x=u*28,y=-51-u*b*5;line(g,2,x-11,y+25,x,y,x+11,y+25);oval(x,y+25,13,5,g)}}
+  if(i===22){poly(w,-22,0,-12,-60,12,-60,22,0);box(-12,-77,24,19,g);poly(f,-21,-77,0,-94,21,-77);poly('#ffe8a564',0,-72,99*b,-93,99*b,-58);diamond(0,-68,7,H);lit(0,-68,37,g,.43)}
+ }else {
+  for(let j=-3;j<=3;j++){let h=80-12*abs(j);timber31(j*10,0,j*10,-h,8,g);oval(j*10,-h,5,3,ink);diamond(j*10,-h-7+sin(t*3+j)*2,3,H)}
+  planks31(-32,-19,64,20,r);for(let j=-5;j<=5;j++)box(j*5,-15,4,8,H)
+ }
+}
+function streetTick(dt){
+ const r=run.reach;if(r.cave)return;
+ for(const t of r.stops){
+  if(!t.major||dist(hero,t)>2110)continue;
+  const n=t.places.find(p=>p.cw==='neighbor');
+  if(mode==='district'&&ward?.n===n||interacting===n)continue;
+  const a=n.course,phase=run.elapsed*45/(a.length*24)+t.id;
+  const q=(.5+.485*sin(phase))*(a.length-1),p=a[floor(q)],v=a[Math.ceil(q)],u=q%1;
+  const x=p.x+(v.x-p.x)*u,y=p.y+(v.y-p.y)*u;
+  if(abs(x-n.x)>.05)n.face=x>n.x?1:-1;
+  n.x=x;n.y=y;n.walking=abs(cos(phase))>.09;n.face=n.face||1
+ }
+}
+function streetUnder(p){
+ const t=districtAt(p);if(!t)return;
+ let best,d=Infinity;
+ for(const n of t.places){
+  const x=abs(p.x-n.x),y=(n.y-p.y)*Y,h=n.cw==='activity'?80:47;
+  if(x>(h===80?34:23)||y< -9||y>h)continue;
+  const a=hypot(x,y-20);
+  if(a<d){d=a;best=n}
+ }
+ if(best)return best;
+ const lot=t.lots.find(l=>l.role!=='D'&&abs(p.x-l.x)<l.w&&p.y<=l.y&&p.y>l.y-139);
+ if(lot)return t.places.find(n=>n.cw===({B:'bank',I:'inn',S:'merchant',A:'archive',G:'hunter'})[lot.role])
+}
+
+
+let ward;
+function districtUse(n){
+ if(!['merchant','inn','activity','neighbor'].includes(n.cw))return false;
+ ward={t:districtFor(n),n,page:n.cw,note:''};
+ if(n.cw==='activity')beginTownGame(n);
+ menu('district');return true
+}
+function wardStock(t,n){
+ const z=t.z,list=n.cw==='inn'?z.food:z.stock;
+ if(t.major)return list;
+ const side=n.cw==='inn'?['food6','food14','grain']:['worm','cloth','arr1','l0','m0','hide'];
+ return [...new Set([...list.slice(-2),side[t.id%side.length],side[(t.id+1)%side.length]])]
+}
+function wardAsk(id){return max(merchantBid(id)+1,Math.ceil(importAsk(id)*.78))}
+function wardMarket(t,n){
+ return '<p>'+n.vendor+' · '+(n.cw==='inn'?'Kitchen counter':'Local goods')+' · '+(packSize-used())+' free slots</p>'+wardStock(t,n).map((id,j)=>{
+  const bid=merchantBid(id),price=wardAsk(id),a=carry(id);
+  return '<div class="deal31">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small>'+price+' coins each · '+a+' held</small></span>'+
+   action('ward-buy-'+j+'-1','Buy 1',data.gold>=price&&roomFor(id)>0)+action('ward-buy-'+j+'-5','Buy 5',data.gold>=price*5&&roomFor(id)>=5)+action('ward-sell-'+j+'-1','Sell · '+bid,a>0)+'</div>'
+ }).join('')+'<small>Trades use your backpack. The counter buys its own wares.</small>'
+}
+function wardFee(z){return 40+z.qty*wardAsk(z.need)+4*z.i}
+function wardFavor(t){
+ const z=t.z,done=data.districts.requests.includes(z.i);
+ if(done)return '<p>“You came through for us. I’ll tell '+z.vendor+' when I pass the shop.”</p><b>✓ Request fulfilled</b>';
+ return '<p>“'+z.line+'”</p><div class="deal31">'+itemArt(z.need)+'<span class="flex">'+goods[z.need][0]+' × '+z.qty+'<small>'+carry(z.need)+' held · Reward '+wardFee(z)+' coins</small></span>'+action('ward-give','Deliver',carry(z.need)>=z.qty,true)+'</div>'
+}
+function wardDirectory(t){
+ const jobs=run.reach.jobs.find(h=>h.a===t.a),z=t.z;
+ const heads={fire:'Cook',merchant:'Merchant',inn:'Kitchen',bank:'Storage',activity:'Local challenge',neighbor:'Resident',archive:'Study',hunter:'Slayer',host:'Town host',hearth:'Post roads'};
+ return '<p>Choose a destination to mark it on your map.</p><div class="routes31">'+t.places.map((n,j)=>{
+  const done=n.cw==='neighbor'?data.districts.requests.includes(z.i):n.cw==='activity'&&data.districts.activities.includes(z.i);
+  const details=n.cw==='neighbor'?'Bring '+z.qty+' × '+goods[z.need][0]:n.cw==='activity'?disciplines[trials31[z.i][1]]:n.vendor?wardStock(t,n).map(id=>goods[id][0]).join(' · '):'';
+  return '<button data-do="ward-mark-'+j+'"><small>'+heads[n.cw]+(done?' · Complete':'')+'</small><b>'+localName(n)+'</b>'+(details?'<span>'+details+'</span>':'')+'</button>'
+ }).join('')+(jobs?'<button data-do="ward-road-'+jobs.id+'"><small>'+jobs.company+'</small><b>'+jobs.title+'</b><span>'+(isOpenRoad(jobs)?'Road open':roadLeft(jobs)+' raiders left')+'</span></button>':'')+'</div>'
+}
+function wardPanel(){
+ const {page,t,n,note}=ward,panel=$('panel'),routes=page==='routes',book=page==='book';
+ const title=routes?'Shipping contracts':book?t.name:localName(n);
+ const body=routes?shippingBoard():book?wardDirectory(t):page==='neighbor'?wardFavor(t):page==='activity'?townGameHTML():wardMarket(t,n);
+ panel.className='ward31';
+ panel.innerHTML='<div class="title-row"><span class="label">✦ &nbsp; '+(routes?'Post roads':book?t.a.name:t.name)+'</span><span class="label">'+fmt(data.gold)+' coins</span><button class="close" data-do="back" aria-label="Close">×</button></div><div class="wardContent"><h2>'+title+'</h2>'+body+'<div class="wardMsg">'+note+'</div><div class="actions">'+(routes||book?action('ward-atlas','Atlas'):action('ward-book-'+t.id,'Town guide'))+action('back','Close')+'</div></div>'
+}
+function wardCommand(k){
+ const [,cmd,a,b]=k.split('-'),r=run.reach;
+ if(cmd==='routes'){ward={page:'routes',note:''};menu('district');return}
+ if(cmd==='book'){
+  const t=r.stops.find(t=>t.id===+a);if(!t)return;
+  ward={page:'book',t,note:''};menu('district');return
+ }
+ if(mode!=='district'||!ward)return;
+ const {n,t,page}=ward;
+ if(cmd==='atlas'){if(t)cwChoice=t.a.i;cwPage='';run.keepPost=true;menu('atlas');run.keepPost=false;return}
+ if(cmd==='road'){const p=r.jobs[+a];if(p)cwFlag(p,p.title);return}
+ if(cmd==='mark'&&page==='book'){
+  const p=t.places[+a];if(p)cwFlag(p.cw==='neighbor'?t:p,localName(p));return
+ }
+ if(!n||r.cave||!t.places.includes(n)||dist(hero,n)>stationRange(n)+3||!withinShop(n)){closeMenu();return}
+ ward.note='';
+ if(cmd==='play'&&page==='activity')gameCmd(a);
+ if(cmd==='give'&&page==='neighbor'){
+  const z=t.z;
+  if(carry(z.need)>=z.qty&&!data.districts.requests.includes(z.i)){
+   adjust(z.need,-z.qty);ward.note='Received '+wardFee(z)+' coins';cwOnce(data.districts.requests,z.i,wardFee(z))
+  }
+ }
+ if(['merchant','inn'].includes(page)&&['buy','sell'].includes(cmd)){
+  const id=wardStock(t,n)[+a],count=+b;
+  if(!id||![1,5].includes(count))return;
+  const buying=cmd==='buy',amount=count*(buying?wardAsk(id):merchantBid(id));
+  if(buying&&data.gold<amount)ward.note='You need more coins.';
+  else if(buying&&roomFor(id)<count)ward.note='Make room in your pack first.';
+  else if(!buying&&carry(id)<count)ward.note='Check your backpack.';
+  else{
+   adjust(id,buying?count:-count);data.gold+=buying?-amount:amount;
+   ward.note=(buying?'Bought ':'Sold ')+goods[id][0]+' × '+count+' for '+amount+' coins.';sound('loot');save()
+  }
+ }
+ wardPanel()
+}
+
+
+// The twenty-four landmarks reuse eight rule sets. Positions, targets and
+// sequences are regenerated from legal moves, so each puzzle has a solution.
+const trials31=[null,
+ ['pattern',14,'Stamp the four buttonholes. A punch flips the selected hole and its direct neighbors.','101000101'],
+ ['echo',11,'Memorize the lookout’s signal, then hoist the flags in order.','Gold|Blue|White|Red'],
+ ['aim',11,'Land three lance tips in the gold. Watch the wind move the point before each strike.','Strike'],
+ ['trail',6,'Fly from the queen to the clover. Visit each blossom once and finish on the star.','✿'],
+ ['echo',9,'Learn the shield crew’s pledge. Beat the same rhythm on the oath drum.','Rim|Bass|Rimshot'],
+ ['heat',2,'Drive the billet to forging heat in exactly four blows. Alternate the dies.','Tap|Draw|Fuller|Upset'],
+ ['aim',12,'Call the falcon as it crosses the glove. Catch three passes.','Whistle'],
+ ['rings',14,'Center the three clay bands at the top of the wheel. Each turn also moves the next band.','Foot|Belly|Lip'],
+ ['mirror',13,'Complete the mirror pool. Each row must read the same from both shores.','❀'],
+ ['heat',6,'Raise the orchid basket to the right canopy in four pulls. Never use the same rope twice in succession.','Vine|Silk|Hemp|Chain'],
+ ['trail',5,'Sail past every lantern once. Finish at the far landing marked with a star.','✧'],
+ ['balance',4,'Load the exact weight of timber the council ordered. Select a bundle again to unload it.','logs'],
+ ['echo',18,'Remember the wolf clan’s order and touch the totems from first to last.','Fang|Claw|Paw|Eye'],
+ ['trail',5,'Cut through every ice floe once. Reach the star last to open the harbor.','❄'],
+ ['rings',17,'Rotate the three lenses to point north. Turning a lens also advances the next.','Outer|Middle|Inner'],
+ ['heat',2,'Bring the crucible to its target in four breaths. No two consecutive breaths may be alike.','Coal|Ember|Flame|Flare'],
+ ['pattern',3,'Charge every rod. Each bolt switches the chosen rod and its direct neighbors.','111111111'],
+ ['balance',14,'Weigh the spice order exactly. Tap a weight again to lift it off the scales.','drams'],
+ ['balance',15,'Draw the requested measure of spring water. Each jug can be filled once. Tap again to empty it.','cups'],
+ ['rings',17,'Turn the three shadows to sunrise on the right. Each turn drags the next shadow along.','Cub|Cat|Sun'],
+ ['pattern',4,'Open a channel down the center. Each paddle flips itself and the adjacent paddles.','010010010'],
+ ['aim',5,'Flash the lamp as the beam crosses the gold buoy. Guide three ships safely into port.','Flash'],
+ ['mirror',3,'Match the left and right wings. Every row of moon spots must mirror across the middle.','✦'],
+ ['echo',13,'Remember the final hymn. Play its notes in the same order to end the eclipse.','C|E♭|G|B♭|D']
+];
+function trialFlip(g,j){
+ for(let p=0;p<9;p++)if(abs(p%3-j%3)+abs(floor(p/3)-floor(j/3))<=1)g.v[p]^=1
+}
+function beginTownGame(n){
+ const i=n.a.i,[kind,skill,hint,tag]=trials31[i],opts=tag.split('|'),rnd=k=>floor(Math.random()*k);
+ const g=ward.game={i,kind,skill,hint,tag,opts,score:0,done:false,turn:0,coins:25+7*n.a.t,exp:30+9*n.a.t};
+ if(kind==='pattern'){
+  g.target=tag.split('').map(Number);g.v=g.target.slice();
+  const free=[0,1,2,3,4,5,6,7,8];for(let j=0;j<3+i%3;j++)trialFlip(g,free.splice(rnd(free.length),1)[0])
+ }
+ if(kind==='mirror'){
+  g.v=Array.from({length:16},()=>rnd(2));
+  for(let j=0;j<4;j++)g.v[j*4+3]=1-g.v[j*4];
+ }
+ if(kind==='echo'){g.seq=Array.from({length:4+(i>=10?2:i===5?1:0)},()=>rnd(opts.length));g.ready=false}
+ if(kind==='rings'){
+  const k=i===20?2:0;g.target=k;g.v=[k,k,k];
+  for(let j=0;j<3;j++){const a=1+rnd(3);g.v[j]=(g.v[j]+8-a)%8;g.v[(j+1)%3]=(g.v[(j+1)%3]+8-a)%8}
+ }
+ if(kind==='balance'){
+  g.v=[2,4,7,9,11,14,18].map(k=>k+rnd(2));g.set=new Set();
+  g.target=g.v[rnd(2)]+g.v[2+rnd(2)]+g.v[4+rnd(3)]
+ }
+ if(kind==='heat'){
+  g.v=[1+rnd(2),4+rnd(2),7+rnd(2),10+rnd(2)];g.target=0;g.last=-1;
+  let last=-1;for(let j=0;j<4;j++){last=(last+1+rnd(3))%4;g.target+=g.v[last]}
+ }
+ if(kind==='trail'){
+  const route=[[0,1,2,3,7,6,5,9,13,14,15],[12,8,4,0,1,5,6,10,9,13,14,15,11,7,3],[0,4,8,12,13,14,15,11,7,3,2,6,10,9,5,1]][i===4?0:i===11?1:2];
+  const rev=rnd(2);g.path=route.map(k=>rev?k+3-2*(k%4):k);g.taken=[g.path[0]]
+ }
+ if(kind==='aim'){g.period=1700-i*18;g.start=performance.now()}
+}
+function trialMirror(g){return g.v.every((v,j)=>v===g.v[j+3-2*(j%4)])}
+function townGameHTML(){
+ const g=ward.game,{kind:k,v,score:s,tag,skill,coins,exp}=g,paid=data.districts.activities.includes(g.i);
+ const button=(j,label,on=false,allow=true)=>'<button data-do="ward-play-'+j+'" class="'+(on?'lit31':'')+'" '+(allow?'':'disabled')+'>'+label+'</button>';
+ const grid=(n,content)=>'<div class="grid31" style="--n:'+n+'">'+content+'</div>';
+ let ui='';
+ if(g.done)ui='<h3>✓ '+ward.t.z.landmark+' complete</h3><p>'+(g.receipt?'Earned '+coins+' coins and '+exp+' '+disciplines[skill]+' XP.':'A clean finish. You’ve already collected the first win reward.')+'</p>';
+ else if(k==='pattern'||k==='mirror'){
+  const m=k==='mirror';
+  ui=(m?'':'<small>Target</small>'+grid(3,g.target.map(x=>'<i class="'+(x?'lit31':'')+'"></i>').join('')))+
+  grid(m?4:3,v.map((x,j)=>button(j,x?(m?tag:'◆'):'·',!!x)).join(''))
+ }else if(k==='rings'){
+  ui=grid(3,g.opts.map((x,j)=>button(j,x+'<strong>'+['↑','↗','→','↘','↓','↙','←','↖'][v[j]]+'</strong>',v[j]===g.target)).join(''))
+ }else if(k==='echo'){
+  ui=!g.ready?'<h3>'+g.seq.map(j=>g.opts[j]).join('  ·  ')+'</h3>'+button('ready','Hide & begin'):
+   '<h3>'+g.seq.map((j,q)=>q<s?g.opts[j]:'○').join('  ·  ')+'</h3>'+g.opts.map((x,j)=>button(j,x)).join('')
+ }else if(k==='heat'||k==='balance'){
+  ui='<h3>'+s+' / '+g.target+' '+(k==='heat'?' · '+(4-g.turn)+' moves left':tag)+'</h3>'+v.map((x,j)=>button(j,(k==='heat'?g.opts[j]+' +':'')+x,g.set?.has(j),g.last!==j)).join('')
+ }else if(k==='trail'){
+  ui=grid(4,Array.from({length:16},(_,j)=>!g.path.includes(j)?'<span></span>':button(j,j===g.taken.at(-1)?'●':j===g.path.at(-1)?'★':g.taken.includes(j)?'✓':tag,g.taken.includes(j))).join(''))+button('undo','Step back')
+ }else if(k==='aim'){
+  ui='<h3>'+s+' of 3</h3><div class="meter31"><i style="animation-duration:'+g.period+'ms;animation-delay:-'+((performance.now()-g.start)%g.period)+'ms"></i></div>'+button(0,tag)
+ }
+ return '<section class="game31">'+(g.done?'':'<small>'+(paid?'Practice · Reward claimed':'First win · '+coins+' coins · '+exp+' '+disciplines[skill]+' XP')+'</small><p>'+g.hint+'</p>')+ui+'<div>'+button('reset',g.done?'Play again':'Restart')+'</div></section>'
+}
+function gameCmd(cmd){
+ const g=ward.game,j=+cmd,{kind:k,v}=g;
+ if(cmd==='reset'){beginTownGame(ward.n);return}
+ if(g.done)return;
+ let win=false;
+ if(k==='pattern'){trialFlip(g,j);win=v.every((x,p)=>x===g.target[p])}
+ if(k==='mirror'){v[j]^=1;win=trialMirror(g)}
+ if(k==='echo'){
+  if(cmd==='ready'){g.ready=true;return}
+  if(!g.ready)return;
+  if(g.seq[g.score]===j){g.score++;win=g.score===g.seq.length;sound('pick')}
+  else {g.score=0;g.ready=false;ward.note='Try the sequence again.'}
+ }
+ if(k==='rings'){
+  for(const p of [j,(j+1)%3])v[p]=(v[p]+1)%8;
+  win=v.every(x=>x===g.target)
+ }
+ if(k==='balance'){
+  if(g.set.has(j)){g.set.delete(j);g.score-=v[j]}else{g.set.add(j);g.score+=v[j]}
+  win=g.score===g.target
+ }
+ if(k==='heat'){
+  if(g.last===j)return;
+  g.turn++;g.score+=v[j];g.last=j;win=g.turn===4&&g.score===g.target;
+  if(!win&&(g.turn>=4||g.score>=g.target)){ward.note='Reached '+g.score+' of '+g.target+'. Try another order.';g.turn=g.score=0;g.last=-1}
+ }
+ if(k==='trail'){
+  if(cmd==='undo'){if(g.taken.length>1)g.taken.pop();return}
+  const prev=g.taken.at(-1);
+  if(abs(prev%4-j%4)+abs(floor(prev/4)-floor(j/4))!==1||g.taken.includes(j)||!g.path.includes(j)){ward.note='Choose a neighboring square.';return}
+  if(j===g.path.at(-1)&&g.taken.length<g.path.length-1){ward.note='Visit the remaining squares before the star.';return}
+  g.taken.push(j);win=g.path.length===g.taken.length
+ }
+ if(k==='aim'){
+  const x=abs((performance.now()-g.start)%g.period/g.period*2-1);
+  if(abs(x-.5)<=.135){g.score++;win=g.score===3;ward.note=win?'':'On target!';g.start=performance.now()}
+  else ward.note='Just outside the gold. Try again.'
+ }
+ if(win){
+  g.done=true;
+  const list=data.districts.activities;
+  if(!list.includes(g.i)){g.receipt=true;list.push(g.i);awardGold(g.coins);xp(g.skill,g.exp);sound('loot');save()}
+ }
+}
 
  resize();goHome();paint();requestAnimationFrame(frame);
 if(ironAtlas.complete)ironInstall();else ironAtlas.addEventListener('load',ironInstall,{once:true});
