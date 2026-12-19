@@ -1886,8 +1886,8 @@ function smelt(i,amount){
 }
 function makeTool(i,type){
  const r=metals[i],s=data.stock;
- if(!r||!['pick','axe'].includes(type)||s[type]>=i+1||lv(2)<r[1]||materialCount('b'+i)+carry('note_b'+i)<2)return false;
- const n=min(2,materialCount('b'+i));s[type]=i+1;spendMaterial('b'+i,n);if(n<2)adjust('note_b'+i,n-2);xp(2,r[3]);
+ if(!r||!['pick','axe'].includes(type)||s[type]>=i+1||lv(2)<r[1]||materialCount('b'+i)<2)return false;
+ s[type]=i+1;spendMaterial('b'+i,2);xp(2,r[3]);
  feedback=r[0]+(type==='pick'?' pickaxe':' axe')+' equipped · +'+r[3]+' Smithing XP';
  return true
 }
@@ -2066,6 +2066,7 @@ function addSupplies(goods){
 }
 const barCost=[2,3,1,1,0,2,2,1,1,0,0,0,0,1,2];
 function recipesFor(page,i){
+ if(page===6&&i===8)return [{skill:3,level:1,cost:{cloth:1,dust:1},id:'homeScroll',n:1,xp:35}];
  const m=metals[i],w=timbers[i],b='b'+i,h='head'+i;
  if(page===7&&m)return [...jewelSlots.map(s=>({
   skill:14,level:m[1],cost:{[b]:1,['gem'+i]:1},xp:gemXP[i],gear:jewel(s,i,true)
@@ -2633,7 +2634,7 @@ function addFarmGoods(book){
  tonics.push({skill:15,level:85,id:'brew7',n:1,cost:{herb6:2,core:1,resin:1},xp:6500,minutes:5,effect:'Wild aggro radius · 1.5 screens for 5 minutes'});
  gems.forEach(([name],i)=>add('uncut'+i,'Uncut '+name,'Cut in your pack at Crafting '+metals[i][1]+'.'));
  for(const [id,[name,,stack]] of Object.entries(book))if(!stack)
-  add('note_'+id,name+' (noted)',/^m\d$/.test(id)?'Deposit these notes directly at a furnace to smelt.':/^b\d$/.test(id)?'Deposit these notes directly at an anvil to smith.':'Sell directly to a buyer or deposit at a bank and withdraw Items to use.',true)
+  add('note_'+id,name+' (noted)',/^m\d$/.test(id)?'Smelt directly from your inventory at a furnace.':/^b\d$/.test(id)?'Smith directly from your inventory at an anvil.':'Sell directly to a buyer or deposit at a bank and withdraw Items to use.',true)
 }
 function baseGood(id){return id.startsWith('note_')?id.slice(5):id}
 function newGarden(){
@@ -2736,6 +2737,7 @@ minerals.forEach(([name],i)=>goods['m'+i]=[name+(i===3?'':' ore'),'stock.raw.'+i
 metals.forEach(([name],i)=>goods['b'+i]=[name+' bar','stock.bars.'+i,false,'Smith at an anvil or cast a ring at the furnace.']);
 timbers.forEach(([name],i)=>goods['l'+i]=[i?name+' log':'Logs','stock.logs.'+i,false,'Right-click to light a campfire or fletch. Trade · '+logPrices[i]+' gold.']);
 addSupplies(goods);addFarmGoods(goods);addQuills(goods);
+ goods.homeScroll=['Home teleport scroll','stores.homeScroll',true,'Press T to consume one scroll for an instant return to your inn. Bank your scrolls to use the free five-second cast.'];
 goods.worm=['Worm bait','stores.worm',true,'Used for rod fishing. Buy at the Fishing Shop in town.'];
 goods.flybait=['Feather lure','stores.flybait',true,'Used for fly fishing. Buy at the Fishing Shop in town.'];
 const goodIds=Object.keys(goods);
@@ -2864,15 +2866,22 @@ function packStop(){
  feedback='Inventory full · free space to continue.';
  notice(feedback);return false
 }
-function canOutput(cost,out,gear=false){
+function outputSlots(cost,out,gear=false){
  let free=packSize-used();
- if(free<=0)return packStop();
  for(const id of new Set([...Object.keys(cost),...Object.keys(out)])){
   if(id==='gold')continue;
   const qty=carry(id),after=max(0,qty-(cost[id]||0))+(out[id]||0);
-  free+=goods[id][2]?Number(qty>0)-Number(after>0):qty-after
+  free+=goods[id][2]?Number(qty>0)-Number(after>0):qty-after;
+  if(cost[id]>qty){
+   const notes=benchNotes(id);
+   if(notes&&cost[id]-qty>=notes)free++
+  }
  }
- return free>=Number(gear)||packStop()
+ return free-Number(gear)
+}
+function canOutput(cost,out,gear=false){
+ if(used()>=packSize&&!Object.keys(cost).some(id=>/^b[0-6]$/.test(id)))return packStop();
+ return outputSlots(cost,out,gear)>=0||packStop()
 }
 function spill(id,n,pos=hero){
  if(n<=0)return;
@@ -3822,11 +3831,20 @@ function materialBag(id){
  if(/^l[0-6]$/.test(id))return data.gatherBags.wood
 }
 function heldMaterial(id){return carry(id)+(materialBag(id)?.[bagIndex(id)]||0)}
-function materialCount(id){return heldMaterial(id)+(benchStorage(id)?.[id[1]]||0)}
+function benchNotes(id){
+ const kind=/^m[0-7]$/.test(id)?'furnace':/^b[0-6]$/.test(id)?'anvil':null;
+ if(!kind)return 0;
+ const n=carry('note_'+id);
+ return n&&atBench(benchFor(kind))?n:0
+}
+function materialCount(id){return heldMaterial(id)+benchNotes(id)+(benchStorage(id)?.[id[1]]||0)}
 // Costs are checked as a group before spending. Use loose items first to free slots.
 function spendMaterial(id,n){
- const held=min(carry(id),n);
+ let held=min(carry(id),n);
  if(held)adjust(id,-held);
+ if(n<=held)return;
+ const notes=min(n-held,benchNotes(id));
+ if(notes){adjust('note_'+id,-notes);held+=notes}
  if(n<=held)return;
  const bag=materialBag(id),i=bagIndex(id),take=min(n-held,bag?.[i]||0);
  if(take)bag[i]-=take;
@@ -3983,19 +4001,27 @@ function metalStoreCommand(k){
  if(moved)sound('loot');
  const top=$('panel').scrollTop;save();renderMenu();$('panel').scrollTop=top;return true
 }
-// Each loose ingredient frees one slot. A bar always needs exactly one.
-// Loose ingredients are spent first, so every prefix of this batch fits too.
+// Check each prefix. A partial stack of notes never frees a slot.
 function smeltLimit(i,available=barCount(i)){
- if(!available||used()>=packSize)return 0;
- const free=packSize-used(),released=metals[i][2].reduce((n,[grade])=>n+carry('m'+grade),0);
- return min(available,max(0,free+released))
+ if(!available)return 0;
+ const inputs=metals[i][2].map(([g,n])=>['m'+g,n,carry('m'+g),benchNotes('m'+g)]);
+ const free=packSize-used();
+ for(let k=1;k<=available;k++){
+  let slots=free;
+  for(const [,cost,loose,notes] of inputs){
+   slots+=min(cost*k,loose);
+   if(notes&&cost*k>=loose+notes)slots++
+  }
+  if(slots<k)return k-1
+ }
+ return available
 }
 function queueBars(i,all){
  const available=barCount(i),limit=smeltLimit(i,available);
  if(!available)return;
  if(!limit){feedback='Pack full · free a slot for the next bar.';renderMenu();return}
- const count=all?limit:1;
- startOrder('furnace',metals[i][0]+' bar',2.4,count,()=>smelt(i,1));
+ const count=all?limit:min(batchLimit,limit);
+ startOrder('furnace',metals[i][0]+' bar',2.4,count,()=>smelt(i,1),'hammer',()=>smeltLimit(i)>0);
  if(job?.task)job.task.barGrade=i
 }
 
@@ -5267,6 +5293,7 @@ function guildCommand(key){
 }
 
 function migrate(d){
+ if(d?.stores&&typeof d.stores==='object'&&!('homeScroll' in d.stores))d.stores.homeScroll=0;
  if(!d||d.v!==1)return d;
  if(!('south' in d))d.south=southSave();
  if(!('guild' in d))d.guild=newGuild();
@@ -5378,6 +5405,7 @@ function validEstate(e){
 function fresh(){return {v:1,south:southSave(),guild:newGuild(),sunMinutes:630,fletch:newFletch(),lap:newLap(),arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:2,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
  gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
+ if(d?.stores&&typeof d.stores==='object'&&!('homeScroll' in d.stores))d.stores.homeScroll=0;
  if(d?.stores&&typeof d.stores==='object')for(const id of ['egg','food'+(cookbook.length-1)]){
   d.stores[id]??=0;const note='note_'+id;d.stores[note]??=0
  }
@@ -6845,13 +6873,14 @@ const heroArt=(()=>{
   return rig.muzzle
  }
 
- function knight(x,y,face,walk,t,swing,dash,quality,spin,work,portrait,ghost){
+ function knight(x,y,face,walk,t,swing,dash,quality,spin,work,portrait,ghost,reading){
+  const book=reading&&readingPose(reading.age);
   const g=data.gear,style=data.training.style,heavy=!style&&greatsword(g[0]);
-  const a=portrait?oct:heading(work,dash,spin,ghost),d=view(a);
-  const p=work||portrait?null:battleMotion.pose(ghost,face);
+  const a=book?PI/2:portrait?oct:heading(work,dash,spin,ghost),d=view(a);
+  const p=work||portrait||book?null:battleMotion.pose(ghost,face);
   const m=rhythm(!portrait&&!work&&!dash&&!ghost);
   const motion=hero.moveAngle??a;
-  const free=!(p||work||portrait||dash||spin);
+  const free=!(p||work||portrait||dash||spin||book);
   if(p)m.rest=breathing(p.cast?(1-p.cast.aim)*(1-m.weight):0);
   const rest=m.rest,workT=workPose(work);
   const frame=frameFor(d,m,p,workT);
@@ -6859,12 +6888,16 @@ const heroArt=(()=>{
   const neck=ox+lean*11;
   const kit=g[1].kit??0,scarf=['#a8172b','#10614e','#543085'][kit],trim=['#ffad46','#6ce6b0','#c790ff'][kit];
   const glove=g[7].empty?'#f7bd84':equipmentTint(g[7]);
-  const shield=!portrait&&!work&&!spin&&!g[OFFHAND_SLOT].empty;
-  const armed=!(portrait||spin||work),bow=armed&&style===1&&g[0].s===4;
+  const shield=!book&&!portrait&&!work&&!spin&&!g[OFFHAND_SLOT].empty;
+  const armed=!(portrait||spin||work||book),bow=armed&&style===1&&g[0].s===4;
   const melee=armed&&!style,magic=armed&&style===2;
   let rh=swingArm(right,1,d,m),lh=swingArm(left,-1,d,m);
   let rz=d.x*6+d.y*3,lz=-d.x*6+d.y*3,item=null,weapon=null;
   const shot=p?.cast;let rig=null;
+ if(book){
+   rh={x:-book.half,y:book.y+3};lh={x:book.half,y:book.y+3};
+   fitArm(right,rh,d,1);fitArm(left,lh,d,-1);rz=lz=1
+  }
   if(melee){
    item=poseOfBlade(p,a,heavy,dash,m,free&&!g[0].empty?frame:null);
    const grip=n=>({x:item.g-sin(item.r)*n,y:item.y+cos(item.r)*n,r:item.r});
@@ -6973,9 +7006,10 @@ const heroArt=(()=>{
     weapon();gloveArt(rh,glove)
    }
    equipment(false);
-   mount(neck+lean*3+rest.shift+rest.look*.83,q-25+m.lift*.24+ay*drive*1.3-1.32*rest.chin,()=>{
+   mount(neck+lean*3+rest.shift+rest.look*.83+(book?.open||0)*sin(t*4)*.5,q-25+m.lift*.24+ay*drive*1.3-1.32*rest.chin+(book?.nod||0),()=>{
     c.rotate(.056*rest.look-.022*rest.shoulders);
     head(d,g[5],rest.blink)
+ if(book&&g[5].empty&&sin(book.t*20)>.12&&book.open>.7)box(-1,2,3,2,'#7b3b3b')
    });
    if(inFront){
     weapon();
@@ -6983,11 +7017,122 @@ const heroArt=(()=>{
     if(!bow||rz>=0)gloveArt(rh,glove)
    }
    if(rig&&shot)castLight(rig,shot,bow)
+ if(book){readBook(book);gloveArt(rh,glove);gloveArt(lh,glove)}
   })
  }
  return {knight,guard,view,heading,advance,emission}
 })();
 function knight(...args){heroArt.knight(...args)}
+ function homeScrollIcon(){
+ const id='homeScroll';
+ if(!icons[id])icons[id]=cacheArt(buffer(40,40,()=>{
+  if(!drawingPack)box(0,0,40,40,'#101b29');
+  glow(20,20,21,'#5cd6ed',.45);
+  at(20,20,()=>{
+   c.rotate(.49);
+   box(-10,-13,20,27,'#452739');box(-9,-12,18,24,'#bb793a');
+   box(-7,-11,15,23,'#f5cd87');box(-5,-11,10,22,'#ffedb6');
+   for(const y of [-13,10]){
+    box(-13,y-2,26,7,'#4e2a2d');box(-12,y-1,24,5,'#b27540');
+    box(-11,y-1,22,3,'#ffd785');box(-10,y-1,19,1,'#fff6d4');
+    box(9,y,2,2,'#7e4926')
+   }
+   box(-10,-3,20,6,'#295076');box(-10,-2,20,2,'#4aa4b4');
+   diamond(0,0,8,'#603f35');diamond(0,0,7,'#ffc862');diamond(0,0,5,'#1477a1');
+   line('#deffff',1.6,-3,0,0,-3,3,0);box(-1,0,3,3,'#dffffb')
+  })
+ }));
+ return '<img alt="" class="sprite" src="'+icons[id]+'">'
+}
+// Hands follow the book's covers, then the loose page rotates around the spine.
+function readingPose(t){
+ const ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
+ const raise=ease(t/.5),open=ease((t-.18)/.58),seal=ease((t-4.55)/.42);
+ const page=clamp((t-.89)%1.18/.43,0,1);
+ return {open,half:4+6*open,y:-7-6*raise-.6*sin(4*t)-2*seal,turn:ease(page),nod:raise*(1-seal)*(1+.5*sin(5*t)),t}
+}
+function readBook(b){
+ const {y,half:w,open,turn,t}=b;
+ at(0,y,()=>{
+  lit(0,-3,18,'#72eaf9',.16+.14*open);
+  for(let s of [-1,1])at(0,0,()=>{
+   const a=round(3*open);
+   poly('#261c35',0,-6,w+2,-6-a,w+2,6-a,0,8);
+   poly('#885023',0,-5,w+1,-5-a,w+1,5-a,0,7);
+   poly('#16415f',0,-4,w,-4-a,w,4-a,0,6);
+   line('#ffce6c',1,1,5,w,4-a,w,-4-a);
+   if(open>.06){
+    c.globalAlpha*=open;
+    poly('#ffdf94',0,-5,w,-5-a,w,1-a,0,3);
+    poly('#fff2bf',0,-5,w-1,-5-a,w-1,-a,0,2);
+    for(const z of [-4,-2,0])line(z===-2?'#3988a0':'#b37c4a',1,2,z,5+(z===-2?0:2),z-2)
+   }
+  },s,1);
+  if(turn>0&&turn<1){
+   const l=w*cos(PI*turn),v=sin(PI*turn);
+   poly('#fff9dc',0,-5,l,-8-v*5,l,-2-v*5,0,2);
+   line('#c6a36a',1,0,2,l,-2-v*5)
+  }
+  diamond(0,4,2,'#ffc763');box(0,3,1,3,'#befeff');
+  if(!data.calm)for(let j=0;j<4;j++){
+   const t0=(t*.93+j*.25)%1;
+   diamond((j%2?1:-1)*(6+8*t0),-5-t0*12,1.3*sin(t0*PI),'#fff6b8')
+  }
+ })
+}
+function homeMagic(read,arrival,front){
+ if(!read&&!arrival)return;
+ const a=arrival?arrival.age/.92:read.age/homeCastSeconds;
+ const charge=arrival?1:clamp((a-.84)/.16,0,1);
+ const light=arrival?1-a:clamp(a*7,0,1),spin=data.calm?0:a*(arrival?1.2:2.3);
+ const radius=arrival?28+24*(1-(1-a)**3):20+12*light+7*a;
+ c.save();
+ if(!front){
+  lit(0,0,radius*1.65,'#418cfd',.48*light,.57);
+  oval(0,0,radius,radius*.53,'rgba(16,47,96,'+(.36*light)+')');
+  circleArt(0,0,radius,'#78efff',light*.92,spin,.53);
+  at(0,0,()=>{
+   c.globalAlpha*=light;
+   for(let j=0;j<8;j++){
+    const th=TAU*j/8-spin;
+    diamond(cos(th)*radius,sin(th)*radius,3,j%2?'#e6ffff':'#ffdc91')
+   }
+   if(read){
+    c.beginPath();c.arc(0,0,radius+4,-PI/2,TAU*a-PI/2);
+    c.strokeStyle='#ffe291';c.lineWidth=2;c.stroke()
+   }
+  },1,.53)
+ }
+ const pulse=light*charge;
+ if(pulse>0){
+  lit(0,-23,24,'#66deff',pulse*(front?.48:1),2.9);
+  if(!data.calm)for(let j=-3;j<=3;j++){
+   if(front!==!!(j%2))continue;
+   const dx=j*(arrival?6+a*6:8-charge*4),height=(54+24*cos(12*a+j))*pulse;
+   const g=c.createLinearGradient(0,0,0,-height);
+   g.addColorStop(0,'#c6ffff');g.addColorStop(1,'#78bfff00');
+   c.save();c.globalAlpha*=pulse*(front?.6:.9);box(dx-1,1-height,2,height,g);c.restore()
+  }
+ }
+ for(let j=0;j<(data.calm?6:22);j++){
+  const phase=(j*.618+a*(arrival?.8:2.6))%1,th=j*2.4+spin*2+phase;
+  if(front!==(sin(th)>0))continue;
+  const dx=cos(th)*radius*(arrival?.9:.81),dy=sin(th)*radius*.53-phase*(arrival?78:49);
+  const k=j%3?'#9cffff':'#ffe196',size=light*sin(phase*PI)*(1.5+charge);
+  if(size<.16)continue;
+  diamond(dx,dy,size,k);if(j%4===0)lit(dx,dy,5,k,.57)
+ }
+ if(front&&read){
+  const y=-56,w=58;
+  box(-w/2-1,y-1,w+2,6,'#201527');box(-w/2,y,w,4,'#24425a');box(-w/2,y,round(w*a),4,'#6ae4ec');box(-w/2,y,round(w*a),1,'#ffebac');
+  for(const s of [-1,1])diamond(s*(w/2+1),y+2,2,'#ffd486');
+  c.textAlign='center';c.font='bold 11px Georgia';c.lineWidth=3;c.strokeStyle='#10172a';c.fillStyle='#ffefc4';
+  const label='Home · '+(Math.ceil((homeCastSeconds-read.age)*10)/10).toFixed(1)+'s';
+  c.strokeText(label,0,y-4);c.fillText(label,0,y-4)
+ }
+ c.restore()
+}
+
 
 
 function demon(e,x,y){
@@ -7361,6 +7506,7 @@ function drawMonster(e){
 // the actual roof pixels so the player stays visible through an overhang.
 let poseMask,roofMask;
 function behindRoof(b,x,y){
+ if(b.inn||run.inside?.inn)return;
  if(b.roof<1||hero.y>=b.front||abs(x-b.x)>b.w+56)return;
  const art=b.house?b.sprite:b.cover,left=b.x-b.w-(b.house?23:20);
  const top=round(b.front*Y)-(b.house?166:2*round(b.h*Y)+100);
@@ -7435,6 +7581,7 @@ function paint(){
  glow(x,y-4,77,'#ffbd67',.14,Y);lit(x,y-14,42,'#ff9036',.11);
  oval(x,y,19,12,'#f5d383a6',1);
  let actors=[...visible,hero];
+ if(run.townGate&&onScreen(run.townGate.x,run.townGate.y,140))actors.push(run.townGate);
  if(run.home)for(const n of nodes)if(n.model==='estate'&&onScreen(n.x,n.y,165))actors.push(n);
  if(run.reach)for(const o of run.reach.near){
   if(o.cw==='convoy'){convoyPosition(o);if(o.hidden)continue}
@@ -7455,6 +7602,14 @@ function paint(){
  if(run.south)actors.push(...run.south.props.filter(p=>onScreen(p.x,p.y,170)));
  actors.sort((a,b)=>depth(a)-depth(b));
  for(let e of actors){
+ if(room?.inn&&abs(e.x-room.x)<26&&e.y>room.front&&e.y<room.front+54&&
+   (e.kind==='citizen'||['townsfolk','neighbor','inn','merchant'].includes(e.cw)))continue;
+ if(e===room?.b&&room.inn&&!e.cw){
+  drawInn(room);
+  if(room.roof>0){c.save();c.globalAlpha*=room.roof;drawScenery(e,visible);c.restore()}
+  continue
+ }
+ if(e===run.townGate){drawInnGate(e);continue}
  if(room&&e!==hero&&e!==room.b&&abs(e.x-room.x)<room.w&&e.y>=room.top&&e.y<=room.front)continue;
  if(e.cw){cwDraw(e);continue}
  if(e.southArt){southProp(e);continue}
@@ -7475,7 +7630,17 @@ function paint(){
  else{
  for(const b of bolts)if(behindArcher(b))boltArt(b);
  battleMotion.under(x,y);
- knight(x,y,h.face,h.walk,time,h.swing,h.dash,data.gear[0].q,h.spin>0,job);
+ const read=run.homeReading,arrival=run.homeArrival;
+ const drawMagic=front=>at(arrival?arrival.x:x,arrival?arrival.y*Y:y,()=>homeMagic(read,arrival,front));
+ if(read||arrival)drawMagic(false);
+ c.save();
+ if(!data.calm){
+  if(read)c.globalAlpha*=clamp((5-read.age)*6,0,1);
+  if(arrival)c.globalAlpha*=clamp(.16+arrival.age*3.7,0,1)
+ }
+ knight(x,y,h.face,h.walk,time,h.swing,h.dash,data.gear[0].q,h.spin>0,job,false,false,read);
+ c.restore();
+ if(read||arrival)drawMagic(true);
  battleMotion.over(x,y);
 
  if(h.inv>0&&started)lit(x,y-16,33,'#fff6d2',.4);
@@ -8040,6 +8205,12 @@ function routeLeg(x,y,explored){
  }
 }
 function begin(tier=1,world=false,zone=null,returning=false){
+ if(!world&&parked){
+  if(zone==='sinkhole'&&parked.run?.mine===data.surveys.sites[data.land]){resumeTrip();return}
+  if(mode){requestTripChange(()=>{begin(tier,false,zone);activate()});return}
+  parked=null
+ }
+ if(world&&run?.complete)parked=null;
  if(world)data.land=0;
  const rescued=world&&zone!=='home'&&run?.complete&&hero?.hp<=0;
  clearCasts();recoverDrops();
@@ -8054,6 +8225,7 @@ function begin(tier=1,world=false,zone=null,returning=false){
  $('feed').innerHTML='';$('notice').textContent='';$('guide').hidden=!data.guide;
  if(home)makeManor();else if(world){hero.y=32;cam.y=hero.y;makeWorld();populateFrontier();wakeVortex();setupSurveys();layCommons();if(!run.land){southVillage();cwBuild()}}else if(zone==='millrace')southDungeon();else if(zone==='sinkhole')buildSinkhole();else if(instance)makeArena(zone);else generate();
  if(rescued||returning)arriveInTown(rescued);
+ if(world&&parked&&!home)placeInnGate();
  setupHud();closeMenu();hud(true);
 }
 // The topology and its surface use the same seed. Rotate the fault lines,
@@ -8324,7 +8496,7 @@ function finish(){
   clearCasts();clearTarget();override=null;keys={};active=[];shots=[];hazards=[];effects=[];
   if(run.world)for(const e of enemies)if(e.awake||e.provoked)disengage(e)
  }
- job=null;run.complete=true;run.won=false;hero.charge=0;save();mode='';menu('results')
+ stopReading();job=null;run.complete=true;run.won=false;hero.charge=0;save();mode='';menu('results')
 }
 
 // Regions share the same navigation grid. Crossing one never reloads the world.
@@ -8496,7 +8668,7 @@ function takeGround(items){
  if(total){
   if(!items.some(o=>o.item))sound('loot');
 
-  if(job&&used()>=packSize&&(collecting(job)||job.task||['fish','harvest'].includes(job.kind)))cancelWork();
+  if(job&&used()>=packSize&&(collecting(job)||job.task&&orderBlocked(job.task)||['fish','harvest'].includes(job.kind)))cancelWork();
   save();updateDock(true)
  }
 
@@ -8633,11 +8805,9 @@ function clearHunt(p){
 }
 function leaveHunt(){
  if(!run.won)return;
- const n=drops.length+(run.discards?.length||0);
  const order=run.hired&&run.survey;
- recoverDrops();save();goHome(true);sound('loot');
- if(order)log(digTown(order)+' · '+digStatus(order,Date.now())+' · See Toolbelt','#ffd57e');
- if(n)log(n+' uncollected items left behind.','#ffda87')
+ bankTrip();
+ if(order)log(digTown(order)+' · '+digStatus(order,Date.now())+' · See Toolbelt','#ffd57e')
 }
 function returnArt(){
  const p=run.returnGate;
@@ -9261,6 +9431,7 @@ function resolveCleave(v){
 function cast(i){
  if(run.inside)return;
  if(mode||run.complete||run.home&&i!==2)return;
+ stopReading();
  if(radarWalk)clearTarget();
  if(job)cancelWork();
  activate();let s=stats();cached=s;
@@ -9325,6 +9496,10 @@ function playerTick(dt){
  battleMotion.tick(dt);
  if(run.complete)return;
  hero.frost=max(0,(hero.frost||0)-dt);let [x,y]=direction();
+ if(run.homeReading){
+  if(x||y||keys.KeyJ||keys.Mouse0||pathTarget||job||hero.hp<=0)stopReading();
+  else{hero.walk=false;heroArt.advance(dt,0,0);tickRelease(dt);return}
+ }
  if(run.inside){roomStep(run.inside,x,y,dt);return}
  if(job){
   if(x||y||pathTarget||keys.KeyJ)cancelWork();
@@ -9559,6 +9734,7 @@ function monsterTick(e,dt){
 let active=[];
 function tick(dt){
  if(started)advanceSun(dt);
+ if(run.homeArrival&&(run.homeArrival.age+=dt)>=.92)run.homeArrival=null;
  cached=stats();
  if(started&&hero.hp>0&&cached.regen>0)hero.hp=min(cached.hp,hero.hp+dt*cached.regen);
  if(run.race){
@@ -9611,6 +9787,7 @@ function tick(dt){
  cam.x+=(hero.x-cam.x)*(1-Math.exp(-dt*9));
  cam.y+=((started||run.world?hero.y:-3)-cam.y)*(1-Math.exp(-dt*9));
  shake=max(0,shake-dt*14);flash=max(0,flash-dt)
+ if(run.homeReading)advanceReading(dt)
 }
 
 // The overworld is repeatable. Node IDs stay fixed across visits and save imports.
@@ -9622,8 +9799,8 @@ const trades=[
  {kind:'cook',name:'Cook',skill:7,color:'#ff9666',verb:'Cooking',seconds:2.15}
 ];
 const supplies={wood:'logs',fish:'fish',grain:'grain',ore:'shards',gold:'gold'};
-const stations={south:'South Road',library:'Library',surveyor:'Mine Surveyor',sinkhole:'Sinkhole',slayer:'Slayer Master',ship:'Lake post',waystone:'World atlas',furnace:'Furnace',anvil:'Anvil',range:'Range',fire:'Campfire',herbs:'Apothecary',mill:'Mill',lodge:'Trading post',vault:'Bank',deed:'Home portal',return:'Town gate',lair:'Boss lair',hunt:'Hunting ground',portal:'Rift gate',forge:'Smithy',cook:'Hearth',market:'Market',wood:'Timber',fish:'Fishing spot',farm:'Garden',ore:'Mine'};
-const marks={south:'#ffe59b',library:'#aef1da',surveyor:'#8cffec',sinkhole:'#ffd865',freight:'#f6c75f',slayer:'#ffbd5a',ship:'#fff7ac',waystone:'#82ffed',furnace:'#ffac55',anvil:'#bccaff',range:'#ffce70',fire:'#f59d5b',herbs:'#e3a3ff',mill:'#ffe9b5',lodge:'#d8cd94',vault:'#ffde70',deed:'#cf96ff',return:'#ce98ff',lair:'#ff7165',hunt:'#ff8775',portal:'#63fff4',forge:'#ffc479',market:'#ffb1ad',...Object.fromEntries(trades.map(t=>[t.kind,t.color]))};
+const stations={innGate:'Return portal',south:'South Road',library:'Library',surveyor:'Mine Surveyor',sinkhole:'Sinkhole',slayer:'Slayer Master',ship:'Lake post',waystone:'World atlas',furnace:'Furnace',anvil:'Anvil',range:'Range',fire:'Campfire',herbs:'Apothecary',mill:'Mill',lodge:'Trading post',vault:'Bank',deed:'Home portal',return:'Town gate',lair:'Boss lair',hunt:'Hunting ground',portal:'Rift gate',forge:'Smithy',cook:'Hearth',market:'Market',wood:'Timber',fish:'Fishing spot',farm:'Garden',ore:'Mine'};
+const marks={innGate:'#ce99ff',south:'#ffe59b',library:'#aef1da',surveyor:'#8cffec',sinkhole:'#ffd865',freight:'#f6c75f',slayer:'#ffbd5a',ship:'#fff7ac',waystone:'#82ffed',furnace:'#ffac55',anvil:'#bccaff',range:'#ffce70',fire:'#f59d5b',herbs:'#e3a3ff',mill:'#ffe9b5',lodge:'#d8cd94',vault:'#ffde70',deed:'#cf96ff',return:'#ce98ff',lair:'#ff7165',hunt:'#ff8775',portal:'#63fff4',forge:'#ffc479',market:'#ffb1ad',...Object.fromEntries(trades.map(t=>[t.kind,t.color]))};
 let pin=null,job=null,worldMap=null,water,decor=[],buildings=[],townTiles=new Map(),worldTime=0;
 const lakes=[[476,120,207,188],[-900,829,408,250],[-1733,-980,334,288],[700,-1480,315,289],[2050,1433,441,300],[92,2160,351,242]];
 const bridgeRows=[-3430,3410,-2050,-1050,0,1010,2090];
@@ -9666,23 +9843,180 @@ function district(x,y){
  return 'Clover Downs'
 }
 function goHome(returning=false){begin(1,true,null,returning)}
+// A banking trip owns the encounter scene, never a copy of the character save.
+// Retain object identities (e.g. run.enemy, the shrine, ore seams and the foreman).
+let parked=null,replaceTrip=null;
+function tripName(){
+ return run.reach?.cave?.a.den||(run.mine?holeName(run.mine):run.race?'The Millrace':
+  run.instance?bosses[run.lair].name:'Rift '+roman(run.tier))
+}
 function travelReview(){
- const place=run.mine?'sinkhole':run.race?'Millrace':run.instance?'boss arena':'rift';
- const extra=run.mine&&run.won&&unclaimedShrine()?'You still have an unclaimed shrine gift.':
-  run.mine&&!run.won?'You can retry this sinkhole at its entrance.':
-  !run.won&&!run.race?'Leaving ends this attempt.':'';
- return '<h2>Leave the '+place+'?</h2><p>Return to '+innTitle()+' with your XP and collected items. Anything on the ground stays behind.</p>'+
-  (extra?'<p class="info">'+extra+'</p>':'')+'<div class="actions">'+action('back','Stay here')+action('travelKey','T · Return to town',true,true)+'</div>'
+ const extra=run.mine&&run.won&&unclaimedShrine()?'Your shrine gift will still be there. ':
+  run.mine&&!run.won?'You can also return through the sinkhole entrance. ':'';
+ return '<h2>Bank in town?</h2><p>Pause '+tripName()+' and return to '+innTitle()+'. Use the violet portal outside the inn to come back to this spot.</p>'+
+  '<p class="subtle">'+extra+'Ground loot keeps its two-minute timer. Starting another encounter or reloading closes the portal.</p>'+
+  '<div class="actions">'+action('back','Stay here')+action('travelKey','T · '+homeTravelLabel(),true,true)+'</div>'
+}
+function replaceReview(){
+ return '<h2>Close the return portal?</h2><p>Starting another encounter ends your visit to '+parked.name+'. Uncollected loot and unfinished progress there will be lost.</p>'+
+  '<div class="actions">'+action('back','Keep portal')+action('replaceTrip','Start new encounter')+'</div>'
+}
+function requestTripChange(fn){
+ replaceTrip=fn;menu('replaceTrip')
+}
+const homeCastSeconds=5;
+function homeTravelLabel(){
+ const n=carry('homeScroll');
+ return n?'Town · Instant ('+fmt(n)+')':'Town · 5s'
+}
+function stopReading(){
+ if(run?.homeReading){run.homeReading=null;hero.walk=false}
 }
 function travelKey(){
  if(run.complete||hero.hp<=0){goHome(true);return}
- if(run.world){innRecall();return}
- if(run.won){leaveHunt();return}
- // End combat before rebuilding the overworld. No completion rewards are issued.
- const left=drops.length+(run.discards?.length||0);
- recoverDrops();save();goHome(true);
- if(left)log(left+' uncollected items left behind.','#ffda87')
+ if(run.homeArrival||run.homeReading)return;
+ if(mode)closeMenu();
+ closeChoices();activate();cancelWork();clearTarget();pin=null;override=null;
+ keys={};hero.walk=false;hero.dash=hero.spin=hero.spinTick=hero.swing=hero.chain=0;
+ battleMotion.reset();hero.releasePose=null;
+ if(run.inside)run.inside.destination=null;
+ if(carry('homeScroll')>0){finishHomeSpell(true);return}
+ run.homeReading={age:0,x:hero.x,y:hero.y};
+ tone(382,525,.055,.18,'sine');tone(784,784,.035,.28,'sine',.1);
 }
+function advanceReading(dt){
+ const read=run.homeReading;
+ if(run.complete||hero.hp<=0||dist(read,hero)>1||job){stopReading();return}
+ const last=read.age;
+ read.age+=dt;
+ for(const [beat,pitch] of [[1.2,523],[2.45,659],[3.7,784],[4.54,1047]]){
+  if(last<beat&&read.age>=beat)tone(pitch,pitch,.038,.25,'sine')
+ }
+ if(read.age+1e-8>=homeCastSeconds)finishHomeSpell(false)
+}
+function finishHomeSpell(scroll){
+ if(run.complete||hero.hp<=0)return;
+ stopReading();
+ if(mode)closeMenu();
+ if(scroll)adjust('homeScroll',-1);
+ if(run.world&&!run.reach?.cave)innRecall();
+ else bankTrip();
+ // Keep the effect out of the encounter snapshot, even on a same-map recall.
+ priorCam=null;
+ run.homeArrival={age:0,x:hero.x,y:hero.y};
+ for(const [j,f] of [523,784,1047,1318].entries())tone(f*.97,f,.086-j*.015,.38,'sine',j*.052);
+ if(scroll){save();updateDock(true)}
+ hud(true)
+}
+
+function bankTrip(){
+ if(run.complete||hero.hp<=0)return;
+ cancelWork();clearTarget();save();
+ const cave=run.reach?.cave;
+ const name=tripName();
+ if(cave){
+  // Dens are streamed on the overworld. Isolate their actors and respawn clocks.
+  const r=run.reach,den=cave.a.i,prefix='den'+den+'-';
+  const locals=enemies.filter(e=>e.den===den&&e.hp>0);
+  const clocks=[...r.timers].filter(([id])=>id.startsWith(prefix)).map(([id,t])=>[id,t-run.elapsed]);
+  for(const e of locals)r.live.delete(e.cwId);
+  enemies=enemies.filter(e=>e.den!==den);
+  parked={name,cave,locals,clocks,cleared:r.cleared?.has(den),x:hero.x,y:hero.y};
+  r.cave=null;innRecall();placeInnGate()
+ }else{
+  parked={name,run,hero,enemies,shots,hazards,effects,drops,nodes,terrain,lamps,pits,bolts,rites,
+   N,center,limit,dirs,solid,flow,sees,flowStart,terrainMap,arenaTexture,land:data.land};
+  goHome(true)
+ }
+ notice(name+' · Portal outside '+innTitle(parked.inn));sound('loot')
+}
+function resumeTrip(){
+ const p=parked;if(!p||!run.world||run.complete||hero.hp<=0)return;
+ parked=null;replaceTrip=null;run.townGate=null;
+ cancelWork();clearTarget();pin=null;override=null;keys={};mouse.active=false;
+ save();hideDropHint();hideBuffInfo();clearCasts();priorCam=null;
+ if(p.cave){
+  const r=run.reach,den=p.cave.a.i;
+  r.cave=p.cave;
+  for(const [id,t] of p.clocks)r.timers.set(id,run.elapsed+t);
+  if(p.cleared)(r.cleared??=new Set()).add(den);
+  for(const e of p.locals)r.live.add(e.cwId);
+  cwWarp(p.x,p.y);enemies.push(...p.locals);
+ }else{
+  // Restore the same graph and navigable grid without running generation,
+  // combat rewards, shrine rolls, or any of the character-loading code again.
+  ({run,hero,enemies,shots,hazards,effects,drops,nodes,terrain,lamps,pits,bolts,rites,
+    N,center,limit,dirs,solid,flow,sees,flowStart,terrainMap,arenaTexture}=p);
+  data.land=p.land;groundMask=trunkBins=null;active=[];neighbors=null;
+  fx=[];numbers=[];shake=flash=0;cam={x:hero.x,y:hero.y};
+  hero.walk=false;hero.swing=hero.chain=hero.spin=hero.dash=hero.charge=0;
+  hero.inv=max(hero.inv,1.25);cached=stats();hero.hp=min(cached.hp,hero.hp);
+  run.areaName=null;run.lootHtml='';run.lootRows=[];tickDrops(0);
+  xpEvents.clear();$('xpDrops').innerHTML='';$('feed').innerHTML='';
+  setupHud();closeMenu();activate()
+ }
+ burst(hero.x,hero.y,'#d6b5ff',24);sound('loot');notice('Back in '+p.name);hud(true)
+}
+function placeInnGate(){
+ if(!parked||!run.reach||run.home)return;
+ const inn=data.districts.inn||39,b=innPoint(inn);
+ const start=innLanding(inn)||{x:0,y:32};
+ // Find a patch beside the doorstep with a short clear approach. The gate
+ // has no collision and never replaces the inn, shop or bank interaction.
+ const nearby=nodes.filter(n=>!n.hall&&!n.indoor&&dist(n,start)<180);
+ const props=[...(run.reach.near||[]),...(run.fixtures||[]),...(run.stalls||[]).map(n=>n.stall)].filter(o=>o&&o!==b&&dist(o,start)<205);
+ let best,score=-Infinity;
+ for(const dx of [62,-62,78,-78,48,-48,91,-91,110,-110,119,-119])for(const dy of [16,30,46,0,62,78]){
+  const x=start.x+dx,y=start.y+dy,p={x,y};
+  if(dist(p,start)>124||!walkable(x,y)||!walkable(x,y+9))continue;
+  const clear=[.25,.5,.75].every(f=>walkable(start.x+dx*f,start.y+dy*f));
+  let s=-1*(abs(dx)-62)**2*.012-abs(dy-31)*.54+(clear?220:0);
+  for(const n of nearby){
+   const d=dist(p,n);
+   if(d<46)s-=(46-d)*5;
+   if((n.cw==='inn'||n.cw==='fire')&&abs(n.x-x)<41&&y>n.y-32&&y-n.y<106)s-=240
+  }
+  for(const o of props){
+   if(o.cw==='townsfolk'||o.cw==='animal')continue;
+   if(o.w&&abs(x-o.x)<o.w+23&&o.y>y&&o.y-y<214)s-=105;
+   if(abs(x-o.x)<(o.w||15)+25&&o.y-y<58&&y-o.y<(o.deep||24)+34)s-=o.w?300:80
+  }
+  if(s>score){score=s;best=p}
+ }
+ parked.inn=inn;
+ run.townGate={...(best||{x:start.x,y:start.y+24}),kind:'innGate',id:'innGate',title:'Return to '+parked.name}
+}
+function innGateAt(p){
+ const g=run.townGate;
+ if(g&&!hero.room&&!run.inside&&!run.reach.cave&&abs(g.x-p.x)<27&&p.y-g.y<12&&(g.y-p.y)*Y<70)return g
+}
+function drawInnGate(g){
+ at(g.x,g.y*Y,()=>{
+  const t=time,h=-32+sin(t*2)*1.5;
+  oval(0,0,32,10,'#21132aaf');circleArt(0,0,31,'#d8acff',.85,t*.48,.32);
+  lit(0,h,58,'#a967ff',.5);
+  oval(0,h,21,30,'#1d123f');oval(0,h,22,31,'#3e235f',4);
+  oval(0,h,21,30,'#ce97ff',2.4);
+  for(let i=0;i<3;i++)for(let j=0;j<19;j++){
+   const a=t*1.8+i*TAU/3-j*.18,r=19-j*.89;
+   box(cos(a)*r-1,h+sin(a)*r*1.45-1,2,3,['#c798ff','#885ff1','#ffeaff'][i])
+  }
+  for(let j=0;j<12;j++){
+   const a=j*TAU/12-t*.36;
+   diamond(24*cos(a),h+33*sin(a),j%3?1.4:2.7,j%3?'#e4c8ff':'#ffdd89')
+  }
+  diamond(0,h,6,'#be7dff');diamond(0,h,4,'#fff7c4');
+  for(const s of [-1,1]){
+   box(s*23-4,-12,8,13,'#342448');box(s*23-3,-11,6,10,'#785584');
+   box(s*23-4,-10,8,2,'#ffca75');diamond(s*23,-14,4,'#ffe495')
+  }
+  if(!hero.room&&!run.inside&&dist(hero,g)<230){
+   c.textAlign='center';c.font='bold 12px Georgia';c.lineWidth=3;c.strokeStyle='#1a0f2d';c.fillStyle='#f2e0ff';
+   c.strokeText('Return',0,-77);c.fillText('Return',0,-77)
+  }
+ })
+}
+
 function makeWorld(){
  townPlan=baseTowns;
  const R=seeded(5183007),pickPos=()=>round((R()*2-1)*2620);
@@ -9760,9 +10094,10 @@ function refreshStations(){
  }
 }
 function growing(n){return (data.estate.plots[n.id]||0)>worldTime}
-function stationRange(n){return n.indoor?(n.action==='exit'?23:44):n.door?52:n.cw==='townsfolk'?40:n.cw&&n.kind==='post'?63:n.south?54:n.hall?52:['forge','cook','market','portal','deed','vault','return','lair'].includes(n.kind)?54:n.kind==='farm'?(n.wide?56:39):47}
+function stationRange(n){return n.deck!=null?(n.action==='exit'?18:n.action==='suite'?24:32):n.indoor?(n.action==='exit'?23:n.action==='suite'?24:44):n.door?52:n.cw==='townsfolk'?40:n.cw&&n.kind==='post'?63:n.south?54:n.hall?52:['forge','cook','market','portal','deed','vault','return','lair'].includes(n.kind)?54:n.kind==='farm'?(n.wide?56:39):47}
 function stationName(n){
- if(n?.address)return n.title;
+ if(n?.kind==='innGate')return n.title;
+ if(n?.address||n?.innDoor)return n.title;
  if(n?.indoor||n?.door||n?.cw==='townsfolk')return n.title;
  if(n?.cw==='hearth')return n.name+' · Waystone';
  if(n?.cw==='beacon'&&data.march.lights.includes(n.a.i))return 'Enter '+n.name;
@@ -9790,6 +10125,8 @@ function stationName(n){
 }
 function nearStation(){
  if(run.inside)return roomNearest();
+ const gate=run.townGate;
+ if(gate&&!hero.room&&!run.reach.cave&&dist(hero,gate)<stationRange(gate))return gate;
  if(run.vortex&&!hero.room){
   const p=run.folk.find(n=>!n.room&&knowsVortex(n)&&dist(hero,n)<36&&lineOpen(hero,n));
   if(p)return p
@@ -9813,6 +10150,7 @@ function nearStation(){
 }
 function stationUnder(p){
  if(run.inside)return roomHit(p);
+ const gate=innGateAt(p);if(gate)return gate;
  if(run.reach&&!hero.room&&!run.reach.cave){const door=thresholdAt(p);if(door)return door}
  if(run.reach&& !hero.room){const n=streetUnder(p);if(n)return n}
  const marker=southUnder(p);if(marker)return marker;
@@ -9850,6 +10188,7 @@ function stationUnder(p){
  return best
 }
 function markStation(n){
+ if(mouseMoves()&&(n?.door||n?.cw==='beacon')){walkToDoor(n.door||n);return}
  pin=n;
  if(!n)return;
  if(mouseMoves()){
@@ -9871,6 +10210,7 @@ function seek(i){
 // A teleport ends the encounter even if both endpoints are in sight.
 // Do not reset the world, its drops, respawns, or ongoing events.
 function endWorldPursuit(){
+ stopReading();run.homeArrival=null;
  cancelWork();clearTarget();override=null;keys={};pin=null;
  hero.walk=false;hero.dash=hero.spin=hero.spinTick=hero.swing=hero.chain=0;
  hero.huntStack=hero.huntTime=0;hero.huntId=null;
@@ -9891,6 +10231,15 @@ function recall(){
  burst(0,32,'#91ffe4',26);sound('loot');if(mode)closeMenu()
 }
 function useStation(n){
+ stopReading();
+ if(n?.door||n?.cw==='beacon'){
+  if(!job&&!run.inside&&!hero.room&&dist(n,hero)<stationRange(n))walkToDoor(n.door||n);
+  return
+ }
+ if(n?.kind==='innGate'){
+  if(n===run.townGate&&!job&&!hero.room&&!run.inside&&!run.reach.cave&&dist(hero,n)<stationRange(n))resumeTrip();
+  return
+ }
  if(n?.address&&!job&&hero.room===n.hall&&withinShop(n)&&dist(hero,n)<stationRange(n)){
   clearTarget();visitor('address',null,n,n.hall.title,()=>n.localInn?resting(n.localInn):n.history);return
  }
@@ -9900,7 +10249,6 @@ function useStation(n){
  if(n?.kind==='farm'&&n.timber?.spent&&data.estate.plots[n.id]){notice('The fruit tree is regrowing.');return}
  if(!n||job||!withinShop(n)||dist(hero,n)>stationRange(n)||n.south&&!hfReach(n))return;
  activate();clearTarget();pin=null;hero.walk=false;hero.dash=0;
- if(n.door){enterHouse(n);return}
  if(n.cw==='townsfolk'){meetResident(n);return}
  if(n.cw==='hearth'||n.kind==='waystone'&&run.reach){openRoutes(n);return}
  if(n.cw&&n.kind==='post'){cwUse(n);return}
@@ -9944,6 +10292,7 @@ function useStation(n){
 }
 function startWork(n,kind,duration,recipe=-1){
  if(n.spent||!trained(n))return;
+ stopReading();
  if(job)cancelWork();
  clearTarget();keys={};
  job={n,kind,duration,recipe,t:0,beats:0,phase:0,misses:0,collected:0};
@@ -10027,6 +10376,7 @@ for(const p of Object.values(plants)){
  if(p.id!=='grain')shops[p.patch===1?4:3].push([p.id,0,(p.patch===1?3:6)+p.i*2])
 }
 shops[3].push(['meat',0,8]);
+ shops[2].push(['homeScroll',25,7]);shops[3].push(['homeScroll',25,7]);
 for(const [i,r] of tonics.entries())shops[4].push([r.id,0,11+i*5]);
 for(const f of fishBook.slice(1))shops[3].push([f.id,0,4+floor(f.level*.85)]);
 const greetings=[
@@ -10051,10 +10401,10 @@ function splitFloors(){
  run.indoorGrid=solid.slice();
  for(const b of run.structures){
   const front=b.y+b.h;
-  b.front=front;b.doorWidth=b.house?12:36;
+  b.front=front;b.doorWidth=smallInn(b)?21:b.house?12:36;
   for(let dx=-b.w;dx<=b.w;dx+=grid)for(let dy=-b.h;dy<=b.h;dy+=grid){
    const i=cell(b.x+dx,b.y+dy),depth=b.h-dy;
-   const wall=depth<=(b.house?24:48)&&abs(dx)<b.w;
+   const wall=depth<=(b.house&&!b.inn?24:48)&&abs(dx)<b.w;
    const opening=depth===0&&abs(dx)<b.doorWidth;
    solid[i]=+(wall&&!opening||water[i]&&!(water[i]===2&&bridgeAt(b.y+dy)))
   }
@@ -10066,6 +10416,7 @@ function withinShop(n){
  return !(n?.hall||n?.host)||interior()===(n.hall||n.host)
 }
 function workingShop(){
+ if(run.inside?.inn===39&&run.station?.action==='maris'&&dist(hero,run.station)<56)return buildings[3];
  const s=run.station;
  if(!hero.room&&s?.stall&&atCounter()&&run.stalls?.includes(s)&&dist(hero,s)<stationRange(s))return s.merchant;
  const b=interior();
@@ -10203,6 +10554,7 @@ function updateDoors(dt){
   // Only the shallow recess in the south wall connects the two layers.
   hero.room=run.structures.find(b=>abs(hero.x-b.x)<b.doorWidth&&hero.y>=b.front-12&&hero.y<b.front+6)||null
  }
+ if(smallInn(hero.room)){openLocalInn(hero.room,smallInn(hero.room));return}
  const next=pathTarget?.next;
  if(next&&old!==hero.room)route(next.x,next.y,false,next.room);
  for(const b of run.structures)b.roof=clamp(b.roof+(b===hero.room?-1:1)*dt*8,0,1)
@@ -10341,7 +10693,7 @@ function layPlazaTrim(){
   const w=kind==='light'?10:kind==='seat'?23:19;
   if(!clearGardenEdge(x,y,w)||!walkable(x,y)||touchesField(x,y,w))return;
   if([home,master,plazaSites[id].beacon].some(p=>abs(p.x-x)<w+28&&y>p.y-102&&y<p.y+58))return;
-  if(run.structures.some(b=>abs(x-b.x)<b.w+w+10&&y<b.front+65&&(b.front-y)*Y<(b.house?133:b.h*2*Y+70)))return;
+  if(run.structures.some(b=>abs(x-b.x)<b.w+w+10&&y<b.front+65&&(b.front-y)*Y<(b.house&&!b.inn?133:b.h*2*Y+70)))return;
   if(forest.some(t=>abs(t.x-x)<w+39&&t.y>y-28&&t.y<y+143))return;
   if(trim.some(p=>abs(p.x-x)<w+p.w+6&&abs(p.y-y)<40))return;
   trim.push({x,y,kind,shade,w})
@@ -10787,7 +11139,7 @@ const civicArt=[null,
 ];
 function roofColors(b){
  const id=run.land;
- if(!id)return palettes[b.store??b.tint];
+ if(!id)return palettes[b.inn===38?2:b.store??b.tint];
  if(b.house&&b.serial%3===1)return palettes[b.tint];
  return civicArt[id].roof
 }
@@ -10970,8 +11322,8 @@ function layHomes(){
  const sites=nodes.filter(n=>n.kind!=='wood'&&!n.hall&&!n.host);
  const anchors=run.hamlets=hamletCenters(id);
  const zones=[{x:0,y:0,name:realms[id].city},...anchors];
- function place(x,y,w,h,zone,role){
- if(!id&&((!zone&&x+w>155&&x-w<620&&y+h>752)||zone===1&&x-w<830&&y-h<2544))return false;
+ function place(x,y,w,h,zone,role,inn=0){
+ if(!id&&((!zone&&x+w>155&&x-w<620&&y+h>752)||zone===1&&x-w<830&&y-h<(inn?2320:2544)))return false;
   if(abs(x)<w+48||abs(y-30)<h+45||abs(y)<h+90&&abs(x)<w+192)return false;
   if(abs(x)<w+62&&abs(y-264)<h+120||abs(x-115)<w+38&&y>50&&y-h<155)return false;
   if(touchesField(x,y,w+55)||mineSites.some(([,u,v])=>abs(x-u)<w+221&&abs(y-v)<h+179))return false;
@@ -10981,14 +11333,14 @@ function layHomes(){
   if(!id&&abs(x-river(y))<w+175)return false;
   // Keep the north bank open past the smithy and around the east bend.
   if(!id&&x+w>160&&x-w<835&&y+h>-288&&y-h<135)return false;
-  const lot={x,y,w,h,house:true,role};
+  const lot={x,y,w,h,house:true,role,inn};
   if(!id&&!zone){
    // The ridge of a southern roof projects much farther than its wall.
    const u=clamp(emberCourt.x,x-w-18,x+w+18),v=clamp(emberCourt.y,y+h-roofRise(lot)/Y,y+h+80);
    if(courtDistance(u,v)<emberCourt.rx+22)return false
   }
   for(const b of [...buildings,...homes,...run.farmstead]){
-   if(crowdsStreet(lot,b))return false;
+   if(crowdsStreet(lot,b)||b===buildings[3]&&abs(x-b.x)<w+b.w+36&&abs(y-b.y)<h+b.h+150)return false;
    if(abs(x-b.x)<w+b.w+(abs(x)<=120?23:46)&&abs(y-b.y)<h+b.h+(b.house?85:abs(x)<=120?44:104))return false
   }
   for(let u=-w;u<=w;u+=24)for(let v=-h;v<=h+48;v+=24)
@@ -11002,7 +11354,7 @@ function layHomes(){
   const neighbors=homes.filter(b=>abs(x-b.x)<260&&abs(y-b.y)<150);
   let tint=palette[pick];
   for(let k=1;k<4&&neighbors.some(b=>b.tint===tint);k++)tint=palette[(pick+k)%4];
-  homes.push({x,y,w,h,zone,house:true,roof:1,role,serial,tint,style:floor(rand()*3),
+  homes.push({x,y,w,h,zone,house:true,roof:1,role,serial,tint,inn,style:floor(rand()*3),
    title:role===0?streetNames[serial]+' Cottage':role>4?boroughs[id].halls[role-5]:localTrades[id][role-1]});
   return true
  }
@@ -11045,7 +11397,7 @@ function layHomes(){
   }
   for(let j=-44;j<=44;j++)for(let i=-44;i<=44;i++){
    const x=anchor.x+i*24,y=anchor.y+j*24,d=hypot(i,j)*24;
-   if(d>(zone?510:1056)||zone&&d<130||road(x,y)<57)continue;
+   if(d>(zone===1&&!id?590:zone?510:1056)||zone&&d<130||road(x,y)<57)continue;
    const axis=id%3===0?abs(y):id%3===1?abs(x):abs(x-y)*.7;
    candidates.push({x,y,cost:d+rand()*174+min(560,axis)*.23})
   }
@@ -11053,7 +11405,8 @@ function layHomes(){
   for(const p of candidates.sort((a,b)=>a.cost-b.cost)){
    if(count>=(zone?4:16))break;
    const role=count===0?zone+1:count===4&&(zone||!homes.some(b=>b.role===3))?3:count===7?4:!zone&&displaced[0]||0;
-   if(place(p.x,p.y,role||rand()<.23?72:48,48,zone,role)){
+   const inn=!id&&zone&&count===1?zone+36:0;
+   if(place(p.x,p.y,inn?144:role||rand()<.23?72:48,inn?120:48,zone,role,inn)){
     if(role===displaced[0])displaced.shift();
     count++
    }
@@ -11068,6 +11421,7 @@ function layHomes(){
 // Measure the silhouette above the sill in projected pixels, including
 // chimneys, regional roof ornaments, towers and the sweep of the mill.
 function roofRise(b){
+ if(b.inn)return round(2*b.h*Y)+52;
  if(b.holding)return b.holding==='barn'?161:142;
  if(b.house)return (b.role===3||b.role&&run.land?148:128)+(run.land===4?17:0);
  return round(2*b.h*Y)+(b.kind==='mill'?128:run.land?70:52)
@@ -11443,6 +11797,17 @@ function houseFront(b){
 }
 function drawHouse(b){
  const y=round((b.y+b.h)*Y),x=b.x;
+ if(b.inn){
+  const offset=round(b.h*2*Y)+85;
+  b.sprite??=buffer(2*b.w+48,offset+23,()=>at(b.w+24,offset,()=>{
+   const hall={...b,store:3,kind:'cook',index:3};
+   exterior(hall);
+   for(const side of [-1,1])dormer({...hall,store:b.inn===38?2:3},side*72,44-round(2*b.h*Y));
+
+  }));
+  if(hero.room!==b&&hero.y<b.front&&hero.y>b.front-roofRise(b)/Y&&abs(hero.x-b.x)<b.w+10)c.globalAlpha*=.38;
+  c.drawImage(b.sprite,x-b.w-24,y-offset);return
+ }
  at(x,y,()=>{
   oval(3,0,b.w+11,10,'#231a2080');
   if(b.roof<1)at(0,-round(b.h*Y),()=>houseFloor(b));
@@ -11556,7 +11921,7 @@ function populateStreets(){
  for(const v of vertices)anchors.set(cell(v.x,v.y),v);
  run.streetGrid={parents:new Int32Array(solid.length).fill(-1),queue:new Int32Array(solid.length),
   cost:new Float64Array(n),back:Array(n),queued:new Uint8Array(n),anchors};
- const door=b=>streetStop(b.x,b.front+48);
+ const door=b=>streetStop(b.x, b.front+(smallInn(b)?106:48));
  const workplace=(n,x,y)=>{
   const p={...streetSpot(x,y),subject:n,spur:[]};
   return dist(p,n)<54&&workSpur(p)?p:null
@@ -12462,6 +12827,10 @@ function villageMap(can,full){
   for(const b of buildings)if(dist(mid,b)<92/s)c.drawImage(mapCrest(b),round(b.x*s)-10,round(b.y*s)-10);
   for(let e of enemies)if(e.hp>0&&abs(e.x-hero.x)<84/s&&abs(e.y-hero.y)<84/s)diamond(e.x*s,e.y*s,3.2,'#ff7266');
   if(!run.land)for(let b of bosses)diamond(b.x*s,b.y*s,6,b.tint)
+ const gate=run.townGate;
+  if(gate&&dist(mid,gate)<86/s)at(gate.x*s,gate.y*s,()=>{
+   oval(0,0,5,6,'#270e48');oval(0,0,4,5,'#e2afff',1.8);diamond(0,0,1.8,'#ffe2a4')
+  })
  }
  if(full){
   for(let p of wildPacks)if(p.s===feastLord)diamond(p.x*s,p.y*s,5,'#ffd76d');else oval(p.x*s,p.y*s,1.7,1.7,'#f58176');
@@ -12623,6 +12992,7 @@ function stationLabels(){
 // Anchor to the very same camera sample used to paint this frame.
 function moveLabels(){
  if(!run.world)return;
+ $('villageLabels').hidden=!!run.inside?.inn;if(run.inside?.inn)return;
 
  for(let i=0;i<destinations.length;i++){
   const n=destinations[i];
@@ -12646,7 +13016,7 @@ function townHud(){
  const n=busyFighting()?null:nearStation(),d=pin?round(dist(hero,pin)/10):0;
  $('boss').hidden=true;$('meter').hidden=true;
  dom('task',pin?(pin.south||pin.stall||pin.cw?stationName(pin):pin.kind==='fish'?schoolName(pin):collecting(pin)?resourceName(pin):stations[pin.kind]):mineHere()||realms[run.land].city);
- dom('goal',pin?(dist(hero,pin)>=stationRange(pin)?d+' m away · see map':(!trained(pin)||pin.spent)?stationName(pin):'Press E to interact'):hypot(hero.x,hero.y)<245?'Rift gate · north of plaza':'T · '+innTitle());
+ dom('goal',pin?(dist(hero,pin)>=stationRange(pin)?d+' m away · see map':(!trained(pin)||pin.spent)?stationName(pin):'Press E to interact'):hypot(hero.x,hero.y)<245?'Rift gate · north of plaza':'T · '+innTitle()+' · '+(carry('homeScroll')?'Instant × '+carry('homeScroll'):'5s'));
  $('prompt').hidden=!!job||!n;
  if(n&&!job){
   $('guide').hidden=true;
@@ -12708,7 +13078,7 @@ function worldMapView(){
 }
 function worldPause(){
  if(run.home)return '<h3>Willowgate Estate</h3><p>Press H to build and rearrange rooms. Press E at a workstation, a plot or your south gate. Construction uses the lowest grade of wood first, including banked logs. Farm plots keep growing while you are away.</p><div class="actions">'+action('back','Close',true,true)+action('layout','Build')+action('recall','T · '+innTitle())+'</div>'+saves();
- return '<div class="controls">'+[['E','Use nearby station'],['I / K / U','Inventory, skills, gear'],['P','World atlas and ships'],['L','Hunt journal'],['F','Eat cooked food'],['G / X','Life / fury remedy'],['C','Combat loadout'],['Z / Y','Style / focus'],['J / R','Attack / special'],['F / Q','Heal / ultimate'],['H','Build at home'],['1 – 5','Find a skill location'],['M','World map'],['T','Recall to town'],['Space','Dash'],['B','Forge']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')+'</div>'+
+ return '<div class="controls">'+[['E','Use nearby station'],['I / K / U','Inventory, skills, gear'],['P','World atlas and ships'],['L','Hunt journal'],['F','Eat cooked food'],['G / X','Life / fury remedy'],['C','Combat loadout'],['Z / Y','Style / focus'],['J / R','Attack / special'],['F / Q','Heal / ultimate'],['H','Build at home'],['1 – 5','Find a skill location'],['M','World map'],['T',homeTravelLabel()],['Space','Dash'],['B','Forge']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')+'</div>'+
  '<p>Walk through a shop’s south door. Press E at the counter to talk. The bank is northwest of the plaza. Use the blue arch for rifts and the purple gate for housing. Press L for wilderness hunts. Open M to find ore and timber. Press E once to gather until the site runs out. Use the furnace and anvil in the smithy. Press 4 for gardens.</p>'+
  '<p class="subtle">'+(mouseMoves()?'Click a door to walk inside. Alt-click a resource to approach and gather.':'Move through the door with WASD. Press E near a resource or Alt-click to mark it.')+' Move or press Backspace to stop an activity.</p>'+
  '<div class="actions">'+action('back','Close',true,true)+action('map','Map')+action('recall','T · '+innTitle())+'</div>'+saves()
@@ -12814,12 +13184,12 @@ function foundryView(){
  const s=data.stock,i=alloyChoice,r=metals[i],qty=barCount(i),fits=smeltLimit(i,qty),open=lv(2)>=r[1],have=materialCount('b'+i);
  return '<div class="columns foundry"><div><h3>Smelting · Smithing '+lv(2)+'</h3>'+
  metals.map(([name,l],j)=>'<button class="entry '+(i===j?'chosen':'')+'" data-do="metal'+j+'">'+metalIcon(j)+'<span><b>'+name+'</b><small>Level '+l+(lv(2)<l?' · Locked':barCount(j)?' · Can make '+barCount(j):'')+'</small></span><span class="end">'+materialCount('b'+j)+' bars</span></button>').join('')+
- '</div><div><h3 style="color:'+r[5]+'">'+r[0]+' bar</h3><p class="subtle">Furnace · 2.4s per bar · Smithing '+r[1]+' · +'+r[3]+' XP per bar</p>'+
+ '</div><div><h3 style="color:'+r[5]+'">'+r[0]+' bar</h3><p class="subtle">Loose ore → notes → ore bag → furnace storage<br>2.4s per bar · Smithing '+r[1]+' · +'+r[3]+' XP per bar</p>'+
  r[2].map(([id,cost])=>'<div class="card"><span class="flex"><b style="color:'+minerals[id][3]+'">'+minerals[id][0]+'</b><small>'+mineSites[pitsForOre[id]][0]+' · Mining '+minerals[id][1]+'</small></span><b class="'+(materialCount('m'+id)>=cost?'positive':'negative')+'">'+materialCount('m'+id)+' / '+cost+'</b>'+(run.world?action('oreTo'+id,'Find'):'')+'</div>').join('')+
- '<div class="actions compact">'+action('pour'+i,open?'Smelt 1':'Smithing '+r[1],fits>0,true)+action('mass'+i,(fits?'Smelt '+(fits<qty?'up to '+fits:'all ('+qty+')'):'Smelt all'),fits>0)+'</div>'+
+ batchButtons()+'<div class="actions compact">'+action('pour'+i,open?'Smelt'+(fits?batchLabel(fits):''):'Smithing '+r[1],fits>0,true)+'</div>'+
  (fits<qty?'<p class="hint">'+(fits?fits===1?'Only one bar fits.':'Only '+fits+' bars fit.':'Pack full.')+' Store bars at an anvil to free space.</p>':'')+
  '<div class="info"><h3>'+have+' '+r[0]+' bars</h3><p>'+carry('note_b'+i)+' noted · 2 bars per tool, notes accepted. Success chance before the cap<span> · Pick +'+(max(0,i+1-s.pick)*3.2).toFixed(1)+' pts · Axe +'+(max(0,i+1-s.axe)*3.2).toFixed(1)+' pts</span></p><div class="actions compact">'+
- ['pick','axe'].map(k=>action(k+i,s[k]===i+1?'Equipped':s[k]>i?'Outclassed':k==='pick'?'Make pickaxe':'Make axe',open&&have+carry('note_b'+i)>=2&&s[k]<i+1)).join('')+
+ ['pick','axe'].map(k=>action(k+i,s[k]===i+1?'Equipped':s[k]>i?'Outclassed':k==='pick'?'Make pickaxe':'Make axe',open&&have+carry('note_b'+i)-benchNotes('b'+i)>=2&&s[k]<i+1)).join('')+
  '</div><p class="subtle">'+toolName('pick')+' · '+toolName('axe')+'</p>'+action('refine'+i,'Trade 1 bar for '+r[4]+' shards',have>=1)+'</div>'+
  '<p class="subtle">Use shards to temper equipment, forge mythics and improve your gathering kit.</p>'+(feedback?'<p class="positive">'+feedback+'</p>':'')+'</div></div>'
 }
@@ -12846,7 +13216,7 @@ function materialsCommand(k){
  }
  else if(what==='refine'&&materialCount('b'+i)>=1){
   spendMaterial('b'+i,1);lootGood('ore',metals[i][4]);feedback='Received '+metals[i][4]+' shards.';ok=true
- }else if(what==='pick'||what==='axe'){startOrder('anvil',metals[i][0]+' '+what,2.8,1,()=>makeTool(i,what));return true}
+ }else if(what==='pick'||what==='axe'){startOrder('anvil',metals[i][0]+' '+what,2.8,1,()=>makeTool(i,what),'hammer',()=>true);return true}
  if(ok){forgeStrike=performance.now();sound('forge');save()}
  let y=$('panel').scrollTop;renderMenu();$('panel').scrollTop=y;return true
 }
@@ -12887,6 +13257,7 @@ function gemArt(i,slot=-1){
  return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
 }
 function itemArt(id){
+ if(id==='homeScroll')return homeScrollIcon();
  if(id.startsWith('quill'))return flQuillIcon(+id.slice(5));
  if(goods[id]?.[1].startsWith('stores.'))return freshArt(id);
  if(id.startsWith('gem'))return gemArt(+id[3]);
@@ -12972,9 +13343,9 @@ function packView(){
  if(g)desc=itemRow(g)+power(g)+action('seeGear'+id.slice(4),'Compare and equip');
  else if(goods[id]&&carry(id))desc='<h3>'+goods[id][0]+' · '+fmt(carry(id))+'</h3><p>'+goods[id][3]+'</p>'+(action('useItem-'+id,/^(brew|balm|spark)/.test(id)?'Drink':id.startsWith('food')?'Eat':'Use',!run.complete,true)+(/^l\d$/.test(id)?action('light-'+id,'Light log',run.world):''));
  const list=items=>Object.entries(items).map(([id,n])=>n+' '+goods[id][0].toLowerCase()).join(' + ');
- return '<div class="columns packLayout"><div><h3>Backpack · '+used()+' / 28</h3>'+packGrid()+coinFooter()+bagSummary()+'</div><section><div class="info">'+desc+'</div><div class="workbar">'+action('openTonics','Apothecary')+action('openCuts','Cut gems')+action('bench7','Jewelry')+'</div><h3>Field recipes</h3>'+
- recipeBook.map(([name,req,out],i)=>'<div class="card"><div class="flex"><b>'+name+'</b><small>'+list(req)+' → '+list(out)+'</small></div>'+action('mix'+i,'Make',Object.entries(req).every(([k,n])=>carry(k)>=n))+'</div>').join('')+
- '<p class="subtle">Right-click logs to light a campfire. Sell notes directly to shops that buy the item. Redeem notes before crafting. Tool upgrades accept noted logs and bars.</p></section></div>'
+ return '<div class="columns packLayout"><div><h3>Backpack · '+used()+' / 28</h3>'+packGrid()+coinFooter()+bagSummary()+'</div><section><div class="info">'+desc+'</div><div class="workbar">'+action('openTonics','Apothecary')+action('openCuts','Cut gems')+action('bench7','Jewelry')+'</div><h3>Field recipes</h3>'+batchButtons()+
+ recipeBook.map(([name,req,out],i)=>'<div class="card"><div class="flex"><b>'+name+'</b><small>'+list(req)+' → '+list(out)+'</small></div>'+action('mix'+i,'Make'+(fieldCapacity(i)?batchLabel(fieldCapacity(i)):''),fieldCapacity(i)>0)+'</div>').join('')+
+ '<p class="subtle">Right-click logs to light a campfire. Sell notes directly to shops that buy the item. Furnaces and anvils accept metal notes directly. Tool upgrades accept noted logs and bars.</p></section></div>'
 }
 const vaultGroups=['Ore','Bars','Wood','Gear','Food','Potions','Farm','Ammo','Gems','Other'];
 let vaultEdit=-1,sortPanel=false;
@@ -13087,7 +13458,7 @@ function inventoryCommand(k,quantity=bankAmount){
   else if(k.startsWith('light-')){lightLog(k.slice(6));return true}
   else if(k.startsWith('drink-'))feedback=drink(k.slice(6))?'Used remedy.':'Already full.';
   else if(k.startsWith('mix')){
-   const i=+k.slice(3);startOrder('',recipeBook[i][0],2,1,()=>compose(i),'mixing');return true
+   const i=+k.slice(3);startOrder('',recipeBook[i][0],2,min(batchLimit,fieldCapacity(i)),()=>compose(i),'mixing');return true
   }
   else if(k.startsWith('seeGear')){menu('gear');selection=+k.slice(7);renderMenu();return true}
   else return false
@@ -13741,7 +14112,7 @@ function challengeView(){
  return '<h2>Private boss encounter</h2>'+bossPanel(i)+'<p class="hint">'+foodHint()+' · You keep all items on defeat.</p><div class="actions">'+action('faceBoss','Enter lair',true,true)+action('back','Leave')+'</div>'
 }
 function huntCommand(k){
- if(k==='exitHunt'&&mode==='pause'&&run.won){leaveHunt();return true}
+ if(k==='exitHunt'&&mode==='pause'&&run.won){travelKey();return true}
  if(k==='findExit'&&mode==='map'&&run.returnGate&&mouseMoves()){
   closeMenu();activate();route(run.returnGate.x,run.returnGate.y);return true
  }
@@ -14090,14 +14461,15 @@ function benchView(){
   const label=craft===6?m[1]:m[0],art=tailor?gearArt(tierGear(1,j,leather?1:2,true)):itemArt(id);
   return '<button class="entry '+(i===j?'chosen':'')+'" data-do="tier'+j+'">'+art+'<span class="flex"><b>'+label+'</b><small>'+disciplines[skill]+' '+l+'</small></span><small class="end">'+(tailor?(j?timbers[j][0]:'Starter'):fmt(materialCount(id))+' '+(jewels?'gems':smith?'bars':wood?'logs':'spells'))+'</small></button>'
  }).join('');
+ if(craft===6)list='<button class="entry '+(i===8?'chosen':'')+'" data-do="tier8">'+itemArt('homeScroll')+'<span class="flex"><b>Home teleport</b><small>Arcanism 1</small></span><small class="end">'+fmt(carry('homeScroll'))+' scrolls</small></button>'+list;
  const pieces=recipesFor(craft,i).map((r,j)=>{
   const price=Object.entries(r.cost).map(([k,n])=>'<span class="'+(materialCount(k)>=n?'positive':'negative')+'">'+goods[k][0]+' '+materialCount(k)+' / '+n+'</span>').join(' + ');
-  const g=r.gear;
-  return '<button class="entry" '+(canMake(r)?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?describe(g)+' · '+(jewels?slots[g.s]:requiredLevel(g))+' · +'+fmt(r.xp)+' XP':'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:'Make')+'</small></button>'
+  const g=r.gear,cap=recipeCapacity(r);
+  return '<button class="entry" '+(cap?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?describe(g)+' · '+(jewels?slots[g.s]:requiredLevel(g))+' · +'+fmt(r.xp)+' XP':'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Make')+'</small></button>'
  }).join('');
- const hint=leather?'Tan wild hides under Soft, then stitch your armor. Higher grades use timber for tanning. Hunt tusks and wolves or visit the ranged stall.':robes?'Use cloth and logs to make robes and staves. Find cloth on wild monsters, especially wisps and widows, or visit the magic stall.':jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Stored bars are available here. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
+ const hint=leather?'Tan wild hides under Soft, then stitch your armor. Higher grades use timber for tanning. Hunt tusks and wolves or visit the ranged stall.':robes?'Use cloth and logs to make robes and staves. Find cloth on wild monsters, especially wisps and widows, or visit the magic stall.':jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Uses loose bars, then notes, then stored bars. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
  const sub=craft===6||robes?'<div class="actions compact">'+action('bench6','Spells',robes,!robes)+action('bench9','Staves & robes',!robes,robes)+'</div>':'';
- return sub+'<div class="columns"><section>'+skillMeter(skill)+'<p class="subtle">'+hint+'</p><div class="scrollBox">'+list+'</div></section><section>'+(smith?familySelector():'')+(craft===6?'<h3 style="color:'+spells[i][3]+'">'+spells[i][1]+' · Magic '+spells[i][2]+'</h3><p>'+spells[i][8]+'</p>':'')+
+ return sub+'<div class="columns"><section>'+skillMeter(skill)+'<p class="subtle">'+hint+'</p><div class="scrollBox">'+list+'</div></section><section>'+(smith?familySelector():'')+(craft===6&&i===8?'<h3>Home teleport scroll</h3><p>'+goods.homeScroll[3]+'</p>':craft===6?'<h3 style="color:'+spells[i][3]+'">'+spells[i][1]+' · Magic '+spells[i][2]+'</h3><p>'+spells[i][8]+'</p>':'')+
  '<div class="scrollBox" id="recipes">'+pieces+'</div><div class="actions compact">'+action('gear','Equipment')+action('combat','Combat')+'</div></section></div>'
 }
 function armoryCommand(k){
@@ -14498,7 +14870,7 @@ function setupHud(){
   dom('extraMenu',run.home?action('layout','H · Build'):action('journal','L · Hunts'));
   return
  }
- dom('extraMenu',action('townReview','T · Town'));
+ dom('extraMenu',action('townReview','T · '+homeTravelLabel()));
 }
 function combatButtons(){
  dom('skills',currentBar().map((v,i)=>'<button '+(run.home&&i!==2?'disabled ':'')+'id="a'+i+'" class="hbtn" aria-label="'+v+'" data-tip="'+v+'" data-do="a'+i+'">'+skillTile(i)+'<span class="cd" hidden></span><span class="key">'+buttons[i]+'</span>'+(i===4?'<b class="count"></b>':'')+'</button>').join(''))
@@ -14667,6 +15039,7 @@ function menu(m,skillId=-1){
  mode=m;confirmAction='';feedback='';$('tip').hidden=true;$('modal').hidden=false;renderMenu()
 }
 function closeMenu(){
+ replaceTrip=null;
  hideGearPeek();
  if(run?.showCraftPack){run.showCraftPack=false;pocket='pack';updateDock(true)}
  if(mode==='vault'){vaultEdit=-1;sortPanel=false}
@@ -14699,7 +15072,7 @@ function renderMenu(){
  if(mode==='forge'&&guideOrigin)head='<div class="title-row"><button data-do="sg-return" class="sgLink">‹ '+disciplines[guideOrigin.id]+' guide</button><div class="wallet">'+purse(true)+'</div><button class="close" data-do="sg-exit" aria-label="Close">×</button></div>';
  if(mode==='mineDesk'||mode==='mouth')head='<div class="title-row"><span class="label">'+(mode==='mineDesk'?'Mining assignment':'Sinkhole entrance')+'</span>'+close+'</div>';
  if(mode in tabNames)head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
- let body=({travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+ let body=({replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind&&mode!=='vault')body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='experiment'?'Back to smithing':run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
@@ -14741,7 +15114,7 @@ function equipment(){
  </section><section>${inspectWorn()}<h3>Pack &nbsp; <span class="desc">${used()} / 28</span></h3>
  ${bag.length?`<div class="pack">${carriedCells().filter(o=>o?.g).map(({g,index:i})=>itemRow(g,'select'+i,i===selection,true)).join('')}</div>${wornIndex<0?focus:''}`:
  '<div class="info">Your pack is empty.<p class="subtle">Monsters drop equipment. V collects nearby drops selected in Settings. E takes the nearest item when no interaction is prompted. Drops last two minutes. Click a loot icon to take just that item. Wardens drop rare or mythic gear.</p></div>'}
- <span class="subtle">Ground loot lasts two minutes or until you leave the area.</span></section></div>`+stockView()
+ <span class="subtle">Ground loot lasts two minutes, including trips to the bank.</span></section></div>`+stockView()
 }
 // The full index and the sidebar share the same icon order, progress and guides.
 const guideMilestones={
@@ -15019,7 +15392,7 @@ function guideChapters(d){
   milestones(guideMilestones[2],btn('art-notes','Forge journal')+btn('bench1','Mythics'))
  }
  if(d===3||d===13){
-  add('Spells',basicSpells(),d===3?btn('bench6','Prepare spells'):combat);
+  add('Spells',[row(1,'Home teleport scroll','1 cloth + 1 rune dust · Press T to use one for an instant return.',itemArt('homeScroll'),bench(6,8)),...basicSpells()],d===3?btn('bench6','Prepare spells'):combat);
   add('Fusions',fusions(),btn('gw-open-F','Spell fusion')+btn('gw-book-F','Arcane journal'),'Practice for free. Finishing a fusion uses four prepared spells and creates five casts.');
   add('Staves',d===13?gearRows(9,staff):tiers(9).filter(r=>staff(r.gear)).map(make),btn('gw-open-S','Carve staff')+btn('bench9','Staves & robes'));
   if(d===3){
@@ -15148,9 +15521,10 @@ function guideCommand(k){
   else if(m[1]==='sg-page-')guidePage=+m[2];
   renderMenu();return true
  }
- const recipe=k.match(/^sg-bench-([3-9])-([0-7])(?:-(\d+))?$/);
+ const recipe=k.match(/^sg-bench-([3-9])-([0-8])(?:-(\d+))?$/);
  if(recipe){
   const p=+recipe[1],i=+recipe[2];
+  if(i===8&&p!==6)return true;
   if(p===3)alloyChoice=i;else benchIndex[p]=i;
   act('bench'+p);$('panel').scrollTop=0;
   if(p>3){
@@ -15272,7 +15646,7 @@ function changeLootFilter(k){
 
 function pauseView(){
  const common=`<h2>${run.home?'Willowgate':run.world?'Overworld':run.race?'The Millrace':run.mine?holeName(run.mine):run.instance?'Hunt':'Rift'} · Settings</h2>
- <p class="subtle">Recall ends a chase immediately. Wild enemies turn back at 1.5 screens from you or their spawn. They cannot be hit on the way back and heal fully at home. Press Backspace to stop work.</p>
+ <p class="subtle">T reads the home spell for five seconds. Move or attack to cancel. A carried home teleport scroll is consumed for instant travel. Wild enemies turn back at 1.5 screens from you or their spawn. They cannot be hit on the way back and heal fully at home. Press Backspace to stop work.</p>
  <div class="preferences">
   <div class="row" role="group" aria-label="Movement mode">
    <span class="label">Movement</span>
@@ -15295,11 +15669,11 @@ function pauseView(){
 `;
  if(run.world)return common+worldPause();
  if(run.race)return common+'<p>West · Defeat the gnawers. East · Shut off the water to bypass combat. Cross the spillway and search behind the bell.</p><div class="actions">'+action('back','Resume',true,true)+action('south-leave','Exit to mill')+action('travelKey','T · '+innTitle())+'</div>'+saves();
- if(run.won)return common+'<h3>Portal open</h3><p>'+(run.mine?(unclaimedShrine()?'Take a Deepstone gift before leaving. ':'The surveyor has another assignment. '):'The fight is over. ')+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the blue seams and collect your gear. Press T anywhere or use the green portal to return to town. Press V for nearby loot. Drops disappear after two minutes or on departure.</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch','Fight again'):'')+action('exitHunt','T · '+innTitle())+'</div>'+saves();
+ if(run.won)return common+'<h3>Portal open</h3><p>'+(run.mine?(unclaimedShrine()?'Take a Deepstone gift before leaving. ':'The surveyor has another assignment. '):'The fight is over. ')+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the blue seams and collect your gear. Press T anywhere or use the green portal to return to town. Press V for nearby loot. The violet portal outside the inn brings you back. Ground loot expires after two minutes.</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch','Fight again'):'')+action('exitHunt','T · '+innTitle())+'</div>'+saves();
  return common+`<p>${run.mine?'Break every golem, then defeat the Colossus in the central pit.':run.instance?bosses[run.lair].tactic:'Slay '+run.goal+' rift monsters to summon the warden. Each counts once. Summoned minions do not count.'}</p>
  <div class="controls">${[mouseMoves()?['LMB','Click the ground to move']:['WASD','Move or use arrow keys'],mouseMoves()?['LMB','Chase a monster and strike']:['LMB','Aim and strike in place'],['C','Combat loadout'],['Z / Y','Style / focus'],['J','Attack nearest enemy'],['R / RMB',currentBar()[1]],['Space','Dash and evade'],['Q',currentBar()[3]+' · '+stats().cost+' fury'],['F','Eat food'],['E','Mine or use a shrine'],['I / K / U','Inventory, skills, armor'],['B','Forge'],['M','Map']].map(([k,d])=>`<div><kbd>${k}</kbd> ${d}</div>`).join('')}</div>
  <p class="subtle">${mouseMoves()?'Hold left-click to steer or keep attacking. Shift + left-click swings in place. Alt-click ore to mine. Movement keys are off.':'Hold left-click to attack while moving or standing still. Clicks never move you. Walk up to a resource and press E.'} Press C to review abilities and costs.</p>
- ${confirmAction==='retire'?`<div class="info">End this hunt and return to ${innTitle()}? You keep collected rewards. Loot on the ground will be left behind.<div class="actions">${action('yes','Return to town')+action('cancel','Cancel')}</div></div>`:
+ ${confirmAction==='retire'?`<div class="info">Pause this hunt and return to ${innTitle()}? Take the violet portal outside the inn to resume. Ground loot keeps its two-minute timer.<div class="actions">${action('yes','Return to town')+action('cancel','Cancel')}</div></div>`:
  `<div class="actions">${action('back','Close',true,true)+action('gear','Equipment')+action('retire','T · '+innTitle())}</div>`}
  ${saves()}`
 }
@@ -15321,7 +15695,7 @@ function mapView(){
  const title=run.mine?holeName(run.mine):run.instance?bosses[run.lair].place:riftShapes[run.layout];
  const hint=run.mine?'Mint · Ore &nbsp; / &nbsp; Blue · Fish &nbsp; / &nbsp; Green · Herbs &nbsp; / &nbsp; Tan · Timber'+(run.won?'<br>Pink · Colossus deposit &nbsp; / &nbsp; Gold · '+(unclaimedShrine()?'Shrine and crew':'Crew')+' &nbsp; / &nbsp; Green ring · Exit':''):(run.won?(run.crew?'Gold ◆ Foreman &nbsp; / &nbsp; ':'')+'Green ring · Town portal &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Colored diamonds · Gear':
  run.instance?bosses[run.lair].tactic:'Ivory · You &nbsp; / &nbsp; Red · Monsters &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Gold · Shrines');
- return '<h2>'+title+'</h2><div class="'+(run.family?'riftGuide':'')+'"><div><canvas id="large" width="530" height="530"></canvas><p class="hint">'+hint+'</p></div>'+familyGuide()+'</div><p class="hint">'+(run.won?'You can keep mining. V collects nearby drops selected in Settings. Drops last two minutes or until departure.':(run.instance?'':run.summoned?riftKings[run.king][4]:run.mine?'Explore the galleries. Press E to gather loose resources between fights. Bring an ore bag.':'Unexplored passages stay dark. Cleared paths remain on the map. Crowned enemies carry better loot.'))+'</p><div class="actions">'+action('back','Close map')+(run.won&&mouseMoves()?action('findExit','Walk to portal'):'')+'</div>'
+ return '<h2>'+title+'</h2><div class="'+(run.family?'riftGuide':'')+'"><div><canvas id="large" width="530" height="530"></canvas><p class="hint">'+hint+'</p></div>'+familyGuide()+'</div><p class="hint">'+(run.won?'You can keep mining. V collects nearby drops selected in Settings. Drops last two minutes, including time spent banking.':(run.instance?'':run.summoned?riftKings[run.king][4]:run.mine?'Explore the galleries. Press E to gather loose resources between fights. Bring an ore bag.':'Unexplored passages stay dark. Cleared paths remain on the map. Crowned enemies carry better loot.'))+'</p><div class="actions">'+action('back','Close map')+(run.won&&mouseMoves()?action('findExit','Walk to portal'):'')+'</div>'
 }
 function shrineRoll(seed){
  const random=seeded(seed^0x45cdda71);
@@ -15342,6 +15716,20 @@ async function importFile(e){
  if(mode==='pause')renderMenu()
 }
 function act(k){
+ if(customBatch&&/^(produce|dish|cutGem|tonic|mix|pour|mass)\d+$/.test(k)){
+  const input=$('makeQuantity');
+  if(input?.id==='makeQuantity'&&!readBatch(input)){input.focus();input.reportValidity();return}
+ }
+ if(k==='findRooms'){
+  const q=run.inside;
+  if(q?.inn&&!q.level&&!q.climb&&!job){
+   closeMenu();const up=q.items.find(o=>o.action==='up');innClick(q,up,up)
+  }
+  return
+ }
+ if(k==='replaceTrip'&&mode==='replaceTrip'&&replaceTrip&&parked){
+  const start=replaceTrip;parked=replaceTrip=null;run.townGate=null;closeMenu();start();return
+ }
  feedback='';
  if(k==='townReview'&&!run.world&&!mode&&!run.complete){menu('travel');return}
  if(k==='travelKey'&&(mode==='pause'||mode==='travel')){travelKey();return}
@@ -15368,7 +15756,7 @@ function act(k){
  if(k==='yes'){
  let job=confirmAction;confirmAction='';
  if(job==='import'&&importCandidate){
- data=importCandidate;syncChronicle();syncLapHistory();flSyncLore();importCandidate=null;chosen=data.high;save();goHome();notice('Character restored');return
+ parked=replaceTrip=null;data=importCandidate;syncChronicle();syncLapHistory();flSyncLore();importCandidate=null;chosen=data.high;save();goHome();notice('Character restored');return
  }
  if(job==='retire'){travelKey();return}
  if(job==='salvage'&&held&&!held.lock){data.bag.splice(selection,1);salvage(held);selection=0;feedback='Salvaged '+held.name+' for '+salvageText(held)+'.';sound('forge')}
@@ -15901,16 +16289,67 @@ function pointTo(kind){
  if(!n){explainItem(run.home?'Build a kitchen or smithy with H.':'Return to town to use this station.');return}
  if(mode)closeMenu();markStation(n);log(stations[n.kind]+' · '+(n.host?.title||'Follow the marker.'))
 }
+// Quantities count recipe executions. A bundle still yields its normal number of items.
+let customBatch=false,lastBatch=10;
 function batchButtons(){
- return '<div class="row"><span class="subtle">Make up to</span>'+tabs(['1','5','All'],[1,5,999999].indexOf(batchLimit),'batch')+'</div>'
+ const i=customBatch?3:[1,5,Infinity].indexOf(batchLimit);
+ const tab=(k,t)=>'<button class="tab '+(i===k?'on':'')+'" data-do="batch'+k+'"'+(k===3?' aria-label="Make X, custom quantity"':'')+'>'+t+'</button>';
+ const input=customBatch?'<input id="makeQuantity" type="number" min="1" max="999999" required step="1" inputmode="numeric" aria-label="Number of crafts" value="'+lastBatch+'" style="width:6.2em;padding:6px;background:#101c2b;color:#ffe4a3;border:1px solid #b38b51;border-radius:3px">':'';
+ return '<div class="row" style="gap:6px;flex-wrap:wrap"><span class="subtle">Make up to</span><div class="tabs" style="margin:0">'+tab(0,1)+tab(1,5)+tab(3,'X')+tab(2,'All')+'</div>'+input+'</div>'
 }
+function chooseBatch(i){
+ customBatch=i===3;
+ batchLimit=customBatch?lastBatch:[1,5,Infinity][i];
+ const scroll=$('panel').scrollTop,recipes=$('recipes')?.scrollTop;
+ renderMenu();$('panel').scrollTop=scroll;
+ if($('recipes'))$('recipes').scrollTop=recipes||0;
+ if(customBatch){$('makeQuantity')?.focus();$('makeQuantity')?.select()}
+}
+function readBatch(input){
+ const n=input.valueAsNumber;
+ const valid=Number.isSafeInteger(n)&&n>=1&&n<=999999;
+ if(valid)batchLimit=lastBatch=n;
+ for(const node of document.querySelectorAll('[data-batch-cap]')){
+  node.textContent=valid?' × '+min(n,+node.dataset.batchCap):'';
+ }
+ return valid
+}
+function batchLabel(cap){
+ return '<span data-batch-cap="'+cap+'"> × '+min(batchLimit,cap)+'</span>'
+}
+function recipeCapacity(r){
+ if(!canMake(r))return 0;
+ const cost=Object.entries(r.cost),maxCount=min(...cost.map(([id,n])=>floor(materialCount(id)/n)));
+ const output=r.gear?0:r.n*recipeMultiplier(r),smith=r.skill===2;
+ if(!smith&&used()>=packSize)return 0;
+ // A stack that fits once can only lose ingredients on later iterations.
+ const stacks=!r.gear&&goods[r.id][2];
+ for(let i=1;i<=maxCount;i++){
+  const left=outputSlots(Object.fromEntries(cost.map(([id,n])=>[id,n*i])),r.gear?{}:{[r.id]:output*i},r.gear?i:0);
+  if(left<0)return i-1;
+  if(!left&&!smith)return i;
+  if(stacks)return maxCount
+ }
+ return maxCount
+}
+function fieldCapacity(i){
+ const [,req,out]=recipeBook[i];
+ const n=min(...Object.entries(req).map(([id,k])=>floor(carry(id)/k)));
+ if(!n||used()>=packSize)return 0;
+ const free=outputSlots(req,out);
+ return free<0?0:free===0?1:n
+}
+
 function benchStrip(){
  const kinds=craft===3?['furnace','anvil']:craft===7?['furnace']:[0,1,4].includes(craft)?['anvil']:[];
  return '<div class="workbar">'+(craft===4?action('art-start','Experimental smithing',true,true)+action('art-notes','Forge journal'):'')+metalStorageButtons()+kinds.filter(k=>!atBench(benchFor(k))).map(k=>action('locate-'+k,'Find '+stations[k])).join('')+
  guildLinks(craft)+(craft===5?flLinks():craft===7?action('openCuts','Cut gems')+lapLink():craft===3?(data.lap.draft?action('lap-resume','Resume jewelry',true,true):action('lap-open','Gem workshop')):'')+(craft>=4?batchButtons():'')+'</div>'
 }
-function startOrder(kind,label,seconds,count,finish,pose='hammer'){
- if(used()>=packSize){packStop();if(mode)renderMenu();return}
+function orderBlocked(task){
+ return used()>=packSize&&!task?.fits?.()
+}
+function startOrder(kind,label,seconds,count,finish,pose='hammer',fits=null){
+ if(orderBlocked({fits})){packStop();if(mode)renderMenu();return}
  if(!count||hero.hp<=0||run.complete)return;
  if(job)cancelWork();
  const n=kind?benchFor(kind):{kind:'kit',x:hero.x,y:hero.y};
@@ -15919,11 +16358,11 @@ function startOrder(kind,label,seconds,count,finish,pose='hammer'){
  }
  if(mode)closeMenu();pin=null;pocket='pack';updateDock(true);
  startWork(n,pose,seconds);
- if(job)job.task={label,finish,count,done:0}
+ if(job)job.task={label,finish,count,done:0,fits}
 }
 function tickOrder(j,dt){
  const task=j.task,n=j.n;
- if(used()>=packSize){packStop();return}
+ if(orderBlocked(task)){packStop();return}
  if(n.kind!=='kit'&&!atBench(n)){cancelWork();return}
  j.t+=dt*(1+.4*giftStacks(13));hero.charge=j.t;j.phase=min(1,j.t/j.duration);
  const beat=floor(j.phase*2+.24);
@@ -15932,11 +16371,11 @@ function tickOrder(j,dt){
   const a=heroArt.heading(j,false,false,false);burst(hero.x+cos(a)*20,hero.y+sin(a)*20-12,k,6,52,3);tone(640,j.kind==='hammer'?220:920,.12,.14)
  }
  if(j.phase<1)return;
- if(used()>=packSize||!task.finish()){
+ if(orderBlocked(task)||!task.finish()){
   cancelWork();log(used()>=packSize?'Pack full · work stopped.':'Work stopped · check your supplies.');return
  }
  task.done++;save();
- if(used()>=packSize&&task.done<task.count){cancelWork();log('Inventory full · '+task.done+' complete');return}
+ if(task.done<task.count&&orderBlocked(task)){cancelWork();log('Inventory full · '+task.done+' complete');return}
  if(task.barGrade!=null&&barCount(task.barGrade)&&!smeltLimit(task.barGrade)){
   cancelWork();sound('forge');log('Pack full · '+task.done+(task.done===1?' bar':' bars')+' made. Store bars at the anvil.','#ffcf85');return
  }
@@ -15946,8 +16385,9 @@ function tickOrder(j,dt){
 }
 function queueRecipe(r,kind='',pose='cut',seconds=1.8){
  if(!canMake(r))return;
- const amount=min(batchLimit,...Object.entries(r.cost).map(([id,n])=>floor(materialCount(id)/n)));
- startOrder(kind,r.gear?.name||goods[r.id][0],seconds,amount,()=>manufacture(r),pose)
+ const amount=min(batchLimit,recipeCapacity(r));
+ if(!amount){packStop();return}
+ startOrder(kind,r.gear?.name||goods[r.id][0],seconds,amount,()=>manufacture(r),pose,kind==='anvil'?()=>canMake(r)&&outputSlots(r.cost,r.gear?{}:{[r.id]:r.n*recipeMultiplier(r)},!!r.gear)>=0:null)
 }
 function queuePiece(page,r){
  if(!r)return;
@@ -15959,9 +16399,10 @@ function cuts(){
 }
 function recipeList(list,key,offset=0){
  return list.map((r,i)=>{
+  const cap=recipeCapacity(r);
   const price=Object.entries(r.cost).map(([id,n])=>'<span class="'+(materialCount(id)>=n?'positive':'negative')+'">'+goods[id][0]+' '+materialCount(id)+' / '+n+'</span>').join(' + ');
   return '<div class="card">'+itemArt(r.id)+'<span class="flex"><b>'+goods[r.id][0]+'</b><small>'+(r.effect||goods[r.id][3])+'</small><small>'+price+' · +'+fmt(r.xp)+' XP</small></span>'+
-   action(key+(i+offset),lv(r.skill)<r.level?'Lv '+r.level:key==='tonic'?'Brew':key==='dish'?'Cook':'Cut',canMake(r),true)+'</div>'
+   action(key+(i+offset),lv(r.skill)<r.level?'Lv '+r.level:cap?(key==='tonic'?'Brew':key==='dish'?'Cook':'Cut')+batchLabel(cap):canMake(r)?'Pack full':key==='tonic'?'Brew':key==='dish'?'Cook':'Cut',cap>0,true)+'</div>'
  }).join('')
 }
 function apothecaryView(){
@@ -16007,7 +16448,7 @@ function lifeCommand(k){
  if(k==='openCuts'){menu('cutting');return true}
  if(k==='openGardens'&&run.world){menu('gardens');return true}
  if(k.startsWith('locate-')){pointTo(k.slice(7));return true}
- if(/^batch[012]$/.test(k)){batchLimit=[1,5,999999][+k.at(-1)];const scroll=$('panel').scrollTop;renderMenu();$('panel').scrollTop=scroll;return true}
+ if(/^batch[0123]$/.test(k)){chooseBatch(+k.at(-1));return true}
  if(mode==='forge'&&(k==='temper'||/^myth[0-7]$/.test(k))){queueUpgrade(k);return true}
  if(mode==='gardens'&&/^(plotTo|visit-)/.test(k)){
   const n=k.startsWith('visit-')?nodes.find(n=>n.id===k.slice(6)):fieldList(+k.at(-1))[0];
@@ -16062,6 +16503,7 @@ function explainItem(text){
 }
 function useGood(id){
  if(!carry(id))return;
+ if(id==='homeScroll'){if(!run.complete&&hero.hp>0)travelKey();return}
  if(id.startsWith('note_'))return explainItem(goods[id][3]);
  if(id==='balm'||id==='spark'||/^(food|brew)/.test(id)){
   if(id.startsWith('food')&&hero.eatCd>0)return explainItem('Eat again in '+hero.eatCd.toFixed(1)+' s');
@@ -16120,7 +16562,7 @@ function showChoices(key,x=0,y=0){
   if(worn!==undefined)add('remove','Remove');
   else{add('equip',shieldBlocked(g)?'Both hands in use':'Equip',wearable(g)&&!shieldBlocked(g));add('lock',g.lock?'Unlock':'Lock')}
  }else{
-  const label=id==='leather'?'Leatherworking':id==='cloth'?'Arcanism':/^l\d$/.test(id)?'Fletch':id.startsWith('quill')?'Equip arrows':id.startsWith('uncut')?'Cut gem':id.startsWith('gem')?'Craft jewelry':id.startsWith('herb')?'Brew potion':id.startsWith('food')?'Eat':id.startsWith('brew')?'Drink':/^m\d$/.test(id)?'Smelt':/^b\d$/.test(id)?'Smith':plants[id]||id==='egg'||id==='fish'||id.startsWith('catch')||id==='meat'?'Cook':'';
+  const label=id==='homeScroll'?'Teleport home':id==='leather'?'Leatherworking':id==='cloth'?'Arcanism':/^l\d$/.test(id)?'Fletch':id.startsWith('quill')?'Equip arrows':id.startsWith('uncut')?'Cut gem':id.startsWith('gem')?'Craft jewelry':id.startsWith('herb')?'Brew potion':id.startsWith('food')?'Eat':id.startsWith('brew')?'Drink':/^m\d$/.test(id)?'Smelt':/^b\d$/.test(id)?'Smith':plants[id]||id==='egg'||id==='fish'||id.startsWith('catch')||id==='meat'?'Cook':'';
   add('use','Use'+(label?' · '+label:''));
   if(/^l\d$/.test(id))add('fire','Light log');
   if(id==='grain'||id.startsWith('fruit'))add('brew','Apothecary')
@@ -16608,7 +17050,7 @@ function cityPlan(id){
   const town=baseTowns.map(r=>r.slice());
   town[0].splice(2,2,-528,-216);
   town[2].splice(2,2,-552,240);
-  town[3].splice(2,2,336,528);
+  town[3].splice(2,4,336,528,168,120);
   town[5][2]=552;town[5][3]=2160;
   return town
  }
@@ -17759,7 +18201,7 @@ function currentEffects(now){
  function add(key,title,art,tint,description,ms,count=1,last=ms,special=''){
   if(ms<=0&&!special)return;
   const timer=special||effectClock(ms);
-  const detail=special==='Rift'?'Lasts until you leave this rift.':special==='Uses'?count+(count===1?' craft left':' crafts left'):
+  const detail=special==='Rift'?'Lasts for this rift, including return visits.':special==='Uses'?count+(count===1?' craft left':' crafts left'):
    count>1&&key!=='mark'?'Next expiry in '+timer+(last>ms?' · Last in '+effectClock(last):''):'Expires in '+timer;
   list.push({key,title,art,tint,description,count,timer,detail,remaining:special?Infinity:ms,ending:!special&&ms<=5000})
  }
@@ -21206,6 +21648,7 @@ window.addEventListener('contextmenu',e=>{
  const source=slotAt(e.target);if(itemMenu&&source)itemMenu.slot=+source.dataset.packSlot
 });
 function pressWorld(e){
+ if(!mode&&!itemMenu&&run.homeReading)stopReading();
  if(run.inside&&!itemMenu&&!mode){e.preventDefault();mousePos(e);if(e.button===0)roomClick(cursorPoint());return}
  if(itemMenu){closeChoices();return}
  if(mode)return;e.preventDefault();mousePos(e);activate();if(radarWalk)clearTarget();
@@ -21281,7 +21724,12 @@ window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')releaseWorld(
 window.addEventListener('pointercancel',()=>{keys.Mouse0=keys.stand=false;clearTarget()});
 window.addEventListener('keydown',e=>{
 
- if(itemMenu){
+
+ if(e.target.id==='makeQuantity'){
+  if(e.code==='Escape'){e.preventDefault();e.target.value=lastBatch;readBatch(e.target);e.target.blur()}
+  if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(readBatch(e.target))e.target.blur();else e.target.reportValidity()}
+  return
+ } if(itemMenu){
   if(e.code==='Escape'){e.preventDefault();closeChoices();return}
   if(e.target.tagName==='INPUT'){if(e.code==='Enter'||e.code==='NumpadEnter')pickChoice('amount');return}
   if(movementKeys.has(e.code))closeChoices();else return
@@ -21320,6 +21768,7 @@ window.addEventListener('keydown',e=>{
  if(!mode&&pocket&&k==='Escape'){toggleDock('');return}
  if(!mode&&dockBindings[k]){toggleDock(dockBindings[k]);return}
  if(k==='Escape'){if(!mode)menu('pause');else back();return}
+ if(k==='Backspace'&&run.homeReading){e.preventDefault();stopReading();return}
  if(k==='Backspace'&&job){e.preventDefault();cancelWork();jobHud();return}
  if(!mode||mode==='pause'){
 
@@ -21340,7 +21789,7 @@ window.addEventListener('keydown',e=>{
  keys[k]=true;activate();
  if(k==='KeyE'&&!takeStrike()){
   const hovered=treePointer&&mouse.active&&!job;
-  const choice=hovered&&(run.inside?roomHit(cursorPoint()):run.reach&&!hero.room&&!run.reach.cave&&thresholdAt(cursorPoint()));
+  const choice=hovered&&(run.inside?roomHit(cursorPoint()):innGateAt(cursorPoint())||run.reach&&!hero.room&&!run.reach.cave&&thresholdAt(cursorPoint()));
   if(choice&&dist(hero,choice)<stationRange(choice)){interact(choice);return}
   const target=hovered?treeUnder(cursorPoint()):null;
   const selected=target&&!target.secondary&&!target.spent&&dist(hero,target)<(run.world?stationRange(target):44);
@@ -21353,6 +21802,7 @@ document.addEventListener('change',e=>{
  if(mode==='pause'&&e.target.id==='sightColor'&&e.target.value!==controls.crosshair.color)editSight({color:e.target.value})
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='makeQuantity'){readBatch(e.target);return}
  if(mode==='lootFilter'&&['lootSearch','lootGroup'].includes(e.target.id)){lootPageIndex=0;$('lootResults').innerHTML=lootOptions(lootMatches());return}
  if(e.target.id==='cityVolume')setCityVolume(e.target.valueAsNumber);
  if(mode==='pause'){
@@ -22125,7 +22575,7 @@ function southTick(dt){
  }
 }
 function southRole(){
- const n=run.station;return n?.south||(n?.hall===buildings[3]?'maris':n?.hall===buildings[5]?'perrin':'')
+ const n=run.station;if(n?.action==='maris')return 'maris';return n?.south||(n?.hall===buildings[3]?'maris':n?.hall===buildings[5]?'perrin':'')
 }
 function southView(){
  const q=data.south,f=run.south,who=southRole(),choice=(cmd,t,prim=false)=>action('south-'+cmd,t,true,prim);
@@ -22144,7 +22594,7 @@ function southView(){
   else if(q.stage<3)buttons+=choice('accept',offer?'Take the job':'Follow the farm road',true);
   hint=who==='post'?'North · Smithy & quarry<br>West · Alderwood & the bank<br>East · Stillwater<br>South · Copper Hearth & Honeyfields':'Cook your raw game on the range to the left of the counter.';
   if(q.stage>=3&&who!=='post')buttons+=choice('shortcut','Cellar stair to Honeyfields',q.stage===4);
-  if(who==='maris')buttons+=choice('shop','Trade with Maris')+innButton(39);
+  if(who==='maris')buttons+=choice('shop','Trade with Maris')+innButton(39)+roomDirections();
   break;
  case 'supplies':
   name='Honeyfields Barn';copy='Nell left seed on the bench for the three yellow chicks. Tobin keeps the milk pails here, too.';
@@ -22188,9 +22638,16 @@ function southView(){
  return '<p class="hint">✦ &nbsp; '+chapter+'</p><h2>'+name+'</h2><p>'+copy+'</p><p class="subtle">'+hint+'</p><div class="actions">'+buttons+action('back','Close')+'</div>'
 }
 function southMove(x,y,room=null){
+ clearHouse();
  if(mode)closeMenu();
  endWorldPursuit();
  hero.room=room;hero.x=cam.x=x;hero.y=cam.y=y;hero.inv=1;
+ if(room&&room===buildings[3]&&run.south){
+  openLocalInn(room,39);
+  const maris=run.inside.items.find(n=>n.action==='maris');
+  hero.x=maris.x;hero.y=maris.y+25;hero.inv=1;
+  cam.x=room.x;cam.y=room.front-116/Y;hud(true);return
+ }
  for(const b of run.structures)b.roof=b===room?0:1;
  burst(x,y,'#8dfae0',18);sound('loot');hud(true)
 }
@@ -23495,6 +23952,7 @@ function cwStream(force=false){
    for(const n of v.list){n.cwLocal=true;nodes.push(n)}
   }
   if(d)for(const n of d.art)if(n.kind){n.cwLocal=true;nodes.push(n)}
+  r.nearDoors=d?[]:r.near.filter(b=>b.entry||b.cw==='beacon');
   refreshStations()
  }
  enemies=enemies.filter(e=>{
@@ -23548,6 +24006,10 @@ function cwWarp(x,y){
  if(mode)closeMenu();activate();cwStream(true);burst(x,y,'#87dbe9',19);sound('loot');hud(true)
 }
 function cwEnter(a){
+ if(parked){
+  if(parked.cave?.a.i===a.i){resumeTrip();return}
+  requestTripChange(()=>cwEnter(a));return
+ }
  const kind=a.i%4,sign=a.i%2?1:-1;
  const plans=[
  [[0,870],[0,322],[-700,135],[630,55],[120,-330],[0,-830]],
@@ -23971,7 +24433,7 @@ function cwFawn(o){
 function cwDraw(o){
  const q=run.inside||run.closing;
  if(!q||q.b!==o){cwExterior(o);return}
- drawWalkIn(q);
+ if(q.inn)drawInn(q);else drawWalkIn(q);
  if(q.roof>0){c.save();c.globalAlpha*=q.roof;cwExterior(o);c.restore()}
 }
 function cwExterior(o){
@@ -24153,7 +24615,6 @@ function cwBook(){
  return a.i?[...a.local,a.first+4]:[...residents(0),broodHost,feastLord]
 }
 function cwFlag(p,label){
- if(run.inside)leaveHouse();
  if(run.reach.cave){notice('Climb out of the den first');return}
  pin=null;data.flags=[{land:0,x:round(p.x),y:round(p.y)}];save();closeMenu();activate();notice('Marked · '+label)
 }
@@ -24173,7 +24634,7 @@ function cwOnce(list,i,coins){
 function cwUse(n){
  if(n.blockId&&districtUse(n))return;
  const a=n.a,m=data.march;
- if(n.cw==='beacon'){if(data.march.lights.includes(n.a.i))enterHouse(n);else cwLight(n);return}
+ if(n.cw==='beacon'){walkToDoor(n);return}
  if(n.cw==='archive'){run.readingAt=n;openLibrary();return}
  if(n.cw==='out'){cwExit();return}
  if(n.cw==='den'){cwEnter(a);return}
@@ -24435,36 +24896,36 @@ const quays=[null,
 // B bank, S shop, I inn, A archive, G hunter, D home, P post, L landmark, H host.
 // Axes run east and south. These are service positions, just outside each building.
 const streetPlans=[null,
- 'B-242,-16 S36,-160 I258,20 D-377,249 D-149,343 D308,327 P-112,166 L-78,-30 H85,35',
- 'B250,-115 S-204,60 I-345,-197 D-135,-283 D366,147 D-264,361 P189,145 L39,-88 H-99,77',
- 'B-345,40 S222,35 I-138,-163 D-310,329 D360,291 D328,-234 P135,226 L86,-83 H-104,2',
- 'B-33,-194 S-237,-57 I195,40 D-382,199 D-100,338 D122,368 D393,222 P-192,159 L-63,2 H83,-21',
- 'B250,120 S-251,122 I0,-205 D-282,-192 D315,-170 D-356,380 D341,389 P-138,-123 L48,-49 H-113,102',
- 'B-290,-177 S-59,-205 I270,-22 D-310,106 D-280,370 D245,341 P123,-112 L-129,21 H83,50',
- 'B-284,240 S277,169 I79,-193 D-155,-222 D-379,-12 D370,-133 P-183,-23 L124,18 H-93,90',
- 'B-350,-95 S-134,-100 I255,154 D-357,180 D103,-274 D369,-167 P132,-76 L-58,109 H68,-10',
- 'B301,19 S-227,16 I25,-270 D-343,-231 D-223,324 D228,324 D335,-224 P17,236 L15,-48 H-115,72',
- 'B-268,-40 S220,-186 I281,101 A-306,249 G113,276 D-64,-276 D-67,370 P-146,125 L60,15 H-80,-74',
- 'B177,-183 S-316,114 I-169,-161 D-359,383 D112,315 D356,109 P235,125 L-121,8 H99,44',
- 'B-259,179 S-245,-127 I190,-105 D-16,-287 D296,186 D26,384 D-398,388 P107,185 L-61,-21 H79,73',
- 'B-53,-196 S260,45 I-272,75 D-304,-217 D316,-220 D303,338 D-328,343 P157,-83 L-118,41 H33,-35',
- 'B-323,60 S261,-58 I66,-233 A-318,361 G244,245 D-169,-244 D64,366 P-175,-28 L108,57 H-57,43',
- 'B294,-89 S-310,-69 I-146,281 D-54,-276 D348,178 D145,337 D-369,271 P-155,40 L-14,-53 H114,82',
- 'B-282,26 S173,-190 I267,161 D-342,308 D-125,-255 D-57,390 D390,-105 P-160,-126 L90,-10 H-82,85',
- 'B-247,-127 S310,100 I-260,146 D-120,396 D92,-252 D302,-195 D230,368 P135,147 L-119,4 H53,-75',
- 'B142,-198 S-229,62 I255,100 A-313,-223 G-148,306 D-36,-270 D365,-167 D326,362 P147,277 L47,-36 H-99,94',
- 'B-295,154 S258,-42 I-325,-117 D-60,-247 D353,238 D-134,380 D98,363 P139,152 L-111,-7 H79,17',
- 'B-343,13 S172,-128 I-122,-218 D365,-258 D305,141 D379,378 D-274,315 P-127,192 L-82,47 H76,104',
- 'B283,88 S-214,149 I44,-246 A-272,-129 G356,-222 D6,389 D-339,390 P-104,-102 L99,-43 H-85,67',
- 'B-204,-141 S272,-156 I-270,122 D205,156 D-139,380 D-391,-250 D43,-289 D364,398 P87,235 L-116,16 H66,-59',
- 'B-50,-228 S-288,129 I304,2 D-296,-190 D-345,381 D192,332 D372,-264 P-153,-101 L78,74 H-65,-21',
- 'B-246,104 S-266,-170 I284,-112 A-29,-282 G262,162 D-353,378 D170,397 D-74,388 P135,-122 L-77,-27 H75,53'
+ 'B-242,-16 S36,-160 I288,17 D-377,249 D-149,343 D308,327 P-112,166 L-78,-30 H85,35',
+ 'B250,-115 S-204,60 I-372,-223 D-135,-283 D366,147 D-264,361 P189,145 L39,-88 H-99,77',
+ 'B-345,40 S222,35 I-96,-151 D-310,329 D360,291 D328,-234 P135,226 L86,-83 H-104,2',
+ 'B-33,-194 S-237,-57 I216,-79 D-382,199 D-100,338 D122,368 D393,222 P-192,159 L-63,2 H83,-21',
+ 'B250,120 S-251,122 I0,-199 D-282,-192 D315,-170 D-356,380 D341,389 P-138,-123 L48,-49 H-113,102',
+ 'B-290,-177 S-59,-205 I300,-19 D-310,106 D-280,370 D245,341 P123,-112 L-129,21 H83,50',
+ 'B-284,240 S277,169 I84,-187 D-155,-222 D-379,-12 D370,-133 P-183,-23 L124,18 H-93,90',
+ 'B-350,-95 S-134,-100 I312,185 D-357,180 D103,-274 D369,-167 P132,-76 L-58,109 H68,-10',
+ 'B301,19 S-227,16 I24,-271 D-343,-231 D-223,324 D228,324 D335,-224 P17,236 L15,-48 H-115,72',
+ 'B-268,-40 S220,-186 I348,197 A-306,249 G113,276 D-64,-276 D-67,370 P-146,125 L60,15 H-80,-74',
+ 'B177,-183 S-316,114 I-168,-175 D-359,383 D112,315 D356,109 P235,125 L-121,8 H99,44',
+ 'B-259,179 S-245,-127 I228,-103 D-16,-287 D296,186 D26,384 D-398,388 P107,185 L-61,-21 H79,73',
+ 'B-53,-196 S260,45 I-336,103 D-304,-273 D316,-220 D303,338 D-328,343 P157,-83 L-118,41 H33,-35',
+ 'B-323,60 S261,-58 I0,-233 A-318,361 G244,245 D-247,-244 D64,366 P-175,-28 L108,57 H-57,43',
+ 'B294,-89 S-310,-69 I-264,318 D-54,-276 D348,178 D145,337 D-365,-276 P-59,110 L-14,-53 H114,82',
+ 'B-282,26 S173,-190 I264,245 D-342,308 D-125,-255 D-57,390 D390,-105 P-160,-126 L90,-10 H-82,85',
+ 'B-247,-127 S310,100 I-360,221 D-120,396 D92,-252 D302,-195 D230,368 P135,147 L-119,4 H53,-75',
+ 'B142,-198 S-229,62 I336,149 A-313,-223 G-148,306 D-36,-270 D365,-254 D326,450 P130,277 L47,-36 H-99,94',
+ 'B-295,154 S258,-42 I-324,-127 D-60,-247 D353,238 D-134,380 D98,363 P139,152 L-111,-7 H79,17',
+ 'B-343,13 S172,-128 I-96,-211 D365,-258 D305,141 D379,378 D-274,315 P-127,192 L-82,47 H76,104',
+ 'B283,88 S-214,149 I48,-247 A-272,-129 G356,-222 D6,389 D-339,390 P-104,-102 L99,-43 H-85,67',
+ 'B-204,-141 S272,-156 I-384,209 D205,156 D-139,380 D-391,-250 D43,-289 D364,398 P87,235 L-116,16 H66,-59',
+ 'B-50,-228 S-288,129 I348,-1 D-296,-190 D-345,381 D192,332 D372,-357 P-153,-101 L78,74 H-65,-21',
+ 'B-246,104 S-266,-170 I312,-127 A-29,-282 G262,162 D-353,378 D170,397 D-74,388 P135,-122 L-77,-27 H75,53'
 ];
 const restPlans=[
- 'S-206,-28 B192,16 I0,-205 P73,78','S-47,-165 B-235,56 I236,26 P-96,94','S193,82 B184,-171 I-159,-96 P-105,131',
- 'S-282,79 B135,-68 I-112,-189 P65,133','S263,-97 B-64,-137 I-250,143 P170,156','S-138,76 B178,40 I-313,-172 P47,-111',
- 'S71,-180 B203,136 I-254,52 P-132,-76','S-194,-37 B103,-204 I289,64 P47,111','S-267,149 B-238,-127 I172,11 P-91,42',
- 'S-226,-139 B36,-203 I246,-81 P-86,40','S211,31 B-128,203 I-190,-99 P36,-106','S111,-143 B-223,31 I236,154 P-70,-44'
+ 'S-206,-28 B192,16 I48,-271 P73,78','S-47,-165 B-235,56 I240,29 P-96,94','S193,82 B184,-171 I-156,-91 P-105,131',
+ 'S-282,79 B135,-68 I-120,-211 P65,133','S263,-97 B-64,-137 I-312,137 P170,156','S-138,76 B178,40 I-312,-211 P47,-111',
+ 'S71,-180 B203,136 I-312,53 P-132,-76','S-194,-37 B103,-204 I360,65 P47,111','S-267,149 B-238,-127 I192,17 P-91,42',
+ 'S-226,-139 B36,-203 I288,-79 P-86,40','S211,31 B-128,203 I-192,-103 P36,-106','S111,-143 B-223,31 I228,233 P-70,-44'
 ];
 const restNames=['Fen','Veikko','Una','Kora','Pelle','Javed','Nia','Orin','Pico','Bran','Linn','Yva'];
 const pierStyles=['stilt','harbor','canopy','bamboo','moth'];
@@ -24482,8 +24943,10 @@ function cwVillage(a,x,y,name,major){
   const short=key==='D',pad=key==='G';
   if('BSIADG'.includes(key)){
    const lot=cwPlace(a,'facade',x+u,y+v-53,{blockId:id,role:key,major,style:z.style,facadeIndex:town.lots.length});
-   lot.w=pad?50:short?62:key==='I'?84:72;lot.deep=short?83:pad?64:97;
+   lot.w=pad?50:short?62:key==='I'?132:72;lot.deep=short?83:pad?64:key==='I'?240:97;
    cwStamp({x:lot.x,y:lot.y-lot.deep/2},lot.w-3,lot.deep/2);
+   // Reserve the sill on the same 24-unit grid as the surrounding wall.
+   if(key==='I')for(let dx=-13;dx<=13;dx++)r.wall[cwIndex(lot.x+dx,lot.y)]=0;
    town.lots.push(lot)
   }
   if(role){
@@ -24491,7 +24954,7 @@ function cwVillage(a,x,y,name,major){
    if(key==='S'){n.vendor=major?z.vendor:restNames[a.i-13];n.label=major?z.shop:name+' Outfitter';town.vendors.push(n)}
    if(key==='I'){
     const dir=u>0?-1:1;
-    const inn=station('inn',u+dir*69,v+11,{label:major?z.inn:name+' Kitchen',vendor:major?z.cook:restNames[(a.i-9)%12]});
+    const inn=station('inn',u+dir*96,v+11,{label:major?z.inn:name+' Kitchen',vendor:major?z.cook:restNames[(a.i-9)%12]});
     town.vendors.push(inn)
    }
    if(key==='L')town.icon=n
@@ -24737,7 +25200,7 @@ function villageFootpath(t,walker,fromLot,toLot){
     t.garden?.some(o=>hypot(o.x-p.x,(o.y-p.y)*.77)<34))continue;
   const d=cwDistance(p.x,p.y);
   open[j]=d<43?1:d<86?2:4;
-  const cost=o=>hypot(o.x-p.x,o.y+67-p.y)+d*.46;
+  const cost=o=>hypot(o.x-p.x,o.y+(o.role==='I'?108:67)-p.y)+d*.46;
   if(cost(bank)<lo){a=j;lo=cost(bank)}
   if(cost(stall)<hi){b=j;hi=cost(stall)}
  }
@@ -25009,7 +25472,7 @@ function wardFront(o){
  const [roof,wall,trim,fabric]=z.colors,k=role==='I'?stain(roof,-20):role==='S'?stain(roof,12):roof;
  const wet=pierStyles.includes(b),rounder=['burrow','hive','moth','yurt'].includes(b);
  const brick=['windmill','forge','basalt','terrace','gothic','pueblo','spire','spirestorm','dome','glass'].includes(b);
- const h=role==='D'?54:role==='A'?89:role==='G'?46:69;
+ const h=role==='D'?54:role==='A'?89:role==='G'?46:role==='I'?138:69;
  const alpine=['stockade','fjord','lodge','ice'].includes(b),mint=['canopy','bower','burrow','bamboo'].includes(b);
  const top=-h-(wet?14:0);
  if(wet){
@@ -25018,7 +25481,9 @@ function wardFront(o){
  }
  const bottom=wet?-20:-6;
  if(rounder){
-  oval(0,(top+bottom)/2,w+2,h*.645,wardInk);oval(0,(top+bottom)/2,w,h*.62,wall);
+  // Keep the curved wall behind the doorstep, even on two-storey facades.
+  const radius=role==='I'?(bottom-top)/2+3:h*.645;
+  oval(0,(top+bottom)/2,w+2,radius,wardInk);oval(0,(top+bottom)/2,w,role==='I'?radius-3:h*.62,wall);
   for(let i=0;i<6;i++){
    const u=w*(.8+.17*sin(i*.57));box(-u,bottom-5-9*i,2*u,3,stain(wall,-30))
   }
@@ -25371,13 +25836,13 @@ function districtUse(n){
 }
 function wardStock(t,n){
  const z=t.z,list=n.cw==='inn'?z.food:z.stock;
- if(t.major)return list;
+ if(t.major)return n.cw==='inn'?list:[...list,'homeScroll'];
  const side=n.cw==='inn'?['food6','food14','grain']:['worm','cloth','arr1','l0','m0','hide'];
- return [...new Set([...list.slice(-2),side[t.id%side.length],side[(t.id+1)%side.length]])]
+ return [...new Set([...list.slice(-2),side[t.id%side.length],side[(t.id+1)%side.length],...(n.cw==='inn'?[]:['homeScroll'])])]
 }
-function wardAsk(id){return max(merchantBid(id)+1,Math.ceil(importAsk(id)*.78))}
+function wardAsk(id){if(id==='homeScroll')return 25;return max(merchantBid(id)+1,Math.ceil(importAsk(id)*.78))}
 function wardMarket(t,n){
- return '<p>'+n.vendor+' · '+(n.cw==='inn'?'Kitchen counter':'Local goods')+' · '+(packSize-used())+' free slots</p>'+(n.cw==='inn'?innButton(t.id)+postTask(t,n):'')+wardStock(t,n).map((id,j)=>{
+ return '<p>'+n.vendor+' · '+(n.cw==='inn'?'Inn bar · Guest rooms upstairs':'Local goods')+' · '+(packSize-used())+' free slots</p>'+(n.cw==='inn'?innButton(t.id)+roomDirections()+postTask(t,n):'')+wardStock(t,n).map((id,j)=>{
   const bid=merchantBid(id),price=wardAsk(id),a=carry(id);
   return '<div class="deal31">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small>'+price+' coins each · '+a+' held</small></span>'+
    action('ward-buy-'+j+'-1','Buy 1',data.gold>=price&&roomFor(id)>0)+action('ward-buy-'+j+'-5','Buy 5',data.gold>=price*5&&roomFor(id)>=5)+action('ward-sell-'+j+'-1','Sell · '+bid,a>0)+'</div>'
@@ -25619,6 +26084,11 @@ function settleDistricts(){
   }
  }
  for(const b of r.art)if(['hut','hall','tower','tent'].includes(b.cw))addDoor(b,nodes);
+ // Reserve a narrow walkable approach through the last row of stamped walls.
+ for(const b of r.art)if(b.entry||b.cw==='beacon'){
+  for(let dx=-14;dx<=14;dx++)for(let dy=-4;dy<=12;dy+=2)
+   r.wall[cwIndex(b.x+dx,b.y+dy)]=0
+ }
  residentsTick()
 }
 function residentsTick(){
@@ -25649,30 +26119,336 @@ function doorstep(b){
  if(near){lit(0,-14,38,'#ffc26a',.4);line('#fff1b9',2,-4,5,0,2,4,5)}
 }
 function thresholdAt(p){
+ const lodge=localDoor(p);if(lodge)return lodge;
  const r=run.reach;
- for(const b of r.near){
-  if(!b.entry&&b.cw!=='beacon')continue;
+ for(const b of r.nearDoors){
   const dx=abs(p.x-b.x),dy=(b.y-p.y)*Y;
   if(dx>(b.w||42)||dy< -8||dy>(b.role==='D'?86:b.cw==='tent'?68:104))continue;
   if(dx<21||dy>15)return b.entry||b
  }
 }
+// A cutaway stays anchored to the street door. The gallery is a separate
+// walkable floor with its own interactions and discarded items.
+function smallInn(b){return b&&(b.inn||b===buildings[3]&&39)}
+function localDoor(p){
+ if(!run.reach||run.reach.cave||hero.room||run.inside)return;
+ for(const id of [37,38,39]){
+  const b=innPoint(id);if(!b)continue;
+  const dy=(b.front-p.y)*Y;
+  if(abs(p.x-b.x)<22&&dy>=-8&&dy<60)return b.lodgeDoor??={kind:'post',door:b,innDoor:id,x:b.x,y:b.front+6,title:'Enter '+innTitle(id)}
+ }
+}
+function walkToDoor(b){
+ if(run.inside||hero.room||run.reach.cave)return;
+ activate();clearTarget();keys.Mouse0=false;
+ route(b.x,b.front??b.y);
+ if(pathTarget){pathTarget.doorTarget=b;radarWalk=true}
+}
+function crossDoor(q,id){
+ const walking=pathTarget?.doorTarget===q.b||!!pathTarget?.next;
+ cancelWork();clearTarget();override=null;pin=null;
+ run.station=null;run.inside=q;run.closing=null;
+ if(id)prepareInn(q,id);else roomFurnish(q);
+ if(walking)q.destination={x:q.x,y:id?q.front-54:max(q.front-48,q.walkTop+2)};
+ hud(true)
+}
+function openLocalInn(b,id){
+ activate();
+ const front=b.front;
+ const q={b,x:b.x,front,name:innTitle(id),role:'I',a:{name:id===39?'Embercross':id===37?'Honeyfields':'Alderwood'},seed:id*43,
+  back:{x:b.x,y:front+26},roof:run.closing?.b===b?run.closing.roof:1};
+ for(const dy of [26,34,45,54,20,65])if(walkable(b.x,front+dy)){q.back.y=front+dy;break}
+ hero.room=b;b.roof=1;
+ crossDoor(q,id)
+}
+const roomNames=['Hazel','Laurel','Rowan'];
+function prepareInn(q,id){
+ const {b,x,front,t}=q;
+ q.inn=id;
+ // The cutaway shares the lot's full width and depth.
+ const w=q.w=b.w,h=q.height=t?round(b.deep*Y):round(2*b.h*Y)+23;
+ q.depth=(h-26)/Y;q.top=front-q.depth;q.y=front-q.depth/2;
+ const bar=44-h,stairs=w-18,landing=85-h,step=bar+64;
+ const bay=(2*w-37)/3;
+ q.layout={bar,stairs,landing,step,bay,stove:19-w,host:round(-.25*w),book:round(.08*w),board:w-42};
+ q.colors=t?.z.colors||[['#215055','#c18b56','#ffc778','#217166'],['#273f64','#ae865f','#ffd890','#445c8a'],['#6c2b28','#b87842','#ffc06a','#962f31']][id-37];
+ q.baseFloor=q.floor='inn-'+id;
+ q.ground=q.items=[];q.loft=[];q.level=0;q.lift=0;
+ const desk=t?.places.find(p=>p.cw==='inn');
+ const add=(action,title,u,y,kind='post',source={},level=0)=> {
+  const n={...source,x:x+u,y:front+y/Y,kind,action,title,indoor:true,localInn:id,blockId:t?.id,deck:level};
+  (level?q.loft:q.ground).push(n);return n
+ };
+ add('exit','Leave '+q.name,0,-1);
+ const {host,book,stove,board}=q.layout;
+ add(id===39?'maris':t?'inn':'host',id===39?'Talk to Maris':t?'Trade with '+desk.vendor:'Talk to the innkeeper',host,bar,'post',desk||{});
+ add('bed','Guest book · Set T or rest',book,bar);
+ add('range','Cook at the range',stove,bar,'range');
+ add('news','Read the noticeboard',board,bar);
+ add('up','Upstairs · Guest rooms',stairs,step);
+ if(id===39)add('cellar','Cellar stair',-54,-38,'post',{south:'hatch'});
+ add('down','Downstairs · Common room',stairs,landing,'post',{},1);
+ for(let j=0;j<3;j++)add('suite',roomNames[j]+' room · Stay overnight',round(5-w+(j+.5)*bay),landing-6,'post',{suite:j},1);
+}
+function roomDirections(){
+ return run.inside?.inn&&!run.inside.level?action('findRooms','Walk upstairs · 5 coins per night'):''
+}
+function innUse(q,n){
+ const a=n.action,id=q.inn;
+ if(a==='up'||a==='down'){
+  q.climb={from:q.level,to:1-q.level,x:hero.x,y:hero.y,t:0};q.items=[];keys={};sound('click');return true
+ }
+ if(a==='maris'||a==='cellar'){menu('south');return true}
+ if(a==='bed'||a==='host'){
+  visitor('rest',q.t,n,q.name,()=>'<p>Guest rooms are upstairs. The range is free to use.</p>'+roomDirections()+resting(id)+(q.t?postTask(q.t,n):''));return true
+ }
+ if(a==='suite'){
+  visitor('suite',q.t,n,roomNames[n.suite]+' room',()=>'<p>A warm bed until breakfast at '+q.name+'. Resting restores your life and mana. Your teleport destination stays the same.</p>'+
+   action('ward-night','Rent for the night · 5 coins',data.gold>=5,true)+(data.gold<5?'<p>Bring 5 coins to rent this room.</p>':'')+innButton(id));return true
+ }
+ if(a==='news'&&!q.t){
+  visitor('notice',null,n,'House notices',()=>'<p>'+(['Fresh eggs at the coop by the barn. Look for ripe apples in the orchard.','Alderwood timber is in demand. Bring an axe and leave room for logs.','Ask Maris about the flour delivery. The mill lies south along the farm road.'][id-37])+'</p>');return true
+ }
+ return false
+}
+function innHit(q,p){
+ if(q.climb)return;
+ const x=p.x-q.x,y=(p.y-q.front)*Y,{stairs,step,landing,bar,bay}=q.layout;
+ if(abs(x)>q.w||y< -q.height||y>9)return;
+ if(abs(x-stairs)<14&&y<step+6)return q.items.find(n=>n.action===(q.level?'down':'up'));
+ if(q.level)return q.items.find(n=>n.action==='suite'&&abs(p.x-n.x)<bay/2&&y<=landing+1);
+ if(abs(x)<16&&y>-7)return q.ground[0];
+ if(q.inn===39&&abs(x+54)<13&&abs(y+38)<14)return q.items.find(n=>n.action==='cellar');
+ if(y>bar+7)return;
+ let best,d=Infinity;
+ for(const n of q.ground){
+  const dx=abs(p.x-n.x);
+  if(abs((n.y-q.front)*Y-bar)<1&&dx<d){d=dx;best=n}
+ }
+ return best
+}
+function innClick(q,p,n){
+ if(q.climb)return;
+ if(n&&dist(hero,n)<stationRange(n)){roomUse(n);return}
+ if(!n&&!mouseMoves())return;
+ const {bar,landing}=q.layout;
+ const y=(p.y-q.front)*Y;
+ if(!n&&(y>1||y< -q.height||abs(p.x-q.x)>q.w||q.level&&y>landing+24))n=q.items[0];
+ const v=n?(n.y-q.front)*Y:y,u=(n||p).x-q.x;
+ const h=q.level?clamp(v,landing+6,landing+19):clamp(v,u>q.layout.stairs-11?q.layout.step:bar+17,-6);
+ const w=!q.level&&h>-30?q.w-54:q.w-14;
+ q.destination={x:q.x+clamp(u,-w,w),y:q.front+h/Y,n}
+}
+function innStep(q,x,y,dt){
+ const px=hero.x,py=hero.y,{stairs,step,landing,bar}=q.layout;
+ if(q.climb){
+  const a=q.climb;a.t=min(1,a.t+dt*1.75);
+  const f=a.t*a.t*(3-2*a.t);
+  q.lift=a.from+(a.to-a.from)*f;
+  hero.x=a.x+(q.x+stairs-a.x)*min(1,3*f);
+  hero.y=a.y+(q.front+(a.to?landing+8:step+4)/Y-a.y)*f;
+  hero.face=-1;hero.a=a.to?-PI/2:PI/2;hero.walk=true;
+  heroArt.advance(dt,hero.x-px,hero.y-py);
+  if(a.t>=1){
+   q.level=a.to;q.climb=null;q.items=q.level?q.loft:q.ground;
+   q.floor=q.baseFloor+(q.level?'-loft':'');q.destination=null;hero.walk=false;
+   hud(true)
+  }
+  return
+ }
+ if(x||y||mode)q.destination=null;
+ const p=q.destination,side=q.w-54;
+ let stride=dt*cached.speed*((keys.ShiftLeft||keys.ShiftRight)?.25:1);
+ if(p){
+  if(p.n&&dist(hero,p.n)<stationRange(p.n)-1){q.destination=null;roomUse(p.n);return}
+  let tx=p.x,ty=p.y;
+  if(!q.level&&tx>q.x+stairs-11&&(py-q.front)*Y<step-.01){tx=px;ty=q.front+(step+1)/Y}
+  else if(!q.level&&px>q.x+stairs-11&&(ty-q.front)*Y<step){tx=q.x+stairs-15;ty=py}
+  if(!q.level&&(py-q.front)*Y> -30&&abs(tx-q.x)>side){tx=px;ty=q.front-34/Y}
+  else if(!q.level&&(ty-q.front)*Y> -30&&abs(px-q.x)>side){ty=py;tx=q.x}
+  const len=hypot(tx-px,ty-py);
+  if(len<1)q.destination=null;
+  else{x=tx-px;y=ty-py;stride=min(stride,len)}
+ }
+ if(x||y){
+  if(job)cancelWork();
+  const a=atan2(y,x);
+  let u=clamp(px-q.x+cos(a)*stride,14-q.w,q.w-14);
+  let v=(py-q.front+sin(a)*stride)*Y;
+  if(q.level){
+   v=clamp(v,landing+6,landing+19);
+   if(!p&&u>stairs-12&&v>=landing+19&&y>0){roomUse(q.items[0]);return}
+  }else{
+   const door=q.t?14:18;
+   if((py-q.front)*Y> -6)u=clamp(u,.001-door,door-.001);
+   if(p?.leaving&&abs(px-q.x)>door)v=min(v,-7);
+   v=clamp(v,bar+17,abs(u)<door?12:-6);
+   if(v> -30&&abs(u)>side){
+    if(abs(px-q.x)>side+.001)v=-30;else u=clamp(u,-side,side)
+   }
+   if(u>stairs-11){
+    if(!p&&v<=step&&y<0&&(py-q.front)*Y>=step-.01){roomUse(q.items.find(n=>n.action==='up'));return}
+    if(v<step&&(py-q.front)*Y<step-.01)u=stairs-11;
+    else v=max(v,step)
+   }
+   if(v>=6*Y&&abs(u)<door&&y>0){
+    hero.x=q.x+u;hero.y=q.front+v/Y;hero.a=a;
+    heroArt.advance(dt,hero.x-px,hero.y-py);
+    leaveHouse(p?.leaving);return
+   }
+  }
+  hero.x=q.x+u;hero.y=q.front+v/Y;hero.a=a;if(x)hero.face=Math.sign(x)
+ }
+ hero.walk=dist(hero,{x:px,y:py})>.001;heroArt.advance(dt,hero.x-px,hero.y-py);tickRelease(dt)
+}
+
+function tavernRug(x,y,w,h,k){
+ box(x-w-1,y-h-1,w*2+2,h*2+3,'#3a1d2a8a');
+ box(x-w,y-h,w*2,h*2,k);
+ for(let i=0;i<2;i++){
+  const r=w-i*4-2,b=h-i*4-2;
+  line(i?'#ffd1899c':'#ebad61',1,x-r,y-b,x+r,y-b,x+r,y+b,x-r,y+b,x-r,y-b)
+ }
+ for(const s of [-1,1])for(let j=-h+3;j<h;j+=4)box(x+s*(w+2)-2,y+j,4,1,'#db9f57');
+ for(let i=-1;i<=1;i++)for(let j=0;j<3;j++)diamond(x+i*floor(w*.51),y,(i?6:10)-j*2,j===1?k:'#e7b669')
+}
+function tavernLamp(x,y){
+ box(x-2,y-14,4,19,'#492533');box(x-7,y-11,14,14,wardInk);
+ box(x-5,y-9,10,10,'#cd662f');box(x-3,y-8,6,8,'#fff1a6');
+ box(x-7,y-12,14,2,'#eab25f');box(x-6,y+2,12,2,'#de9956');
+ lit(x,y-4,39,'#ffab45',.47+.04*sin(time*4+x))
+}
+// Furniture and click targets share local, projected coordinates.
+function innBar(q){
+ const {bar:y,host,book,board,stove}=q.layout,[r,w,g,f]=q.colors;
+ const left=stove+15,right=board-11;
+ box(left,y-40,right-left,21,'#40222a');
+ for(let i=0;i<2;i++){
+  const v=y-31+i*11;
+  box(left,v,right-left,2,'#d58950');
+  for(let x=left+2,j=0;x<right-3;x+=6,j++){
+   const h=4+(j+q.seed)%3,k=['#58aca2','#df8441','#91a256','#e0b156','#b94e46'][(j+i)%5];
+   box(x,v-h,4,h,k);box(x+1,v-h-2,2,3,k);box(x+1,v-h+1,1,h-2,'#ffeba788')
+  }
+ }
+ at(stove,y,()=>drawBench(0,0,'range'),.52,.56);
+ lit(stove,y-7,30,'#ffa445',.26);
+ at(host,y-9,()=>keeper({index:(q.seed+13)%51,store:3,tint:f,kind:'citizen'},time),.84,.84);
+ planks31(left,y-6,right-left,10,'#81442d',5);
+ box(left-2,y-12,right-left+4,8,wardInk);box(left-1,y-11,right-left+2,5,'#bf7340');
+ box(left,y-7,right-left,1,g);
+ for(let x=left+7;x<right-4;x+=18){
+  box(x-2,y-4,4,9,beam31);
+  oval(x,y+10,6,3,'#3c2026a0');box(x-2,y+6,4,5,beam31);
+  oval(x,y+7,6,3,wardInk);oval(x,y+6,5,2,'#d58a4d')
+ }
+ bookBadge(book,y-10,.54);
+ at(left+3,y-11,()=>roomCandle(0,0,g),.54,.54);
+ at(board,y,()=>roomFixture({z:{colors:q.colors},seed:q.seed},{action:'news'}),.45,.55);
+ if(q.w>100)for(const x of [-79,-65,48,58]){
+  box(x,y-16,6,7,'#a55327');box(x+1,y-15,3,6,'#ed9d38');box(x,y-18,6,3,'#ffedca')
+ }
+}
+function innLoft(q){
+ const {w,height:h}=q,{landing:y,bay}=q.layout,[r,,g,f]=q.colors;
+ const edge=y+24;
+ planks31(4-w,4-h,w*2-8,edge+h-4,'#985534',7,true);
+ for(const n of q.loft.slice(1)){
+  const x=round(n.x-q.x),i=n.suite;
+  const l=round(x-bay/2);
+  timber31(l,4-h,l,y-3,4);
+  at(x,y-10,()=>roomBed(0,0,{colors:q.colors}),.91,.94);
+  box(x-9,5-h,18,9,wardInk);box(x-8,6-h,16,7,r);
+  for(let j=0;j<=i;j++)box(x-1-i*3+j*6,7-h,2,5,g);
+  if(bay>42)at(l+4,y-18,()=>tavernLamp(0,0),.57,.57);
+  if(bay>60)at(x+26,y-26,()=>windowPane(0,0),.64,.64)
+ }
+ timber31(w-32,4-h,w-32,y-3,4);
+ box(5-w,y-2,2*w-38,17,f);
+ for(const v of [y,y+12])box(5-w,v,2*w-38,1,g);
+ for(let x=9-w;x<w-35;x+=12)diamond(x,y+6,2,g);
+ for(let x=5-w;x<=w-32;x+=10)timber31(x,edge-9,x,edge,3);
+ timber31(4-w,edge-8,w-31,edge-8,4);
+ box(4-w,edge-10,2*w-35,1,g);
+ timber31(4-w,edge,w-31,edge,5)
+}
+function innStairs(q){
+ const {stairs:x,step,landing}=q.layout,[r,,g,f]=q.colors;
+ const top=landing-40;
+ box(x-12,top-13,24,step-top+14,wardInk);
+ for(let y=step-5;y>=top;y-=6){
+  box(x-11,y,22,5,'#98502d');box(x-11,y,22,2,'#ecae64');
+  box(x-6,y,12,5,f);box(x-6,y,12,1,r);
+  for(const u of [-5,4])box(x+u,y,1,4,g)
+ }
+ for(const u of [x-12,x+12])timber31(u,top-11,u,step,3);
+ const v=(q.level?landing-5:step-10)+round(sin(time*3)),a=q.level?-1:1;
+ line('#fff7b8',2,x-4,v+2*a,x,v-2*a,x+4,v+2*a)
+}
+function drawInn(q){
+ const {w,height:h}=q,[r,,g,f]=q.colors;
+ at(q.x,q.front*Y,()=>{
+  oval(0,-2,w+7,13,'#27182059');
+  planks31(2-w,2-h,2*w-4,h-2,'#955437',7,true);
+  planks31(4-w,4-h,2*w-8,30,'#80402e',7);
+  timber31(2-w,3-h,w-2,3-h,5);
+  tavernRug(0,round((q.layout.bar+12)/2),min(24,w-55),round((-q.layout.bar-26)/2),r);
+  innBar(q);
+  for(const s of [-1,1]){
+   const x=s*(w-29);
+   at(x,-15,()=>keeper({index:(q.seed+(s>0?8:1))%41,store:1,kind:'citizen',tint:f},time+s),.69,.69);
+   at(x,-11,()=>teaTable(0,0),.61,.63);
+   lit(x,-22,29,'#ffab41',.23)
+  }
+  if(q.inn===39){
+   planks31(-65,-49,22,23,'#73432d',6);
+   for(const x of [-65,-46])box(x,-50,4,26,wardInk);
+   diamond(-54,-38,4,data.south.stage>=3?'#70ffe7':gold31);
+  }
+  for(const s of [-1,1]){
+   at(s*(w-48),-57,()=>teaTable(0,0),.86,.86);
+   at(s*64,-10,()=>planter(0,0,'#da7b59'),.7,.7)
+  }
+  at(15-w,90-h,()=>barrel31(0,0),.67,.67);
+  discardArt(q.baseFloor,q.x,q.front*Y);
+  if(q.lift>0){
+   box(-w,3-h,2*w,h-3,'rgba(20,10,27,'+(.33*q.lift)+')');
+   c.save();c.globalAlpha*=min(1,q.lift*1.6);innLoft(q);c.restore()
+  }
+  innStairs(q);
+  for(const s of [-1,1]){
+   const x=(w-3)*s;
+   timber31(x,3-h,x,1,5);
+   timber31(x,0,s*16,0,6);box(s<0?-w:16,-3,w-16,2,g);
+   at(x-s*2,15-h,()=>tavernLamp(0,0),.64,.64);
+   if(w>100)tavernLamp(x-s*3,-74)
+  }
+  for(let i=0;i<2;i++){box(-16,1+i*4,32,5,wardInk);box(-15,1+i*4,30,3,i?'#976143':'#cc915e')}
+  line('#ffe399',1.5,-4,3,0,6,4,3);
+  if(q.lift>0)discardArt(q.baseFloor+'-loft',q.x,q.front*Y);
+  if(q.destination&&!q.destination.n)oval(q.destination.x-q.x,(q.destination.y-q.front)*Y,9,4,g,1);
+  const focus=run.inside===q&&treePointer&&mouse.active&&!mode&&innHit(q,cursorPoint());
+  if(focus&&focus.action!=='exit')diamond(focus.x-q.x,max(8-h,(focus.y-q.front)*Y-24)+sin(time*3),3,gold31)
+ })
+}
+
 function walkInDoor(){
- if(mode||job||hero.room||!hero.walk||direction()[1]>=0||run.reach.cave)return;
- const t=districtAt();if(!t)return;
- const b=t.lots.find(b=>abs(hero.x-b.x)<19&&hero.y>=b.y-12&&hero.y<b.y+23);
- if(b)enterHouse(b.entry)
+ if(mode||job||run.homeReading||hero.room||run.reach.cave)return;
+ for(const b of run.reach.nearDoors){
+  if(abs(hero.x-b.x)>=14||hero.y<b.y-12||hero.y>=b.y+6)continue;
+  if(b.cw==='beacon'&&!data.march.lights.includes(b.a.i))cwLight(b);
+  enterHouse(b.entry||b);return
+ }
 }
 function clearHouse(){
  run.closing=null;
  if(!run.inside)return;
  run.inside=null;run.station=null;run.readingAt=null;pin=null
 }
-function leaveHouse(){
+function leaveHouse(walkOn){
  const q=run.inside;if(!q)return;
- clearHouse();run.closing=q;if(mode)closeMenu();
- endWorldPursuit();
- hero.x=q.back.x;hero.y=q.back.y;hero.inv=.65;hero.a=PI/2;
+ q.destination=null;clearHouse();hero.room=null;run.closing=q;clearTarget();
+ if(walkOn){route(q.back.x,q.back.y);radarWalk=!!pathTarget}
  hud(true)
 }
 function enterHouse(n){
@@ -25685,15 +26461,13 @@ function enterHouse(n){
  q.depth=role==='I'?130:role==='D'?106:role==='G'||role==='L'?96:role==='C'?103:120;
  q.front=b.y;q.top=q.front-q.depth;q.y=q.front-q.depth/2;
  q.side=q.w-35;q.walkTop=q.top+56;q.walkBottom=q.front-6;
- endWorldPursuit();hero.room=null;run.closing=null;run.inside=q;run.station=null;
- hero.x=q.x;hero.y=q.front-19;hero.a=-PI/2;hero.face=1;hero.inv=1;
- roomFurnish(q);sound('loot');hud(true)
+ crossDoor(q,role==='I'?t.id:0)
 }
 function roomHud(q){
- areaHud(q.name,q.t?.name||q.a.name);
+ areaHud(q.name+(q.level?' · Upstairs':''),q.t?.name||q.a.name);
  const n=roomNearest();
  $('boss').hidden=true;$('meter').hidden=true;$('guide').hidden=true;
- dom('task',q.name);dom('goal','Walk south to leave');
+ dom('task',q.level?'Guest rooms':q.name);dom('goal',q.level?'Stairs on the right':q.inn?'Rooms upstairs · Exit south':'Walk south to leave');
  $('prompt').hidden=!!job||!n;
  if(n&&!job)dom('prompt','<kbd>E</kbd> '+n.title)
 }
@@ -25706,6 +26480,7 @@ function roomNearest(){
 }
 function roomHit(p){
  const q=run.inside;
+ if(q.inn)return innHit(q,p);
  return q.items.find(n=>{
   const dy=(n.y-p.y)*Y;
   if(n.action==='exit')return abs(p.x-n.x)<17&&dy>=-10&&dy<6;
@@ -25713,9 +26488,11 @@ function roomHit(p){
  })
 }
 function roomClick(p){
+ stopReading();
  const q=run.inside,n=roomHit(p);
  if(job)cancelWork();
  q.destination=null;
+ if(q.inn){innClick(q,p,n);return}
  if(n&&dist(hero,n)<stationRange(n)){roomUse(n);return}
  if(!n&&!mouseMoves())return;
  const outside=p.y>q.front||p.y<q.top-38||abs(p.x-q.x)>q.w;
@@ -25723,6 +26500,7 @@ function roomClick(p){
  q.destination={x:q.x+clamp(target.x-q.x,-q.side,q.side),y:clamp(target.y,q.walkTop,q.walkBottom),n:target.indoor?target:null}
 }
 function roomStep(q,x,y,dt){
+ if(q.inn){innStep(q,x,y,dt);return}
  if(mode)q.destination=null;
  if(x||y)q.destination=null;
  const p=q.destination;
@@ -25737,12 +26515,15 @@ function roomStep(q,x,y,dt){
   const a=atan2(y,x),speed=dt*cached.speed*((keys.ShiftLeft||keys.ShiftRight)?.25:1);
   const px=hero.x,py=hero.y;
   const step=p?min(speed,dist(hero,p)):speed;
-  hero.x=q.x+clamp(px-q.x+cos(a)*step,-q.side,q.side);
-  hero.y=clamp(py+sin(a)*step,q.walkTop,q.walkBottom);
-  if(hero.y>=q.walkBottom&&abs(hero.x-q.x)<17&&y>0){leaveHouse();return}
+  // Slide along the doorway while crossing instead of snapping to either side.
+  const side=py>q.walkBottom?13.999:q.side;
+  hero.x=q.x+clamp(px-q.x+cos(a)*step,-side,side);
+  const through=abs(hero.x-q.x)<14;
+  hero.y=clamp(py+sin(a)*step,q.walkTop,through?q.front+12:q.walkBottom);
   hero.walk=dist({x:px,y:py},hero)>.001;hero.a=a;
   if(x)hero.face=Math.sign(x);
-  heroArt.advance(dt,hero.x-px,hero.y-py)
+  heroArt.advance(dt,hero.x-px,hero.y-py);
+  if(through&&hero.y>=q.front+6&&y>0){leaveHouse(p?.leaving);return}
  }else{hero.walk=false;heroArt.advance(dt,0,0)}
  tickRelease(dt)
 }
@@ -25752,8 +26533,8 @@ function furnishVillage(){
  const h=data.districts;
  if(!Number.isInteger(h.inn)||h.inn>39||h.inn<0)h.inn=0;
  for(const zone of [1,2]){
-  const b=run.homes.find(b=>b.zone===zone&&!b.role&&!b.freight&&!b.library);
-  if(b){b.inn=zone+36;b.title=zone===1?'The Honeycomb Inn':'The Alder Inn'}
+  const b=run.homes.find(b=>b.inn===zone+36);
+  if(b)b.title=innTitle(b.inn)
  }
  const notes=[
  'A pot of soup simmers on the stove. Someone has tucked a map of the post roads under the salt jar.',
@@ -25799,11 +26580,21 @@ function homeDetails(b){
  const z=quays[b.a.i],[r,p,g,f]=z.colors,w=b.w,wet=pierStyles.includes(z.style);
  if(b.role==='I'){
   const high=wet?-62:-52;
+  const y=wet?-105:-93;
+  timber31(-w+9,y+5,w-9,y+5,4);
+  for(let s of [-1,1]){
+   at(s*round(w*.58),y,()=>windowPane(0,0),1.04,1.04);
+   timber31(s*(w-11),y+4,s*(w-37),y-29,5);
+   timber31(s*(w-11),y+6,s*(w-37),y+34,5)
+  }
+  for(let s of [-1,1])timber31(s*19,y+6,s*34,y-19,4);
+  box(-13,y-20,26,20,r);diamond(0,y-10,8,g);diamond(0,y-10,5,f);
   innCrest(0,high,'#da8440');
-  const vent=round(w*.43);planks31(vent-6,-115,13,28,beam31,6,true);box(vent-9,-119,19,6,wardInk);box(vent-8,-118,17,3,p);
+  const vent=round(w*.43),cap=wet?-202:-189;
+  planks31(vent-6,cap,13,34,beam31,6,true);box(vent-9,cap-4,19,6,wardInk);box(vent-8,cap-3,17,3,p);
   for(let j=0;j<4;j++){
    const a=(time*.24+j*.25)%1,dx=sin(time*.85+j)*3+8*a;
-   oval(w*.43+dx,-116-a*42,3+a*8,3+a*6,'rgba(225,216,197,'+(.31*(1-a))+')')
+   oval(vent+dx,cap-2-a*42,3+a*8,3+a*6,'rgba(225,216,197,'+(.31*(1-a))+')')
   }
  }
  if(b.role!=='D')return;
@@ -25888,8 +26679,7 @@ function returnLabel(){
  return data.districts?.inn?'Respawn at '+innTitle():'Respawn in Embercross'
 }
 // Use the same walkable doorstep for a rescue and an intentional teleport.
-function innLanding(){
- const id=data.districts?.inn;
+function innLanding(id=data.districts?.inn||(parked?39:0)){
  if(!id||!run.reach)return;
  const b=innPoint(id);if(!b)return;
  const y=b.entry?b.y:b.front;
@@ -25910,7 +26700,7 @@ function resting(id){
  '<p>Stay until the next bell to change the time of day.</p>'+['Breakfast','Lunch','Supper','Midnight'].map((s,i)=>action('ward-rest-'+i,s)).join(' ')
 }
 function innRecall(){
- const id=data.districts?.inn;
+ const id=data.districts?.inn||(parked?39:0);
  if(!id||!run.world||run.complete||hero.hp<=0){recall();return}
  if(run.home){goHome(true);return}
  run.reach.cave=null;
@@ -26023,9 +26813,15 @@ function visitorAction(key){
  if(cmd==='bind'){
   const allowed=central?39:n.localInn||((n.cw==='inn'||n.action==='bed')&&t?.id);
   if(id!==allowed||!innPoint(id))return true;
-  d.inn=id;save();closeMenu();sound('loot');notice('Teleport and respawn set to '+innTitle());hud(true);return true
+  d.inn=id;if(parked)placeInnGate();save();closeMenu();sound('loot');notice('Teleport and respawn set to '+innTitle());hud(true);return true
  }
  if(central)return false;
+ if(cmd==='night'&&page==='suite'&&q?.level===1&&q.items.includes(n)&&n.action==='suite'&&data.gold>=5){
+  data.gold-=5;data.sunMinutes=465;run.gossip=null;settleDay();
+  hero.hp=stats().hp;hero.mp=100;
+  if(parked?.hero){parked.hero.hp=hero.hp;parked.hero.mp=100}
+  closeMenu();save();sound('loot');notice('A restful night in the '+roomNames[n.suite]+' room');hud(true);return true
+ }
  if(cmd==='rest'&&(n.localInn||n.action==='bed')&&Number.isInteger(id)&&id>=0&&id<4){
   data.sunMinutes=[465,780,1170,0][id];run.gossip=null;settleDay();closeMenu();save();hud(true);return true
  }
@@ -26054,12 +26850,7 @@ function roomFurnish(q){
  const side=(d,action,title,kind)=>add(action,title,d*right*(q.w-18),q.front-30,kind);
  const board=(d,title)=>add('news',title,d*right*(q.w-21),q.top+22);
  add('exit','Leave '+q.name,0,q.front-1);
- if(role==='I'){
-  desk('inn','Trade with '+service.vendor+' · Set T','post',service);
-  side(1,'bed','Guest book · Set T or rest');
-  side(-1,'range','Cook a meal','range');
-  board(1,'Read the noticeboard')
- }else if(role==='B'){
+ if(role==='B'){
   desk('bank','Bank with '+visitorNames[t.id%visitorNames.length],'vault');
   side(1,'post','View post roads');
   side(-1,'routes','Shipping contracts')
@@ -26090,12 +26881,14 @@ function roomFurnish(q){
 }
 
 function roomUse(n){
+ stopReading();
  const q=run.inside,t=q.t,a=q.a,z=q.z,act=n.action;
  q.destination=null;hero.walk=false;clearTarget();run.station=n;
- if(act==='exit'){leaveHouse();return}
+ if(act==='exit'){q.destination={x:q.x,y:q.front+14,leaving:true};return}
+ if(q.inn&&innUse(q,n))return;
  if(act==='bank'){menu('vault');return}
  if(act==='merchant'||act==='inn'){districtUse(n);return}
- if(act==='bed'){visitor('rest',t,n,q.name,()=>resting(t.id)+postTask(t,n));return}
+ 
  if(act==='fire'||act==='range'){menu('cook');return}
  if(act==='anvil'||act==='furnace'){menu('forge');craft=act==='anvil'?4:3;renderMenu();return}
  if(act==='archive'){run.readingAt=n;openLibrary();return}
@@ -26392,7 +27185,7 @@ function treeHint(){
  if(!treePointer||!mouse.active||!hero||!run||mode||job||itemMenu||run.complete||keys.Mouse0||busyFighting()||underMouse()){
   el.hidden=true;return
  }
- const point=cursorPoint(),door=run.inside?roomHit(point):run.reach&&!hero.room&&!run.reach.cave?thresholdAt(point):null;
+ const point=cursorPoint(),door=run.inside?roomHit(point):innGateAt(point)||(run.reach&&!hero.room&&!run.reach.cave?thresholdAt(point):null);
  if(door){
   const txt='<b>'+stationName(door)+'</b><small>'+(dist(hero,door)<stationRange(door)?'E or click':run.inside||mouseMoves()?'Click to approach':'Move closer and press E')+'</small>';
   placeHint(el,txt);return
