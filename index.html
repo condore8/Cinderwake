@@ -1936,7 +1936,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </svg><b>CINDERWAKE</b><div class="wake-sub">KIN OF THE RIFT</div>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.79.8</small></div>
+</div><small>v0.79.9</small></div>
 <main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -12394,10 +12394,14 @@ const actorPass=(()=>{
    return 0
   }
   if(e._pose)return combatArt.stage(gpu,e)?8:0;
-  if(e.kind==='fountain'&&!run.inside&&!run.closing)return renderFountain(e,gpu)?7:0;
-  if(run.inside||run.closing)return 0;
+  const room=detailArgs.room;
+  if(room){
+   if(rendererTrial.classic||e===room.b)return 0;
+   if(abs(e.x-room.x)<room.w&&e.y>=room.top&&e.y<=room.front)return 0
+  }
+  if(e.kind==='fountain')return renderFountain(e,gpu)?7:0;
   // Never merge an occluder or an animated willow into an opaque sprite.
-  if(e.kind==='wood'&&!hero.room&&(!e.cw||e.cw==='oak'&&!e.blockId&&!e.verge&&!e.roadSign&&!greenery.blocks(e)&&(e.scale||1)===(e.size||(.88+e.grade*.045)))&&!e.title&&!e.scenic&&!e.southArt&&!e.south&&!e.secondary&&!e.spent&&!e.pine&&
+  if(e.kind==='wood'&&(!hero.room||gpu.ordered)&&(!e.cw||e.cw==='oak'&&!e.blockId&&!e.verge&&!e.roadSign&&!greenery.blocks(e)&&(e.scale||1)===(e.size||(.88+e.grade*.045)))&&!e.title&&!e.scenic&&!e.southArt&&!e.south&&!e.secondary&&!e.spent&&!e.pine&&
      viewPW===W&&viewPH===H&&greenery.gpuOak(gpu,e,u,v,visibleTrees))return 5;
   if(e.cw==='facade'&&e.blockId&&!e.verge&&!(e.y>hero.y&&e.y-hero.y<237&&abs(e.x-hero.x)<(e.w||29)+14)){
    const style=quays[e.a.i].style;
@@ -12411,7 +12415,8 @@ const actorPass=(()=>{
    // anchor here, just as the vector path does in drawDistrictObject.
    if(gpu.stamp(tile,u-tile.width/2,v-296))return 4
   }
-  if(e.kind==='citizen'&&!e.cw&&!e.drawOwner&&!e.room&&!hero.room&&e.activity!=='sleep'&&
+  if(e.kind==='citizen'&&!e.cw&&!e.drawOwner&&!e.room&&e.activity!=='sleep'&&
+      (!hero.room||gpu.ordered&&!inRoomBounds(hero.room,e))&&
       !(e.y>=hero.y&&dist(e,hero)<36)){
    const flip=e.face||1;
    const detail=e.activity||e.parcel||e.subject&&!e.walking&&!e.subject.spent||e.work==='lamp'||e.work==='carry'||e.work==='basket'||e.work==='flowers';
@@ -17047,7 +17052,22 @@ function interiorBase(b){
   box(x-6,-H-28,12,25,k[2]);poly(k[2],x-6,-H-4,x,-H+3,x+6,-H-4);diamond(x,-H-15,4,'#edc17d')
  }
 }
+// The counter sits in front of the animated banker. Keep it independent
+// of the floor and avoid baking the live candlelight of shop counters.
+const counterTiles=new WeakMap();
+function bankCounterTile(b){
+ let img=counterTiles.get(b);
+ if(!img){
+  img=buffer(b.w*2,48,()=>at(b.w,42,()=>paintCounter(b)));
+  counterTiles.set(b,img)
+ }
+ return img
+}
 function counter(b){
+ if(!b.store&&b.kind==='vault'&&viewPW===W&&viewPH===H&&nativeInk()?.imageAt(bankCounterTile(b),-b.w,-42))return;
+ paintCounter(b)
+}
+function paintCounter(b){
  let width=b.w-41;
  box(-width,-22,width*2,17,'#3a2329');
  for(let x=-width+2;x<width-5;x+=8)box(x,-21,7,14,x%3?'#9a5d37':'#76442c');
@@ -17071,13 +17091,20 @@ function hallSmoke(w,h){
   oval(w-36+t*.25,-h*2-49-t,3+t*.19,4+t*.12,'#eee5dc32')
  }
 }
+function hallFloor(b){
+ if(!b.base){
+  const w=b.w,h=round(b.h*Y),offset=2*h+100;
+  b.base=buffer(w*2+40,offset+24,()=>at(w+20,offset-h,()=>interiorBase(b)))
+ }
+ return b.base
+}
 function drawHall(b,detail=false,camera){
  const w=b.w,h=round(b.h*Y),front=round((b.y+b.h)*Y),x=b.x;
  const offset=2*h+100;
  at(x,front,()=>{
   if(!detail)oval(6,0,w+15,13,'#13112366');
   if(b.roof<1){
-   if(!b.base)b.base=buffer(w*2+40,offset+24,()=>at(w+20,offset-h,()=>interiorBase(b)));
+   if(!b.base)hallFloor(b);
    if(!nativeInk()?.imageAt(b.base,-w-20,-offset))c.drawImage(b.base,-w-20,-offset);
    at(0,-h,()=>{
     at(0,-26,()=>keeper(b,time),1.13,1.13);counter(b);
@@ -20006,6 +20033,46 @@ const groundGPU=(()=>{
     vec2 p=gl_FragCoord.xy;
     return all(greaterThanEqual(p,shelter.xy))&&all(lessThan(p,shelter.zw));
    }`;
+  // Preserve the transparent Canvas wash and its full-resolution doorway
+  // boundary. The GPU mist texture remains at the usual quarter resolution.
+  const sheltered=program(`
+   uniform highp sampler2D bank;
+   uniform vec4 shelter,tone;
+   uniform vec2 used;
+   in vec2 uv;out vec4 color;
+   void main(){
+    vec2 p=gl_FragCoord.xy;
+    vec2 cover=clamp(min(p+.5,shelter.zw)-max(p-.5,shelter.xy),0.,1.);
+    vec4 c=tone;
+    if(used.x>0.){
+     vec2 t=clamp(uv*used,vec2(.5),used-.5);
+     c=texture(bank,t/vec2(textureSize(bank,0)));
+    }
+    color=c*(1.-cover.x*cover.y);
+   }`,quad);
+  locations(sheltered,'rect','shelter','tone','used');
+  function setShelter(p,q,sx,sy){
+   const r=q.shelter;
+   if(r)gl.uniform4f(p.shelter,(r.left+q.ox)*sx,viewPH-(r.bottom+q.oy)*sy,
+                               (r.right+q.ox)*sx,viewPH-(r.top+q.oy)*sy);
+   else gl.uniform4f(p.shelter,0,0,0,0)
+  }
+  function exteriorWash(q,k,a,tex=null){
+   plane();
+   const p=sheltered;
+   gl.viewport(0,0,viewPW,viewPH);gl.useProgram(p.p);gl.bindVertexArray(emptyVAO);
+   gl.uniform2f(p.size,W,H);gl.uniform4f(p.rect,0,0,W,H);
+   setShelter(p,q,viewPW/W,viewPH/H);
+   if(tex){
+    gl.bindTexture(FLAT,tex.tex);gl.uniform2f(p.used,tex.w,tex.h)
+   }else{
+    const rgb=parseInt(k.slice(1),16),alpha=min(1,a);
+    gl.uniform2f(p.used,0,0);
+    gl.uniform4f(p.tone,(rgb>>16)*alpha/255,(rgb>>8&255)*alpha/255,(rgb&255)*alpha/255,alpha)
+   }
+   blend();drawBatch(gl.TRIANGLE_STRIP,0,4);
+   gl.disable(gl.BLEND);gl.bindVertexArray(null);batches++
+  }
   const rings=program(rainClip+`
    in vec2 local;flat in vec2 radius;flat in vec4 drops;flat in float alpha;
    out vec4 color;
@@ -20070,12 +20137,10 @@ const groundGPU=(()=>{
   function drawRain(p,q,count){
    if(!count)return;
    plane();gl.useProgram(p.p);gl.viewport(0,0,viewPW,viewPH);
-   const sx=viewPW/W,sy=viewPH/H,r=q.shelter;
+   const sx=viewPW/W,sy=viewPH/H;
    gl.uniform2f(p.size,W,H);gl.uniform2f(p.offset,q.ox,q.oy);
    gl.uniform2f(p.clockParts,floor(q.t/64),q.t%64);
-   if(r)gl.uniform4f(p.shelter,(r.left+q.ox)*sx,viewPH-(r.bottom+q.oy)*sy,
-                               (r.right+q.ox)*sx,viewPH-(r.top+q.oy)*sy);
-   else gl.uniform4f(p.shelter,0,0,0,0);
+   setShelter(p,q,sx,sy);
    if(p===showers){
     gl.uniform2f(p.scale,sx,sy);gl.uniform2f(p.wind,q.drift,q.speed);
     gl.uniform1f(p.strength,q.rain);meter.rain=count
@@ -20204,7 +20269,7 @@ const groundGPU=(()=>{
    }
    return resident('veilRamp',veilRamp,veilRamp.cloudRevision,true,true)
   }
-  function vaporLayer(index,ops,ox,oy,w,h,dirty){
+  function vaporLayer(index,ops,ox,oy,w,h,dirty,roomWeather){
    plane();
    const dst=mistTargets[index],b=layerQuads,z=b.data;
    if(dirty||!dst.tex||dst.w!==w||dst.h!==h){
@@ -20238,6 +20303,7 @@ const groundGPU=(()=>{
     }finally{gl.bindFramebuffer(FB,worldTarget)}
     if(frameLog.active)frameLog.count('mistGPU')
    }
+   if(roomWeather)return exteriorWash(roomWeather,null,1,dst);
    overlayQuad(4,0,0,W,H,1,null,dst,null,w,h)
   }
   // Screen layers compose as 1 - product(1 - light). Use the original
@@ -20757,6 +20823,23 @@ const groundGPU=(()=>{
     }else emit(round(x),round(y),round(w),round(h),0,0,-1,0,a,0,0,a*rgba[0],a*rgba[1],a*rgba[2]);
     return true
    }
+   let flurry=null;
+   function beginFlurry(q){sheet();flurry=q}
+   function endFlurry(){try{closePage()}finally{flurry=null}}
+   function outsideStrip(l,b,w,h,n){
+    if(w<1||h<1)return;
+    gl.scissor(l,b,w,h);drawInstances(gl.TRIANGLE_STRIP,0,4,n)
+   }
+   function outsideDraw(q,n){
+    const a=q.shelter,sx=viewPW/W,sy=viewPH/H;
+    const l=clamp(round((a.left+q.ox)*sx),0,viewPW),r=clamp(round((a.right+q.ox)*sx),0,viewPW);
+    const b=clamp(viewPH-round((a.bottom+q.oy)*sy),0,viewPH),t=clamp(viewPH-round((a.top+q.oy)*sy),0,viewPH);
+    gl.enable(gl.SCISSOR_TEST);
+    try{
+     outsideStrip(0,0,viewPW,b,n);outsideStrip(0,t,viewPW,viewPH-t,n);
+     outsideStrip(0,b,l,t-b,n);outsideStrip(r,b,viewPW-r,t-b,n)
+    }finally{gl.disable(gl.SCISSOR_TEST)}
+   }
    function submit(first,num,rw,rh,reflect=false){
     gl.viewport(0,0,rw,rh);gl.useProgram(sprite.p);
     gl.uniform2f(sprite.size,baking?bakeWidth:W,baking?bakeHeight:H);gl.uniform1f(sprite.flip,reflect?-1:1);
@@ -20769,7 +20852,7 @@ const groundGPU=(()=>{
     gl.bindVertexArray(v.vao);gl.bindBuffer(BUF,v.buf);gl.bindTexture(FLAT,atlas);
     if(num*56>v.bytes){meter.realloc++;v.bytes=num*84;gl.bufferData(BUF,v.bytes,gl.STREAM_DRAW)}
     gl.bufferSubData(BUF,0,records,first*14,num*14);meter.meshBytes+=num*56;
-    blend();drawInstances(gl.TRIANGLE_STRIP,0,4,num);
+    blend();if(flurry)outsideDraw(flurry,num);else drawInstances(gl.TRIANGLE_STRIP,0,4,num);
     gl.disable(gl.BLEND);gl.bindVertexArray(null);gl.bindBuffer(BUF,stream);meter.passes++;batches++
    }
    function commit(out=ctx,rw=viewPW,rh=viewPH,particles=false,prepared=false,reflect=false){
@@ -20872,13 +20955,16 @@ const groundGPU=(()=>{
     row.seen=frameId;return row
    }
    function bakeResidents(list){
-    if(rendererTrial.classic||run.inside||run.closing||hero.room||watch.dirty)return;
+    if(rendererTrial.classic||watch.dirty)return;
+    const room=run.inside||run.closing;
     let parent=null;
     const originalAlpha=ctx.globalAlpha;
     try{
      for(let i=0;i<list.length;i++){
       const e=list[i],vendor=e.kind==='booth'&&e.merchant&&cos(e.angle)>=0;
       if(!vendor&&(e.kind!=='citizen'||e.cw||e.drawOwner||e.room||e.activity==='sleep'))continue;
+      if(room&&abs(e.x-room.x)<room.w&&e.y>=room.top&&e.y<=room.front)continue;
+      if(!vendor&&hero.room&&inRoomBounds(hero.room,e))continue;
       const p=vendor?e.merchant:e,a=residentLook(p),q=rigSlot(e);
       if(!q)continue;
       const clock=vendor?time:time+p.phase,walk=!!(p.walking||p.moving);
@@ -20975,7 +21061,7 @@ const groundGPU=(()=>{
     return true
    }
    function baseMatrix(){
-    if(!sorting||!watch.active||rendererTrial.classic||run.inside||run.closing||
+    if(!sorting||!watch.active||rendererTrial.classic||
        (ctx.globalCompositeOperation!=='source-over'&&ctx.globalCompositeOperation!=='lighter'))return null;
     if(endAt>startAt)flushActors();
     if(watch.dirty&&!drainInk()){
@@ -21240,7 +21326,7 @@ const groundGPU=(()=>{
    // This prevents the farm surface competing for space in the actor atlas.
    function scenery(key,img,x,y){
     if(!sorting||c!==ctx||ctx.globalAlpha!==1||ctx.globalCompositeOperation!=='source-over'||
-       run.inside||run.closing||rendererTrial.classic)return false;
+       rendererTrial.classic)return false;
     const m=watch.matrix??(watch.matrix=ctx.getTransform());
     if(m.b||m.c||abs(m.a-viewPW/W)>1e-5||abs(m.d-viewPH/H)>1e-5)return false;
     const dx=x+m.e/m.a,dy=y+m.f/m.d;
@@ -21254,8 +21340,8 @@ const groundGPU=(()=>{
    // Retained art stays in painter order. Revisions let animated pieces
    // reuse one slot, replacing it only when the sampled pose changes.
    function decal(img,x,y,key=img,revision=1){
-    if(rendererTrial.classic||!sorting||c!==ctx||ctx.globalAlpha!==1||ctx.globalCompositeOperation!=='source-over'||
-       run.inside||run.closing)return false;
+    if(rendererTrial.classic||!sorting||c!==ctx||ctx.globalCompositeOperation!=='source-over')return false;
+    if(ctx.globalAlpha!==1)return key===img&&revision===1&&!ctx.imageSmoothingEnabled&&imageAt(img,x,y);
     const m=watch.matrix??(watch.matrix=ctx.getTransform());
     if(m.b||m.c||abs(m.a-viewPW/W)>1e-5||abs(m.d-viewPH/H)>1e-5)
      return key===img&&revision===1&&!ctx.imageSmoothingEnabled&&imageAt(img,x,y);
@@ -21390,7 +21476,7 @@ const groundGPU=(()=>{
     if(startAt===endAt)startAt=r.first;
     endAt=r.end
    }
-   return {gl,surface,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic&&!run.inside&&!run.closing},ink:mark,roofOutline,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,spill,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
+   return {gl,surface,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,roofOutline,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,spill,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
   }
   function reserveLanes(layout,passes,bytes){
    for(const group of layout.lanes)for(let i=0;i<passes;i++){
@@ -21692,7 +21778,11 @@ const greenery=(()=>{
   const scene=nativeInk(),family=(pink?7:id)*4+v;
   if(scene&&!scene.groves[family])prefetchOak(scene,id,v,pink);
   const art=oakCanopy(id,v,pink,pose,layers);
-  const combined=id!==2&&worldLight.oakLayer(art,scale,trunk(v));
+  // The opaque, unlit pose already lives in the grove atlas. Trees with
+  // fading foliage or rim light need independent crown and trunk layers.
+  const joinedPose=scene&&id!==2&&(hero.room||run.inside||run.closing)&&c.globalAlpha===1&&
+   !worldLight.roofRim()&&viewPW===W&&viewPH===H&&scene.imageAt(groveTile(art,v),-59,-106);
+  const combined=joinedPose||id!==2&&worldLight.oakLayer(art,scale,trunk(v));
   if(!combined&&!nativeInk()?.imageAt(trunk(v),-30,-61))c.drawImage(trunk(v),-30,-61);
   if(id===2)for(let i=0;i<15;i++){
    const u=sin(i*13.25+z)*34,v=-49+9*cos(i*17),length=14+18*abs(sin(i*42));
@@ -31119,6 +31209,9 @@ const weather=(()=>{
   q.night=skyAt(data.sunMinutes).night;
   q.room=run.inside||run.closing||hero.room;
   if(q.room)q.shelter=shelterBounds(q.room);
+  // The rain and fog clips cover weather only. The actor stream has its
+  // own ordering and must never inherit a Canvas clip from the room.
+  q.gpuRoom=!!(q.room&&frameScene&&!rendererTrial.classic&&q.shelter);
   q.indoor=q.room?clamp(1-(q.room.roof??0),0,1):0;
   q.focus=(active.length||hazards.length)?.52:1;
   q.motion=still?0:data.calm?.34:low?.65:1;
@@ -31239,7 +31332,7 @@ const weather=(()=>{
   const u=q.ox*(.64+.11*layer)+q.drift*(.31+.19*layer),v=q.oy*.74+19*sin(q.t*.25);
   const pad=68,wide=W+2*pad,high=H+2*pad;
   let b=cloudBands.get(scale);
-  const gpu=q.room||rendererTrial.classic?null:frameScene;
+  const gpu=rendererTrial.classic||q.room&&!q.gpuRoom?null:frameScene;
   if(!b){b={};cloudBands.set(scale,b)}
   // Each bank has a unique scale. Bake per-puff overlap at the source
   // opacity. Small weather transitions are applied as one live multiplier.
@@ -31294,6 +31387,9 @@ const weather=(()=>{
  function wash(q,color,a,op='source-over'){
   if(a<.004)return;
   if(recording)return cloudCommand(color,a,-q.ox,-q.oy,0,0);
+  // The previous clipped layer was clear before this first wash. Even the
+  // multiply tint therefore composited over the world as source-over.
+  if(q.gpuRoom)return frameScene.exteriorWash(q,color,a);
   const washGlobalAlpha=c.globalAlpha,washGlobalCompositeOperation=c.globalCompositeOperation;c.globalAlpha=a;c.globalCompositeOperation=op;
   box(-q.ox,-q.oy,W,H,color);c.globalAlpha=washGlobalAlpha;c.globalCompositeOperation=washGlobalCompositeOperation
  }
@@ -31321,9 +31417,8 @@ const weather=(()=>{
  function submitRain(draw,q,n){
   // The compositor must flush and clear the entire pending Canvas plane
   // outside its room clip. Restore the clip for any subsequent flurries.
-  if(q.room)c.restore();
-  draw(q,n);
-  if(q.room){c.save();mask(q)}
+  if(q.room&&!q.gpuRoom){c.restore();draw(q,n);c.save();mask(q)}
+  else draw(q,n)
  }
  function splashes(q){
   const n=Math.ceil(min(135,W*H/4700)*q.wet);
@@ -31351,11 +31446,11 @@ const weather=(()=>{
  function mistLayer(q,index,paintMist){
   const w=Math.ceil(W/4),h=Math.ceil(H/4);
   const layer=mistLayers[index]??(mistLayers[index]={ops:[]});
-  if(!layer.tile||((q.room||!frameScene)&&(layer.tile.width!==w||layer.tile.height!==h))){
+  if(!layer.tile||((q.room&&!q.gpuRoom||!frameScene)&&(layer.tile.width!==w||layer.tile.height!==h))){
    layer.tile=repaintBuffer(layer.tile,w,h,()=>{});layer.valid=false
   }
   const tile=layer.tile,g=tile.getContext('2d'),old=c;
-  const gpu=q.room?null:frameScene;
+  const gpu=q.room&&!q.gpuRoom?null:frameScene;
   layer.dirty=!layer.valid||layer.backend!==gpu?.cacheTag||W!==layer.width||H!==layer.height||q.ox!==layer.x||q.oy!==layer.y;
   layer.rebuilt=false;layer.end=0;layer.valid=false;
   try{
@@ -31364,7 +31459,7 @@ const weather=(()=>{
   const a=layer.ops;
   const dirty=layer.dirty||a.length!==layer.end;
   a.length=layer.end;
-  if(gpu)gpu.vaporLayer(index,a,q.ox,q.oy,w,h,dirty);
+  if(gpu)gpu.vaporLayer(index,a,q.ox,q.oy,w,h,dirty,q.gpuRoom?q:null);
   else if(dirty){
    
    try{
@@ -31416,7 +31511,7 @@ const weather=(()=>{
  }
  function ground(){
   const q=now;if(!q?.power)return;
-  const weatherAlpha=c.globalAlpha;if(q.room)c.save();mask(q);
+  const weatherAlpha=c.globalAlpha,clip=q.room&&!q.gpuRoom;if(clip){c.save();mask(q)}
   if(leanVisuals()){
    // Preserve weather colors and full-resolution precipitation.
    wash(q,'#263955',q.cover*(.30+.12*q.storm));
@@ -31431,7 +31526,7 @@ const weather=(()=>{
    }
   }
   if(q.wet>.025&&q.motion&&!data.calm)splashes(q);
-  if(q.room)c.restore();else c.globalAlpha=weatherAlpha
+  if(clip)c.restore();else c.globalAlpha=weatherAlpha
  }
  function slantRain(q){
   const w=W+48,h=H+62;
@@ -31527,19 +31622,28 @@ const weather=(()=>{
  }
  function air(){
   const q=now;if(!q?.power)return;
-  const weatherAlpha=c.globalAlpha;if(q.room)c.save();mask(q);
+  const weatherAlpha=c.globalAlpha,clip=q.room&&!q.gpuRoom;if(clip){c.save();mask(q)}
   if(!leanVisuals()&&(q.fog+q.snow*.21>.005||q.dust>.01||q.ash>.01))
   {
    if(frameLog.active)frameLog.checkpoint();
    mistLayer(q,1,cloudVeil);
    if(frameLog.active)frameLog.checkpoint(7)
   }
-  lightning(q);
+  if(q.gpuRoom&&q.flash>=.002){
+   frameScene.beginFlurry(q);
+   try{lightning(q)}finally{frameScene.endFlurry()}
+  }else lightning(q);
   if(q.motion){
    if(q.rain>.004)slantRain(q);
-   flurries(q,'snow',q.snow);flurries(q,'sand',q.dust);flurries(q,'ash',q.ash)
+   if(q.gpuRoom&&(q.snow>=.008||q.dust>=.008||q.ash>=.008)){
+    frameScene.beginFlurry(q);
+    try{flurries(q,'snow',q.snow);flurries(q,'sand',q.dust);flurries(q,'ash',q.ash)}
+    finally{frameScene.endFlurry()}
+   }else if(!q.gpuRoom){
+    flurries(q,'snow',q.snow);flurries(q,'sand',q.dust);flurries(q,'ash',q.ash)
+   }
   }
-  if(q.room)c.restore();else c.globalAlpha=weatherAlpha
+  if(clip)c.restore();else c.globalAlpha=weatherAlpha
  }
 
  // Preview is temporary, independent of the saved forecast.
@@ -32724,7 +32828,7 @@ function drawCourtPiece(p){
  };
  const draw=()=>{
   if(p.kind==='booth'&&frameScene&&c===ctx&&!rendererTrial.classic&&
-     !run.inside&&!run.closing){
+     (frameScene.ordered||!run.inside&&!run.closing)){
    // Match the original 18 Hz trading poses. Only the merchant and the
    // pulsing lamp need painting. A rear stall has no animated vendor.
    turnedBooth(p,true);return
@@ -33635,7 +33739,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.79.8  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.79.9  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -34094,7 +34198,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.79.8',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.79.9',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -36859,7 +36963,10 @@ function cwWeather(){
  const q=weather.current;
  if(!q?.motion||!['night','fen'].includes(q.b))return;
  const violet=q.b==='night';
- const weatherAlpha=c.globalAlpha;if(q.room)c.save();weather.mask(q);
+ const weatherAlpha=c.globalAlpha,clip=q.room&&!q.gpuRoom;
+ if(q.gpuRoom)frameScene.beginFlurry(q);
+ else if(clip){c.save();weather.mask(q)}
+ try{
  c.globalAlpha=q.power*q.focus*(1-q.cover*.92);
  for(let i=0;i<27;i++){
   const x=((i*117.83+q.drift*.31+sin(time+i)*12+q.ox)%(W+50)+W+50)%(W+50)-q.ox-25;
@@ -36867,7 +36974,10 @@ function cwWeather(){
   const k=violet?'#ca9ce9':'#eeff8d';
   box(x,y,2,2,k);if(i%3===1)lit(x,y,8,k,.32)
  }
- if(q.room)c.restore();else c.globalAlpha=weatherAlpha
+ }finally{
+  if(clip)c.restore();else c.globalAlpha=weatherAlpha;
+  if(q.gpuRoom)frameScene.endFlurry()
+ }
 }
 function cwDetails(p){
  const a=p.a,i=a.i,x=p.x,y=p.y*Y;
@@ -40228,9 +40338,15 @@ function tavernLamp(x,y){
  lit(x,y-4,39,'#ffab45',.47+.04*sin(time*4+x))
 }
 // Furniture and click targets share local, projected coordinates.
-function innBar(q){
- const {bar:y,host,book,board,stove}=q.layout,[r,w,g,f]=q.colors;
- const left=stove+15,right=board-11;
+// Cache only the background behind the server. Key by building so the
+// artwork survives re-entry without keeping an old room or its items alive.
+const innTiles=new WeakMap();
+function paintInnBackdrop(q){
+ const {w,height:h}=q,r=q.colors[0],y=q.layout.bar,left=q.layout.stove+15,right=q.layout.board-11;
+  planks31(2-w,2-h,2*w-4,h-2,'#955437',7,true);
+  planks31(4-w,4-h,2*w-8,30,'#80402e',7);
+  timber31(2-w,3-h,w-2,3-h,5);
+  tavernRug(0,round((q.layout.bar+12)/2),min(24,w-55),round((-q.layout.bar-26)/2),r);
  box(left,y-40,right-left,21,'#40222a');
  for(let i=0;i<2;i++){
   const v=y-31+i*11;
@@ -40240,6 +40356,22 @@ function innBar(q){
    box(x,v-h,4,h,k);box(x+1,v-h-2,2,3,k);box(x+1,v-h+1,1,h-2,'#ffeba788')
   }
  }
+}
+function innBackdrop(q){
+ const scene=nativeInk(),{w,height:h}=q;
+ if(scene&&viewPW===W&&viewPH===H&&Number.isInteger(w)&&c.globalAlpha===1){
+  let tile=innTiles.get(q.b);
+  if(!tile||tile.w!==w||tile.h!==h||tile.color!==q.colors[0]||tile.seed!==q.seed){
+   const img=buffer(2*w+12,h+12,()=>{c.translate(w+6,h+6);paintInnBackdrop(q)});
+   tile={img,w,h,color:q.colors[0],seed:q.seed};innTiles.set(q.b,tile)
+  }
+  if(scene.imageAt(tile.img,-w-6,-h-6))return
+ }
+ paintInnBackdrop(q)
+}
+function innBar(q){
+ const {bar:y,host,book,board,stove}=q.layout,[r,w,g,f]=q.colors;
+ const left=stove+15,right=board-11;
  at(stove,y,()=>drawBench(0,0,'range'),.52,.56);
  lit(stove,y-7,30,'#ffa445',.26);
  const server=q.t?.places.find(p=>p.cw==='inn')||(q.inn===39?buildings[3]:{uniform:'inn',blockId:q.inn,index:q.seed,tint:f});
@@ -40296,13 +40428,10 @@ function innStairs(q){
  line('#fff7b8',2,x-4,v+2*a,x,v-2*a,x+4,v+2*a)
 }
 function drawInn(q){
- const {w,height:h}=q,[r,,g,f]=q.colors;
+ const {w,height:h}=q,[,,g,f]=q.colors;
  at(q.x,q.front*Y,()=>{
   oval(0,-2,w+7,13,'#27182059');
-  planks31(2-w,2-h,2*w-4,h-2,'#955437',7,true);
-  planks31(4-w,4-h,2*w-8,30,'#80402e',7);
-  timber31(2-w,3-h,w-2,3-h,5);
-  tavernRug(0,round((q.layout.bar+12)/2),min(24,w-55),round((-q.layout.bar-26)/2),r);
+  innBackdrop(q);
   innBar(q);
   for(const s of [-1,1]){
    const x=s*(w-29);
@@ -40322,7 +40451,7 @@ function drawInn(q){
   at(15-w,90-h,()=>barrel31(0,0),.67,.67);
   discardArt(q.baseFloor,q.x,q.front*Y);
   if(q.lift>0){
-   box(-w,3-h,2*w,h-3,'rgba(20,10,27,'+(.33*q.lift)+')');
+   if(!nativeInk()?.ink(-10004,0,(3-h)*.5,w,(h-3)*.5,'#140a1b',0,.33*q.lift))box(-w,3-h,2*w,h-3,'rgba(20,10,27,'+(.33*q.lift)+')');
    const priorGlobalAlpha=c.globalAlpha;c.globalAlpha*=min(1,q.lift*1.6);innLoft(q);c.globalAlpha=priorGlobalAlpha
   }
   innStairs(q);
@@ -41493,6 +41622,8 @@ async function prepareWorld(intro){
   if(ironReady)for(const id of skillOrder)homes.push(()=>buffArtwork(id));
   for(const n of run.folk)if(n.kind==='citizen'&&!n.drawOwner&&!n.room&&n.activity!=='sleep'&&onScreen(n.x,n.y,115))
    homes.push(()=>townPose(residentLook(n),n,time+n.phase));
+  if(gpu)for(const b of buildings)if(b.kind==='vault'&&!b.store)
+   homes.push(()=>{gpu.retain(hallFloor(b));gpu.retain(bankCounterTile(b))});
   for(const id of ['cityTheme','exploringWild','epicExploration'])homes.push(()=>prepareTrack(id));
   await runJobs(homes,80,93,'Lighting the town');
   show(94,'Drawing the first view');await yieldFrame();
