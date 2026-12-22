@@ -1,6 +1,7 @@
 'use strict';
 const {randomBytes, randomUUID} = require('node:crypto');
 
+const {member,invitation,field}=require('./party.cjs');
 const REJOIN_MS = 120_000;
 const TARGET_HP = 100;
 const HIT = 50;
@@ -53,6 +54,12 @@ class Rooms {
     if (!g) return;
     g.members.delete(p);
     p.group = null;
+    p.zone='';
+    if(g.inviteOnly&&g.members.size===1){
+      const last=g.members.values().next().value;
+      g.members.clear();last.group=null;last.zone='';
+      if(last.send)this.notify(last);
+    }
     if (!g.members.size) this.groups.delete(g.code);
     else this.publish(g);
   }
@@ -68,8 +75,8 @@ class Rooms {
     // A client sees only its own party's ephemeral handles, never Supabase UUIDs.
     p.send?.({
       type: 'state', code: g?.code || null,
-      members: members.map(q => ({handle:q.handle, online:!!q.send})),
-      rift:run ? {id:run.id, scope:g?'party':'solo', seed:run.seed, gen:1, tier:run.tier,
+      members: members.map(member),
+      rift:run ? {id:run.id, scope:g?'party':'solo', seed:run.seed, gen:1, tier:run.tier, cleared:!!run.won,
         targetHp:run.hp, maxHp:TARGET_HP, revision:run.rev, kills:run.kills, lastHit:run.last} : null
     });
   }
@@ -78,6 +85,23 @@ class Rooms {
     if (!p?.send || this.players.get(p.id) !== p) return;
     const fail = reason => p.send({type:'error', reason});
     const g = p.group;
+    if(!this.diagnostic){
+      if(msg.type==='vitals'){
+        if(!g||msg.party!==g.code||now<(p.vitalsAt||0)||!Array.isArray(msg.v)||msg.v.length!==3||!msg.v.every(n=>Number.isSafeInteger(n)&&n>=0&&n<1e8))return;
+        p.vitalsAt=now+155;
+        const pos=msg.pos;
+        const inside=g.run&&msg.rift===g.run.id&&Array.isArray(pos)&&pos.length===8&&pos[0]===msg.rift&&pos.slice(1).every(Number.isFinite);
+        for(const q of g.members)if(q!==p&&q.send)q.send({type:'vitals',tag:p.tag,v:msg.v,pos:inside?pos:null});
+        return;
+      }
+      if(msg.type==='field'){
+        const cleared=!!g?.run?.won;
+        field(p,msg,now);
+        if(!cleared&&g?.run?.won)this.publish(g);
+        return;
+      }
+      if(['invite','answer','party.remove','profile'].includes(msg.type))return invitation(this,p,msg,now);
+    }
     if (msg.type === 'sync') return this.notify(p);
     if (msg.type === 'party.create') {
       if (g || p.solo) return fail('leave_first');
@@ -90,7 +114,7 @@ class Rooms {
     if (msg.type === 'party.join') {
       if (g || p.solo) return fail('leave_first');
       const group = typeof msg.code === 'string' && this.groups.get(msg.code);
-      if (!group || group.members.size >= (this.diagnostic ? 2 : 4)) return fail('unavailable');
+      if (!group || group.inviteOnly || group.members.size >= (this.diagnostic ? 2 : 4)) return fail('unavailable');
       if (group.run) return fail('roster_locked');
       group.members.add(p);
       p.group = group;

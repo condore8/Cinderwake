@@ -34,7 +34,7 @@ function verifier(env) {
 
 function createApp({verify, origin='https://condore8.github.io', hostname=process.env.RENDER_EXTERNAL_HOSTNAME}) {
   const game = new Rooms(), probe = new Rooms(true);
-  const pool = new WebSocketServer({noServer:true, perMessageDeflate:false, maxPayload:8192});
+  const pool = new WebSocketServer({noServer:true, perMessageDeflate:false, maxPayload:16384});
   let draining=false, pending=0, authBudget=24, lastRefill=performance.now();
   const release = (process.env.RENDER_GIT_COMMIT || 'local').slice(0,12);
   const server = createServer((req,res)=>{
@@ -94,11 +94,12 @@ function createApp({verify, origin='https://condore8.github.io', hostname=proces
       if(ws.readyState!==WebSocket.OPEN) return;
       const now=performance.now();
       bucket=Math.min(40,bucket+(now-last)*0.015);last=now;
-      if(--bucket<0 || binary || (p && raw.length>1024)) return ws.close(1008,'Message limit');
+      if(--bucket<0 || binary || (p && raw.length>1024 && (diag || raw.length>15500))) return ws.close(1008,'Message limit');
       let msg;
       try { msg=JSON.parse(raw.toString()) } catch { return ws.close(1007,'Invalid JSON') }
       if (typeof msg?.type!=='string') return ws.close(1008,'Invalid message');
       if (p) {
+        if (raw.length>1024 && msg.type!=='field')return ws.close(1008,'Message limit');
         if (Date.now()>=until) return ws.close(4001,'Refresh session');
         return rooms.command(p,msg,now);
       }

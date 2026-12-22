@@ -18,4 +18,12 @@ Connect to `/game` over WSS from the GitHub Pages client or the service origin. 
 - Send `training.swing` with `room` and a strictly increasing positive integer `seq`. The server computes training damage. Read `rift.targetHp`, `revision` and `kills` in snapshots. Send `sync` to request the current snapshot.
 - Each command name goes in the JSON `type` field. The server rejects invalid commands with an `error` message and a `reason` field.
 
-Real monster movement, combat, and rewards still need game integration.
+The training encounter remains separate from normal gameplay.
+
+## Game 0.80.24
+
+After authentication the game registers its current realm display tag and nickname with `profile`. A leader sends `invite` to a specific online tag. Only the recipient may answer, within 30 seconds. An accepted invitation creates a party or adds a member. Active rifts lock the roster. The leader may remove a member. A single remaining member returns to solo play.
+
+The shared game uses `field` for combat and `vitals` for party HUD updates. The server checks the authenticated membership, party, zone, sequence and distance. It assigns one nearby simulation owner to each creature, reconciles incoming hits against a single health total, sends one death event and keeps a respawn timer or a rift kill history. Rift positions are sent only to the party. Entering a rift restores the shared seed, defeated slots, progress and warden. The public homepage still uses an isolated training encounter.
+
+This is cooperative playtest code. Clients calculate damage, control creature movement and store individual loot and character saves. Do not use the client-reported stats or damage as a trusted source for a competitive economy.

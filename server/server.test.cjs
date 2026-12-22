@@ -65,3 +65,48 @@ test('HTTP readiness and authenticated WebSocket with invalid-token rejection',{
  good.send(JSON.stringify({type:'auth',token:'valid'}));
  assert.equal(JSON.parse((await once(good,'message'))[0]).type,'ready');good.close();
 });
+test('invites require consent, expire and limit combat to the party',()=>{
+ const {games,act,connect,latest,step}=play();
+ const a=connect('a'),b=connect('b'),c=connect('c'),d=connect('d');
+ for(const [i,p] of [a,b,c,d].entries())act(p.id,p,'profile',{name:p.id,tag:String(i).repeat(16)});
+ const invite=()=>{act('a',a,'invite',{to:b.tag});return latest('b').id};
+ let id=invite();assert.equal(a.group,null);assert.equal(b.group,null);
+ act('b',b,'answer',{id,accept:false});assert.equal(latest('a').type,'declined');
+ step(1800);id=invite();step(32000);assert.equal(act('b',b,'answer',{id,accept:true}).reason,'expired');
+ id=invite();act('b',b,'answer',{id,accept:true});assert.equal(a.group,b.group);assert.equal(latest('a').members.length,2);
+ assert.equal(act('c',c,'party.join',{code:a.group.code}).reason,'unavailable');
+ const mob=(p,seq,n,zone='w0',key='w01')=>act(p.id,p,'field',{party:a.group.code,zone,x:0,y:0,seq,rows:[[key,100,100,22,0,1,0,0,0,n,22,0,18]]});
+ mob(b,1,0);mob(a,1,43);assert.equal(latest('b').rows[0][1],57);
+ mob(a,1,43);mob(c,2,100);assert.equal(latest('b').rows[0][1],57);
+ mob(b,2,57);for(const p of [a,b])assert.equal(latest(p.id).rows[0][9],true);
+ mob(a,2,70);assert.equal(latest('a').rows[0][9],false);
+ step(19000);mob(a,3,0);assert.equal(latest('a').rows[0][1],100);
+ const room=act('b',b,'rift.open',{tier:1}).rift.id;mob(a,4,80,room,'r1');mob(b,3,60,room,'r1');
+ assert.equal(latest('a').essence,1);mob(a,5,90,room,'r1');assert.equal(latest('a').essence,1);
+ act('b',b,'party.leave');assert.equal(a.group,null);assert.equal(b.group,null);assert.equal(games.groups.size,0);
+});
+test('party vitals, transfers, separate groups and a single rift warden',()=>{
+ const {connect,act,latest,step}=play(),ids=['a','b','c','d'];
+ const [a,b,c,d]=ids.map((id,i)=>{let p=connect(id);act(id,p,'profile',{tag:String(i).repeat(16),name:id});return p});
+ function join(a,b){
+  act(a.id,a,'invite',{to:b.tag});
+  act(b.id,b,'answer',{id:latest(b.id).id,accept:true});
+ }
+ join(a,b);join(c,d);
+ const v=[80,150,90];
+ act('a',a,'vitals',{party:a.group.code,v});assert.deepEqual(latest('b').v,v);assert.equal(latest('c').type,'state');
+ let seq=0;
+ function strike(p,z,n,id='w1'){
+  return act(p.id,p,'field',{seq:++seq,party:p.group.code,x:0,y:0,zone:z,rows:[[id,100,100,1,1,1,0,0,0,n,1,1,25]]});
+ }
+ assert.equal(strike(a,'w0',70).rows[0][1],30);
+ assert.equal(strike(c,'w0',10).rows[0][1],90);
+ const id=act('a',a,'rift.open',{tier:1}).rift.id;
+ strike(b,id,0,'r1');
+ for(let j=0;j<310;j++){strike(a,id,100,'r'+j);step(160)}
+ assert.equal(latest('b').essence,310);assert.deepEqual(latest('b').boss,[1,1]);
+ assert.equal(strike(a,id,60,'rb').won,false);assert.equal(strike(b,id,40,'rb').rift.cleared,true);
+ assert.equal(latest('a').rift.cleared,true);assert.equal(a.group.run.essence,310);
+ assert.equal(latest('c').rows[0][1],90);
+ assert.equal(act('a',a,'sync').rift.cleared,true);
+});
