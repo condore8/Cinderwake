@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><meta id="worldNotices" content="[]">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cinderwake • Kin of the Rift</title>
@@ -2354,6 +2354,33 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .traceBook section{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
 .traceBook .action{margin-top:3px}
 
+.grid22{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(252px,100%),1fr));gap:12px;margin:12px 0}
+.grid22 article,.record22,.receipt22{border:1px solid #4b5362;border-top:2px solid var(--hue,#83dabd);background:linear-gradient(140deg,#1b2a35,#101821);border-radius:7px;padding:14px;display:flex;flex-direction:column;gap:7px;text-align:left;line-height:1.43;font-size:14px;overflow-wrap:anywhere}
+.grid22 .r1{--hue:#86c8ff}.grid22 .r2{--hue:#9fafff}.grid22 .r4{--hue:#ffab82}.grid22 .r5,.receipt22{--hue:#ffd272;background:linear-gradient(135deg,#31282b,#181f2b 62%)}
+.grid22 .r3{--hue:#deaaff}
+.grid22 strong{font:20px Georgia,serif;color:var(--hue,#90eabe)}
+.grid22 small,.record22 small,.receipt22 small,.grand22 small{display:block;color:#c1cddd;line-height:1.5;font-size:12px}
+.grid22 p,.record22 p,.receipt22 p{margin:0}
+.grid22 span{color:#a9ecd7;font-size:13px}
+.grid22 button{margin-top:auto}
+.find22,.attempt22,.seals22{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.find22 input,.record22 textarea{flex:1;min-width:130px;background:#101923;color:#fff3cf;border:1px solid #697888;border-radius:5px;padding:10px;font:14px system-ui}
+.find22 b,.gold22,.receipt22 b,.grand22 b{color:#ffdb92}
+.seals22 span{flex:1;background:#122029;text-align:center;color:#8198aa;padding:6px 0;border-bottom:2px solid}
+.seals22 .lit{color:#86edc3}.seals22 .now{color:#ffcf80}
+.grand22{padding:10px;line-height:1.55}.grand22 .action,.attempt22 .action{margin:4px;padding:5px 8px}
+.receipt22{margin:10px auto;max-width:610px;display:block}.receipt22 b{display:block;margin-bottom:4px}.receipt22 small{margin:6px 0}
+.traceHits b{color:#ffd58e}.traceTray{max-height:216px;overflow:auto}
+#report22{color:#81e8c5}
+.cwPattern .bonus22,.artUI .bonus22,.traceTray .bonus22,.traceClue .bonus22,.workBook .bonus22{display:block;margin:3px 0;color:#a9edce;font:600 12px/1.45 system-ui,sans-serif;white-space:normal}
+.total22{flex:1 0 100%;padding:6px 8px;border-radius:4px;background:#122b30;box-sizing:border-box;color:#a9edce;font-weight:650;line-height:1.4}
+.traceTray>small{padding:4px 0}.traceTray button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.traceRow{display:grid;grid-template-columns:repeat(var(--across),minmax(0,1fr))}
+.traceRow button{min-width:0;min-height:36px}
+.traceRow button.active22{border-bottom:3px solid #ffc555;background:#342b20}
+.traceRow button.sealed22{color:#9befca;background:#113a34;border-bottom:3px solid #6ee1b3}
+.traceHits:empty{display:none}
+
 </style>
 </head>
 <body><div id="boot" role="status" aria-live="polite">
@@ -2391,7 +2418,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </svg><b>CINDERWAKE</b><div class="wake-sub">KIN OF THE RIFT</div>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.21</small></div>
+</div><small>v0.80.22</small></div>
 <main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -5986,7 +6013,7 @@ function courierDig(f,prior,dt){
 
 // Forgotten Arts, ruleset 1. IDs encode metal, piece and folio. Preserve this
 // mapping across saves. Every pair of opening moves selects at most one folio.
-const artParts=[0,...armorSlots],artRanks=['Refined','Exceptional','Forgotten','Legendary','Mythical','Primordial'];
+const artParts=[0,...armorSlots],artRanks=['Basic','Rare','Super Rare','Master','Grand Master','Mythical'];
 const artColors=['#8dd8be','#8bcfff','#d8a0ff','#ffbb65','#ff8381','#ffe3a2'];
 const operations=[
  ['Strike','Compress the billet','M3 15L15 3M9 4L13 0 20 7 16 11ZM1 19H21'],
@@ -6394,10 +6421,10 @@ function patternBook(d){
  const r=workRecipes(d.p,d.t)[d.i],w=benchPattern(d,r),book=data.workPatterns?.[w.key];
  const caption=r.gear?r.gear.name:goods[r.id][0];
  const names=s=>Array.from(s,x=>w.moves[+x]).join(' · ');
- let html='<h3>'+caption+' · '+(book?.best.filter(Boolean).length||0)+' / 12 patterns</h3><div class="workBook">';
- for(let j=0;j<12;j++){
+ let html='<h3>'+caption+' · '+(book?.best.filter(Boolean).length||0)+' / 12 patterns</h3>'+sortButton22()+'<div class="workBook">';
+ for(const j of Array.from({length:12},(_,i)=>i).sort(orderArts22)){
   const row=book?.best[j],p=w.clue(j);
-  html+='<section><b>'+patternLabel(d.p,j,row?.[1])+'</b><small>'+(row?names(row[0]):names(''+p.marks[0]+p.marks[1])+(p.personal?' · Personal':' · Shared'))+'</small>'+
+  html+='<section><b>'+patternLabel(d.p,j,row?.[1])+'</b>'+benchHint22(d,j,!!r.gear,row?w.inspect(row[0]):null)+'<small>'+(row?names(row[0]):names(''+p.marks[0]+p.marks[1])+(p.personal?' · Personal':' · Shared'))+'</small>'+
    (row?action('work-recall-'+j,'Load best'):action('work-guide-'+j,'Study opening'))+'</section>'
  }
  html+='</div>';
@@ -6409,7 +6436,7 @@ function patternView(d,w,e,gear){
  const path=s=>Array.from(s,x=>w.moves[x]).join(' → ');
  let tip='';
  if(e.locked>=0)tip=patternNames[e.locked]+' secured. Explore the remaining moves for a finish.';
- else if(q.length>=2&&e.matched<0)tip='Freehand. Try a known opening to pursue a named pattern.';
+ else if(q.length>=2&&e.matched<0)tip='Freehand finish. The pattern bonuses below still apply.';
  else if(e.tip)tip='The pattern shifted on move '+e.tip+'. Undo to try another move.';
  else if(q.length>=2){
   const clue=w.clue(e.matched);
@@ -6421,12 +6448,12 @@ function patternView(d,w,e,gear){
   if(e.technique>=0)tip+=' · Finish grain '+e.grain+' / target '+e.goal;
   if(e.finish&&gear)tip+=' · Favors '+e.finish.stats.map(s=>finishStats[s][0]).join(', ');
  }
- let html='<div class="cwPattern"><div class="cwGuide">'+action('work-guide-'+((d.focus+11)%12),'‹')+'<b>'+patternNames[d.focus]+' · '+path(target)+'</b>'+action('work-guide-'+((d.focus+1)%12),'›')+'</div>';
+ let html='<div class="cwPattern"><div class="cwGuide">'+action('work-guide-'+((d.focus+11)%12),'‹')+'<b>'+patternNames[d.focus]+' · '+path(target)+benchHint22(d,d.focus,gear,e.technique===d.focus?e:null)+'</b>'+action('work-guide-'+((d.focus+1)%12),'›')+'</div>';
  html+='<small>Follow the opening or invent your own. '+(focus.opening?'Try '+path(w.route)+' next to seek '+w.form+'.':'The final move sets the grain.')+'</small>';
  html+=workTable(d,w,e);
  html+=traceView(d)+'<div class="cwGuide">'+
   '<b>'+q.length+' / '+w.n+' · Grain '+e.state.grain+'</b>'+action('work-undo','Undo',!!q)+action('work-clear','Clear',!!q)+'</div>';
- return html+'<small class="positive">'+tip+'</small></div>'
+ return html+'<small class="positive">'+tip+'</small>'+(e.ready&&e.technique!==d.focus?benchHint22(d,e.technique,gear,e):'')+'</div>'
 }
 // Part of the cottage's static floor image, shared by both renderers.
 function gemRoom(w,h){
@@ -6504,6 +6531,107 @@ function styleList(d,r){
  (!bow&&data.guild.drafts[kind]?action('work-restore','Load saved design'):'')+'</div>'
 }
 
+// The first two powers in each row belong to the original 0.80.22 designs.
+// Numbers here describe weapon damage unless a spell's own impact is named.
+const mythicPatterns=[
+ [
+ ['Sunbreaker','Each sword swing sends out a piercing crescent for 48% damage. Finishers reach farther.'],
+ ['Worldroot','The third swing pulls enemies into a 112-radius shockwave for 65% damage.'],
+ ['Tideblade','Every other swing throws a blade that returns to your new position. Each pass hits for 52%.'],
+ ['Scissor Edge','On a finisher, two blades cross 95 units ahead of you. Each deals 70%.'],
+ ['Counterbell','Taking damage releases a 120% counterwave that knocks enemies back. 4s cooldown.'],
+ ['Iron Halo','A finisher summons two blades that circle you for 1.2s, dealing 22% per contact.'],
+ ['Fault Line','Your finisher splits the ground into three diverging faults. Nine eruptions hit for 42% each.'],
+ ['Kilnheart','A direct melee kill explodes for 90% and launches eight fiery blades from the victim. 0.45s cooldown.']
+ ],[
+ ['Stormwing','Fire two extra arrows at ±13° for 38% damage each. No extra ammo.'],
+ ['Huntress','The first arrow hit bounces to two new enemies for 62% then 44% damage.'],
+ ['Backdraft','Your center arrow reverses toward you for 55% damage and can hit the same targets again.'],
+ ['Needlewind','Every third shot launches a 110% lance that pierces up to 9 enemies.'],
+ ['Afterflight','A second volley of three arrows fires along your original aim after 0.36s. Each hits for 26%.'],
+ ['Cinderhead','The first impact of each shot bursts for 48% damage in a 65 radius.'],
+ ['Hoarfletch','Chill a pack for 2s. Strike a chilled target to shatter it for 66% and send six 28% shards through the pack.'],
+ ['Redtail','Dash, then shoot within 2s to fire eight extra 32% arrows. A second fan repeats from your new position.']
+ ],[
+ ['Starfire','Repeat 46% of the spell impact at the target after 0.48s.'],
+ ['Black Sun','Drag nearby enemies to the spell center with a 24% impact.'],
+ ['Stormscript','Chain from the target to as many as four enemies for 38% spell damage each.'],
+ ['Rime Circle','A ring of frost deals 28% spell damage and chills for 3s.'],
+ ['Four Moons','Four satellite blasts surround the spell. Each deals 34% spell damage.'],
+ ['Coal Garden','The target burns three times over 1.5s for 18% spell damage per pulse.'],
+ ['Eventide','Pull the pack in twice, then collapse the core after 0.9s for 110% spell damage and eject eight shards.'],
+ ['Mirror Lake','Three reflections of your spell follow you. Reposition between 38% impacts, 0.35s apart.']
+ ],[
+ ['Aurora Heart','A critical hit arcs to up to three nearby enemies for 52% each. 1.6s cooldown.'],
+ ['Night Prism','Taking damage below 45% life blasts enemies away for 85% and chills them for 2s. 9s cooldown.'],
+ ['Star Burial','A direct kill bursts into six outward shards for 46% each. 1.2s cooldown.'],
+ ['Firefly','Dashing drops a mine at your starting point. It erupts after 0.65s for 138%.'],
+ ['Debtstone','Every third damaging blow you take discharges six bolts for 74% each.'],
+ ['Sun Dial','Spending fury sends a 96% wave around you and a second 64% wave 0.5s later.'],
+ ['Deep Amber','Critical hits open a well that pulls twice, then bursts into twelve 38% bolts. 3s cooldown.'],
+ ['Stillwater','Dash through enemy fire. Erase nearby shots at both ends and reflect up to eight per pulse for 80% each.']
+ ],[
+ ['Duskfang','Dashing leaves three burning footprints. Each erupts for 44% behind you.'],
+ ['Ironbark','Leave a decoy ring that draws enemies in and bursts for 88% after 0.8s.'],
+ ['Thornstep','Landing a dash snares nearby enemies with a 42% hit and a 2.4s chill.'],
+ ['Partridge','Fire three backward thorns on dash, each dealing 43% damage.'],
+ ['Mongoose','Evading a hit or dashing through a hostile shot releases an 86% counter. 1.2s cooldown.'],
+ ['Fleetfoot','Your next direct kill refreshes dash while it is cooling down. 6s cooldown.'],
+ ['Ambuscade','Hit within 2s of dashing. Three 48% thorns converge, then three more fire from behind the target.'],
+ ['Briar Trap','Taking damage sets a trap. It pulls the pack in for 96%, then releases two staggered rings of thorns. 3s cooldown.']
+ ],[
+ ['Starlace','Every third basic cast summons three sparks that orbit you for 1.2s, dealing 18% per contact.'],
+ ['Void Mantle','Basic magic splits into two side bolts for 39% each.'],
+ ['Rainkeeper','Casting a spell brings three lightning pulses with you, each striking two nearby enemies for 45%.'],
+ ['Moonwake','A basic bolt turns back toward you, dealing 58% on its return.'],
+ ['Frostmark','The first basic bolt impact chills nearby foes for 2s and shatters for 40%.'],
+ ['Afterimage','Casting a spell leaves a focus at your feet. After 0.42s it fires three bolts at the target for 57% each.'],
+ ['Wild Magic','A direct magic kill arcs to six enemies for 70% each. Every struck target bursts for 26%. 0.8s cooldown.'],
+ ['Blinkflare','Land a dash with magic active to release ten piercing bolts. They race back to your new position, hitting for 30% each way.']
+ ]
+];
+const mythSlots=[12,13,58,59,60,61,62,63];
+function motifBit(id){return id<14?id-12:id-56}
+function powerText(m){return m.rank===2?mythicPatterns[m.school][motifBit(m.id)][1]:''}
+function crownIds(worn){
+ // Six eight-bit fields stay below the 53-bit exact integer limit. Duplicates do not double fire.
+ let bits=0;
+ for(const g of worn){
+  if(!g.motifs)continue;
+  const m=crownMotif(g);if(!m)continue;
+  const mask=2**(m.school*8+motifBit(m.id));
+  if(!(Math.floor(bits/mask)&1))bits+=mask
+ }
+ return bits
+}
+function powersOf(s,i){return Math.floor((s?.signs||0)/256**i)&255}
+function knownMotif(book,index,id){return !!((id<32?book.known:id<64?book.more:book.master)?.[index]&(1<<(id&31)))}
+function learnMotif(book,index,id){
+ const group=id<32?book.known:id>=64?(book.master??=[0,0,0,0,0,0]):(book.more??=[0,0,0,0,0,0]);
+ group[index]=(group[index]|1<<(id&31))>>>0
+}
+function validCharges(c){
+ if(c===undefined)return true;
+ return c&&typeof c==='object'&&!Array.isArray(c)&&Object.entries(c).every(([k,r])=>/^(?:arr[0-7]|cast(?:[0-9]|1[0-5]))$/.test(k)&&Array.isArray(r)&&r.length===2&&mythSlots.includes(r[0])&&nonnegative(r[1])&&r[1]>0&&r[1]<=999999)
+}
+function chargeText(id){
+ const q=data.fieldNotes?.charge?.[id];if(!q)return '';
+ const m=motifs[id.startsWith('arr')?1:2][q[0]];
+ return '<span style="color:#ffda87">'+m.title+' · '+q[1]+' charges</span>'
+}
+function stackCrown(d){
+ return !d.quick&&d.seq.length===artLength(108*d.t)?motifScan(d.p,d.seq).found.find(x=>x.m.rank===2)?.m:null
+}
+function chargeStack(id,m,n){
+ if(!m)return;
+ const c=fieldNotes().charge??={},old=c[id];
+ c[id]=[m.id,min(999999,n+(old?.[0]===m.id?old[1]:0))]
+}
+function spendCharge(id,n){
+ const c=data.fieldNotes?.charge,r=c?.[id];if(!r||r[1]<n)return 0;
+ const bit=1<<motifBit(r[0]);r[1]-=n;if(!r[1])delete c[id];dirty=true;return bit
+}
+
 // A motif is a contiguous part of the existing sequence. The original solver
 // continues to read every move, including moves used by a motif.
 const motifSchools=[
@@ -6514,25 +6642,50 @@ const motifSchools=[
  ['Leatherworking','#ffb590','missile agility vitality haste guard fury crit pace','Foxstep|Boarhide|Windrunner|Hawkeye|Duskfang|Ironbark','M8 6L24 11L40 6L37 22L41 35L24 43L7 35L11 22ZM16 12L32 33M16 20L27 35M22 11L33 25'],
  ['Arcanism','#daa9ff','power intellect vitality haste magic fury crit guard','Spellthread|Moon Knot|Dawn Hem|Ward|Starlace|Void Mantle','M16 6L24 13L32 6L44 14L39 23L33 19L38 42H10L15 19L9 23L4 14ZM24 13V42M15 27H33']
 ];
-// 8 triples, 4 rare patterns, 2 mythicals per discipline. Indices are save IDs.
-const motifs=motifSchools.map(([name,tint,stats,titles],s)=>{
- const pool=stats.split(' '),words=titles.split('|');
- const codes=Array.from({length:8},(_,i)=>String(i).repeat(3));
- for(const code of ['0110','2323','4567','6765','03142','72506'])codes.push(Array.from(code,x=>(+x+s)%8).join(''));
- return codes.map((code,id)=>{
-  const rank=id<8?0:id<12?1:2,stat=pool[id<8?id:[0,1,2,6,0,1][id-8]];
-  const added={[stat]:rank===0?1:rank===1?2:4};
-  if(rank===2)added[pool[id===12?5:4]]=2;
-  return {id,code,rank,added,title:rank?words[id-8]:finishStats[stat][2]}
+// Versioned codes stay stable across reloads. The old IDs still refer to the same designs.
+const motifCodes=["000 111 222 333 444 555 666 777 0110 2323 4567 6765 03142457 7250641253 034 146 216 362 437 501 635 731 017 127 217 356 461 541 614 723 0125 1106 2527 3406 4577 5147 6012 7062 0557 1247 2576 3305 4726 5717 6033 7401 0634 1730 2675 3177 4342 5610 6431 7550 0717 1352 2156 3754 317223340532 00640204414360 7255756571617613 473207061740700637 13021406130156076512 23130572264100545712 2676457613 3257240712 3721042361 3206220570 023301020515 504513160517 040654740211 604772041153 16754651455774 65003654537416 75544256123130 23750203113426 0371005343062677 4467556170155324 7336443576137340 0211013714076457 157041035463607637 242650744267451164 737475273653067400 530271022075430263 60725204630144167244 44643310746410730326 20157645657054676716 63767463342360453302", "000 111 222 333 444 555 666 777 1221 3434 5670 7076 14253174 0361736205 134 242 310 427 534 657 740 057 130 264 327 417 507 672 705 030 1675 2724 3521 4335 5245 6730 7572 0234 1041 2712 3775 4167 5424 6256 7244 0053 1567 2706 3063 4723 5401 6674 7641 0607 1641 2305 3076 4650 553070274102 20165642517601 2306633250603533 571622720610311527 30452655155775252203 46267015375415052230 4225172241 5303143764 4423216454 4110604573 535466075053 353166106311 101035336100 051315620076 76022116612007 34602021441566 06356752047261 74500342347256 1401335537151543 3673171106346542 5560606411645525 3743317624742205 540712416021674422 231125015532620204 252464240527351124 532126250052016736 21332461602714531253 56765007442560602626 03765456762252127200 35537145517564326367", "000 111 222 333 444 555 666 777 2332 4545 6701 0107 25364136 1472062532 245 373 416 541 654 734 025 162 257 316 412 515 675 740 070 160 2320 3264 4247 5534 6376 7745 0152 1736 2470 3074 4355 5073 6450 7265 0624 1243 2731 3001 4274 5437 6342 7274 0727 1125 2146 3371 4560 5653 506224172322 31455164305241 5457226710735326 020135575650105477 62600775011044022424 55771217135464370154 5123717051 4143514476 2505140437 0466720517 014577475470 127152230032 121506260011 244002273663 54501137433146 26340244576124 64114414236276 62170041445202 7014605204702601 6161362650336525 5531177525572341 3455051423377660 255762564254566234 143101127067304313 327330366461434762 370525311067446441 76336156405324237275 03517301634646073376 55362513532052617100 47271200613143646177", "000 111 222 333 444 555 666 777 3443 5656 7012 1210 36475322 2503177667 370 462 520 672 737 053 142 263 350 406 526 615 746 023 143 234 3512 4012 5315 6647 7205 0676 1224 2251 3407 4653 5137 6215 7073 0244 1354 2411 3417 4256 5127 6165 7304 0076 1020 2404 3265 4245 5323 6774 475566144131 74255357556013 1004414675442256 664221410510041250 24233227230715566313 02117213527175132077 2447621104 6275224351 5242270063 7325173066 310544010175 627324454407 544341273576 413116277507 15230521276556 77152101137702 64673537722644 53570320662214 7543603056631563 6261735416365523 5621362132761362 7042274707641220 573426140047162042 616736574471701621 451077600343167447 576446540105213270 25366147733272113255 77202205131136057072 30051057626010044021 33667510600511055415", "000 111 222 333 444 555 666 777 4554 6767 0123 2321 47506674 3614241622 432 571 603 713 024 132 217 304 454 564 616 703 017 107 207 367 4723 5434 6156 7725 0757 1665 2145 3314 4057 5112 6206 7314 0653 1635 2115 3052 4312 5452 6723 7342 0431 1475 2573 3275 4450 5307 6061 7560 362361203507 56324513422124 6674524562120374 417267140606267714 50033765653262620411 11561524551775210264 5606244211 1261470627 3503357665 7573274172 712731653401 370103476740 516711463025 106676103714 66173655267630 10262126542004 64411233064417 45141576575031 6025355761456310 2036416611355014 5172277566407344 0610665431634133 745102640054224426 573401223511761154 511721332506312050 015064003442032020 23741274250136671401 41474350125147277330 05060762637156701623 60271503420670512042", "000 111 222 333 444 555 666 777 5665 7070 1234 3432 50617440 4725302671 573 651 714 032 172 214 304 471 567 643 710 013 153 264 372 467 5564 6337 7005 0061 1302 2615 3062 4632 5534 6770 7336 0530 1577 2500 3652 4413 5473 6750 7663 0473 1005 2514 3510 4256 5221 6624 7562 0676 021200771225 00143663740161 2701147436550413 515235712250227551 63617173324634271764 70764504027653433524 3450716572 6260310231 4624060021 7541322562 352676070535 505117727642 735433673541 460524126202 04227621657502 37034761502060 17012523300625 54305262316612 3574645571312627 2474173507470750 4502752341704075 2463504077624406 610730127155746043 653350512132276655 251665760224062705 211452345257722350 11257755305377630561 12663001171660563634 57074371752747664503 72336277477051633630"];
+const motifs=motifSchools.map(([name,tint,stats,titles],school)=>{
+ const pool=stats.split(' '),words=titles.split('|'),pairs=[];
+ for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)pairs.push([pool[i],pool[j]]);
+ return motifCodes[school].split(' ').map((code,id)=>{
+  const rank=id>=64?3:id<8||id>=14&&id<30?0:id>=58||id===12||id===13?2:1;
+  let added,title;
+  if(rank===3){
+   const tier=Math.floor((id-64)/4),j=(id-64)%4,key=['might','missile','power','might','missile','power'][school],power=[8,12,18,25,34,46][tier];
+   title=['Forgefire','Rampart','Quickstep','Deadeye'][j]+' '+['I','II','III','IV','V','VI'][tier];
+   added=j===0?{[key]:power,fury:3+tier*2}:j===1?{vitality:power,guard:1+Math.floor(tier*.6)}:j===2?{agility:power,haste:2+tier}:
+    {crit:2+Math.floor(tier*.8),[key]:Math.ceil(power*.55),pace:1+Math.floor(tier*.6)}
+  }else if(!rank){
+   const k=pool[id<8?id:(id-14)%8];
+   added={[k]:1};title=finishStats[k][2]+(id<8?'':id<22?' · Echo':' · Turn')
+  }else if(rank===1&&id<12){
+   added={[pool[[0,1,2,6][id-8]]]:2};title=words[id-8]
+  }else if(rank===1){
+   const [a,b]=pairs[id-30];added={[a]:1,[b]:1};title=finishStats[a][1]+' '+finishStats[b][2]
+  }else{
+   const k=motifBit(id);title=mythicPatterns[school][k][0];
+   added={[pool[k]]:4,[pool[k===0?5:k===1?4:(k+3)%8]]:2}
+  }
+  const scales=[1,1,2,2,3,3,4,4].map(k=>{
+   if(k===1||rank===3)return {added};
+   const scaled={};
+   for(const stat in added)scaled[stat]=added[stat]*(finishStats[stat][3]?1:k);
+   return {added:scaled}
+  });
+  return {id,school,code,rank,added,title,scales}
  })
 });
+const originalCodes=[["000", "111", "222", "333", "444", "555", "666", "777", "0110", "2323", "4567", "6765", "03142", "72506"], ["000", "111", "222", "333", "444", "555", "666", "777", "1221", "3434", "5670", "7076", "14253", "03617"], ["000", "111", "222", "333", "444", "555", "666", "777", "2332", "4545", "6701", "0107", "25364", "14720"], ["000", "111", "222", "333", "444", "555", "666", "777", "3443", "5656", "7012", "1210", "36475", "25031"], ["000", "111", "222", "333", "444", "555", "666", "777", "4554", "6767", "0123", "2321", "47506", "36142"], ["000", "111", "222", "333", "444", "555", "666", "777", "5665", "7070", "1234", "3432", "50617", "47253"]];
+const oldMotifs=motifs.map((v,i)=>v.slice(0,14).map((m,j)=>({...m,code:originalCodes[i][j]})));
+function motifTier(m,t){return m.scales[t]||m}
+function yieldPoints(m){return m.rank===3?9+3*Math.floor((m.id-64)/4):[2,5,10][m.rank]}
 function traceMeta(d){
  const smith=Number.isInteger(d.key),p=smith?4:d.p,t=smith?Math.floor(d.key/108):d.t,i=smith?d.key:d.i;
  const r=smith?null:workRecipes(p,t)[i],w=smith?null:benchPattern(d,r);
  return {p,t,i,r,w,n:artLength(108*t),moves:smith?operations.map(v=>v[0]):w.moves,gear:smith||!!r.gear}
 }
-function motifScan(p,seq,occupied=false){
- const found=[],list=motifs[p-4];let end=0,denied=false,used=occupied;
+function motifScan(p,seq,occupied=false,legacy=false){
+ const found=[],list=(legacy?oldMotifs:motifs)[p-4];let end=0,denied=false,used=occupied;
  for(let at=0;at<seq.length;at++){
   const m=list.find(v=>seq.startsWith(v.code,at));if(!m)continue;
   if(at<end)continue;
@@ -6543,64 +6696,67 @@ function motifScan(p,seq,occupied=false){
  return {found,denied}
 }
 function baseCrown(d,meta){
- if(meta.p===4)return findArt(d.key,d.seq)?.rank>=4;
+ if(meta.p===4)return findArt(d.key,d.seq)?.rank===5;
  if(!meta.gear)return false;
  const r=styledRecipe(d,meta.r);
- return !!r.design?.myth||r.design?.grade>=4||meta.w.inspect(d.seq).rank>=4
+ return !!r.design?.myth||r.design?.grade===5||meta.w.inspect(d.seq).rank===5
 }
-function itemCrown(g){
- return (g.art!=null&&artPattern(g.art,0).rank>=4)||!!(g.stave&&flItem(g)?.myth)||!!(g.guild&&guildFinish(g.guild).grade>=4)||g.work?.tech>=10||g.p>=0
+function itemCrown(g,legacy=false){
+ const top=legacy?4:5;
+ return (g.art!=null&&artPattern(g.art,0).rank>=top)||!!(g.stave&&flItem(g)?.myth)||!!(g.guild&&guildFinish(g.guild).grade>=top)||g.work?.tech>=(legacy?10:11)||g.p>=0
 }
 function bindMotifs(d,g){
  const p=d.p??4,{found}=motifScan(p,d.seq,itemCrown(g));
- if(found.length){g.motifs={p,seq:d.seq,ids:found.map(x=>x.m.id)};g.lock=true}
+ if(found.length){g.motifs={edition:2,p,seq:d.seq,ids:found.map(x=>x.m.id)};g.lock=true}
 }
 function validMotifItem(g){
  const v=g.motifs;if(v===undefined)return true;
  if(!v||g.empty||g.starter||![4,5,7,8,9].includes(v.p)||!Array.isArray(v.ids)||!v.ids.length||v.ids.length>7||
     !artValidSeq(108*(g.material??g.gem),v.seq))return false;
  if(v.p===4?(g.work||!artParts.includes(g.s)||g.material==null||g.pattern&&g.pattern!==v.seq):(workType(g)!==v.p||v.seq!==g.work?.seq))return false;
- const {found}=motifScan(v.p,v.seq,itemCrown(g));
+ if(v.edition!==undefined&&v.edition!==2)return false;
+ const {found}=motifScan(v.p,v.seq,itemCrown(g,!v.edition),!v.edition);
  return found.length===v.ids.length&&found.every(({m},i)=>v.ids[i]===m.id)
 }
 function motifStats(g,f){
  if(g.motifs)for(const id of g.motifs.ids){
-  const bonus=motifs[g.motifs.p-4][id].added;
+  const bonus=motifTier(motifs[g.motifs.p-4][id],g.material??g.gem).added;
   for(const k in bonus)f[k]=(f[k]||0)+bonus[k]
  }
  return f
 }
-const motifColors=['#8fe4bb','#86c8ff','#ffcf69'];
-function motifTitle(m){return ['','Rare · ','Mythical · '][m.rank]+m.title}
+const motifColors=['#9fe3c4','#86c8ff','#9fafff','#deaaff','#ffab82','#ffcf69'];
+function motifTitle(m){return rarityNames22[rarity22(m)]+' · '+m.title}
 function motifTrait(g){
  return g.motifs?'<div class="artTrait">'+g.motifs.ids.map(id=>{
-  const m=motifs[g.motifs.p-4][id];return '<span style="color:'+motifColors[m.rank]+'">'+motifTitle(m)+' · '+finishSummary(m)+'</span>'
+  const m=motifs[g.motifs.p-4][id];return '<span style="color:'+motifColors[rarity22(m)]+'">'+motifTitle(m)+' · '+finishSummary(motifTier(m,g.material??g.gem))+(m.rank===2?'<br>'+powerText(m):'')+'</span>'
  }).join('<br>')+'</div>':''
 }
-function motifChance(found){return Math.min(25,found.reduce((a,x)=>a+[2,5,10][x.m.rank],0))}
+function motifChance(found){return Math.min(25,found.reduce((a,x)=>a+yieldPoints(x.m),0))}
 function validFieldNotes(o){
  if(o===undefined)return true;
  const arr=(x,n)=>Array.isArray(x)&&x.length<=n;
- return o&&arr(o.known,6)&&o.known.length===6&&o.known.every(m=>nonnegative(m)&&m<16384)&&
- arr(o.studies,672)&&o.studies.every(k=>nonnegative(k)&&k<672)&&arr(o.leads,24)&&o.leads.every(v=>{
+ const bits=a=>arr(a,6)&&a.length===6&&a.every(m=>nonnegative(m)&&m<=4294967295);
+ return o&&bits(o.known)&&(o.more===undefined||bits(o.more))&&(o.master===undefined||bits(o.master)&&o.master.every(x=>x<16777216))&&validCharges(o.charge)&&validDrafts22(o.drafts)&&validTheses(o.theses)&&
+ arr(o.studies,1116)&&o.studies.every(k=>nonnegative(k)&&k<1116)&&arr(o.leads,24)&&o.leads.every(v=>{
   if(!v||!nonnegative(v.p)||v.p<4||v.p>9||!nonnegative(v.t)||v.t>(v.p===6?7:6)||!nonnegative(v.i))return false;
   const n=artLength(v.t*108);
   return (v.p===4?artKey(v.i)&&v.i%12===0&&Math.floor(v.i/108)===v.t:v.i<[3,2,4,7,8][v.p-5])&&
    [v.a,v.b,v.kit].every(i=>nonnegative(i)&&i<=2)&&Number.isInteger(v.style)&&v.style>=-1&&v.style<6&&typeof v.infuse==='boolean'&&
-   artValidSeq(v.t*108,v.seq)&&artValidSeq(v.t*108,v.goal)&&nonnegative(v.j)&&v.j<26&&
+   artValidSeq(v.t*108,v.seq)&&artValidSeq(v.t*108,v.goal)&&nonnegative(v.j)&&v.j<100&&
    arr(v.keep,n)&&v.keep.every(i=>nonnegative(i)&&i<n)&&[0,1].includes(v.read)
  })
 }
 function fieldNotes(){return data.fieldNotes??={known:[0,0,0,0,0,0],studies:[],leads:[]}}
 function traceWord(seq,moves){return Array.from(seq,c=>moves[c]).join(' → ')}
-function traceKey(p,t,j){return (p-4)*112+(j<14?j:j+t*12)}
+function traceKey(p,t,j){return j>=76?972+(p-4)*24+j-76:j>=26?672+(p-4)*50+j-26:(p-4)*112+(j<14?j:j+t*12)}
 // Full-length personal recipes and short motifs both need a demonstrably
 // successful correction. Do this bounded search once per completed edit.
 function closestTrace(d,meta){
  const {p,w,n}=meta,q=d.seq,candidates=[];
  const add=(goal,j,keep)=>{
   const diff=Array.from(q,(x,i)=>x===goal[i]?0:1).reduce((a,b)=>a+b,0);
-  if(diff&&diff<=2&&keep.length>=diff)candidates.push({j,keep,goal,score:diff*100-keep.length*3+(j<14?1:0)})
+  if(diff&&diff<=2&&keep.length>=diff)candidates.push({j,keep,goal,score:diff*100-keep.length*3+((j<14||j>=26)?1:0)-(d.track===j?300:0)})
  };
  const solve=s=>w?w.inspect(s).technique:findArt(d.key,s)?.index??-1;
  if(solve(q)<0)for(let j=0;j<12;j++){
@@ -6618,32 +6774,35 @@ function closestTrace(d,meta){
    if(solve(goal)===j){add(goal,j+14,keep);break}
   }
  }
- const known=fieldNotes().known[p-4];
+ const known=fieldNotes();
  for(const m of motifs[p-4]){
-  if(known&(1<<m.id)||q.includes(m.code))continue;
+  if(m.code.length===20||knownMotif(known,p-4,m.id)||q.includes(m.code))continue;
   for(let i=0;i<=n-m.code.length;i++){
    const keep=[];for(let k=0;k<m.code.length;k++)if(q[i+k]===m.code[k])keep.push(i+k);
    if(keep.length!==m.code.length-1)continue;
    const goal=q.slice(0,i)+m.code+q.slice(i+m.code.length);
-   if(motifScan(p,goal,baseCrown({...d,seq:goal},meta)).found.some(x=>x.at===i&&x.m===m))add(goal,m.id,keep)
+   if(motifScan(p,goal,m.rank===2&&baseCrown({...d,seq:goal},meta)).found.some(x=>x.at===i&&x.m===m))add(goal,m.id<14?m.id:m.id+12,keep)
   }
  }
  return candidates.sort((a,b)=>a.score-b.score)[0]
 }
 function traceLabel(v){
- if(v.j<14)return motifTitle(motifs[v.p-4][v.j]);
+ if(v.j<14||v.j>=26)return motifTitle(motifs[v.p-4][v.j<14?v.j:v.j-12]);
  return v.p===4?artSpec(v.i+v.j-14).name:patternNames[v.j-14]
 }
 function traceAfter(d){
- const meta=traceMeta(d),{p,t,i,n}=meta,book=fieldNotes(),seen=book.known[p-4];
+ const meta=traceMeta(d),{p,t,i,n}=meta,book=fieldNotes();d.touched22=true;
+ const pending=grandIn(d);
+ if(pending&&releaseStage(pending).step<5){d.track=pending.id+12;d.trackAt=d.seq.indexOf(pending.code)}
+ keepAttempt(d);
  let changed=false;d.lead=null;d.found='';d.solved=false;
- for(const m of motifs[p-4])if(d.seq.includes(m.code)&&!(seen&(1<<m.id))){
-  book.known[p-4]|=1<<m.id;changed=true;d.found=m.title;
+ for(const m of motifs[p-4])if(m.code.length<20&&d.seq.includes(m.code)&&!knownMotif(book,p-4,m.id)){
+  learnMotif(book,p-4,m.id);changed=true;d.found=m.title;
   tone(496,745,.08,.18,'triangle');tone(745,992,.06,.28,'sine')
  }
  if(d.seq.length===n){
   if(d.advice?.goal===d.seq){d.found=traceLabel(d.advice);d.advice=null;d.solved=true;sound('level');save();return}
-  const match=closestTrace(d,meta);
+  const match=trackedPattern(d)?.code.length===20?null:closestTrace(d,meta);
   if(match){
    const {j,goal,keep}=match;
    const prev=book.leads.findIndex(v=>v.p===p&&v.i===i&&v.t===t&&v.j===j);
@@ -6663,37 +6822,46 @@ function putMove(d,i){
  else return;
  traceAfter(d)
 }
+function hintButton22(v,d,moves){
+ const i=nextFix22(v,d);
+ return i<0?'':action('trace-fix','Apply '+moves[v.goal[i]]+' to #'+(i+1),true,true)
+}
 function traceHint(v,moves){
  const diff=Array.from(v.seq,(_,i)=>i).filter(i=>v.seq[i]!==v.goal[i]);
  if(!diff.length)return 'Pattern complete';
  const hint=i=>'#'+(i+1)+' → '+moves[v.goal[i]];
+ if((v.j===12||v.j===13)&&!v.goal.includes(motifs[v.p-4][v.j].code))return 'Earlier design · See the catalog for the extended pattern.';
  return 'Keep '+v.keep.map(i=>'#'+(i+1)+' '+moves[v.seq[i]]).join(', ')+'. '+hint(diff[0])+(diff.length>1?(lv(17)>=10?' · '+hint(diff[1]):' · Check #'+(diff[1]+1)+' too (Research 10 reveals its move)'):'')
 }
 function traceView(d){
  const meta=traceMeta(d),{p,t,i,n,moves,gear}=meta,q=d.seq,[name,tint,,,path]=motifSchools[p-4],edit=d.edit>=0&&d.edit<q.length?d.edit:-1;
  const reserved=q.length===n&&baseCrown(d,meta);
  const {found,denied}=motifScan(p,q,reserved),book=fieldNotes();
- const tags=found.map(({m,at,end})=>'<span style="color:'+motifColors[m.rank]+'">'+(at+1)+'–'+end+'  '+motifTitle(m)+' · '+(gear?finishSummary(m):'+'+motifChance([{m}])+'% top yield chance')+'</span>');
- const signal=q.length<n&&traceSignal(p,q,book.known[p-4]);if(signal)tags.push(signal);
+ const tags=found.map(({m,at,end})=>'<span style="color:'+motifColors[rarity22(m)]+'">'+(at+1)+'–'+end+'  '+motifTitle(m)+' · '+(gear?finishSummary(motifTier(m,t)):'+'+motifChance([{m}])+'% top yield chance')+'</span>');
+ const crown=found.find(x=>x.m.rank===2)?.m;
+ if(crown)tags.push('<span style="color:#ffe8ad">'+powerText(crown)+'</span>');
+ const signal=q.length<n&&!trackedPattern(d)&&traceSignal(p,q,book,meta);if(signal)tags.push(signal);
+ const tracked=trackedPattern(d),page=tracked?.code.length===20?releaseStage(tracked).step:0;
  const cells=Array.from({length:n},(_,j)=>{
   const hit=found.find(x=>x.at<=j&&x.end>j),full=j<q.length;
-  const label='Slot '+(j+1)+(full?' · '+moves[q[j]]+' · Replace':' · Empty');
-  return '<button data-do="trace-slot-'+j+'" title="'+label+'" aria-label="'+label+'" class="'+(j===edit?'pick':j===q.length?'next':'')+'" style="--ink:'+(hit?motifColors[hit.m.rank]:full?tint:'#728794')+'"'+(full?'':' disabled')+'><small>'+(j+1)+'</small>'+(full?+q[j]+1:'·')+'</button>'
+  const label='Slot '+(j+1)+(full?' · '+moves[q[j]]+(hit?' · '+motifTitle(hit.m)+' · '+benefit22(hit.m,t,gear):'')+' · Replace':' · Empty');
+  return '<button data-do="trace-slot-'+j+'" title="'+label+'" aria-label="'+label+'" class="'+(j===edit?'pick':j===q.length?'next':'')+(tracked?.code.length===20?(j<page*4&&q[j]===tracked.code[j]?' sealed22':j>=page*4&&j<page*4+4?' active22':''):'')+'" style="--ink:'+(hit?motifColors[rarity22(hit.m)]:full?tint:'#728794')+'"'+(full?'':' disabled')+'><small>'+(j+1)+'</small>'+(full?+q[j]+1:'·')+'</button>'
  }).join('');
- const known=motifs[p-4].filter(m=>book.known[p-4]&(1<<m.id)),offset=edit>=0?edit:q.length;
+ const known=motifs[p-4].filter(m=>knownMotif(book,p-4,m.id)||publicCrown(m)).sort(sortByRarity22),offset=edit>=0?edit:q.length;
+ const blocked=blocked22(d),goal=trackedLine(d,meta);
  const lead=d.lead&&d.lead.seq===q&&d.lead.p===p&&d.lead.i===i&&d.lead.t===t?d.lead:null;
  const advice=d.advice?.p===p&&d.advice.i===i&&d.advice.t===t&&d.advice.read?d.advice:null;
  const art='<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round"><path d="'+path+'" fill="currentColor" fill-opacity=".12" stroke-opacity=".42"/><path d="'+path+'" stroke-width="2.2" pathLength="100" stroke-dasharray="'+(100*q.length/n)+' 100"/></svg>';
- return '<div class="trace" style="--ink:'+tint+'"><div class="traceNav">'+art+'<div><b>'+(edit>=0?'Replace #'+(edit+1):d.found?(d.solved?'Solved · ':'Discovered · ')+d.found:name+' · '+q.length+' / '+n)+'</b><small>'+(edit>=0?'Choose a tool or a pattern.':q.length?'Last move · '+moves[q.at(-1)]:'Try '+moves[0]+' three times.')+'</small></div>'+
- action('trace-roll',edit>=0?'Roll slot':'Improvise',edit>=0||q.length<n)+action('trace-known','Patterns '+known.length+'/14',true,d.tray)+'</div>'+
- '<div class="traceRow">'+cells+'</div>'+
+ return draftButtons(d)+'<div class="trace" style="--ink:'+tint+'"><div class="traceNav">'+art+'<div><b>'+(edit>=0?'Replace #'+(edit+1):d.found?(d.solved?'Solved · ':'Learned · ')+d.found:name+' · '+q.length+' / '+n)+'</b><small>'+(edit>=0?'Choose a tool or a pattern.':q.length?'Last move · '+moves[q.at(-1)]:'Try '+moves[0]+' three times.')+'</small></div>'+
+ action('trace-roll',edit>=0?'Roll slot':'Improvise',edit>=0||q.length<n)+action('trace-known','Patterns '+known.length+'/88',true,d.tray)+action('codex-open-'+p,'Catalog')+'</div>'+
+ '<div class="traceRow" style="--across:'+((n>=14||n===12)?n/2:n)+'">'+cells+'</div>'+goal+
  (d.tray?'<div class="traceTray"><small>Choose a pattern to place it '+(edit>=0?'from slot '+(edit+1):'next')+'. Each slot counts once. One mythical per piece. Rare and stat bonuses stack.</small>'+
- traceSeek(p,book.known[p-4],n-offset)+known.map(m=>action('trace-add-'+m.id,'<b style="color:'+motifColors[m.rank]+'">'+motifTitle(m)+'</b> · '+Array.from(m.code,x=>+x+1).join(' ')+'<small>'+traceWord(m.code,moves)+'</small>',offset+m.code.length<=n)).join('')+
+ sortButton22()+known.map(m=>action('trace-add-'+m.id,'<b style="color:'+motifColors[rarity22(m)]+'">'+motifTitle(m)+'</b> · '+Array.from(m.code,x=>+x+1).join(' ')+'<small>'+traceWord(m.code,moves)+'</small>'+bonusLine22(m,t,gear),offset+m.code.length<=n)).join('')+traceSeek(p,book,n-offset,meta)+
  (!known.length?'<small>Discover a pattern by playing its moves. Start with three matching moves.</small>':'')+'</div>':'')+
- '<div class="traceHits">'+(tags.join('')||'<span>Combine short patterns. Select any filled slot to change it.</span>')+
- (denied?'<span>One mythical allowed · '+(reserved?'the main design':'the first mythical')+' takes priority.</span>':'')+'</div>'+
+ '<div class="traceHits">'+(found.length?'<b>'+(q.length===n&&!blocked?'On craft':'Preview')+' · '+found.length+(gear?' on gear':' in batch')+'</b>':'')+total22(found,t,gear)+(tags.join('')||(goal?'':'<span>No bonus yet. Try three of the same move or choose a pattern in Catalog.</span>'))+
+ (blocked?'<span class="negative">'+blocked+' Materials held.</span>':'')+(denied?'<span>One mythical allowed · '+(reserved?'the main design':'the first mythical')+' takes priority.</span>':'')+'</div>'+
  (lead&&!lead.read?'<div class="traceFlag"><b>✦ Close pattern saved</b>'+action('trace-study','Study lead',true,true)+'</div>':'')+
- (advice||lead?.read?'<div class="traceClue">✦ '+traceLabel(advice||lead)+' · '+traceHint(advice||lead,moves)+'</div>':'')+'</div>'
+ (advice||lead?.read?'<div class="traceClue">✦ '+traceLabel(advice||lead)+traceBenefit22(advice||lead)+' '+traceHint(advice||lead,moves)+hintButton22(advice||lead,d,moves)+'</div>':'')+'</div>'
 }
 let traceReturn='';
 function traceMoveNames(v){return v.p===4?operations.map(x=>x[0]):openPattern(workTrades[v.p][0].toLowerCase(),'notes',v.t,data.arts.seed).moves}
@@ -6704,12 +6872,12 @@ function tracePiece(v){
 }
 function traceBook(){
  const book=fieldNotes();
- return '<div class="workHeading"><h2>Research · Pattern leads</h2>'+action('trace-return','Return')+'</div>'+skillMeter(17)+
+ return '<div class="workHeading"><h2>Research · Pattern leads</h2>'+action('codex-open-0','Pattern catalog')+action('trace-return','Return')+'</div>'+skillMeter(17)+
  '<p class="hint">Study a close attempt to see which moves worked. Research 10 reveals both corrections on a two-move miss. Only the first study of a pattern awards XP. Your last 24 leads are saved.</p>'+
  (book.leads.length?'<div class="workBook traceBook">'+book.leads.map((v,i)=>{
   const [title,tint]=motifSchools[v.p-4],moves=traceMoveNames(v);
-  return '<section><small style="color:'+tint+'">'+title+' · '+tracePiece(v)+'</small><b>'+(v.read?traceLabel(v):'✦ '+(v.j<14?'Short pattern':'Full sequence'))+'</b><small>'+traceWord(v.seq,moves)+'</small>'+
-   (v.read?'<p class="traceClue">'+traceHint(v,moves)+'</p>':action('trace-read-'+i,'Study'+(book.studies.includes(traceKey(v.p,v.t,v.j))?'':' · +'+(15+5*v.t)+' XP'),true,true))+
+  return '<section><small style="color:'+tint+'">'+title+' · '+tracePiece(v)+'</small><b>'+(v.read?traceLabel(v):'✦ '+(v.j<14||v.j>=26?'Short pattern':'Full sequence'))+'</b><small>'+traceWord(v.seq,moves)+'</small>'+
+   (v.read?'<p class="traceClue">'+traceBenefit22(v)+traceHint(v,moves)+'</p>':action('trace-read-'+i,'Study'+(book.studies.includes(traceKey(v.p,v.t,v.j))?'':' · +'+(15+5*v.t)+' XP'),true,true))+
    action('trace-load-'+i,'Retry attempt')+'</section>'
  }).join('')+'</div>':'<p>Try a full experiment. A promising near miss will appear here, even if you never craft the item.</p>')
 }
@@ -6729,7 +6897,7 @@ function traceCommand(k){
   if(cmd==='return'){if(['experiment','workshop','library'].includes(traceReturn))menu(traceReturn);else if(traceReturn==='skill')menu('skill',17);else closeMenu();return true}
   if(v&&cmd==='read')studyTrace(v);
   if(v&&cmd==='load'){
-   const z={seq:v.seq,edit:v.read?Array.from(v.seq).findIndex((c,i)=>v.goal[i]!==c):-1,lead:v,advice:v};
+   const z={seq:v.seq,track:v.j,edit:v.read?Array.from(v.seq).findIndex((c,i)=>v.goal[i]!==c):-1,lead:v,advice:v};
    if(v.p===4){startExperiment(v.i,v);Object.assign(experiment,z);renderMenu()}
    else{
     if(benchContext==='furnace'&&v.p===7&&v.i>1)benchContext='';
@@ -6746,6 +6914,13 @@ function traceCommand(k){
  if(cmd==='study'&&d.lead){
   studyTrace(d.lead);d.advice=d.lead;d.edit=Array.from(d.seq).findIndex((c,i)=>d.lead.goal[i]!==c)
  }
+ if(cmd==='fix'){
+  const v=d.advice||d.lead,i=nextFix22(v,d);
+  if(i>=0&&v.p===p&&v.i===traceMeta(d).i&&v.t===traceMeta(d).t){
+   d.advice=v;d.edit=i;putMove(d,+v.goal[i]);
+   if(d.advice)d.edit=nextFix22(v,d)
+  }
+ }
  if(cmd==='roll'){
   const draw=seeded((performance.now()*1e5)^Date.now()),random=()=>Math.floor(draw()*8);
   if(d.edit>=0)putMove(d,random());
@@ -6753,14 +6928,13 @@ function traceCommand(k){
  }
  if(cmd==='seek'&&nonnegative(j)){
   const m=motifs[p-4][j],at=d.edit>=0?d.edit:d.seq.length;
-  if(m?.rank&&at+m.code.length<=n){
-   const head=m.code.slice(0,-2);d.seq=d.seq.slice(0,at)+head+d.seq.slice(at+head.length);
-   d.edit=at+head.length<d.seq.length?at+head.length:-1;d.tray=false;traceAfter(d)
+  if(m&&at+m.code.length<=n){
+   trackDesign(d,m,at)
   }
  }
  if(cmd==='add'&&nonnegative(j)){
   const m=motifs[p-4][j],at=d.edit>=0?d.edit:d.seq.length;
-  if(m&&fieldNotes().known[p-4]&(1<<j)&&at+m.code.length<=n){
+  if(m&&(knownMotif(fieldNotes(),p-4,j)||publicCrown(m))&&at+m.code.length<=n){d.track=undefined;
    d.seq=d.seq.slice(0,at)+m.code+d.seq.slice(at+m.code.length);d.edit=-1;traceAfter(d)
   }
  }
@@ -6790,23 +6964,656 @@ function workTable(d,w,e){
  (q.length>1?'<polyline points="'+line+'" stroke-dasharray="3 2" fill="none" stroke="#ffdfa3" stroke-width="1.6"/>':'')+
  marks+'</svg><div>'+tools(4,8)+'</div></div>'
 }
-function traceSignal(p,q,known){
- const candidates=motifs[p-4].filter(m=>m.rank&&!(known&(1<<m.id)));
- for(let k=4;k>=2;k--)if(q.length>=k){
+function traceSignal(p,q,known,meta){
+ const candidates=motifs[p-4].filter(m=>m.rank&&m.code.length<=meta.n&&!knownMotif(known,p-4,m.id)&&!publicCrown(m)).sort(sortByRarity22);
+ for(let k=Math.min(q.length,19);k>=2;k--)if(q.length>=k){
   const m=candidates.find(x=>k<x.code.length&&q.endsWith(x.code.slice(0,k)));
-  if(m)return '<span style="color:'+motifColors[m.rank]+'">✧ '+m.title+' · '+k+' of '+m.code.length+' moves aligned</span>'
+  if(m)return '<span style="color:'+motifColors[rarity22(m)]+'">✧ '+motifTitle(m)+' · '+k+' of '+m.code.length+' aligned · '+benefit22(m,meta.t,meta.gear)+'</span>'
  }
  return ''
 }
-function traceSeek(p,known,room){
+function traceSeek(p,known,room,meta){
  const list=motifs[p-4];
- return [1,2].map(r=>{
-  const m=list.find(x=>x.rank===r&&!(known&(1<<x.id)));
+ return '<small>New patterns to try</small>'+(rareFirst22?[5,4,3,2,1]:[1,2,3,4,5]).map(r=>{
+  const m=list.find(x=>rarity22(x)===r&&x.code.length<=room&&!knownMotif(known,p-4,x.id)&&!publicCrown(x));
   if(!m)return '';
-  const seq=m.code.slice(0,-2);
-  return action('trace-seek-'+m.id,'<b style="color:'+motifColors[r]+'">'+motifTitle(m)+'</b> · '+Array.from(seq,x=>+x+1).join(' ')+' ? ?<small>Place opening</small>',room>=m.code.length)
+  if(m.code.length===20)return action('trace-seek-'+m.id,motifTitle(m)+' · Begin five chapters'+bonusLine22(m,meta.t,meta.gear));
+  const seq=m.code.slice(0,m.code.length>=8?3:-2);
+  return action('trace-seek-'+m.id,'<b style="color:'+motifColors[r]+'">'+motifTitle(m)+'</b> · '+Array.from(seq,x=>+x+1).join(' ')+' ? ?<small>Place opening</small>'+bonusLine22(m,meta.t,meta.gear),room>=m.code.length)
  }).join('')
 }
+
+// Keep solutions out of public notices. A notice contains only the design,
+// date and anonymous maker's mark. No account or external service is required.
+const folios22={
+ levels:[25,35,45,55,65],
+ goods:['scribeink','goldink','core','voidink','seal'],
+ titles:['The first impression','A hidden seam','The broken measure','The countermark','The final seal']
+};
+const reportSlot='cinderwake.research.notices.22';
+let releaseBook=null;
+function grandKey(m){return m.school*100+m.id}
+function grandByKey(k){const m=motifs[Math.floor(k/100)]?.[k%100];return m?.code.length===20?m:null}
+function validTheses(obj){
+ return obj===undefined||obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length<=36&&Object.entries(obj).every(([k,v])=>k===String(+k)&&grandByKey(+k)&&v&&nonnegative(v.n)&&v.n<=5&&nonnegative(v.at)&&nonnegative(v.last)&&typeof v.draft==='string'&&/^[0-7]{0,22}$/.test(v.draft))
+}
+function page22(m,make=false){
+ const b=fieldNotes(),k=grandKey(m);
+ if(make)return (b.theses??={})[k]??={n:0,at:0,last:0,draft:''};
+ return b.theses?.[k]
+}
+function mergeRecord(book,row){
+ if(!Array.isArray(row)||row.length!==3||!row.every(nonnegative))return false;
+ const [k,at,mark]=row;
+ if(!grandByKey(k)||at<1700000000000||at>Date.now()+300000||mark>=2176782336)return false;
+ if(!book[k]||at<book[k][1])book[k]=row;
+ return true
+}
+function worldBook(){
+ if(releaseBook)return releaseBook;
+ const book=releaseBook={};
+ for(const raw of [document.getElementById('worldNotices')?.content,readReports()]){
+  try{const arr=JSON.parse(raw);if(Array.isArray(arr))for(const r of arr)mergeRecord(book,r)}catch{}
+ }
+ return book
+}
+function readReports(){try{return localStorage.getItem(reportSlot)}catch{return null}}
+function keepReports(){try{localStorage.setItem(reportSlot,JSON.stringify(Object.values(worldBook())))}catch{}}
+function releaseStage(m){
+ const k=grandKey(m),v=page22(m),book=worldBook();
+ if(v?.at)mergeRecord(book,[k,v.at,makerMark(data.arts.seed)]);
+ const r=book[k],age=r?Math.max(0,Math.floor((Date.now()-r[1])/86400000)):-1;
+ const open=age>=90?5:age>=30?3:age>=7?1:0;
+ return {age,open,step:Math.max(open,v?.n||0),r}
+}
+function publicCrown(m){return m.code.length===20&&releaseStage(m).open===5}
+function grandIn(d){
+ const p=d.p??4;if(d.quick||d.seq.length<20)return null;
+ const meta=traceMeta(d);
+ return motifScan(p,d.seq,baseCrown(d,meta)).found.find(x=>x.m.code.length===20)?.m
+}
+function blocked22(d){
+ if(d.quick||d.result)return '';
+ const meta=traceMeta(d),want=trackedPattern(d);
+ if(d.seq.length!==meta.n)return '';
+ const {found}=motifScan(meta.p,d.seq,baseCrown(d,meta));
+ if(want&&!found.some(x=>x.m===want)){
+  if(!d.seq.includes(want.code))return 'Finish '+want.title+' or untrack it to craft without it.';
+  return want.title+' conflicts with '+(want.rank===2&&baseCrown(d,meta)?'the main mythical design.':'another pattern in these slots.')+' Change the design or untrack it.'
+ }
+ const big=found.find(x=>x.m.code.length===20)?.m;
+ return big&&releaseStage(big).step<5?'Seal all five chapters for '+big.title+'.':''
+}
+function grandReady(d){
+ const why=blocked22(d);
+ if(why){notice(why);return false}
+ return true
+}
+function nextFix22(v,d){
+ if(!v?.read||v.goal.length!==d.seq.length||v.seq.length!==d.seq.length)return -1;
+ if((v.j===12||v.j===13)&&!v.goal.includes(motifs[v.p-4][v.j].code))return -1;
+ let k=0;
+ for(let i=0;i<v.goal.length;i++)if(v.goal[i]!==v.seq[i]){
+  if(k++>0&&lv(17)<10)return -1;
+  if(d.seq[i]!==v.goal[i])return i
+ }
+ return -1
+}
+function recordCraft(d){
+ const m=grandIn(d);if(!m)return;
+ const state=releaseStage(m),page=page22(m,true),now=Date.now(),k=grandKey(m),myth=m.rank===2;
+ learnMotif(fieldNotes(),m.school,m.id);
+ const first=!state.r&&!page.at;
+ if(!page.at){page.at=now;mergeRecord(worldBook(),[k,now,makerMark(data.arts.seed)]);keepReports()}
+ if(state.open===5||now-page.last<86400000)return;
+ const royalty=first?(myth?50000:20000):Math.round((myth?5000:2000)*(state.age>=30?.2:state.age>=7?.6:1));
+ page.last=now;adjust('gold',royalty);dirty=true;
+ const msg=(first?'First recorded · ':'Guild royalty · ')+m.title+' · +'+fmt(royalty)+' gold';
+ if(d.result)d.result.bounty=msg;
+ log(msg,'#ffda84');notice(msg);sound('level');
+ tone(440,880,.14,.42,'triangle');tone(660,1320,.12,.7,'sine')
+}
+function chapterStatus(d,m){
+ const {step}=releaseStage(m),at=d.trackAt||0;
+ if(step>=5)return {step,at};
+ const pos=at+step*4,guess=d.seq.slice(pos,pos+4),code=m.code.slice(step*4,step*4+4);
+ let right=0;for(let i=0;i<guess.length;i++)if(guess[i]===code[i])right++;
+ const id=folios22.goods[step],level=folios22.levels[step],cost=1;
+ const valid=d.seq.slice(at,pos)===m.code.slice(0,step*4);
+ return {step,at,pos,right,id,level,guess,code,cost,valid,can:valid&&right===4&&lv(17)>=level&&carry(id)>=cost}
+}
+function trackedPattern(d){
+ const j=d.track;if(!nonnegative(j)||j>=14&&j<26)return null;
+ return motifs[(d.p??4)-4]?.[j<14?j:j-12]
+}
+function trackedLine(d,meta){
+ const m=trackedPattern(d);if(!m)return '';
+ const {moves,n}=meta,len=m.code.length,at=Math.min(d.trackAt||0,n-len),part=d.seq.slice(at,at+len);
+ if(at<0)return '';
+ const head='<div class="traceClue grand22"><b style="color:'+motifColors[rarity22(m)]+'">'+rarityNames22[rarity22(m)]+' · '+m.title+' · '+len+' moves</b> '+action('codex-stop','Untrack')+bonusLine22(m,meta.t,meta.gear,true);
+ if(len<20){
+  const first=Math.max(1,len-2),hint=Array.from(m.code.slice(0,first),x=>+x+1).join(' ');
+  const off=Array.from(part.slice(0,first)).findIndex((c,i)=>c!==m.code[i]);
+  return head+'<small>'+(part===m.code?'Pattern found. Check the slot preview before crafting.':'From #'+(at+1)+' · '+hint+' ? ?'+(off>=0?' · Check #'+(at+off+1):' · Try the last two moves, then fill the remaining slots to check for a lead.'))+'</small></div>'
+ }
+ const q=chapterStatus(d,m),step=q.step;
+ let html=head+'<div class="seals22">'+folios22.titles.map((t,i)=>'<span class="'+(i<step?'lit':i===step?'now':'')+'" title="'+t+'">'+(i<step?'◆':'◇')+' '+(i+1)+'</span>').join('')+'</div>';
+ if(step===5)return html+'<small>Research complete · '+(part===m.code?'Ready for the final craft.':'Restore the sequence to finish.')+'</small>'+action('codex-fill','Restore pattern')+'</div>';
+ const a=q.pos,extra=lv(17)>=q.level+10?2:1;
+ html+='<b>'+folios22.titles[step]+'</b> · #'+(a+1)+'–'+(a+4)+'<small>Opening · '+traceWord(q.code.slice(0,extra),moves)+' · '+q.right+' / 4 aligned</small>';
+ if(!q.valid)html+='<small>Restore the earlier chapters first.</small>';
+ if(q.guess.length===4&&q.right<4){
+  const kept=Array.from(q.guess,(_,i)=>i).filter(i=>q.guess[i]===q.code[i]);
+  html+='<small>'+(kept.length?'Keep '+kept.map(i=>'#'+(a+i+1)).join(', ')+'. ':'')+'Select a filled slot to try another tool.</small>'
+ }
+ return html+'<small>Research '+q.level+' · '+goods[q.id][0]+' '+carry(q.id)+' / 1 · +'+fmt(400*(step+1)**2)+' Research XP</small>'+
+  action('codex-seal','Seal chapter',q.can,true)+action('codex-fill','Restore chapters',step>0)+action('codex-note','Save attempt')+
+  '<small>Only sealing spends one research material. Gear materials are spent at final craft.</small></div>'
+}
+function studyActions(cmd,d){
+ const m=trackedPattern(d);if(cmd==='stop'){d.track=undefined;d.trackAt=0;return}
+ if(!m||m.code.length!==20||d.result||d.book||d.quick)return;
+ const q=chapterStatus(d,m);
+ if(cmd==='fill'){
+  const head=m.code.slice(0,q.step*4);
+  d.seq=d.seq.slice(0,q.at)+head+d.seq.slice(q.at+head.length);
+  d.edit=-1;d.lead=d.advice=null;return
+ }
+ const v=page22(m,true);
+ if(cmd==='note'){v.draft=d.seq.slice(q.at,q.at+20);save();notice('Attempt saved · '+m.title)}
+ if(cmd==='seal'&&q.can){
+  adjust(q.id,-1);v.n=q.step+1;v.draft=d.seq.slice(q.at,q.at+20);d.edit=-1;
+  xp(17,400*v.n**2);sound('level');save();notice(v.n===5?'Final seal complete · Craft to record the discovery.':'Chapter '+v.n+' sealed · '+m.title)
+ }
+}
+function trackDesign(d,m,at){
+ const len=m.code.length;
+ if(at+len>traceMeta(d).n)return;
+ d.track=m.id<14?m.id:m.id+12;d.trackAt=at;
+ const guide=len===20?releaseStage(m):null;
+ let head=guide?m.code.slice(0,guide.step*4):m.code.slice(0,len>=8?3:-2);
+ if(guide){
+  const draft=page22(m)?.draft||'';
+  if(draft.startsWith(head))head=draft;
+  if(!head)head=m.code.slice(0,1)
+ }
+ d.seq=d.seq.slice(0,at)+head+d.seq.slice(at+head.length);d.edit=-1;d.tray=false;traceAfter(d)
+}
+function chargeNotice(d,id){
+ const old=data.fieldNotes?.charge?.[id],m=stackCrown(d);
+ return (old?chargeText(id):'')+(m?'<small>One charge per item crafted. '+(old&&old[0]!==m.id?'Crafting will replace the remaining charges on this type.':'Recrafting the same power adds charges.')+'</small>':'')
+}
+const rarityNames22=artRanks;
+// Preserve the original recipe ids and mechanical families in saved data.
+function rarity22(m){
+ return m.rank===2?5:m.rank===3?m.code.length<14?2:m.code.length<18?3:4:m.rank
+}
+let rareFirst22=false;
+function sortByRarity22(a,b){
+ return (rareFirst22?1:-1)*(rarity22(b)-rarity22(a))||a.code.length-b.code.length||a.school-b.school||a.id-b.id
+}
+function orderedRecipes22(list){
+ return list.map((r,i)=>[r,i]).sort((a,b)=>(rareFirst22?1:-1)*((b[0].gear?.q??-1)-(a[0].gear?.q??-1)))
+}
+function journalOrder22(book,keys,rank){
+ const scores=new Map(keys.map(k=>[k,rank(k)]));
+ return keys.sort((a,b)=>(rareFirst22?1:-1)*(scores.get(b)-scores.get(a))||book[b].at-book[a].at)
+}
+function orderArts22(i,j){return (rareFirst22?1:-1)*(artPattern(j,0).rank-artPattern(i,0).rank)}
+function sortButton22(){return action('codex-order',rareFirst22?'Rarest first ↓':'Least rare first ↑')}
+function benefit22(m,t,gear){
+ return gear?finishSummary(motifTier(m,t)):'+'+yieldPoints(m)+'% top yield chance'
+}
+function bonusLine22(m,t,gear,desc=false){
+ return '<small class="bonus22">'+benefit22(m,t,gear)+'</small>'+(desc&&m.rank===2?'<small>'+powerText(m)+'</small>':'')
+}
+function benchHint22(d,j,gear,outcome){
+ if(j<0)return '';
+ const pool=workPool(d.p),level=outcome?.finish?.grade||0,keys=outcome?.finish?.stats||[pool[j%pool.length]];
+ const line=gear?'Favors '+keys.map(k=>finishStats[k][0]+' (up to +'+workCap(k,d.t)+(finishStats[k][3]?'%':'')+')').join(' · '):'+'+(5+level*10)+'% top yield chance';
+ return '<small class="bonus22">'+artRanks[artPattern(j,0).rank]+' · '+line+'</small>'
+}
+function traceBenefit22(v){
+ const m=v.j<14||v.j>=26?motifs[v.p-4][v.j<14?v.j:v.j-12]:null;
+ if(!m&&v.p===4)return '<small class="bonus22">'+artSpec(v.i+v.j-14).desc+'</small>';
+ const r=v.p===4?null:recipesFor(v.p,v.t).filter(a=>a.gear||a.id?.startsWith('arr')||a.id?.startsWith('cast'))[v.i];
+ const gear=v.p===4||!!r?.gear;
+ if(m)return bonusLine22(m,v.t,gear);
+ return benchHint22(v,v.j-14,gear,r?benchPattern(v,r).inspect(v.goal):null)
+}
+function total22(found,t,gear){
+ if(found.length<2)return '';
+ if(!gear)return '<div class="total22">Combined · +'+motifChance(found)+'% top yield chance · 25% cap</div>';
+ const added={};
+ for(const {m} of found)for(const [k,n] of Object.entries(motifTier(m,t).added))added[k]=(added[k]||0)+n;
+ return '<div class="total22">Combined · '+finishSummary({added})+'</div>'
+}
+let catalog22={p:4,rank:-1,from:'',q:'',msg:''};
+function catalogDraft(){return catalog22.from==='workshop'?workshopDraft:catalog22.from==='experiment'?experiment:null}
+function catalogCards(){
+ const {p,rank,q}=catalog22,d=catalogDraft(),meta=d?traceMeta(d):null,book=fieldNotes();
+ const index=p-4,rows=motifs[index],canEdit=d&&!d.book&&!d.result&&!d.quick&&meta.p===p;
+ const tier=meta?.p===p?meta.t:0,at=canEdit&&d.edit>=0?d.edit:canEdit?d.seq.length:0,gear=meta?.p===p?meta.gear:p!==6;
+ const moves=traceMoveNames({p,t:tier});
+ const text=rows.filter(m=>rank===-1||rank===rarity22(m)).sort(sortByRarity22).map(m=>{
+  const len=m.code.length,gate=Math.max(0,(len-8)/2),cost=Math.max(tier,gate);
+  const label=motifTitle(m),bonus=gear?finishSummary(motifTier(m,cost)):'+'+yieldPoints(m)+'% top yield chance',desc=powerText(m);
+  if(q&&!(label+' '+desc+' '+bonus+' '+len).toLowerCase().includes(q.toLowerCase().trim()))return '';
+  const status=len===20?releaseStage(m):null,known=knownMotif(book,index,m.id)||status?.open===5;
+  const fits=canEdit&&meta.n>=len,space=fits&&at+len<=meta.n;
+  let button='';
+  if(canEdit)button=action('codex-'+(known?'add':'track')+'-'+m.id,!fits?'Requires tier '+(gate+1):!space?'Select an earlier slot':known?'Place pattern':len===20?'Research design':'Try opening',space,true);
+  return '<article class="r'+rarity22(m)+'"><small>'+rarityNames22[rarity22(m)]+' · '+(known?'◆ Found':'◇ Undiscovered')+' · '+len+' moves · Tier '+(gate+1)+'+</small><strong>'+m.title+'</strong>'+
+  (desc?'<p>'+desc+'</p>':'')+'<span>'+bonus+'</span>'+
+  (known?'<small title="'+traceWord(m.code,moves)+'">'+Array.from(m.code,x=>+x+1).join(' ')+'</small>':'')+
+  (status?'<small>'+status.step+' / 5 chapters · '+(!status.r?'Unrecorded':status.open===5?'Published':'Day '+status.age+' / 90')+'</small>':'')+button+'</article>'
+ }).join('');
+ return text||'<p>No matches in this skill and rarity.</p>'
+}
+function catalogView(){
+ const c=catalog22,i=c.p-4,b=fieldNotes(),d=catalogDraft(),meta=d&&traceMeta(d);
+ const count=motifs[i].filter(m=>knownMotif(b,i,m.id)||publicCrown(m)).length;
+ return '<div class="workHeading"><h2>Pattern catalog</h2><div>'+action('codex-records','World Research')+action('codex-back','Return')+'</div></div>'+
+ '<div class="workHeader">'+motifSchools.map(([n],j)=>action('codex-skill-'+(j+4),n,true,i===j)).join('')+'</div>'+
+ '<div class="workHeader">'+(rareFirst22?[0,6,5,4,3,2,1]:[0,1,2,3,4,5,6]).map(j=>action('codex-rank-'+j,j?rarityNames22[j-1]:'All',true,c.rank===j-1)).join('')+sortButton22()+'</div>'+
+ '<div class="find22"><input id="search22" type="search" autocomplete="off" placeholder="Search effects or stats" aria-label="Search effects or stats"><b>'+count+' / 88 · '+motifSchools[i][0]+'</b></div>'+
+ '<p class="hint">'+(meta?.p===c.p?'Tier '+(meta.t+1)+' · '+meta.n+' slots. Select a filled slot on the board to replace a section.':'Open an experiment in this skill to place patterns.')+' Values shown at '+(meta?.p===c.p?'your tier or the required tier, whichever is higher.':'the first eligible tier.')+' One mythical per item. Identical powers trigger once. '+(c.p===6?'Grand casts use three charges.':c.p===5?'Arrows carry charges for direct shots and volleys.':'')+'</p>'+
+ '<div class="grid22" id="cards22">'+catalogCards()+'</div>'
+}
+function bindCatalog(){
+ const input=$('search22');if(!input)return;
+ input.value=catalog22.q;
+ input.oninput=()=>{catalog22.q=input.value;$('cards22').innerHTML=catalogCards()}
+}
+function records22(){
+ const rows=motifs.flat().filter(m=>m.code.length===20).sort(sortByRarity22);
+ const items=rows.map(m=>{
+  const {age,open,step,r}=releaseStage(m),v=page22(m);
+  if(!r&&!step&&!v?.draft)return '';
+  const code=grandKey(m),when=age<7?7:age<30?30:90;
+  return '<article class="r'+rarity22(m)+'"><small>'+rarityNames22[rarity22(m)]+' · '+motifSchools[m.school][0]+' · '+step+' / 5 chapters</small><strong>'+m.title+'</strong>'+
+   (r?'<p>Maker '+r[2].toString(36).toUpperCase()+' · '+(age>=90?'Fully published':(when-age)+'d to next release')+'</p>':'<p>Unpublished · Research in progress</p>')+
+   (open?'<small>Released moves · '+Array.from(m.code.slice(0,4*open),x=>+x+1).join(' ')+'</small>':'')+
+   action('codex-view-'+code,'View design')+'</article>'
+ }).join('');
+ return '<div class="workHeading"><h2>World Research</h2>'+action('codex-index','Catalog')+'</div>'+
+ '<p class="hint">Solve five chapters to master a 20-move design. Each seal needs four correct moves, Research and one material. You keep the gear you make.</p>'+
+ '<section class="record22"><b>First recorded craft · 50,000 gold for a Mythical or 20,000 for a Grand Master</b>'+
+ '<p>After that, the guild pays up to 5,000 or 2,000 gold per design once every 24 hours when you recraft. At 7 days the first chapter opens and pay falls to 60%. At 30 days, three chapters open and pay falls to 20%. At 90 days everyone with the notice has the full pattern and royalties end.</p>'+
+ '<small>Records live in this browser. Share a notice to bring its original date to other players. Only design numbers, dates and anonymous maker marks travel. The earliest known date wins. These are local, honor-system rewards.</small>'+
+ '<textarea id="record22" aria-label="World Research notices" rows="2" spellcheck="false" maxlength="3200"></textarea><div>'+action('codex-copy','Copy notices')+action('codex-import','Import pasted notices')+action('codex-export','Build public index.html')+'</div>'+
+ '<small>The site owner can include imported notices in a fresh copy of the game for the next upload. No save data is included. No automatic upload.</small><div id="report22" role="status"></div></section>'+
+ (items?'<div class="grid22">'+items+'</div>':'<p>No discoveries recorded here yet. Open the catalog and look for 20-move designs.</p>')
+}
+function bindRecords(){
+ const field=$('record22');if(field)field.value=JSON.stringify(Object.values(worldBook()))
+}
+async function share22(cmd){
+ const box=$('record22'),status=$('report22');if(!box||!status)return;
+ if(cmd==='copy'){
+  bindRecords();box.select();try{await navigator.clipboard.writeText(box.value);status.textContent='Notices copied.'}catch{status.textContent='Selected · Copy with Ctrl+C or ⌘C.'}
+ }else if(cmd==='import'){
+  try{
+   const arr=JSON.parse(box.value),copy={...worldBook()};
+   if(!Array.isArray(arr)||arr.length>36||!arr.every(r=>mergeRecord(copy,r)))throw Error();
+   releaseBook=copy;keepReports();renderMenu();$('report22').textContent='Notices merged. All release dates updated.'
+  }catch{status.textContent='Paste the complete notice list from another player.'}
+ }else if(cmd==='export'){
+  const produce=s=>{
+   const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.22</small>'))throw Error();
+   const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
+   const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
+   a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
+   status.textContent='Public index prepared. Upload it with the existing music files in place.'
+  };
+  if(location.protocol==='file:'){
+   const f=document.createElement('input');f.type='file';f.accept='.html';
+   status.textContent='Choose the original game index.html to add these public notices.';
+   f.onchange=async()=>{try{produce(await f.files[0].text())}catch{status.textContent='Choose the matching unmodified release file.'}};f.click()
+  }else try{
+   status.textContent='Preparing the public game file…';
+   const r=await fetch(location.href,{cache:'no-store',credentials:'omit',mode:'same-origin'});
+   if(!r.ok)throw Error();produce(await r.text())
+  }catch{status.textContent='The matching published index was unavailable. Your notices can still be copied.'}
+ }
+}
+function catalogReturn(){
+ const from=catalog22.from;
+ if(from==='skill')menu('skill',17);
+ else if(['experiment','workshop','traceBook','library','combat'].includes(from))menu(from);
+ else closeMenu()
+}
+function codexCommand(k){
+ if(!k.startsWith('codex-'))return false;
+ const [,cmd,x]=k.split('-'),i=Number(x);
+ if(cmd==='order'){
+  rareFirst22=!rareFirst22;lapPage=flPage=guildOffset=0;renderMenu();return true
+ }
+ if(cmd==='open'){
+  catalog22={from:mode,p:i>=4&&i<=9?i:4,rank:-1,q:''};
+  menu('catalog22');$('panel').scrollTop=0;return true
+ }
+ const c=catalog22;
+ if(cmd==='stop'||cmd==='seal'||cmd==='fill'||cmd==='note'){
+  const d=mode==='experiment'?experiment:mode==='workshop'?workshopDraft:null;
+  if(d){studyActions(cmd,d);keepAttempt(d)}renderMenu();return true
+ }
+ if(mode!=='catalog22'&&mode!=='records22')return true;
+ if(cmd==='back'){catalogReturn();return true}
+ if(cmd==='records'){menu('records22');$('panel').scrollTop=0;return true}
+ if(cmd==='index'){menu('catalog22');return true}
+ if(mode==='records22'){
+  if(cmd==='view'&&grandByKey(i)){const m=grandByKey(i);c.p=m.school+4;c.q=m.title;c.rank=rarity22(m);menu('catalog22');$('panel').scrollTop=0}
+  else share22(cmd);
+  return true
+ }
+ if(cmd==='skill'&&i>=4&&i<=9){c.p=i;c.q=''}
+ if(cmd==='rank'&&i>=0&&i<=6){c.rank=i-1;c.q=''}
+ if(cmd==='track'||cmd==='add'){
+  const m=motifs[c.p-4][i],d=catalogDraft();
+  if(m&&d&&!d.quick&&!d.result&&!d.book&&traceMeta(d).p===c.p){
+   const at=d.edit>=0?d.edit:d.seq.length;
+   if(at+m.code.length<=traceMeta(d).n){
+    if(cmd==='add'&&(knownMotif(fieldNotes(),m.school,i)||publicCrown(m))){
+     d.seq=d.seq.slice(0,at)+m.code+d.seq.slice(at+m.code.length);d.edit=-1;d.tray=false;d.track=undefined;traceAfter(d)
+    }else trackDesign(d,m,at);
+    catalogReturn();$('panel').querySelector('.trace')?.scrollIntoView({block:'center'});return true
+   }
+  }
+ }
+ renderMenu();return true
+}
+// Drafts never contain gear, loot or craft results. A retry goes through all
+// the same recipe and inventory checks as a new attempt.
+function validDrafts22(v){
+ if(v===undefined)return true;
+ return v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length<=12&&Object.entries(v).every(([key,d])=>{
+  if(!/^[dr][4-9]$/.test(key)||!d||d.p!==+key[1]||!nonnegative(d.t)||d.t>(d.p===6?7:6))return false;
+  return nonnegative(d.i)&&(d.p===4?artKey(d.i)&&d.i%12===0&&Math.floor(d.i/108)===d.t:d.i<[3,2,4,7,8][d.p-5])&&
+   [d.a,d.b,d.kit].every(n=>nonnegative(n)&&n<3)&&Number.isInteger(d.style)&&d.style>=-1&&d.style<6&&typeof d.infuse==='boolean'&&
+   typeof d.seq==='string'&&/^[0-7]+$/.test(d.seq)&&d.seq.length<=artLength(108*d.t)&&nonnegative(d.at)&&d.at<=22&&Number.isInteger(d.track)&&d.track>=-1&&d.track<100
+ })
+}
+function keepAttempt(d,finished=false){
+ if(!d||d.quick||d.result&&!finished)return;
+ const p=d.p??4,book=fieldNotes(),drafts=book.drafts??={};
+ if(!d.seq){if(d.touched22){delete drafts['d'+p];dirty=true}return}
+ const meta=traceMeta(d);
+ const row={p,t:meta.t,i:meta.i,seq:d.seq,kit:d.kit||0,a:d.a||0,b:d.b||0,style:d.style??-1,infuse:!!d.infuse,track:d.track??-1,at:d.trackAt||0};
+ if(finished)delete drafts['d'+p];
+ drafts[(finished?'r':'d')+p]=row;dirty=true
+}
+function finishLog22(d,plain=false){
+ d.result.plain=plain;
+ if(!plain&&!d.quick){
+  keepAttempt(d,true);recordCraft(d);
+  const meta=traceMeta(d);
+  d.result.stamps=d.result.g?d.result.g.motifs?.ids||[]:motifScan(meta.p,d.seq).found.map(x=>x.m.id)
+ }
+ $('panel').scrollTop=0
+}
+function receipt22(d){
+ const r=d.result,p=d.p??4,g=r.g,ids=r.stamps||[];
+ const chips=ids.map(id=>{
+  const m=motifs[p-4][id];
+  return '<div style="color:'+motifColors[rarity22(m)]+'">✓ '+motifTitle(m)+' · '+(g?finishSummary(motifTier(m,g.material??g.gem)):'+'+yieldPoints(m)+'% top yield chance')+'</div>'
+ }).join('');
+ return '<section class="receipt22"><b>'+(g?(data.bag.includes(g)?'In your pack':'On the ground'):'Batch complete')+' · '+(ids.length?ids.length+(g?' applied to this item':' patterns used'):'No pattern bonuses applied')+'</b>'+
+  (r.bounty?'<p class="gold22">'+r.bounty+'</p>':'')+chips+
+  (g?'':chargeText(r.id))+'<small>'+(r.plain||d.quick?'Standard craft · The experiment sequence was not used.':g?'Applied bonuses stay on this item. Equip it to activate its powers.':'Yield bonuses affect this batch. Mythical charges are spent with the matching attack.')+'</small>'+
+  action('log-exit','Done · Return to game',true,true)+action('log-new','New attempt')+(!r.plain&&!d.quick?action('log-repeat','Repeat sequence'):'')+'</section>'
+}
+function draftButtons(d){
+ if(d.seq||d.result||d.quick)return '';
+ const p=d.p??4,b=data.fieldNotes?.drafts;
+ return '<div class="attempt22">'+(b?.['d'+p]?action('log-resume','Resume · '+b['d'+p].seq.length+' moves'):'')+(b?.['r'+p]?action('log-repeat','Repeat last craft'):'')+'</div>'
+}
+function logCommand22(k){
+ if(!k.startsWith('log-'))return false;
+ const d=mode==='experiment'?experiment:mode==='workshop'?workshopDraft:null;if(!d)return true;
+ const p=d.p??4;
+ if(k==='log-exit'){closeMenu();return true}
+ if(k==='log-new'){
+  if(p===4)startExperiment(d.key,{kit:d.kit});else openWorkshop(p,{i:d.i,t:d.t});
+ }else{
+  const v=data.fieldNotes?.drafts?.[(k==='log-repeat'?'r':'d')+p];if(!v)return true;
+  const form={seq:v.seq,track:v.track<0?undefined:v.track,trackAt:v.at};
+  if(p===4){startExperiment(v.i,v);Object.assign(experiment,form);renderMenu()}
+  else{
+   if(p===7&&v.i>1&&benchContext==='furnace')benchContext='';
+   openWorkshop(p,{...form,t:v.t,i:v.i,a:v.a,b:v.b,style:v.style,infuse:v.infuse})
+  }
+ }
+ $('panel').scrollTop=0;return true
+}
+
+// All extra strikes are secondary hits. Owned projectiles and scheduled pulses use
+// the normal combat pools, visibility rules, source stats and transition cleanup.
+const patternCombat=(()=>{
+ const heat='#ff7955',ice='#82e9ff',violet='#c780ff',jade='#80edb6',sun='#fff2bc';
+ const slice='#80e2ff',bolt='#8edaff',amber='#ffd48f',thorn='#92f7ad';
+ const WAVE=101,CHAIN=102,FLIGHT=103,LAND=104,FOOT=105;
+ const pt={x:0,y:0},passed=new Float64Array(6);
+ function queue(k,p,s,t){
+  const q=run.skyQueue;
+  if(!q||q.length>=256||run.won||run.complete||hero.hp<=0||run.nursery||run.inside)return null;
+  const z=combatPools.jobs.take();
+  z.kind=k;z.x=p.x;z.y=p.y;z.delay=t;z.source=s;z.focus=s.focus58??currentFocus();z.flight=z.target=null;
+  z.mode=z.n=z.exclude=z.level=z.amount=z.force=z.a=0;z.col=null;q.push(z);return z
+ }
+ function wave(p,s,r,d,col,delay=0,push=12,cold=0,follow=false){
+  const z=queue(WAVE,p,s,delay);if(!z)return;
+  z.n=r;z.amount=d;z.force=push;z.level=cold;z.col=col;z.mode=+follow
+ }
+ function chain(p,s,n,d,col,except,delay=0,follow=false){
+  const z=queue(CHAIN,p,s,delay);if(!z)return;
+  z.n=n;z.amount=d;z.col=col;z.exclude=except??-1;z.mode=+follow
+ }
+ function arc(z,p){
+  const s=z.source;let a=p;
+  for(let i=0;i<z.n&&!run.won;i++){
+   const r=i?139:177,n=combatGrid.query(a.x,a.y,r,false,1);let b=null,dist=r*r;
+   search:for(let j=0;j<n;j++){
+    const e=combatGrid.at(j,1),m=d2Combat(a,e);
+    if(!attackable(e)||e.id===z.exclude||m>=dist||!projectileLine(a,e))continue;
+    for(let u=0;u<i;u++)if(e.id===passed[u])continue search;
+    b=e;dist=m
+   }
+   if(!b)break;
+   passed[i]=b.id;
+   zap(a,b,.19,z.col);
+   hit(b,z.amount*(z.col===sun&&i?.44/.62:1),angle(a,b),9,false,z.focus,s,true);
+   if(z.col===jade&&z.n===6)wave(b,s,48,z.amount*.26/.7,violet,.075);
+   a=b
+  }
+ }
+ function shot(p,s,a,amount,color=bolt,kind=0,pierce=2,range=310,bow=false){
+  if(bolts.length>=384||run.complete||run.won||run.inside||run.nursery)return null;
+  const b=spawnBolt(a,color,amount,range,s.focus58??currentFocus(),s,pierce,bow,null,kind);
+  b.x=p.x;b.y=p.y;b.sig=true;return b
+ }
+ function volley(p,s,a,n,spread,d,style=0,reach=260){
+  for(let j=0;j<n;j++)shot(p,s,a+(j-(n-1)*.5)*spread,d,style===1?amber:style===2?thorn:style===3?'#ff9b68':bolt,style===2?2:style===3?1:0,2,reach,style===1)
+ }
+ function volleyLater(p,s,a,n,spread,d,style,delay,follow=false){
+  const z=queue(FLIGHT,p,s,delay);if(!z)return;
+  z.n=n;z.a=a;z.amount=d;z.force=spread;z.level=style;z.mode=+follow
+ }
+ function orbit(s,a,n,mage){
+  for(let i=0;i<n;i++){
+   const b=shot(hero,s,a+TAU*i/n,s.dmg*(mage?.18:.22),mage?'#88f2ff':slice,mage?0:1,100);
+   if(!b)break;b.orbit=1.2;b.orbitAngle=b.a;b.orbitR=mage?69:57
+  }
+ }
+ function spin(b,dt){
+  const old=b.orbit;b.orbit=max(0,b.orbit-dt);
+  if(!b.orbit){b.remaining=0;return}
+  if(old>.6&&b.orbit<=.6)b.hitCount=0;
+  b.orbitAngle+=dt*TAU/.6;b.a=b.orbitAngle+PI/2;
+  b.x=hero.x+cos(b.orbitAngle)*b.orbitR;b.y=hero.y+sin(b.orbitAngle)*b.orbitR;
+  if(projectileLine(hero,b))boltContacts(b,b.x,b.y,16)
+ }
+ function reverse(b){
+  if(!b.turn||run.won||!projectileLine(hero,b)||d2Combat(hero,b)<144)return;
+  const a=angle(b,hero),r=Math.sqrt(d2Combat(hero,b));
+  const back=shot(b,b.source,a,b.turn,b.col,b.moon?1:0,7,r+70,b.bow);
+  if(back){back.home=true;back.speed=b.speed}
+ }
+ function clear(p,s){
+  let n=0;
+  for(const o of shots)if(o.t>0&&d2Combat(p,o)<112*112&&projectileLine(p,o)){o.t=0;if(n++<8)shot(p,s,o.a+PI,s.dmg*.8,bolt,0,3,288)}
+  effect('wave',p,.33,ice,112);if(n)tone(950,1450,.08,.14,'sine')
+ }
+ function fire(z){
+  const s=z.source,p=z.mode?hero:z;
+  if(z.kind===WAVE){
+   effect('wave',p,.36,z.col,z.n);
+   const n=combatGrid.query(p.x,p.y,z.n,false,1);
+   for(let i=0;i<n&&!run.won;i++){
+    const e=combatGrid.at(i,1);
+    if(!attackable(e)||d2Combat(p,e)>(z.n+e.radius)**2||!projectileLine(p,e))continue;
+    if(hit(e,z.amount,angle(p,e),z.force,false,z.focus,s,true)&&z.level&&e.type!==3)e.chill=max(e.chill||0,z.level)
+   }
+  }else if(z.kind===CHAIN)arc(z,p);
+  else if(z.kind===FLIGHT)volley(p,s,z.a,z.n,z.force,z.amount,z.level);
+  else if(z.kind===LAND){
+   if(z.n&1)clear(hero,s);
+   if(z.n&2)wave(hero,s,79,s.dmg*.42,jade,0,14,2.4);
+   if(z.n&4)for(let j=0;j<10;j++){
+    const b=shot(hero,s,z.a+j*TAU/10,s.dmg*.30,bolt,0,4,166);
+    if(b)b.turn=s.dmg*.30
+   }
+  }else if(z.kind===FOOT){
+   effect('wave',hero,.18,heat,22);wave(hero,s,46,s.dmg*.44,heat,.22)
+  }
+ }
+ function sword(v){
+  const {source:s,a,big}=v,h=powersOf(s,0),d=s.dmg;
+  if(!h)return;
+  if(h&1)shot(hero,s,a,d*.48,slice,1,6,big?268:195);
+  if(h&2&&big)wave(hero,s,112,d*.65,jade,0,-350);
+  if(h&4&&(hero.sickle22=!hero.sickle22)){
+   const b=shot(hero,s,a,d*.52,slice,1,5,230);if(b)b.turn=d*.52
+  }
+  if(!big)return;
+  if(h&8)for(let side=-1;side<=1;side+=2){
+   pt.x=hero.x-sin(a)*50*side;pt.y=hero.y+cos(a)*50*side;
+   if(projectileLine(hero,pt))shot(pt,s,a-side*.485,d*.7,slice,1,5,226)
+  }
+  if(h&32)orbit(s,a,2,false);
+  if(h&64)for(let branch=-1;branch<=1;branch++)for(let i=1;i<=3;i++){
+   pt.x=hero.x+cos(a+branch*.46)*55*i;pt.y=hero.y+sin(a+branch*.46)*55*i;
+   if(!projectileLine(hero,pt))break;
+   wave(pt,s,42,d*.42,heat,.13*i,48)
+  }
+ }
+ function shotPowers(s,a,bow,first,charges){
+  const h=bow?(powersOf(s,1)|charges):powersOf(s,5);if(!h)return;
+  const d=s.dmg,main=bolts[first+Math.floor((bolts.length-first)/2)];
+  if(!main)return;
+  if(bow){
+   s.bow22=h;
+   if(h&1){shot(hero,s,a-.227,d*.38,amber,0,2,320,true);shot(hero,s,a+.227,d*.38,amber,0,2,320,true)}
+   if(h&4)main.turn=d*.55;
+   if(h&8){hero.lance22=((hero.lance22||0)+1)%3;if(!hero.lance22)shot(hero,s,a,d*1.1,'#ffefa6',3,9,390,true)}
+   if(h&16)volleyLater(hero,s,a,3,.11,d*.26,1,.36);
+   if(h&128&&hero.redtail22>time){
+    hero.redtail22=0;
+    for(let i=1;i<=4;i++){shot(hero,s,a+.12*i,d*.32,amber,0,2,290,true);shot(hero,s,a-.12*i,d*.32,amber,0,2,290,true)}
+    volleyLater(hero,s,a,8,.12,d*.32,1,.36,true)
+   }
+  }else{
+   if(h&1){hero.lace22=((hero.lace22||0)+1)%3;if(!hero.lace22)orbit(s,a,3,true)}
+   if(h&2){shot(hero,s,a-.215,d*.39);shot(hero,s,a+.215,d*.39)}
+   if(h&8)main.turn=d*.58;
+   if(h&16)s.frost22=true
+  }
+ }
+ function spell(o){
+  const s=o.source,h=o.glyph22,a=powersOf(s,5),r=o.r,d=o.dmg;
+  if(o.index<0||s.discipline===1)return;
+  if(h&1)wave(o,s,r,d*.46,violet,.48);
+  if(h&2)wave(o,s,r*1.3,d*.24,violet,0,-440);
+  if(h&4)chain(o,s,4,d*.38,ice);
+  if(h&8)wave(o,s,r*1.25,d*.28,ice,0,20,3);
+  if(h&16)for(let i=0;i<4;i++){
+   pt.x=o.x+cos(i*PI/2)*r*.91;pt.y=o.y+sin(i*PI/2)*r*.91;
+   if(projectileLine(o,pt))wave(pt,s,r*.5,d*.34,sun,.1+i*.075)
+  }
+  if(h&32)for(let j=1;j<=3;j++)wave(o,s,r*.85,d*.18,heat,j*.5,0);
+  if(h&64){
+   wave(o,s,r*1.4,d*.1,violet,0,-345);wave(o,s,r,d*.1,violet,.45,-260);
+   wave(o,s,r*.55,d*1.1,heat,.9,103);volleyLater(o,s,0,8,PI/4,d*.16,0,.94)
+  }
+  if(h&128)for(let i=0;i<3;i++)wave(hero,s,r,d*.38,sun,i*.35,16,0,true);
+  if(a&4)for(let j=0;j<3;j++)chain(hero,s,2,s.dmg*.45,ice,-1,j*.36,true);
+  if(a&32)volleyLater(hero,s,angle(hero,o),3,.144,s.dmg*.57,0,.42)
+ }
+ function direct(s,e,crit,died){
+  const j=powersOf(s,3),d=s.dmg,m=s.bow22||0;
+  if(m&&!s.struck22){
+   s.struck22=true;
+   if(m&2)chain(e,s,2,d*.62,sun,e.id);
+   if(m&32)wave(e,s,65,d*.48,heat);
+   if(m&64){
+    wave(e,s,66,d*(e.chill>0?.66:.22),ice,0,14,2);
+    if(e.chill>0)volleyLater(e,s,0,6,TAU/6,d*.28,0,.09)
+   }
+  }
+  if(s.frost22){s.frost22=false;wave(e,s,64,d*.4,ice,0,16,2)}
+  if(crit&&j&1&&ready('crit22',1.6))chain(e,s,3,d*.52,violet,e.id);
+  if(crit&&j&64&&ready('gravity22',3)){
+   for(let i=0;i<2;i++)wave(e,s,107,d*.31,violet,i*.4,-265);
+   volleyLater(e,s,0,12,TAU/12,d*.38,0,.85)
+  }
+  if(hero.hidden22>time&&powersOf(s,4)&64){
+   hero.hidden22=0;const a=angle(hero,e);
+   for(let i=-1;i<=1;i++){
+    pt.x=hero.x-sin(a)*i*42;pt.y=hero.y+cos(a)*i*42;
+    if(projectileLine(hero,pt))shot(pt,s,angle(pt,e),d*.48,thorn,2,2,330);
+    pt.x=e.x+cos(a)*88-sin(a)*i*28;pt.y=e.y+sin(a)*88+cos(a)*i*28;
+    if(projectileLine(e,pt))volleyLater(pt,s,angle(pt,e),1,0,d*.48,2,.24)
+   }
+  }
+  if(!died)return;
+  if(s.discipline===0&&powersOf(s,0)&128&&ready('kiln22',.45)){
+   wave(e,s,74,d*.9,heat);volleyLater(e,s,0,8,TAU/8,d*.36,3,.11)
+  }
+  if(s.discipline===2&&powersOf(s,5)&64&&ready('wild22',.8))chain(e,s,6,d*.7,jade,e.id);
+  if(j&4&&ready('bury22',1.2))volleyLater(e,s,angle(hero,e),6,TAU/6,d*.46,0,.035);
+  if(powersOf(s,4)&32&&hero.dashCd>0&&ready('fleet22',6)){hero.dashCd=0;effect('wave',hero,.32,jade,47)}
+ }
+ function ready(k,sec){if(hero[k]>time)return false;hero[k]=time+sec;return true}
+ function dash(s,a){
+  const j=powersOf(s,3),l=powersOf(s,4),b=powersOf(s,1),m=data.training.style===2?powersOf(s,5):0;
+  if(j&8){effect('wave',hero,.62,heat,39);wave(hero,s,89,s.dmg*1.38,heat,.65,90)}
+  if(j&128)clear(hero,s);
+  if(l&1)for(let i=0;i<3;i++)queue(FOOT,hero,s,i*.067);
+  if(l&2){effect('wave',hero,.8,jade,80);wave(hero,s,106,s.dmg*.16,jade,.22,-325);wave(hero,s,84,s.dmg*.88,heat,.8)}
+  if(l&8)volley(hero,s,a+PI,3,.29,s.dmg*.43,2);
+  if(l&64)hero.hidden22=time+2;
+  if(b&128)hero.redtail22=time+2;
+  const mask=(j&128?1:0)|(l&4?2:0)|(m&128?4:0);
+  if(mask){const z=queue(LAND,hero,s,.19);if(z){z.n=mask;z.a=a}}
+ }
+ function retaliation(s){
+  const l=powersOf(s,4),j=powersOf(s,3),h=powersOf(s,0);
+  if(h&16&&ready('bell22',4))wave(hero,s,103,s.dmg*1.2,sun,0,245);
+  if(j&2&&hero.hp<s.hp*.45&&ready('night22',9))wave(hero,s,126,s.dmg*.85,violet,0,330,2);
+  if(j&16){
+   hero.debt22=((hero.debt22||0)+1)%3;
+   if(!hero.debt22)volley(hero,s,hero.a,6,TAU/6,s.dmg*.74)
+  }
+  if(l&128&&ready('trap22',3)){
+   wave(hero,s,77,s.dmg*.96,jade,.42,-194);
+   for(let i=0;i<2;i++)volleyLater(hero,s,PI*i/6,6,TAU/6,s.dmg*.35,2,.6+.2*i)
+  }
+ }
+ function dodge(s){if(powersOf(s,4)&16&&ready('dodge22',1.2))wave(hero,s,92,s.dmg*.86,jade,0,124)}
+ function fury(s){if(powersOf(s,3)&32){wave(hero,s,102,s.dmg*.96,sun);wave(hero,s,118,s.dmg*.64,heat,.5,25,0,true)}}
+ return {fire,sword,shotPowers,spell,direct,dash,retaliation,dodge,fury,spin,reverse}
+})();
 
 let workshopDraft=null;
 function workSite(page){
@@ -6829,7 +7636,7 @@ function finishWorkshop(d){
  const {p,i,t,a,b}=d,r=styledRecipe(d,workRecipes(p,t)[i]);
  if(!r||!canMake(r)||workRing(r)&&!canCastJewelry())return;
  const xpmt=d.quick?null:benchPattern(d,r).inspect(d.seq);
- if(xpmt&&!xpmt.ready||r.needsPattern)return;
+ if(xpmt&&(!xpmt.ready||!grandReady(d))||r.needsPattern)return;
   const n=r.gear?0:r.n*recipeMultiplier(r);
  // Reserve room for the largest possible stack before rolling anything.
  if(!canOutput(r.cost,r.gear?{}:{[r.id]:n+Math.floor(n*.5)},!!r.gear)){packStop();return}
@@ -6840,9 +7647,9 @@ function finishWorkshop(d){
   finishStyle(d,r,g);if(xpmt)bindMotifs(d,g);give(g);d.result={g,fresh}
  }else{
   const extra=workYield(p,n,a,b,xpmt);
-  lootGood(r.id,n+extra);d.result={id:r.id,n,extra}
+  lootGood(r.id,n+extra);chargeStack(r.id,stackCrown(d),n+extra);d.result={id:r.id,n,extra}
  }
- if(xpmt)rememberPattern(d,xpmt);
+ if(xpmt)rememberPattern(d,xpmt);finishLog22(d);
  run.showCraftPack=true;xp(r.skill,r.xp);sound('forge');save()
 }
 function workCommand(k){
@@ -6873,15 +7680,16 @@ function workCommand(k){
   }
   if(cmd==='infuse'&&d.style>=0){d.infuse=!d.infuse;d.quick=false}
   if(cmd==='restore')return openGarment(d.p===8?'L':'W',data.guild.drafts[d.p===8?'L':'W']?.code),true;
+  if((cmd==='tier'||cmd==='piece')&&d.seq)keepAttempt(d);
   if(cmd==='tier'&&nonnegative(j)&&j<=(d.p===6?7:6)&&d.t!==j){
-   benchIndex[d.p]=d.t=j;d.i=Math.min(d.i,workRecipes(d.p,j).length-1);d.seq=''
+   benchIndex[d.p]=d.t=j;d.i=Math.min(d.i,workRecipes(d.p,j).length-1);d.seq='';d.track=undefined
   }
-  if(cmd==='piece'&&nonnegative(j)&&workRecipes(d.p,d.t)[j]&&d.i!==j){d.i=j;d.seq=''}
+  if(cmd==='piece'&&nonnegative(j)&&workRecipes(d.p,d.t)[j]&&d.i!==j){d.i=j;d.seq='';d.track=undefined}
   if(cmd==='quick'){d.quick=!d.quick;d.edit=-1}
   if(['tier','piece','clear','undo'].includes(cmd)){d.edit=-1;d.found='';d.advice=d.lead=null}
   if(!d.quick&&cmd==='step'&&nonnegative(j)&&j<8){putMove(d,j);tone(248+j*41,430+j*56,.038,.085,'triangle')}
-  if(cmd==='undo')d.seq=d.seq.slice(0,-1);
-  if(cmd==='clear')d.seq=''
+  if(cmd==='undo'){d.seq=d.seq.slice(0,-1);d.touched22=true;keepAttempt(d)}
+  if(cmd==='clear'){d.seq='';d.track=undefined;d.touched22=true;keepAttempt(d)}
   if((cmd==='a'||cmd==='b')&&nonnegative(j)&&j<3)d[cmd]=j
  }
  renderMenu();return true
@@ -6900,9 +7708,9 @@ function workshopView(){
  if(result){
   const {g,id,n,extra,fresh}=result;
   const item=g?gearArt(g):itemArt(id),text=g?gearCaption(g):(n+extra)+' × '+goods[id][0];
-  return header+'<section class="workReveal">'+item+'<h3>'+text+'</h3>'+
+  return header+'<section class="workReveal">'+item+'<h3>'+text+'</h3>'+receipt22(d)+
    (g?(fresh?'<b class="positive">'+fresh+' new affix '+(fresh===1?'discovery':'discoveries')+'</b>':'')+gearTraits(g):'<p>'+n+' base · +'+extra+' bonus</p>')+
-   (result.pattern?'<p class="positive">'+(result.first?'Discovered · ':'')+result.pattern+'</p>':'')+'<p>'+methods[a]+' / '+workFinish[b]+' · Saved to your pack</p>'+action('work-again','Back to bench',true,true)+action('gear','Equipment')+'</section>'
+   (result.pattern?'<p class="positive">'+(result.first?'Discovered · ':'')+result.pattern+'</p>':'')+'<p>'+methods[a]+' / '+workFinish[b]+'</p>'+action('gear','Equipment')+'</section>'
  }
  const list=workRecipes(p,t),r=styledRecipe(d,list[i]),gear=!!r.gear,ring=workRing(r),place=!ring||canCastJewelry();
  const names=p===5?timbers.map((v,j)=>j?v[0]:'Logs'):p===6?spells.slice(0,8).map(v=>v[0]):p===7?gems.map(v=>v[0]):p===8?leatherGrades:clothGrades;
@@ -6914,14 +7722,14 @@ function workshopView(){
  const qty=gear?0:r.n*recipeMultiplier(r);
  const hint=gear?'One to three random affixes. '+odds[0]+'% for two · '+odds[1]+'% for three.':qty+' base · at least +'+Math.max(1,Math.floor(qty/10))+' extra · '+bestYieldChance(a,b)+'% chance of +'+Math.floor(qty/2)+'.';
  const also=p===9||p===6?action('work-open-'+(p===9?6:9),p===9?'Spells & fusion':'Staves & robes'):'';
- const w=benchPattern(d,r),e=w.inspect(d.seq),ready=!r.needsPattern&&(d.quick||e.ready);
+ const w=benchPattern(d,r),e=w.inspect(d.seq),blocked=blocked22(d),ready=!blocked&&!r.needsPattern&&(d.quick||e.ready);
  const detail=d.quick?hint:gear?('Fresh random rolls · '+Math.max(1,Math.min(3,e.finish?.grade||0))+' to 3 affixes. A finish improves the minimum roll.'):
   qty+' base · '+(bestYieldChance(a,b)+motifChance(motifScan(p,d.seq).found)+(e.technique>=0?5+10*(e.finish?.grade||0):0))+'% chance of +'+Math.floor(qty/2)+'.';
- return header+'<div class="workHeader">'+also+choices(names,'tier',t)+'</div><div class="workLayout"><section><h3>Choose a piece</h3>'+list.map((q,j)=>'<button class="entry '+(j===i?'chosen':'')+'" data-do="work-piece-'+j+'">'+(q.gear?gearArt(q.gear):itemArt(q.id))+'<b>'+item(q)+'</b></button>').join('')+styleList(d,r)+'</section>'+
+ return header+'<div class="workHeader">'+also+choices(names,'tier',t)+'</div><div class="workLayout"><section><h3>Choose a piece</h3>'+orderedRecipes22(list).map(([q,j])=>'<button class="entry '+(j===i?'chosen':'')+'" data-do="work-piece-'+j+'">'+(q.gear?gearArt(q.gear):itemArt(q.id))+'<b>'+item(q)+'</b></button>').join('')+styleList(d,r)+'</section>'+
  '<section><div class="cwGuide"><h3>'+(d.quick?'Quick craft':'Experiment')+'</h3>'+action('work-quick',d.quick?'Use patterns':'Quick craft')+'</div>'+
  (d.quick?'':patternView(d,w,e,gear))+'<h3>Technique</h3>'+choices(methods,'a',a,biasText)+'<h3>Finish</h3>'+choices(workFinish,'b',b,finishText)+
- '<div class="workBill"><b>'+item(r)+'</b><p>'+detail+'</p><small>'+disciplines[r.skill]+' '+r.level+' · +'+fmt(r.xp)+' XP</small><p>'+need+'</p>'+
- (!place?(workSite(7)?action('work-find-7','Find Crafting Hall'):'')+action('locate-furnace','Find furnace',run.world):action('work-make',r.needsPattern?'Use patterns to discover this design':!ready?'Complete the pattern':canMake(r)?'Craft once':lv(r.skill)<r.level?'Requires level '+r.level:'Missing materials',ready&&canMake(r),true))+'</div>'+
+ '<div class="workBill"><b>'+item(r)+'</b>'+(gear?'':chargeNotice(d,r.id))+'<p>'+detail+'</p><small>'+disciplines[r.skill]+' '+r.level+' · +'+fmt(r.xp)+' XP</small><p>'+need+'</p>'+
+ (!place?(workSite(7)?action('work-find-7','Find Crafting Hall'):'')+action('locate-furnace','Find furnace',run.world):action('work-make',blocked?'Review tracked pattern':r.needsPattern?'Use patterns to discover this design':!ready?'Complete the pattern':canMake(r)?'Craft once':lv(r.skill)<r.level?'Requires level '+r.level:'Missing materials',ready&&canMake(r),true))+'</div>'+
  '<small>Repeating a technique rolls a fresh result. Only crafting spends materials.</small></section></div>'
 }
 
@@ -7026,7 +7834,7 @@ const finishRanks=['','Etched','Double forged','Masterwork','Transformed'];
 const finishColors=['','#79e4dd','#82cfff','#d998ff','#ff9378','#fff18a'];
 function crownMotif(g){
  if(!g.motifs)return null;
- for(const id of g.motifs.ids)if(id===12||id===13)return motifs[g.motifs.p-4][id];
+ for(const id of g.motifs.ids)if(id===12||id===13||id>=58&&id<64)return motifs[g.motifs.p-4][id];
  return null
 }
 function gearColor(g){
@@ -7092,7 +7900,7 @@ function finishTrait(g,t){
  return '<b class="raisedTrait">+'+n+(t[0]>=5?'%':'')+' '+traitNames[t[0]]+'</b>'
 }
 function orderedFinishes(){
- return Object.values(data.arts.finishes).sort((a,b)=>b.at-a.at)
+ return Object.values(data.arts.finishes).sort((a,b)=>orderArts22(a.id,b.id)||b.at-a.at)
 }
 function finishEntry(record,i){
  const {id,seq,kit}=record,v=resolveFinish(id,seq,kit);
@@ -9721,17 +10529,17 @@ function guildView(){
 
 
 function guildBooks(){
- return Object.keys(data.guild.book).filter(k=>k[0]===guildTab).sort((a,b)=>data.guild.book[b].at-data.guild.book[a].at)
+ return journalOrder22(data.guild.book,Object.keys(data.guild.book).filter(k=>k[0]===guildTab),k=>k[0]==='F'?spells[8+(+k[1])][2]:guildFinish(k).grade)
 }
 function guildBookView(){
  const keys=guildBooks(),t=guildTab,a=data.guild;
  const tabs=t==='L'?['L']:['W','S','F'];
  const list=keys.slice(guildOffset,guildOffset+5).map(k=>{
   const r=guildPlan(k);
-  return '<article>'+guildArt(k)+'<div><strong>'+guildLabel(k)+'</strong> · '+guildRank(k)+'<small>'+guildCosts(r)+' · Made '+a.book[k].n+'×</small></div>'+action('gw-load-'+k,'Load')+'</article>'
+  return '<article>'+guildArt(k)+'<div><strong>'+guildLabel(k)+'</strong> · '+guildRank(k)+(k[0]==='F'?'':'<small class="bonus22">'+finishSummary(guildFinish(k))+'</small>')+'<small>'+guildCosts(r)+' · Made '+a.book[k].n+'×</small></div>'+action('gw-load-'+k,'Load')+'</article>'
  }).join('');
- const info=t==='F'?'Try Fire with itself, then adjacent elements. A successful ritual records the formula.':'Study the six city libraries to learn regional techniques. Infusion adds a rank. Legendary or better infused gear transforms.';
- return guildWindow(t,t==='L'?'Leather journal':'Arcane journal','<div class="gwChoices">'+tabs.map(n=>guildBtn('book-'+n,guildTitles[n],n===t)).join('')+'</div><p>'+info+'</p>'+
+ const info=t==='F'?'Try Fire with itself, then adjacent elements. A successful ritual records the formula.':'Study the six city libraries to learn regional techniques. Infusion adds a rank. Master or higher infused gear transforms.';
+ return guildWindow(t,t==='L'?'Leather journal':'Arcane journal','<div class="gwChoices">'+tabs.map(n=>guildBtn('book-'+n,guildTitles[n],n===t)).join('')+(t==='F'?'':sortButton22())+'</div><p>'+info+'</p>'+
   '<div class="gwLedger">'+(list||'<p>No designs recorded yet. Finish a design to reproduce it later.</p>')+'</div><div class="gwTools">'+action('gw-prev','Previous',guildOffset>0)+
   '<span>'+keys.length+(keys.length===1?' design':' designs')+'</span>'+action('gw-more','Next',guildOffset+5<keys.length)+action('gw-open-'+t,'New design',true,true)+'</div><div class="gwFoot">'+guildSchools.map((s,i)=>((a.notes&(1<<i))?'✓ ':'')+realms[i].city).join(' &nbsp; · &nbsp; ')+'</div>')
 }
@@ -11513,6 +12321,7 @@ const starTree=(()=>{
  }
  function fireJob(z){
   const s=z.source,f=z.focus,k=z.kind;
+  if(k>=101){patternCombat.fire(z);return}
   if(k===BURN){
    const e=z.target;
    if(e.id!==z.exclude||!attackable(e)||!enemies.includes(e))return;
@@ -11704,8 +12513,9 @@ const starTree=(()=>{
   adjust(flAmmoId(),-1);dirty=true;
   spawnBolt(a,k,s.dmg*(lance?8.2:s.tech===1?3.9:2.45),boltRange+(lance?96:35),currentFocus(),s,
    (lance?12:s.tech===1?8:1)+s.sky.pierce,true,flight,3,lance?100:s.tech===1?190:24);
+  patternCombat.shotPowers(s,a,true,bolts.length-1,spendCharge(flAmmoId(),1));
   releaseCast(a,k,'fan',first);hero.cd=max(hero.cd,s.cd);
-  if(lance){hero.mp-=s.cost;if(!challenge)hero.inv=max(.38,hero.inv)}else hero.spinCd=3.6*s.rcd
+  if(lance){hero.mp-=s.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(.38,hero.inv)}else hero.spinCd=3.6*s.rcd
  }
  function spell(o){
   const s=o.source,q=o.ultimate,bow=s.discipline===1,f=o.focus,i=s.tech;
@@ -18266,7 +19076,7 @@ function loadoutStats(gear,t,treePreview){
  if(t.style===2&&!worn.includes(gear[0]))finish.intellect+=itemFinish(gear[0])?.added.intellect||0;
  const bonus=equipmentBonuses(worn,t.style,finish),bow=gear[0].s===4,heavy=!t.style&&greatsword(gear[0]);
  const base=[(bow||staff(gear[0])||gear[0].empty?5:g[0])*(1+.0325*(combatSkill(9)+arts.force-1)),bow?(g[0]+arrowBonus[t.ammo])*flMultiplier(flItem(gear[0]),flSelection())*(1+.032*(combatSkill(11)-1)):0,19+2*(combatSkill(13)-1)+(staff(gear[0])?g[0]:0)][t.style];
- return starTree.apply(provisions.apply({jewels:lapPowers(worn),arts,finish,bonus,regen:bonus.regen,prize,evade:min(42,g[8]+(run?.boons.includes(6)?20:0)),elite:(1+aff(0)*.1)*(relic(0)?1.45:1),armor:(1-min(35,arts.guard+finish.guard)/100)*(buff(2)?.88:1)*(1-g[10]/100)*(1-g[4]/100)*pow(.95,aff(1))*(prize(1)?.85:1)/(1+.004*(combatSkill(10)-1))*(relic(1)?.72:1),killFury:2*aff(2),vortex:(1+aff(3)*.12)*(relic(2)?1.85:1),fury:aff(4)*2+(relic(2)?4:0),critical:1.85+(arts.bonus+finish.fury)/100+bonus.critical+(run?.boons.includes(7)?1.1:0)+aff(5)*.06,
+ return starTree.apply(provisions.apply({signs:crownIds(worn),jewels:lapPowers(worn),arts,finish,bonus,regen:bonus.regen,prize,evade:min(42,g[8]+(run?.boons.includes(6)?20:0)),elite:(1+aff(0)*.1)*(relic(0)?1.45:1),armor:(1-min(35,arts.guard+finish.guard)/100)*(buff(2)?.88:1)*(1-g[10]/100)*(1-g[4]/100)*pow(.95,aff(1))*(prize(1)?.85:1)/(1+.004*(combatSkill(10)-1))*(relic(1)?.72:1),killFury:2*aff(2),vortex:(1+aff(3)*.12)*(relic(2)?1.85:1),fury:aff(4)*2+(relic(2)?4:0),critical:1.85+(arts.bonus+finish.fury)/100+bonus.critical+(run?.boons.includes(7)?1.1:0)+aff(5)*.06,
  hp:round((140+arts.health+bonus.life+g[11]+g[1]+g[5]+g[6]+g[13]+(lv(0)-1)*3)),dmg:base*bonus.damage*(buff(6)?1.2:1)*(buff([1,3,4][t.style])?[1.15,1.18,1.2][t.style]:1)*(1+(g[7]+g[12])/100)*(r(0)?lv(3)>=50?1.24:1.12:1)*(run?.boons.includes(0)?1.3:1),
  speed:(1+min(30,arts.move+finish.pace)/100)*bonus.move*(buff(5)?1.15:1)*(run?.world?222:174)*(1+g[2]/100)*(run?.boons.includes(3)?1.32:1),crit:min(100,arts.crit+finish.crit+bonus.crit+(buff(0)?8:0)+g[3]+g[9]+(lv(8)>=50?15:0)+(run?.boons.includes(2)?24:0)),p,has:i=>p.includes(i),
  cd:(r(2)?.85:1)*(run?.boons.includes(4)?.66:1)*[heavy?.29*1.45:.29,.32,.36][t.style]/bonus.attack/(1+(arts.haste+finish.haste)/100),tide:r(1),cost:round((t.style?65:r(3)?60:100)*(run?.boons.includes(5)?.55:1)),reach:t.style?265:(lv(8)>=3?64:57)+(heavy?22:0)},worn,t.style),t.style,treePreview)
@@ -23091,7 +23901,7 @@ function canAutoAttack(e){
  if(!data.training.style)return gap<cached.reach&&attackLine(hero,e);
  return gap<boltRange&&projectileLine(hero,e)
 }
-function clearCasts(){if(run?.skyQueue&&parked?.run!==run)combatPools.jobs.clear(run.skyQueue);if(hero){hero.quarry59=null;hero.bracedUntil=hero.counterReady=hero.flameWheel=0;hero.incomingText=null}combatPools.bolts.clear(bolts);combatPools.spells.clear(rites);battleMotion.reset()}
+function clearCasts(){if(run?.skyQueue&&parked?.run!==run)combatPools.jobs.clear(run.skyQueue);if(hero){hero.redtail22=hero.hidden22=0;hero.quarry59=null;hero.bracedUntil=hero.counterReady=hero.flameWheel=0;hero.incomingText=null}combatPools.bolts.clear(bolts);combatPools.spells.clear(rites);battleMotion.reset()}
 function ammoLevel(i){return i?metals[i-1][1]:1}
 function styleFailure(){
  const t=data.training;
@@ -23160,9 +23970,11 @@ function launchShot(fan=false){
  const first=bolts.length;
  const a=aim(),flight=bow?flRelease(a,s):null,col=ice?"#88f2ff":flight?.col||(bow?(metals[t.ammo-1]?.[5]||'#ffd48f'):'#8edaff');
  if(bow)adjust(flAmmoId(),-1);
+ const primaryStart=bolts.length;
  for(let j=0;j<n;j++)spawnBolt(a+(j-(n-1)*.5)*(twin?.062:.142),col,
   s.dmg*(fan?1.32:twin?.68:ice?.85:1)*(fork?.6:1),boltRange,currentFocus(),s,
   (flight?.v?.school===1?(flight.v.myth?3:2):0)+(fan?3:bow?1:ice?4:2)+s.sky.pierce+(cached.prize(0)?2:0)+(!bow&&staff(data.gear[0])?(itemFinish(data.gear[0])?.pierce||0):0),bow,flight);
+ patternCombat.shotPowers(s,a,bow,primaryStart,bow?spendCharge(flAmmoId(),1):0);
  if(!bow&&!fan&&itemFinish(data.gear[0])?.mage){
   hero.combo=hero.chain>0?(hero.combo+1)%3:0;hero.chain=1.05;
   artSwing(cached,a,nearChain(hero,null))
@@ -23189,16 +24001,17 @@ function invocation(ultimate){
  const wind=bow?.34:ultimate?.27:.19;
  const o=combatPools.spells.take();
  o.x=p.x;o.y=p.y;o.index=index;o.original=undefined;o.col=col;o.r=r;o.flight=flight;
- o.focus=currentFocus();o.source=s;o.age=0;o.wind=wind;o.ultimate=ultimate;o.pulses=0;o.launch=null;
+ o.glyph22=bow?0:spendCharge(id,cost);o.focus=currentFocus();o.source=s;o.age=0;o.wind=wind;o.ultimate=ultimate;o.pulses=0;o.launch=null;
  o.dmg=s.dmg*(bow?5:spell[7]*(cached.prize(2)?1.35:1)*(ultimate?1.85:1));
  rites[rites.length]=o;
  starTree.setupSpell(o);
  releaseCast(angle(hero,p),o.col,bow?'rain':ultimate?'grand':'spell',first,o);
- if(ultimate){hero.mp-=cached.cost;if(!challenge)hero.inv=max(hero.inv,.38)}else hero.spinCd=3.8*s.rcd;
+ if(ultimate){hero.mp-=cached.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(hero.inv,.38)}else hero.spinCd=3.8*s.rcd;
  tone(150,930,.23,wind,'triangle');tone(470,1650,.15,wind)
 }
 const spellTargets=new Array(4096),swingTargets=new Array(4096);
 function resolveSpell(o){
+ if(!o.pulses&&(o.glyph22||o.source.signs))patternCombat.spell(o);
  if(o.source.tech){starTree.spell(o);return}
  const v=o.index,first=!o.pulses,targets=spellTargets;
  targets.length=0;
@@ -23255,7 +24068,7 @@ function boltContacts(b,x,y,width){
   if(dx*dx+dy*dy>r*r||!attackable(e)||seenBolt(b,e.id)||!projectileLine(b,e))continue;
   b.hitIds[b.hitCount++]=e.id;
   if(b.flight)flImpact(b.flight,e,b.dmg,b.a,b.push||28,b.hitCount-1);
-  else hit(e,b.dmg,b.a,28,true,b.focus,b.source,!!(b.thorn||b.echoShaft));
+  else hit(e,b.dmg,b.a,28,true,b.focus,b.source,!!(b.sig||b.thorn||b.echoShaft));
   burst(b.x,b.y,b.col,5,43,13);
   if(b.hitCount>=b.pierce||run.won){b.remaining=0;break}
  }
@@ -23266,6 +24079,12 @@ function tickCasts(dt){
  }
  for(let i=0;i<bolts.length;i++){
   const b=bolts[i];
+  if(b.orbit){patternCombat.spin(b,dt);continue}
+  if(b.home){
+   const range=Math.sqrt(d2Combat(hero,b));
+   if(range<9){b.remaining=0;continue}
+   b.a=angle(b,hero);b.remaining=min(range,b.remaining)
+  }
   const moveBy=min(b.remaining,b.speed*dt);
   if(moveBy<=0)continue;
   const n=Math.ceil(moveBy/6),step=moveBy/n,expires=moveBy===b.remaining;
@@ -23273,10 +24092,11 @@ function tickCasts(dt){
   const vx=step*cos(b.a),vy=step*sin(b.a),width=b.moon?16:b.skyLance?12:6;
   for(let j=0;j<n&&b.remaining>0&&!run.won;j++){
    b.x+=vx;b.y+=vy;b.remaining-=step;
-   if(!projectileClear(b.x,b.y)){b.remaining=0;burst(b.x,b.y,b.col,6);break}
+   if(!projectileClear(b.x,b.y)){if(b.turn){b.x-=vx;b.y-=vy}b.remaining=0;burst(b.x,b.y,b.col,6);break}
    boltContacts(b,b.x,b.y,width);
   }
-  if(expires)b.remaining=0
+  if(expires)b.remaining=0;
+  if(b.remaining<=0&&b.turn)patternCombat.reverse(b)
  }
  let w=0;
  for(let i=0;i<bolts.length;i++){
@@ -23478,6 +24298,7 @@ function spawnBolt(a,col,dmg,remaining,focus,source,pierce,bow=false,flight=null
  const b=combatPools.bolts.take();
  b.x=hero.x;b.y=hero.y;b.a=a;b.col=col;b.dmg=dmg;b.remaining=remaining;b.focus=focus;
  b.source=source;b.pierce=pierce;b.flight=flight;b.bow=bow;b.push=push;
+ b.sig=b.home=false;b.turn=b.orbit=b.orbitAngle=b.orbitR=0;
  b.hitCount=0;b.start=null;b.travel=0;b.speed=kind===3?735:bow?535:419;
  b.moon=kind===1;b.thorn=kind===2;b.skyLance=kind===3;b.echoShaft=kind===4;
  bolts[bolts.length]=b;return b
@@ -23574,7 +24395,7 @@ function incomingFeedback(loss){
 function hurt(n,pen=false){
  if(hero.respawnWard||hero.inv>0||hero.hp<=0||run.won||run.world&&!run.home&&!pen&&protectedFromWildlife())return;
  let s=stats();
- if(s.evade&&Math.random()*100<s.evade){if(!challenge)hero.inv=.18;return}
+ if(s.evade&&Math.random()*100<s.evade){if(s.signs)patternCombat.dodge(s);if(!challenge)hero.inv=.18;return}
  if(s.jewels[5]&&hero.hp<s.hp*.4&&time>=(hero.nightAt||0)){
   if(s.jewels.celestial&32)hero.dashCd=0;
   hero.nightAt=time+s.jewels[5];hero.inv=1.25;effect('wave',hero,.6,'#ba9eff',84);return
@@ -23599,6 +24420,7 @@ function hurt(n,pen=false){
  if(s.jewels[4]&&time>=(hero.iceAt||0)){
   hero.iceAt=time+6;lapStrike(4,s.jewels[4],hero,s,currentFocus())
  }
+ if(s.signs&&loss>0)patternCombat.retaliation(s);
  starTree.retaliate(s);
  if(s.arts.ice||s.arts.thorns)artPulse(s,min(95,s.arts.ice+s.arts.thorns),s.arts.ice>0);
  if(s.has(2))nova(hero,1.8,88,'#ff7955',false)
@@ -23626,6 +24448,7 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
  }
  burst(e.x,e.y,critical?'#ffcc4d':'#f48d54',critical?9:4,49,15);
  floating(e,n,critical?'#ffdd61':'#fff3d9',critical);
+ if(!secondary&&(source.signs||source.bow22))patternCombat.direct(source,e,critical,e.hp<=0);
  if(!secondary&&source.links)starTree.impact(source,e,n,critical,focus,dmg);
  if(e.hp<=0&&source.sky?.drain&&hero.hp>0)heal(source.hp*source.sky.drain/100);
  if(e.hp<=0){
@@ -23714,6 +24537,7 @@ function cleave(){
  battleMotion.start(s,a,heavy,big)
 }
 function resolveCleave(v){
+ if(v.source.signs&&!v.technique)patternCombat.sword(v);
  if(v.technique){starTree.meleeHit(v);return}
  starTree.blade(v);
  const {source:s,a,big,heavy,radius:r,focus}=v;
@@ -23766,12 +24590,13 @@ function cast(i){
  if(i===2&&hero.dashCd<=0){
  let [x,y]=direction(),a=x||y?atan2(y,x):mouse.active?angle(hero,cursorPoint()):hero.a;
  battleMotion.cancel();hero.dodgeTrail=[];flDash();lapDash(s,a);hero.da=a;hero.dash=.18;hero.dashCd=(s.has(5)?1.12:1.72)*s.rollCD;hero.skyDash=time+2;hero.inv=max(hero.inv,.32+s.sky.fleet);hero.face=cos(a)>0?1:-1;
+ if(s.signs&&!run.home)patternCombat.dash(s,a);
  if(s.has(4))effect('star',hero,.43,'#ffb781',75);
  burst(hero.x,hero.y,'#61d9ff',9);sound('dash')
  }
  if(i===3){
  if(hero.mp<s.cost){log('Need '+s.cost+' fury • land a cleave','#a3dcff');return}
- battleMotion.cancel();hero.mp-=s.cost;if(!challenge)hero.inv=max(hero.inv,.4);
+ battleMotion.cancel();hero.mp-=s.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(hero.inv,.4);
  battleMotion.slam(starTree.bind(s,3),aim())
  }
  if(i===4)eat();else if(i===5){if(carry('balm'))useGood('balm');else log('No Bloodroot in your pack.')}
@@ -24428,9 +25253,10 @@ function tick(dt){
  if(started&&!run.won){tickCasts(dt);starTree.pulse(dt)}
  if(started&&!run.won){
  for(let i=0;i<shots.length;i++){const o=shots[i];
+ if(o.t<=0)continue;
  o.x+=dt*(o.dirX??cos(o.a))*o.speed;o.y+=dt*(o.dirY??sin(o.a))*o.speed;
  if(!walkable(o.x,o.y)){o.t=0;continue}
- if(d2Combat(o,hero)<169&&lineOpen(o,hero)){hurt(o.damage);o.t=0;if(run.complete)return}
+ if(d2Combat(o,hero)<169&&lineOpen(o,hero)){if(hero.dash&&cached.signs)patternCombat.dodge(cached);hurt(o.damage);o.t=0;if(run.complete)return}
  o.t-=dt
  }
  retainLive(shots,spareShots);
@@ -35607,7 +36433,7 @@ function combatView(){
   const name=v===0?row+' · '+lv(8+i):v===1?goods[id][0]:row[1];
   const on=(v!==1||data.fletch.slot===-1)&&i===[t.stance,t.ammo,t.element][v],lock=lv(skill)<l;
   const desc=v===0?['Wield better blades','Hit harder with melee attacks','Wear armor and resist damage'][i]:v===1?'Ranged '+l+' · +'+row+' damage':(i>=8?'Fusion · ':'')+row[0]+' · Magic '+l;
-  return '<button class="entry '+(on?'chosen':'')+'" data-do="focus'+i+'" '+(lock?'disabled':'')+'>'+art+'<span class="flex"><b>'+name+'</b><small>'+desc+'</small></span><small class="end">'+(lock?'Locked':v?fmt(carry(id))+' left':on?'Active':'')+'</small></button>'
+  return '<button class="entry '+(on?'chosen':'')+'" data-do="focus'+i+'" '+(lock?'disabled':'')+'>'+art+'<span class="flex"><b>'+name+'</b><small>'+desc+'</small>'+(v?chargeText(id):'')+'</span><small class="end">'+(lock?'Locked':v?fmt(carry(id))+' left':on?'Active':'')+'</small></button>'
  }).join('');
  let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Switch with Y to work toward a different upgrade.</p><p class="subtle">Greatswords have +22 reach and take 45% longer to swing. Both hands are required. Strength adds 3.25% melee damage per level. Defense unlocks armor and shields.</p>':
  v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p>'+flCombatInfo():
@@ -35625,16 +36451,16 @@ function benchView(){
   return '<button class="entry '+(i===j?'chosen':'')+'" data-do="tier'+j+'">'+art+'<span class="flex"><b>'+label+'</b><small>'+disciplines[skill]+' '+l+'</small></span><small class="end">'+(tailor?(carry(id)+' held'):fmt(materialCount(id))+' '+(jewels?'gems':smith?'bars':wood?'logs':'spells'))+'</small></button>'
  }).join('');
  if(craft===6)list='<button class="entry '+(i===8?'chosen':'')+'" data-do="tier8">'+itemArt('homeScroll')+'<span class="flex"><b>Home teleport</b><small>Arcanism 1</small></span><small class="end">'+fmt(carry('homeScroll'))+' scrolls</small></button>'+list;
- const pieces=recipesFor(craft,i).map((r,j)=>{
+ const pieces=orderedRecipes22(recipesFor(craft,i)).map(([r,j])=>{
   if(benchContext==='furnace'&&j>1)return '';
   const price=Object.entries(r.cost).map(([k,n])=>'<span class="'+(materialCount(k)>=n?'positive':'negative')+'">'+goods[k][0]+' '+materialCount(k)+' / '+n+'</span>').join(' + ');
   const g=r.gear,cap=recipeCapacity(r);
-  return '<button class="entry" '+(cap?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?describe(g)+' · '+(jewels?slots[g.s]:requiredLevel(g))+' · +'+fmt(r.xp)+' XP':'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Make')+'</small></button>'
+  return '<button class="entry" '+(cap?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?(qualities[g.q]?qualities[g.q]+' base · ':'')+describe(g)+' · '+(jewels?slots[g.s]:requiredLevel(g))+' · +'+fmt(r.xp)+' XP':'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Make')+'</small></button>'
  }).join('');
  const hint=benchContext==='furnace'?'Choose a gem and a ring. Each cast uses a matching bar and a cut gem.':leather?'Tan the matching hide at the top of each tier. Use the item guide to find its hunting grounds.':robes?'Weave cloth with the tier ingredient at the bottom of each list. Bind matching cloth to robes and staves.':jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Uses loose bars, then notes, then stored bars. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
  const sub=!benchContext&&(craft===6||robes)?'<div class="actions compact">'+action('bench6','Spells',robes,!robes)+action('bench9','Staves & robes',!robes,robes)+'</div>':'';
  return sub+'<div class="columns"><section>'+skillMeter(skill)+action('fb-show-'+(leather?provisions.raw[i]:robes&&i?provisions.weave[i]:'sinew'),'Item guide')+'<p class="subtle">'+hint+'</p><div class="scrollBox">'+list+'</div></section><section>'+(smith?familySelector():'')+(craft===6&&i===8?'<h3>Home teleport scroll</h3><p>'+goods.homeScroll[3]+'</p>':craft===6?'<h3 style="color:'+spells[i][3]+'">'+spells[i][1]+' · Magic '+spells[i][2]+'</h3><p>'+spells[i][8]+'</p>':'')+
- '<div class="scrollBox" id="recipes">'+pieces+'</div>'+(benchContext?'':'<div class="actions compact">'+action('gear','Equipment')+action('combat','Combat')+'</div>')+'</section></div>'
+ (recipesFor(craft,i).length>1?sortButton22():'')+'<div class="scrollBox" id="recipes">'+pieces+'</div>'+(benchContext?'':'<div class="actions compact">'+action('gear','Equipment')+action('combat','Combat')+'</div>')+'</section></div>'
 }
 function armoryCommand(k){
  let m=k.match(/^(style|focus|bench|tier|produce)([0-9]+)$/);if(!m)return false;
@@ -36215,6 +37041,8 @@ function menu(m,skillId=-1,recipePage=-1){
  mode=m;confirmAction='';feedback='';$('tip').hidden=true;$('modal').hidden=false;renderMenu()
 }
 function closeMenu(){
+ const draft22=mode==='workshop'?workshopDraft:mode==='experiment'?experiment:null;
+ if(draft22?.seq&&!draft22.result&&!draft22.quick){keepAttempt(draft22);save()}
  if(mode)uiAudio.play('close',1,mode==='trainer');
  if(sanctuaryWilds.visible){sanctuaryWilds.hide();trainerPage=6}
  clearInterval(trainerClock);
@@ -36236,7 +37064,9 @@ function back(){
  if(mode==='skill'&&discipline>=0){guideCommand('sg-all');return}
  if(['guild','guildBook','guildLesson'].includes(mode)){guildBack();return}
  if(mode==='traceBook'){traceCommand('trace-return');return}
- if(mode==='experiment'){openSmithing();return}
+ if(mode==='catalog22'){catalogReturn();return}
+ if(mode==='records22'){menu('catalog22');return}
+ if(mode==='experiment'||mode==='workshop'){closeMenu();return}
  if(mode==='metalStore'){mode='forge';craft=metalStoreTypes[storeBench].page;feedback='';renderMenu();return}
  if(confirmAction){confirmAction='';renderMenu();return}
  if(mode==='results'){goHome(true);return}
@@ -36254,17 +37084,18 @@ function renderMenu(){
  if(mode==='sky'){starTree.render();return}
  if(mode==='skill')return renderSkills($('panel'));
  if(atCounter())return renderCounter($('panel'));
- let panel=$('panel'),wide=['traceBook','trainer','splice','capital','workshop','fieldbook','guild','guildBook','guildLesson','bowyer','flJournal','flLore','gemwork','gemnotes','gemlore','experiment','library','notebook','market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
+ let panel=$('panel'),wide=['catalog22','records22','traceBook','trainer','splice','capital','workshop','fieldbook','guild','guildBook','guildLesson','bowyer','flJournal','flLore','gemwork','gemnotes','gemlore','experiment','library','notebook','market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
  panel.className=mode==='fieldbook'?'fieldPanel':mode==='mineDesk'||mode==='mouth'?'minePanel':mode==='fishing'?'fishingPanel':mode==='map'&&run.world&&!run.home?'surveyPanel':wide?'':'narrow';
  let close=mode==='results'?'':`<button data-do="back" aria-label="Close" class="close">×</button>`;
  let head=`<div class="title-row"><span class="label">✦ &nbsp;Cinderwake</span>${wide?'<div class="wallet">'+purse(true)+'</div>':'<span class="label">'+(run.home?'Willowgate':run.world?realms[run.land].name:run.father?'Grand Henhouse':run.race?'The Millrace':run.mine?'Sinkhole':run.instance?bosses[run.lair].place:'Rift '+roman(run.tier))+'</span>'}${close}</div>`;
  if(mode==='forge'&&guideOrigin)head='<div class="title-row"><button data-do="sg-return" class="sgLink">‹ '+disciplines[guideOrigin.id]+' guide</button><div class="wallet">'+purse(true)+'</div><button class="close" data-do="sg-exit" aria-label="Close">×</button></div>';
  if(mode==='mineDesk'||mode==='mouth')head='<div class="title-row"><span class="label">'+(mode==='mineDesk'?'Mining assignment':'Sinkhole entrance')+'</span>'+close+'</div>';
  if(mode in tabNames&&!(mode==='forge'&&benchContext))head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
- let body=({traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+ let body=({catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind&&mode!=='vault')body=merchantCard(teller,!!teller.store)+body;
- panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='experiment'?'Back to smithing':run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
+ panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='catalog22'||mode==='records22'||mode==='traceBook'?'Return':run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
+ if(mode==='catalog22')bindCatalog();if(mode==='records22')bindRecords();
  if(mode==='build')bindPlotter();
  if(mode==='trainer')trainerLive();
  if(mode==='fieldbook')provisions.bind();
@@ -36654,7 +37485,7 @@ function guideChapters(d){
  if(d===15)add('Potions',tonics.map(make),btn('openTonics','Brew potions'));
  if(d===16)add('Masters',masters.map((m,i)=>row(m.level,m.name,m.city+' · '+slayerRange(i).join('–')+' kills · '+contractBase(i)+' marks',keeperIcon(m))),route('masterRoute','Find local master'),'Marks held · '+fmt(data.slayer.marks)+' &nbsp; · &nbsp; Streak · '+fmt(data.slayer.streak),assignmentCard());
  if(d===17){
-  add('Studies',points(),btn('trace-list','Research leads')+(run.library?btn('art-route','Find library'):''));
+  add('Studies',points(),btn('trace-list','Research leads')+btn('codex-open-0','Pattern catalog')+(run.library?btn('art-route','Find library'):''));
   add('Libraries',archives.map(([title,keeper],i)=>row(1,title,realms[i].city+' · '+keeper+(data.guild.notes&(1<<i)?' · Field notes studied':''),skillBadge(17))),run.library?btn('art-route','Find library'):'');
   add('Journals',[[2,'Forge','art-notes'],[14,'Jewelry','lap-book'],[12,'Fletching','fl-book'],[18,'Leather','gw-book-L'],[3,'Arcane','gw-book-W']].map(([id,name,key])=>row(1,name+' journal',disciplines[id],skillBadge(id),[key,'Open'])))
  }
@@ -37116,7 +37947,7 @@ function act(k){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lootSnapshot())],{type:'application/json'}));a.download='Cinderwake-character.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return
  }
  if(k==='import'){$('loadFile').click();return}
- if(traceCommand(k)||courtCommand(k)||capitalCommand(k)||workCommand(k)||guildCommand(k)||flCommand(k)||lapCommand(k)||artCommand(k)||surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
+ if(codexCommand(k)||logCommand22(k)||traceCommand(k)||courtCommand(k)||capitalCommand(k)||workCommand(k)||guildCommand(k)||flCommand(k)||lapCommand(k)||artCommand(k)||surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
  if(k==='down'||k==='up'){chosen=clamp(chosen+(k==='down'?-1:1),1,data.high)}
  let held=data.bag[selection],n=Number(k.match(/\d+$/)?.[0]);
  if(k.startsWith('boon')&&mode==='shrine'&&!run.boons.length&&!run.shrine?.spent&&run.shrine?.choices.includes(n)){
@@ -40385,12 +41216,12 @@ function attemptNote(item){
  return p?'Pattern · '+artTitle(p.id)+(v?' · '+v.title:'<br>'+finishTrace(p.id,item.seq,item.kit)):'<small>'+artInsight(item.key,item.seq)+'</small>'
 }
 function notebookView(){
- const a=data.arts,known=Object.keys(a.known).map(Number).sort((i,j)=>a.known[j].at-a.known[i].at);
- const read=Array.from({length:756},(_,i)=>i).filter(i=>artStudy(i)&&!a.known[i]).sort((i,j)=>Number(j===a.focus)-Number(i===a.focus));
+ const a=data.arts,known=Object.keys(a.known).map(Number).sort((i,j)=>orderArts22(i,j)||a.known[j].at-a.known[i].at);
+ const read=Array.from({length:756},(_,i)=>i).filter(i=>artStudy(i)&&!a.known[i]).sort((i,j)=>orderArts22(i,j)||Number(j===a.focus)-Number(i===a.focus));
  const variants=orderedFinishes(),items=bookTab===0?known:bookTab===1?read:bookTab===3?variants:a.recent;
  return `<section class="artUI"><h2>Forge journal</h2>${skillMeter(17)}
  <p>Each technique belongs to one metal and piece. Personal patterns vary by character. Your first successful sequence is saved permanently.</p>
- ${tabs(['Discoveries · '+known.length,'Studies · '+read.length,'Last 30 attempts','Finishes · '+variants.length],bookTab,'art-tab-')}
+ ${tabs(['Discoveries · '+known.length,'Studies · '+read.length,'Last 30 attempts','Finishes · '+variants.length],bookTab,'art-tab-')}${bookTab===2?'':sortButton22()}
  <div class="artList">${items.map((item,i)=>{
   if(bookTab===3)return finishEntry(item,i);
   const recent=bookTab===2,id=recent?item.key:item,k=recent?item:a.known[id],p=artPattern(id);
@@ -40430,7 +41261,7 @@ function finishExperiment(plain){
  const e=experiment;
  if(e.result||!atBench(benchFor('anvil'))||!artValidSeq(e.key,e.seq)||run.complete||hero.hp<=0)return;
  const {r,match,repeat,extras,p}=artPlan();
- if(!canMake(r)||!plain&&!canMake({...r,cost:extras}))return;
+ if(!canMake(r)||!plain&&(!canMake({...r,cost:extras})||!grandReady(e)))return;
  if(!canOutput(plain?r.cost:{...r.cost,...extras},{},true)){packStop();return}
  const g=blessPiece(rollGear({...r.gear},e.kit)),a=data.arts;
  for(const [id,n] of Object.entries(plain?r.cost:{...r.cost,...extras}))spendMaterial(id,n);
@@ -40463,7 +41294,7 @@ function finishExperiment(plain){
  if(!plain)bindMotifs(e,g);xp(r.skill,r.xp);if(research)xp(17,research);give(g);
  run.showCraftPack=true;
  e.result={g,first,newFinish,research,hint:match?(plain||g.pattern?'':finishTrace(match.id,e.seq,g.kit)):artInsight(e.key,e.seq),bank:!data.bag.includes(g)};
- save()
+ finishLog22(e,plain);save()
 }
 // Forge illustration uses an integer grid so the hot billet stays crisp.
 function artForge(e,w){
@@ -40504,10 +41335,10 @@ function experimentView(){
  if(result){
   const {g,first,newFinish,hint,research,bank}=result,v=itemFinish(g);
   return `<section class="artUI"><h2>${newFinish?(v.form?'Transformation discovered':'New finish discovered'):first?'Technique discovered':g.art!=null?'Technique repeated':'Forging complete'}</h2>
-  <div class="artReveal ${first||newFinish?'artRare':''}">${gearArt(g)}<h3 style="color:${gearColor(g)}">${nameOf(g)}</h3><small>${qualityName(g)} · ${describe(g)}</small>${gearTraits(g,true)}<p>${hint}</p>
+  <div class="artReveal ${first||newFinish?'artRare':''}">${gearArt(g)}<h3 style="color:${gearColor(g)}">${nameOf(g)}</h3><small>${qualityName(g)} · ${describe(g)}</small>${receipt22(e)}${gearTraits(g,true)}<p>${hint}</p>
   <code>${seqText(seq)}</code>${newFinish?'<small> · Saved in Finishes</small>':''}<p>+${r.xp} ${disciplines[r.skill]} XP ${research?' · +'+research+' Research XP':''} · ${bank?'On the ground':'In backpack'}</p>
   ${first?'Your first sequence is saved in the forge journal.'+(match.rank>=4?' Your mark has entered the Chronicle at '+archives[match.city][0]+'.':''):''}</div>
-  <div class="actions compact">${(head?action('art-branch','Keep opening',true,true):'')+action('art-new','New attempt',true,!head)+action('art-again','Load last sequence')+action('art-notes','Forge journal')}</div></section>`
+  <div class="actions compact">${(head?action('art-branch','Keep opening',true,true):'')+action('art-notes','Forge journal')}</div></section>`
  }
  return `<section class="artUI"><h2>Experimental smithing</h2>${artPicker(key)}
  <div class="artBench"><div>${artForge(e,w)}
@@ -40516,10 +41347,11 @@ function experimentView(){
  ${p.part?tabs(kitTitles.slice(0,3),e.kit,'art-kit-'):''}
  <div class="artTools">${operations.map((_,j)=>artToolButton(j,seq,mark,ready&&!(e.edit>=0),head&&i===head.length?finishPaths(!p.part,e.kit):null)).join('')}</div></div></div>
  <div class="row"><b class="${head?'raisedTrait':''}">${direction}</b>${guided?action('art-clear','Untrack'):''}<small>${i} / ${n}</small></div>
+ ${(match||head||guided)?'<small class="bonus22">'+artSpec(match?match.id:head?secured:target).desc+'</small>':''}
  ${head?'<div class="finishAdvice">'+finishAdvice(secured,seq,e.kit)+'</div>':''}
  ${traceView(e)}
  <small>${!atForge?'Stand at the anvil to forge.':!canMake(r)?'Requires '+disciplines[r.skill]+' '+r.level+' · '+supplies:extra?'Repeat '+artSpec(match.id).name+' · held / required · '+extra+'.':'Click or use 1–8. Most patterns make standard gear. Only Finish spends supplies.'}</small>
- <div class="actions compact">${action('trace-list','Research leads')+action('art-notes','Forge journal')+action('art-undo','Undo',i>0)+action('art-reset','Reset',i>0)+(!atForge?action('art-anvil','Find anvil',run.world):'')+(extra?action('art-plain','Forge standard',ok):'')+action('art-finish','Finish',ok&&ready&&canMake({...r,cost:extras}),true)}</div></section>`
+ <div class="actions compact">${action('trace-list','Research leads')+action('art-notes','Forge journal')+action('art-undo','Undo',i>0)+action('art-reset','Reset',i>0)+(!atForge?action('art-anvil','Find anvil',run.world):'')+(extra?action('art-plain','Forge standard',ok):'')+action('art-finish',blocked22(e)?'Review tracked pattern':'Finish',ok&&ready&&!blocked22(e)&&canMake({...r,cost:extras}),true)}</div></section>`
 }
 function artCommand(k){
  if(!k.startsWith('art-'))return false;
@@ -40538,7 +41370,7 @@ function artCommand(k){
   if(!Number.isInteger(i)||i<0||i>=(cmd==='part'?9:7))return true;
   const id=artId(cmd==='metal'?i:p.metal,cmd==='part'?i:p.part,p.index);
   if(library)folio=id;
-  else if(e.key!==id){e.key=id;e.seq=''}
+  else if(e.key!==id){keepAttempt(e);e.key=id;e.seq='';e.track=undefined;e.edit=-1;e.lead=e.advice=null;e.found=''}
  }else if(library){
   if(cmd==='chronicle')showingChronicle=true;
   if(cmd==='shelves')showingChronicle=false;
@@ -40583,8 +41415,8 @@ function artCommand(k){
    putMove(e,i);tone(330+i*60,230+i*43,.09,.15,i===5||i===6?'noise':'triangle');tone(1100+i*90,900,.025,.22)
   }
   if(cmd==='undo'||cmd==='reset'){e.edit=-1;e.found='';e.advice=e.lead=null}
-  if(cmd==='undo')e.seq=e.seq.slice(0,-1);
-  if(cmd==='reset')e.seq='';
+  if(cmd==='undo'){e.seq=e.seq.slice(0,-1);e.touched22=true;keepAttempt(e)}
+  if(cmd==='reset'){e.seq='';e.track=undefined;e.touched22=true;keepAttempt(e)}
   if(cmd==='finish'||cmd==='plain')finishExperiment(cmd==='plain')
  }
  renderMenu();return true
@@ -40799,19 +41631,19 @@ function gemworkView(){
  <small class="lapHelp">Only the final setting spends supplies. ${lapRaw?'Rough gems also earn cutting XP.':'Recutting an existing gem gives no extra cutting XP.'} ${data.lap.draft?'Draft saved.':''}</small></section>`
 }
 function lapEntries(){
- return lapRecent?data.lap.recent:Object.keys(data.lap.book).sort((a,b)=>data.lap.book[b].at-data.lap.book[a].at)
+ return lapRecent?data.lap.recent:journalOrder22(data.lap.book,Object.keys(data.lap.book),k=>lapOutcome(lapDecode(k))?.grade??-1)
 }
 function lapBookView(){
  const rows=lapEntries(),pages=Math.max(1,Math.ceil(rows.length/12));lapPage=Math.min(pages-1,lapPage);
  const list=rows.slice(lapPage*12,lapPage*12+12).map((code,i)=>{
   const d=lapDecode(code),v=lapOutcome(d),record=data.lap.book[code];
-  return '<article><div class="row"><b style="color:'+(v?lapColors[v.grade]:'#ddccac')+'">'+(v?v.title:'Standard')+' · '+lapDesignName(d)+'</b>'+action('lap-load-'+(lapPage*12+i),'Load design')+'</div>'+
+  return '<article><div class="row"><b style="color:'+(v?lapColors[v.grade]:'#ddccac')+'">'+(v?lapNames[v.grade]+' · '+v.title:'Standard')+' · '+lapDesignName(d)+'</b>'+action('lap-load-'+(lapPage*12+i),'Load design')+'</div>'+
   (v?'<div>'+v.desc+'</div><span class="raisedTrait">'+finishSummary(v)+'</span>':'Incomplete cut · '+lapPairs(d).filter(t=>t.lit).length+' pairs')+
   '<div><small>'+lapRecipeText(d)+(record?' · '+record.n+' made':'')+'</small></div></article>'
  }).join('');
  return `<section class="artUI lapUI"><h2>Jewelry journal</h2>${skillMeter(17)}
  <p>Light four opposite pairs to secure a power. Each matching clasp adds its stat. Three matching clasps in a hidden arrangement awaken a Celestial form. Only the strongest copy of each power triggers.</p>
- ${tabs(['Discoveries · '+Object.keys(data.lap.book).length,'Recent designs · '+data.lap.recent.length],lapRecent?1:0,'lap-list-')}
+ ${tabs(['Discoveries · '+Object.keys(data.lap.book).length,'Recent designs · '+data.lap.recent.length],lapRecent?1:0,'lap-list-')}${lapRecent?'':sortButton22()}
  <div class="artList">${list||'<article>Start with a Brilliant cut. Each opposite pair must add up to five. Try depths 1 and 4 or 2 and 3.</article>'}</div>
  ${pages>1?'<div class="row">'+action('lap-prev','Previous',lapPage>0)+(lapPage+1)+' / '+pages+action('lap-more','Next',lapPage+1<pages)+'</div>':''}
  <div class="actions compact">${action('lap-open','New design',true,true)+(data.lap.draft?action('lap-resume','Resume design'):'')+action('art-route','Find library',!!run.library)}</div></section>`
@@ -41234,7 +42066,7 @@ function flReveal(){
 }
 function flEntries(){
  const f=data.fletch;
- return flRecent?f.recent:Object.keys(f.book).sort((a,b)=>f.book[b].at-f.book[a].at)
+ return flRecent?f.recent:journalOrder22(f.book,Object.keys(f.book),k=>flEval(flPlan(k))?.grade??-1)
 }
 function flJournalView(){
  const rows=flEntries(),pages=max(1,Math.ceil(rows.length/12));
@@ -41249,7 +42081,7 @@ function flJournalView(){
  }).join('');
  return `<section class="artUI"><h2>Fletching journal</h2>${skillMeter(17)}
  <p>Balance your bow, then change knots to pursue different stats. Repeating a Masterwork costs one rune dust and a Mythic costs three. Arrow patterns only require ordinary supplies.</p>
- ${tabs(['Discoveries · '+Object.keys(data.fletch.book).length,'Recent · '+data.fletch.recent.length],flRecent?1:0,'fl-list-')}
+ ${tabs(['Discoveries · '+Object.keys(data.fletch.book).length,'Recent · '+data.fletch.recent.length],flRecent?1:0,'fl-list-')}${flRecent?'':sortButton22()}
  <div class="artList">${list||'<article>Try a Kestrel bow with regular logs. Shave three cuts at each tip, two at each middle and one near each side of the grip. Then find the pitch and brace height.</article>'}</div>
  ${pages>1?'<div class="row">'+action('fl-prev','Previous',flPage>0)+(flPage+1)+' / '+pages+action('fl-more','Next',flPage+1<pages)+'</div>':''}
  <div class="actions compact">${action('fl-bow',data.fletch.bow?'Resume bow':'Bow experiment',true,true)+action('fl-arrow',data.fletch.arrow?'Resume arrows':'Arrow range')+action('art-route','Find library',!!run.library)}</div></section>`
@@ -45002,7 +45834,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.21  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.22  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -45485,7 +46317,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.21',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.22',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
