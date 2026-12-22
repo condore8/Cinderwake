@@ -1,0 +1,10 @@
+{
+  "name": "cinderwake-server",
+  "version": "0.1.0",
+  "description": "Cinderwake party and rift server for Phase 2 playtests",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": "24.x" },
+  "scripts": { "start": "node server.cjs", "test": "node --test server.test.cjs" },
+  "dependencies": { "ws": "8.23.4" }
+}
