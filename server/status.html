@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cinderwake · Game server</title>
+<style>
+:root{color-scheme:dark;--gold:#efc889;--mint:#90ebcf;--muted:#b1bcc7}
+*{box-sizing:border-box}
+body{min-height:100svh;margin:0;background:radial-gradient(ellipse at 50% 16%,#17323e,#0a131f 46%,#050a11 100%);color:#e9eeef;display:grid;place-items:center;font:15px/1.5 system-ui,sans-serif}
+main{width:min(560px,94vw);padding:24px 0 30px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:0 6px 13px;color:var(--gold);font:bold 17px Georgia,serif;letter-spacing:.19em}
+#health,footer{font:12px system-ui;letter-spacing:.03em;color:var(--muted)}
+#health:before{content:'';display:inline-block;vertical-align:2px;margin-right:7px;width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}
+.box{border:1px solid #927348;border-radius:10px;overflow:hidden;box-shadow:0 20px 75px #0006,inset 0 0 0 4px #080e16;background:linear-gradient(145deg,#172432,#0d1723)}
+.scene{background:linear-gradient(#081020,#152738);margin:4px;border-radius:6px 6px 0 0;border-bottom:1px solid #6b583f}
+svg{display:block;width:100%;max-height:202px}
+article{padding:clamp(16px,5vw,30px);padding-top:18px}
+h1{color:#ffdd9e;font:normal clamp(25px,6vw,34px)/1.2 Georgia,serif;margin:0 0 7px}
+p{color:var(--muted);margin:6px 0 18px}
+.row{border-top:1px solid #ffffff1a;padding:10px 0;font-size:14px}
+strong{font-size:13px;font-weight:550;color:#a6b2c1}
+[data-state=good],#health[data-state=good]{color:var(--mint)}
+[data-state=bad],#health[data-state=bad]{color:#ffad93}
+[data-state=now]{color:var(--gold)}
+button{cursor:pointer;display:block;width:100%;padding:12px 0;border:1px solid #b5ead2;color:#071e24;border-radius:5px;background:linear-gradient(115deg,#9be7c8,#69c3b6);font:650 15px system-ui;margin:12px auto 0}
+button:hover{filter:brightness(1.09)}button:disabled{cursor:wait;opacity:.75}
+#result{margin:11px 0 0;font-size:13px;text-align:center;min-height:20px}
+footer{padding:14px 6px 0;flex-wrap:wrap}a{color:#d6bf96}
+@media(max-width:460px){header{font-size:14px}#health{font-size:11px}.row{font-size:13px}strong{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>CINDERWAKE <span role="status" id="health">Checking server</span></header>
+<section class="box">
+<div class="scene">
+<svg viewBox="0 0 320 100" aria-hidden="true" shape-rendering="crispEdges">
+<defs>
+ <radialGradient id="glow"><stop stop-color="#45c7c0" stop-opacity=".5"/><stop offset="1" stop-color="#127e8d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="pool" x2="0" y2="1"><stop stop-color="#146179"/><stop offset=".7" stop-color="#31c4c2"/><stop offset="1" stop-color="#cef8c4"/></linearGradient>
+ <g id="pine"><path fill="#08121e" d="M0 0l-5 14h3l-7 11h5l-11 14h13v7h4v-7h13L4 25h5L2 14h3Z"/><path fill="#19383f" d="M0 3l-3 9h3zm0 12l-5 8h5zm0 11l-9 10h9z"/></g>
+ <g id="stone"><path fill="#111725" stroke="#967654" d="M125 77V43l8-15 16-11 10 1-1 8-12 4-11 14v33Z"/><path fill="#445668" d="M126 47h7v9h-7zm0 11h7v10h-7zm2-17 6-11 5 4-5 8zm9-13 10-7 3 6-9 6z"/><path fill="#deb874" d="M124 43h12v3h-12zm-2 26h15v4h-15zm-2 6h18v3h-18z"/></g>
+ <g id="torch"><path fill="#886345" d="M0 0h4v18h-4zm-4 1h12v3H-4z"/><path fill="#e56e3d" d="M-3 0v-6h2v-3h3v-6h2v6h2v4h2v5z"/><path fill="#ffe49a" d="M0 0v-6h2v-3h1v4h2v5z"/></g>
+</defs>
+<path fill="#939daa" d="M23 25h1v1h-1zm21-14h2v2h-2zm43 7h1v1h-1zm17-11h2v2h-2zm-38 3h1v1h-1zm148 0h1v1h-1zm56 12h2v2h-2zm30-10h1v1h-1zm-56 1h2v2h-2z"/>
+<path fill="#182d40" d="M0 51l42-14 12 5 32-21 40 30 57-2 38-26 35 23 23-11 41 16v29H0z"/>
+<path fill="#234655" d="M0 70l57-13 26 1 24-19 27 12h39l49-12 31 18 18-2 49 12v29H0z"/>
+<ellipse cx="160" cy="52" rx="111" ry="68" fill="url(#glow)"/>
+<use href="#pine" x="43" y="27"/><use href="#pine" x="70" y="32"/><use href="#pine" x="240" y="31"/><use href="#pine" x="269" y="24"/>
+<use href="#pine" transform="translate(8 5)scale(1.9)"/><use href="#pine" transform="translate(310 4)scale(1.8)"/>
+<path fill="#0a1622" d="M0 61l78 11 46 3h74l33-4 89-10v39H0z"/>
+<path fill="#20303e" d="M98 86h21v-7h82v7h25v4H98zm23 9h81v3h-81z"/>
+<path fill="#508687" d="M116 81h83v2h-83zm-1 6h65v1h-65zm31 6h24v2h-24z"/>
+<path fill="url(#pool)" stroke="#70edd0" stroke-width="2" d="M138 76V46l9-14 13-4 13 4 9 14v30Z"/>
+<path fill="#194459" d="M146 72V51l4-11 10-5 8 4-9 1-6 6-4 18zm23-24 5 3v15h-3zm-6 13 2-4 2 4-2 3z"/>
+<path fill="#bcffe1" d="M139 70h4v-8h2v12h24v2h-30zm39-15h1v5h-1zm-22-6h2v2h-2zm18 17h2v2h-2z"/>
+<use href="#stone"/><use href="#stone" transform="translate(320 0) scale(-1 1)"/>
+<path fill="#fcd58d" d="M160 9l8 11-8 12-8-12Z"/><path fill="#0e313d" d="M160 13l5 7-5 8-5-8Z"/><path fill="#75f5d4" d="M160 17l2 3-2 4-2-4Z"/>
+<use href="#torch" x="104" y="60"/><use href="#torch" x="212" y="60"/>
+</svg>
+</div>
+<article>
+<h1>Rift connection test</h1>
+<p>Open two temporary connections and have each player strike the same training target.</p>
+<div class="row">Player connections<strong id="sockets">0 / 2</strong></div>
+<div class="row">Party rift<strong id="rift">Waiting</strong></div>
+<div class="row">Target health<strong id="hp">100 HP</strong></div>
+<div class="row">Defeats recorded<strong id="kills">0</strong></div>
+<button id="run" disabled>Run two-player test</button>
+<p id="result" role="status">This test leaves your character and rewards untouched.</p>
+</article>
+</section>
+<footer><span id="version">Cinderwake game server</span><a href="/health">Server health</a></footer>
+</main>
+<script src="/status.js"></script>
+</body></html>
