@@ -2382,7 +2382,22 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .traceHits:empty{display:none}
 
 </style>
-</head>
+<style>#partyFrames{display:grid;gap:5px;flex:none;margin:5px 0 0 .3em;font-size:clamp(11px,calc(14 * var(--ui,1px)),14px);pointer-events:none}
+#partyFrames[hidden]{display:none}
+#partyFrames .partyBar{display:grid;grid-template-columns:3.15em minmax(0,1fr);grid-template-rows:1.27em 1.24em .47em;gap:.08em .4em;align-items:center;text-align:left;pointer-events:auto;width:13.8em;max-width:25vw;padding:0 .65em 0 0;background:linear-gradient(96deg,#192230fa 16%,#101620e8 85%,#111a26bb);border:1px solid #9c8556;border-radius:2em .45em .45em 2em;box-shadow:0 2px 4px #080a0f88,inset 0 0 0 2px #090f1b;color:#fae6ac;font:inherit;cursor:pointer;position:relative;min-height:0}
+#partyFrames .partyBar:is(:hover,:focus-visible){border-color:#c8ffad;outline:1px solid #98ffb0}
+.partyBar i{grid-row:1/4;width:3.18em;height:3.18em;border:2px solid #d0a667;border-radius:50%;overflow:hidden;background:radial-gradient(#426974,#132132);display:block;box-shadow:0 0 0 2px #0e1218}
+.partyBar canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.partyBar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 .93em Georgia,serif;line-height:1.3}
+.partyBar b,.partyBar u{background:#211c21;display:block;position:relative;width:100%;height:100%;overflow:hidden;border:1px solid #050913;box-sizing:border-box;border-radius:2px}
+.partyBar u{align-self:start;height:.35em}
+.partyBar em{display:block;width:100%;height:100%;background:linear-gradient(#66de89,#299558 60%,#227041);transform-origin:left}
+.partyBar.low b em{background:linear-gradient(#e7724b,#952c29)}
+.partyBar u em{background:#66b5fc}
+.partyBar small{position:absolute;inset:0;text-align:center;color:#fff;text-shadow:0 1px 2px black;font:700 .78em/1.32 system-ui}
+.partyBar.dim{filter:grayscale(.95);opacity:.8}
+@media(max-width:660px){#partyFrames .partyBar{max-width:36vw}}@media(max-height:530px){#partyFrames{font-size:10px;gap:2px}}
+</style></head>
 <body><div id="boot" role="status" aria-live="polite">
 <svg class="wake-scene" aria-hidden="true" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
 <defs>
@@ -2418,7 +2433,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </svg><b>CINDERWAKE</b><div class="wake-sub">KIN OF THE RIFT</div>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.23</small></div>
+</div><small>v0.80.24</small></div>
 <main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -7263,7 +7278,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.23</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.24</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -21290,7 +21305,15 @@ const heroArt=(()=>{
  function sleeper(a){
   mount(0,-18,()=>head(view(2*oct),plainGear[5],true,true,'rest',null,a),.62,.62)
  }
- return {remote,knight,guard,view,heading,advance,emission,resident,sleeper}
+ function friend(canvas,p){
+  const prev=c,was=visitor;
+  try{
+   c=canvas.getContext('2d');c.clearRect(0,0,106,106);
+   visitor={...p,a:oct,stride:null,walk:false,work:null};
+   at(53,147,()=>knight(0,0,1,false,0,0,0,0,false,null,true),3.65,3.65)
+  }finally{visitor=was;c=prev}
+ }
+ return {friend,remote,knight,guard,view,heading,advance,emission,resident,sleeper}
 })();
 function knight(...args){heroArt.knight(...args)}
  function homeScrollIcon(){
@@ -22560,7 +22583,7 @@ function dungeonRadarChanged(can,scale){
  let at=0,dirty=false;
  function put(x){if(last[at]!==x){dirty=true;last[at]=x}at++}
  function track(p){put(p);if(p){put(p.x);put(p.y)}}
- put(run);put(can.width);put(can.height);put(scale);put(run.fogRevision);
+ put(run);put(realm.rev);put(can.width);put(can.height);put(scale);put(run.fogRevision);
  put(run.summoned);put(run.won);track(hero);put(hero.a);
  track(run.returnGate);track(run.crew?.[0]);track(radarWalk?pathTarget:null);
  for(const n of nodes)if(!n.spent&&sees[cell(n.x,n.y)]&&mapInView(n,7)){
@@ -22623,6 +22646,7 @@ function drawMap(canvas,full=false){
   diamond(x,y,6,'#131024');diamond(x,y,5,e.rank===2?'#ffcf56':'#81aaff');diamond(x,y,3,aspects[e.element][1])
  }
  if(!full&&radarWalk&&pathTarget&&inside(pathTarget))diamond(pathTarget.x*s,pathTarget.y*s,4,'#ffde72');
+ if(realm.live)realm.markers(s,mid,w,h,full);
  at(hero.x*s,hero.y*s,()=>{c.rotate(hero.a);poly('#fff6cc',8,0,-5,-5,-2,0,-5,5)})
  });c=old
 }
@@ -23167,7 +23191,9 @@ function routeLeg(x,y,explored){
  while(i!==start&&flow[i]>=0){waypoints.push(spot(i));i=flow[i]}
  }
 }
-function begin(tier=1,world=false,zone=null,returning=false){
+function begin(tier=1,world=false,zone=null,returning=false,shared=null){
+ if(shared&&(world||zone!==null||shared.tier!==tier||!Number.isInteger(tier)||tier<1||tier>100||
+     shared.gen!==1||!Number.isInteger(shared.seed)||shared.seed<0||shared.seed>0xffffffff))throw Error('Invalid party rift');
  if(typeof run!=='undefined'&&run?.nursery)leaveNursery();
  if(roostLocked())return;
  if(!world&&parked){
@@ -23191,7 +23217,7 @@ function begin(tier=1,world=false,zone=null,returning=false){
  cam={x:0,y:-3};fx=[];numbers=[];effects=[];shots=[];enemies=[];drops=[];flash=0;shake=0;started=false;keys={};mouse.active=false;clearTarget();
  xpEvents.clear();$('xpDrops').innerHTML='';
  $('feed').innerHTML='';$('notice').textContent='';setHidden($('guide'),!data.guide);
- if(home)makeManor();else if(world){hero.y=32;cam.y=hero.y;makeWorld();populateFrontier();wakeVortex();setupSurveys();layCommons();if(!run.land){southVillage();cwBuild()}}else if(zone==='father')makeAviary();else if(zone==='millrace')southDungeon();else if(zone==='sinkhole')buildSinkhole();else if(instance)makeArena(zone);else generate();
+ if(home)makeManor();else if(world){hero.y=32;cam.y=hero.y;makeWorld();populateFrontier();wakeVortex();setupSurveys();layCommons();if(!run.land){southVillage();cwBuild()}}else if(zone==='father')makeAviary();else if(zone==='millrace')southDungeon();else if(zone==='sinkhole')buildSinkhole();else if(instance)makeArena(zone);else generate(shared);
  if(rescued||returning)arriveInTown(rescued);
  if(world&&parked&&!home)placeInnGate();
  setupHud();closeMenu();hud(true);
@@ -23221,11 +23247,13 @@ function riftPower(){
  return (challenge?10.1:9.2)*riftExposure()*(1+t*.068+pow(t,1.25)*.009)
 }
 let previousLayout=-1;
-function generate(){
+function generate(shared=null){
  terrain=[];lamps=[];pits=[];nodes=[];terrainMap=null;
- run.seed=floor(Math.random()*4294967296);
+ if(shared)run.partyRift=shared.id;
+ run.seed=shared?shared.seed:floor(Math.random()*4294967296);
+ const spawnRandom=shared?seeded(run.seed^0x9ab52e35):null;
  const R=seeded(run.seed),rangeR=(a,b)=>a+(b-a)*R(),choose=list=>list[floor(R()*list.length)];
- const layout=run.layout=previousLayout=(previousLayout+1+floor(R()*(riftShapes.length-1)))%riftShapes.length;
+ const layout=run.layout=shared?floor(R()*riftShapes.length):previousLayout=(previousLayout+1+floor(R()*(riftShapes.length-1)))%riftShapes.length;
  run.theme=layout%3;
  const turn=R()*TAU,ct=cos(turn),st=sin(turn),phase=R()*TAU;
  run.angle=turn;run.hue=riftHues[layout];
@@ -23278,8 +23306,8 @@ function generate(){
   return p
  };
  // Leave the landing clear. The first patrol waits down an open branch.
- run.clan=previousClan=previousClan<0?floor(R()*lineages.length):(previousClan+1+floor(R()*(lineages.length-1)))%lineages.length;
- run.family=lineages[run.clan][0];run.king=chooseKing(run.seed);run.bossName=riftKings[run.king][0];
+ run.clan=shared?floor(R()*lineages.length):previousClan=previousClan<0?floor(R()*lineages.length):(previousClan+1+floor(R()*(lineages.length-1)))%lineages.length;
+ run.family=lineages[run.clan][0];run.king=shared?floor(seeded(run.seed^0xa622da)()*riftKings.length):chooseKing(run.seed);run.bossName=riftKings[run.king][0];
  const first=open.filter(p=>dist(hero,p)>415&&dist(hero,p)<473&&lineOpen(hero,p));
  const anchors=[];
  for(let i=0;i<2200&&anchors.length<58;i++){
@@ -23300,7 +23328,8 @@ function generate(){
    }
    if(dist(hero,q)<=sightRadius+36)q=p;
    placed.push(q);
-   const e=spawn(type,q.x,q.y,index,breed);
+   const e=spawn(type,q.x,q.y,index,breed,spawnRandom);
+   if(shared)e.riftSlot=(index-1)*64+j;
    if(rank)empower(e,rank,aspect,j===0,j)
   }
  }
@@ -23372,7 +23401,7 @@ function familyBreed(type,random=Math.random){
  const role=type===2?4:type*2+(random()<.4?1:0);
  return lineages[run.clan][2][role][0]
 }
-function spawn(type,x,y,pack=-1,breed=''){
+function spawn(type,x,y,pack=-1,breed='',spawnRandom=null){
  const depth=run.tier-1,r=riftBreeds[breed];
  const a=inRift()?1+.14*depth+pow(depth,1.4)*.016:1;
  const hp=round((inRift()?[1480,1910,5350,132000]:[39,58,158,1490])[type]*a*(r?r[4]:1));
@@ -23382,8 +23411,8 @@ function spawn(type,x,y,pack=-1,breed=''){
  const speed=r?r[5]*1.16:range(67,90);
  e.speed=(r||!type?speed:type===1?51:type===2?49:70)*(inRift()?1.22:1)+min(run.tier,17);
  e.radius=r?r[6]:type===0?9:type===1?10:type===2?14:23;
- e.delay=range(.31,.86);e.kind=0;e.pack=pack;e.awake=pack<0;
- e.region=region(x,y);e.special=range(1.3,2.1);
+ e.delay=spawnRandom ? .31+.55*spawnRandom():range(.31,.86);e.kind=0;e.pack=pack;e.awake=pack<0;
+ e.region=region(x,y);e.special=spawnRandom?1.3+.8*spawnRandom():range(1.3,2.1);
  enemies[enemies.length]=e;combatGrid.add(e);return e
 }
 function awardGold(n){lootGood('gold',n);run.gold+=n;dirty=true}
@@ -23404,14 +23433,14 @@ function onKill(e){
  clearHunt(e);dropGear(e,wardenGear(),true);save()
  }
 }
-function summon(){
+function summon(anchor=null){
  run.summoned=true;clearMist();let q;
  for(let i=0;i<40;i++){
  let a=Math.random()*TAU;q={x:hero.x+cos(a)*151,y:hero.y+sin(a)*151};
  if(walkable(q.x,q.y)&&lineOpen(q,hero))break;
  q=null
  }
- q=q||spot(cell(hero.x,hero.y));callKing(spawn(3,q.x,q.y),run.king);burst(q.x,q.y,'#ff8a30',42);
+ q=anchor?{x:anchor[0],y:anchor[1]}:q||spot(cell(hero.x,hero.y));const king=spawn(3,q.x,q.y);callKing(king,run.king);if(anchor)king.riftSlot='b';burst(q.x,q.y,'#ff8a30',42);
  notice(run.bossName+' · '+riftKings[run.king][3]);sound('boss')
 }
 function caveReach(n,normal=45){return n.colossus?76:normal}
@@ -23454,7 +23483,7 @@ function updateDungeon(dt){
  if(!run.mine)for(const n of nodes)if(n.riftTree&&n.spent&&n.ready<=Date.now()){n.spent=false;n.left=0}
  if(!run.won){
   reveal();
-  if(!run.summoned&&run.essence>=run.goal)run.mine?awakenColossus():summon()
+  if(!run.summoned&&run.essence>=run.goal)run.mine?awakenColossus():(!run.partyRift||!realm.party||realm.gate?.id!==run.partyRift)&&summon()
  }
  tickWork(dt)
 }
@@ -24451,7 +24480,8 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
  if(!secondary)battleFace();
  battleMotion.contact(e,a,push,critical,secondary);
  recordDamage(e,focus,min(n,e.hp));
- e.hp-=n;if(e.vortex)e.vortex.hp=max(0,e.hp);e.hit=.115;e.awake=true;
+ const sharedHit=realm.party&&realm.shareDamage(e,n,source,focus,critical,secondary);
+ if(!sharedHit)e.hp-=n;if(e.vortex)e.vortex.hp=max(0,e.hp);e.hit=.115;e.awake=true;
  if(!run.world&&e.pack>0)run.engaged.add(e.pack);
  if(e.type!==3){
  const brace=fieldFoe(e)&&e.type===2;
@@ -24464,7 +24494,12 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
  if(!secondary&&(source.signs||source.bow22))patternCombat.direct(source,e,critical,e.hp<=0);
  if(!secondary&&source.links)starTree.impact(source,e,n,critical,focus,dmg);
  if(e.hp<=0&&source.sky?.drain&&hero.hp>0)heal(source.hp*source.sky.drain/100);
- if(e.hp<=0){
+ if(e.hp<=0&&partyDefeat(e,source,focus,critical,secondary))return true;
+
+ if(!secondary)lapOnHit(e,critical,source,focus);
+ return true
+}
+function partyDefeat(e,source,focus,critical,secondary){
  if(e.guarded){watchDefeat(e);return true}
  if(!e.minion)rollPetEgg(e);
  if(source.killFury)hero.mp=min(100,hero.mp+source.killFury);
@@ -24491,9 +24526,6 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
  if(e.type===3)save();
  
  
- }
- if(!secondary)lapOnHit(e,critical,source,focus);
- return true
 }
 let cached;
 function nova(o,mul,r,col,stun=true){
@@ -25256,6 +25288,7 @@ function tick(dt){
  let awakeCount=0;
  for(let e of enemies){
  if(e.hp<=0)continue;
+ if(e.partyOther&&realm.shadowMob(e))continue;
  if(!e.awake&&!alarm.has(e.pack)&&(abs(e.x-hero.x)>520||abs(e.y-hero.y)>520))continue;
  if(alarm.has(e.pack))e.awake=true;
  if(e.awake){active[awakeCount++]=e;if(e.rank)packTick(e,dt);else if(e.type===2&&e.hp>0)eliteTick(e,dt)}else roam(e,dt)
@@ -34604,7 +34637,7 @@ function radarChanged(can,w,h,s){
  let dirty=false,i=0;
  const value=v=>{if(prev[i]!==v){dirty=true;prev[i]=v}i++};
  const point=o=>{value(o);if(o){value(o.x);value(o.y)}};
- value(run);value(run.reach?.cave);value(worldMap);value(w);value(h);value(s);
+ value(run);value(realm.rev);value(run.reach?.cave);value(worldMap);value(w);value(h);value(s);
  point(hero);value(hero.a);value(data.south.stage);value(run.hole);value(run.hole?.wild);
  if(run.workshops)for(const n of run.workshops)point(n);
  point(run.keep);point(run.library);point(run.dock);point(run.crown);point(run.townGate);point(run.freight?.hub);
@@ -34702,6 +34735,7 @@ function villageMap(can,full){
  if(!full){waypointRadar(s,w/2);slayerRadar(s,w/2)}
  if(pin)oval(pin.x*s,pin.y*s,7,7,'#ffe38f',2);
  if(!full&&radarWalk&&pathTarget)diamond(pathTarget.x*s,pathTarget.y*s,4,'#ffde72');
+ if(realm.live)realm.markers(s,mid,w,h,full);
  at(hero.x*s,hero.y*s,()=>{c.rotate(hero.a);poly('#161f28',10,0,-7,-7,-4,0,-7,7);poly('#fff6cc',8,0,-5,-5,-2,0,-5,5)})
  });
  c=old
@@ -35049,9 +35083,11 @@ function cookView(){
  return '<h2>'+(run.station?.kind==='fire'?'Campfire':run.home?'Kitchen':'Kitchen range')+'</h2>'+walletTown()+'<p class="hint">Cook directly from your fishing bag. For noted ingredients, deposit them at the bank and withdraw Items before cooking. Press F to eat once every 2.4 seconds. Potions grant temporary bonuses.</p>'+batchButtons()+meatMenu()+'<h3>Fish, game and grain</h3>'+recipeList(cookbook.slice(13,butcher.first),'dish',13)+'<h3>Garden recipes</h3>'+recipeList(cookbook.slice(0,13),'dish')
 }
 function portalView(){
- return '<h2>Rift gate</h2>'+statRow([['Hitpoints',lv(0)],['Slain',fmt(data.kills)],['Rifts sealed',data.clears],['Best tier',roman(data.best)]])+
+ const gate=realm.gate;
+ if(gate)chosen=gate.tier;
+ return '<h2>Rift gate</h2>'+(realm.party?'<p class="positive">'+(gate?gate.cleared?'Party rift cleared · Your leader can close it in Party.':'Your party has opened tier '+roman(gate.tier)+'.':'Open one rift for your whole party. Everyone enters through the gate.')+'</p>':'')+statRow([['Hitpoints',lv(0)],['Slain',fmt(data.kills)],['Rifts sealed',data.clears],['Best tier',roman(data.best)]])+
  '<div class="info center"><div class="label">Choose difficulty</div><div class="rTier">'+action('down','−',chosen>1)+' Tier '+roman(chosen)+' '+action('up','+',chosen<data.high)+'</div><h3>Endgame rift</h3><p class="'+(battleLevel()<riftLevel(chosen)?'negative':'positive')+'">Combat level '+battleLevel()+' · Recommended '+riftLevel(chosen)+'</p>'+
- (riftExposure()>1.001?'<p class="negative">+'+Math.ceil((riftExposure()-1)*100)+'% incoming rift damage · Aim for Defense 70 and Orichalcum chest, legs, helm, gloves and boots.</p>':'<p class="positive">Full rift protection · No extra incoming damage</p>')+'<p>Kill '+essenceGoal(chosen)+' monsters to summon the warden. Each counts once. Gear starts at tier '+riftLootLevel(chosen)+'. Captains grant a Mercenary mark. Each clear awards a seal and rare or mythic gear. The first clear guarantees a mythic.</p><p class="positive">'+foodHint()+'</p>'+action('launch','Enter rift',true,true)+'</div><p class="hint">Follow connecting passages. Dodge fire, ice and lightning from crowned packs for a better chance at rare gear. After victory, talk to the foreman by the green portal. Hire the crew to send mineral-rich dirt to your shipping house. You can still mine the exposed veins yourself.</p>'
+ (riftExposure()>1.001?'<p class="negative">+'+Math.ceil((riftExposure()-1)*100)+'% incoming rift damage · Aim for Defense 70 and Orichalcum chest, legs, helm, gloves and boots.</p>':'<p class="positive">Full rift protection · No extra incoming damage</p>')+'<p>Kill '+essenceGoal(chosen)+' monsters to summon the warden. Each counts once. Gear starts at tier '+riftLootLevel(chosen)+'. Captains grant a Mercenary mark. Each clear awards a seal and rare or mythic gear. The first clear guarantees a mythic.</p><p class="positive">'+foodHint()+'</p>'+action('launch',realm.party?(gate?'Join party rift':'Open party rift'):'Enter rift',!gate||!gate.cleared&&gate.tier<=data.high,true)+'</div><p class="hint">Follow connecting passages. Dodge fire, ice and lightning from crowned packs for a better chance at rare gear. After victory, talk to the foreman by the green portal. Hire the crew to send mineral-rich dirt to your shipping house. You can still mine the exposed veins yourself.</p>'
 }
 function worldMapView(){
  if(run.home)return buildView();
@@ -35079,7 +35115,7 @@ function worldCommand(k){
   return true
  }
  if(k==='launch'){
-  if(mode==='portal'&&nearStation()?.kind==='portal'){save();begin(chosen);sound('boss')}
+  if(mode==='portal'&&nearStation()?.kind==='portal'&&!realm.launch()){save();begin(chosen);sound('boss')}
   return true
  }
  if(!atCounter()||workingShop()?.index!==2)return false;
@@ -36022,6 +36058,7 @@ function wildernessTick(dt){
  if(hero.respawnWard&&!safe)hero.respawnWard=false;
  for(const e of enemies){
   if(e.hp<=0)continue;
+  if(e.partyOther&&realm.shadowMob(e))continue;
   if(e.southMob){southAnimal(e,dt);if(run.complete)return;continue}
  if(e.worm&&run.elapsed>e.fades){e.hp=0;continue}
   const inReach=withinWildReach(e);
@@ -39361,7 +39398,7 @@ function surveyView(){
  return '<div class="navHead"><h3>World map</h3>'+action('allSea','Caldris')+action('hereSea','My location')+action('minusSea','–')+'<b id="navScale"></b>'+action('plusSea','+')+action('atlas','P · Travel')+action('back','Close')+'</div>'+
  '<div class="navGrid"><section><canvas id="survey" width="1440" height="1000" aria-label="World map. Drag to pan, scroll to zoom, click land to mark a waypoint."></canvas>'+
  '<div id="surveyHint" class="hint">Drag to pan · Wheel to zoom · Click land to move your flag</div></section>'+
- '<aside><div class="legendNav"><span style="color:#ffe29c">◆ Town</span><span style="color:#f6a6ff">◆ Den</span><span style="color:#ffac7d">◆ Site</span><span style="color:#ffdc86">◆ Beacon</span><span style="color:#c9f097">◆ Resource</span><span style="color:#99eeef">◆ Service</span></div>'+
+ '<aside><div class="legendNav"><span style="color:#ffe29c">◆ Town</span><span style="color:#f6a6ff">◆ Den</span><span style="color:#ffac7d">◆ Site</span><span style="color:#ffdc86">◆ Beacon</span><span style="color:#c9f097">◆ Resource</span><span style="color:#99eeef">◆ Service</span>'+(realm.live?'<span style="color:#59bdff">● Player</span><span style="color:#63ff8b">◆ Party</span>':'')+'</div>'+
  '<h3>Waypoint · '+data.flags.length+' / 1</h3>'+(flags||'<p class="hint">Zoom in for paths and landmarks. Click a destination to mark it on your minimap.</p>')+
  '<h3>Post roads</h3><div class="regionKeys">'+cwProvinces.slice(0,5).map(a=>'<button data-do="cw-focus-'+a.i+'">'+a.town+'</button>').join('')+'</div><div class="actions compact">'+action('resources','Local sites')+action('waters','Fishing')+action('journal','Hunts')+'</div></aside></div>'
 }
@@ -45847,7 +45884,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.23  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.24  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -46330,7 +46367,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.23',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.24',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -51127,6 +51164,7 @@ function cwMapPaint(mid,k,w,h,mini){
   for(const f of data.flags){const pos=proj(f);flagGlyph(pos.x,pos.y,0)}
   if(pin){const pos=proj(pin);oval(pos.x,pos.y,9,9,'#ffe77e',2)}
  }
+ if(realm.live)realm.markers(k,mid,w,h,true,u,v);
  const player=proj(r.cave?.a.mouth||hero);
  oval(player.x,player.y,mini?4:5,mini?4:5,'#142335');oval(player.x,player.y,mini?2:3,mini?2:3,'#fffde4');
  if(!mini){
@@ -54292,6 +54330,7 @@ const realm=(()=>{
   const el=document.createElement(t);el.textContent=content;if(fn)el.onclick=fn;parent.append(el);return el
  }
  function zone(){
+  if(!run?.world&&gate&&party&&run?.partyRift===gate.id&&hero?.hp>0&&!run.complete)return gate.id;
   if(!run?.world||!hero||hero.hp<=0||run.home||run.instance||run.reach?.cave||run.race||run.nursery||run.complete||run.father)return '';
   const b=hero.room||run.inside;
   return 'w'+(run.land||0)+(b?'_'+round(b.x)+'_'+round(b.y):'')
@@ -54311,7 +54350,10 @@ const realm=(()=>{
   for(const t of ['world','near','players'])get(t).setAttribute('aria-pressed',String(tab===t));
   const inspect=selected&&others.get(selected);
   if(!inspect)selected='';
-  get('chat').hidden=tab==='players';get('list').hidden=tab!=='players'||!!inspect;get('details').hidden=!inspect;
+  get('partyTab').setAttribute('aria-pressed',String(tab==='party'));
+  get('team').hidden=tab!=='party';
+  get('chat').hidden=tab==='players'||tab==='party';get('list').hidden=tab!=='players'||!!inspect;get('details').hidden=!inspect;
+  if(tab==='party'){drawTeam();text(get('hint'),'');return}
   if(tab!=='players'){
    const box=get('log');box.replaceChildren();
    for(const a of chat){
@@ -54323,14 +54365,14 @@ const realm=(()=>{
    if(!box.childElementCount)make('small',tab==='world'?'Welcome to Embercross. Say hello to the realm.':'Say hello to adventurers within 480 steps.',box);
    box.scrollTop=box.scrollHeight;
    get('say').placeholder=tab==='world'?'Talk to the world…':'Speak nearby…';
-   text(get('hint'),tab==='world'?'Room chat is live. Select a nameplate to inspect.':'Shown to nearby players. Messages travel through the whole room.');return
+   text(get('hint'),tab==='world'?'Enter to chat or send · Esc to cancel · Select a nameplate to invite.':'Shown to nearby players. Messages travel through the whole room.');return
   }
   if(inspect){
    const p=inspect,box=get('details');box.replaceChildren();
    const top=make('div','',box);top.className='line';make('button','‹ Players',top,()=>choose('players'));
    make('button',muted.has(p.id)?'Unmute':'Mute chat',top,()=>{if(!muted.delete(p.id))muted.add(p.id);refresh()});
    make('h3',p.name+' · Lv '+p.lv,box);make('small',['Melee','Ranged','Magic'][p.style]+' · '+(actions[p.task]||'Adventuring'),box);
-   if(p.pet>=0)make('p','Companion · '+p.nick+'  ('+roostKinds[p.pet%8][0]+')',box);
+   offer(p,box);if(p.pet>=0)make('p','Companion · '+p.nick+'  ('+roostKinds[p.pet%8][0]+')',box);
    p.gear.forEach((g,i)=>{if(g.empty)return;const row=make('p','',box);make('small',slotNames[i]+(g.il?' · Lv '+g.il:''),row);make('strong',g.title,row).style.color=g.realmTint||colors[g.q]});
    if(p.gear.every(g=>g.empty))make('p','No gear equipped',box);
    text(get('hint'),'Only worn items and the active companion are shared.');return
@@ -54341,7 +54383,7 @@ const realm=(()=>{
    const b=make('button',p.name+' · Lv '+p.lv,box,()=>choose('players',p.id));
    make('span',(nearby(p)?'Nearby':p.zone?'In the world':'Private area')+'  ·  '+(actions[p.task]||['Melee','Ranged','Magic'][p.style])+'  ›',b)
   }
-  box.scrollTop=pos;text(get('hint'),'Select a player to see their equipment or mute them.')
+  box.scrollTop=pos;text(get('hint'),'Select an adventurer to invite them, inspect their gear or mute them.')
  }
  function post(body,name='',target='',id=''){
   chat.push({body,name,tab:target,id});if(chat.length>70)chat.shift();
@@ -54351,12 +54393,12 @@ const realm=(()=>{
  function choose(t,id=''){tab=t;selected=id;unread=0;caption();refresh()}
  function toggle(open){
   get('panel').hidden=!open;get('pill').hidden=open;get('pill').setAttribute('aria-expanded',String(open));
-  if(open){keys={};unread=0;caption();refresh()}else root.activeElement?.blur()
+  if(open){keys={};mouse.active=false;unread=0;caption();refresh()}else root.activeElement?.blur()
  }
  function mount(){
   if(root||typeof previewStore!=='undefined'||!window.HTMLElement||typeof document.body?.attachShadow!=='function'||!data.look.created)return;
   const host=document.createElement('div');host.id='cwOnline';root=host.attachShadow({mode:'open'});
-  root.innerHTML="<style>\n:host{position:absolute;inset:0;display:block;z-index:3;pointer-events:none;font:14px/1.4 system-ui,sans-serif;color:#e9e8df;--gold:#f8d18c;--mint:#84e7d2;--line:#705839}\n*{box-sizing:border-box}button,input{font:inherit;pointer-events:auto;min-height:32px;border:1px solid var(--line);color:#ffe4b5;background:linear-gradient(#263247,#111824);border-radius:4px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff17,0 2px 4px #0004}\nbutton:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.17)}button:disabled{cursor:default;opacity:.56}\ninput{border-color:#4e5d6b;background:#080f18;color:#ffefcf;min-width:0;width:100%;cursor:text;user-select:text}\ninput:focus,button:focus-visible{outline:2px solid #89e1cb;outline-offset:1px}\nbutton[aria-pressed=true],#join,#send{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n[hidden]{display:none!important}\n#pill{position:absolute;left:calc(26 * var(--ui,1px));bottom:calc(131 * var(--ui,1px));border-radius:18px;display:flex;align-items:center;gap:7px;font:15px Georgia,serif;padding:5px 13px 5px 9px;box-shadow:inset 0 0 0 2px #090f1a,0 2px 7px #06040adc;border-color:#ab8755}\n#pill svg{width:20px;height:20px;color:#f2be73}#pill.live svg{color:var(--mint)}\n#count{border-radius:12px;padding:1px 5px;background:#973c28;color:#fff;font:700 12px system-ui}\n#panel{position:absolute;left:clamp(9px,2vw,28px);bottom:clamp(16px,13vh,118px);width:min(352px,95vw);max-height:min(590px,84vh);background:radial-gradient(ellipse at 12% 0,#29374b,transparent 62%),#0d1521fa;border:1px solid #ad8a54;border-radius:7px;box-shadow:0 10px 38px #040509b3,inset 0 0 0 3px #080f19,inset 0 0 0 4px #514331;pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:17px;scrollbar-color:#8f7552 #0b101a;scrollbar-width:thin}\nheader,nav,form,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}nav{margin:11px 0 8px}nav button{flex:1;padding:5px 3px}\nh2,h3{margin:0;color:var(--gold);font:24px Georgia,serif}h3{font-size:18px}small,#status,#hint{font-size:12px;color:#b7c5cd}#status{margin:5px 0}#status.ok,b{color:var(--mint)}\nheader small{letter-spacing:2.2px;text-transform:uppercase;font:11px Georgia,serif;color:#eac993;display:block;margin-bottom:3px}\n#intro p{margin:.7em 0}#intro small{display:block;line-height:1.5;margin:10px 0 0}label{display:block;font-size:12px;color:var(--gold);margin:10px 0 4px}\n#join{white-space:nowrap}#log,#list,#details{max-height:min(31vh,235px);min-height:95px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:6px 8px;background:#050a128c;border:1px solid #374357;border-radius:4px;user-select:text}\n#details{max-height:43vh}#log p{margin:4px 0}#log .news{color:#ffe0a0}#compose{margin:7px 0}\n#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;text-align:left}#list span{color:#b4d8d6;font-size:12px}\n#details p{margin:4px 0;font-size:13px;border-bottom:1px solid #ffffff10;padding:2px}#details .line{margin-bottom:9px}\n#details strong{display:block}footer{border-top:1px solid #aa87594d;margin-top:11px;padding-top:9px}\nfooter button{font-size:13px}#leave{color:#ebbea9}#hint{display:block;margin:4px 0}\n.tag{position:absolute;top:0;left:0;pointer-events:auto;min-height:0;border:0;background:#071623c7;border-bottom:1px solid #80cbb588;color:#a2ffdf;box-shadow:0 2px 3px #09051240;text-shadow:0 1px 2px #000;padding:2px 6px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}\n@media(max-height:525px),(max-width:650px){#pill{bottom:calc(156 * var(--ui,1px));font-size:13px;min-height:26px}#panel{bottom:6px;max-height:calc(100% - 12px);left:6px;padding:13px}#log,#list,#details{min-height:64px;max-height:29vh}h2{font-size:20px}.tag{font-size:10px}}\n</style>\n<div id=\"labels\"></div>\n<button id=\"pill\" aria-controls=\"panel\" aria-expanded=\"false\" aria-label=\"Multiplayer and chat\">\n<svg viewBox=\"0 0 22 22\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"9\" stroke=\"currentColor\" stroke-width=\"1.4\"/><path d=\"M2 11H20M11 2Q2 11 11 20Q20 11 11 2\" stroke=\"currentColor\" stroke-width=\"1.4\"/></svg>\n<span id=\"caption\">Multiplayer</span><span id=\"count\" hidden></span></button>\n<section id=\"panel\" hidden aria-label=\"Embercross multiplayer\">\n<header><div><small>Shared world</small><h2>Embercross</h2></div><button id=\"close\" aria-label=\"Close multiplayer\">\u00d7</button></header>\n<div id=\"status\" role=\"status\"></div>\n<div id=\"intro\">\n<p>Meet other adventurers in town and in the wild. Discover a 20-move pattern first to put your name in World Research.</p>\n<label for=\"alias\">Display name</label>\n<form id=\"start\"><input id=\"alias\" autocomplete=\"off\" maxlength=\"20\" spellcheck=\"false\" required pattern=\"[A-Za-z0-9][A-Za-z0-9 _\\-]{0,19}\" title=\"Start with a letter or number. Spaces, underscores and dashes are allowed.\"><button id=\"join\">Join world</button></form>\n<small>Guests share their name, location, activity, appearance, worn gear and companion with this room. First discoveries keep your display name. Choose a nickname.</small>\n<small>Your character and loot stay on this device. Combat, homes and rifts stay private. Leave anytime to play solo.</small>\n</div>\n<div id=\"room\" hidden>\n<nav><button id=\"world\">World</button><button id=\"near\">Nearby</button><button id=\"players\">Players</button></nav>\n<div id=\"chat\">\n<div id=\"log\" role=\"log\" aria-live=\"polite\"></div>\n<form id=\"compose\"><input id=\"say\" aria-label=\"Chat message\" placeholder=\"Talk to the world\u2026\" autocomplete=\"off\" maxlength=\"180\"><button id=\"send\">Send</button></form>\n</div>\n<div id=\"list\" hidden></div><div id=\"details\" hidden></div>\n<small id=\"hint\"></small></div>\n<footer id=\"foot\" class=\"line\" hidden><button id=\"research\">World Research</button><button id=\"leave\">Leave world</button></footer>\n</section>\n";
+  root.innerHTML="<style>\n:host{position:absolute;inset:0;display:block;z-index:3;pointer-events:none;font:14px/1.4 system-ui,sans-serif;color:#e9e8df;--gold:#f8d18c;--mint:#84e7d2;--line:#705839}\n*{box-sizing:border-box}button,input{font:inherit;pointer-events:auto;min-height:32px;border:1px solid var(--line);color:#ffe4b5;background:linear-gradient(#263247,#111824);border-radius:4px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff17,0 2px 4px #0004}\nbutton:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.17)}button:disabled{cursor:default;opacity:.56}\ninput{border-color:#4e5d6b;background:#080f18;color:#ffefcf;min-width:0;width:100%;cursor:text;user-select:text}\ninput:focus,button:focus-visible{outline:2px solid #89e1cb;outline-offset:1px}\nbutton[aria-pressed=true],#join,#send{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n[hidden]{display:none!important}\n#pill{position:absolute;left:calc(26 * var(--ui,1px));bottom:calc(131 * var(--ui,1px));border-radius:18px;display:flex;align-items:center;gap:7px;font:15px Georgia,serif;padding:5px 13px 5px 9px;box-shadow:inset 0 0 0 2px #090f1a,0 2px 7px #06040adc;border-color:#ab8755}\n#pill svg{width:20px;height:20px;color:#f2be73}#pill.live svg{color:var(--mint)}\n#count{border-radius:12px;padding:1px 5px;background:#973c28;color:#fff;font:700 12px system-ui}\n#panel{position:absolute;left:clamp(9px,2vw,28px);bottom:clamp(16px,13vh,118px);width:min(352px,95vw);max-height:min(590px,84vh);background:radial-gradient(ellipse at 12% 0,#29374b,transparent 62%),#0d1521fa;border:1px solid #ad8a54;border-radius:7px;box-shadow:0 10px 38px #040509b3,inset 0 0 0 3px #080f19,inset 0 0 0 4px #514331;pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:17px;scrollbar-color:#8f7552 #0b101a;scrollbar-width:thin}\nheader,nav,form,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}nav{margin:11px 0 8px}nav button{flex:1;padding:5px 3px}\nh2,h3{margin:0;color:var(--gold);font:24px Georgia,serif}h3{font-size:18px}small,#status,#hint{font-size:12px;color:#b7c5cd}#status{margin:5px 0}#status.ok,b{color:var(--mint)}\nheader small{letter-spacing:2.2px;text-transform:uppercase;font:11px Georgia,serif;color:#eac993;display:block;margin-bottom:3px}\n#intro p{margin:.7em 0}#intro small{display:block;line-height:1.5;margin:10px 0 0}label{display:block;font-size:12px;color:var(--gold);margin:10px 0 4px}\n#join{white-space:nowrap}#log,#list,#details{max-height:min(31vh,235px);min-height:95px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:6px 8px;background:#050a128c;border:1px solid #374357;border-radius:4px;user-select:text}\n#details{max-height:43vh}#log p{margin:4px 0}#log .news{color:#ffe0a0}#compose{margin:7px 0}\n#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;text-align:left}#list span{color:#b4d8d6;font-size:12px}\n#details p{margin:4px 0;font-size:13px;border-bottom:1px solid #ffffff10;padding:2px}#details .line{margin-bottom:9px}\n#details strong{display:block}footer{border-top:1px solid #aa87594d;margin-top:11px;padding-top:9px}\nfooter button{font-size:13px}#leave{color:#ebbea9}#hint{display:block;margin:4px 0}\n.tag{position:absolute;top:0;left:0;pointer-events:auto;min-height:0;border:0;background:#071623c7;border-bottom:1px solid #80cbb588;color:#a2ffdf;box-shadow:0 2px 3px #09051240;text-shadow:0 1px 2px #000;padding:2px 6px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}\n@media(max-height:525px),(max-width:650px){#pill{bottom:calc(156 * var(--ui,1px));font-size:13px;min-height:26px}#panel{bottom:6px;max-height:calc(100% - 12px);left:6px;padding:13px}#log,#list,#details{min-height:64px;max-height:29vh}h2{font-size:20px}.tag{font-size:10px}}\n\n#invitation{pointer-events:auto;position:absolute;top:clamp(40px,14vh,140px);left:50%;transform:translateX(-50%);width:min(308px,90vw);padding:14px;text-align:center;background:linear-gradient(#203447,#0d1523);border:1px solid #e5b969;box-shadow:0 6px 26px #030712b5,inset 0 0 0 3px #0b111c;border-radius:7px}\n#invitation small{display:block;margin:4px auto 9px}\n#invitation button{min-width:97px;margin:3px}\n.add,#accept{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n.add{width:100%;margin:7px 0}\n#team small{display:block;margin-top:3px}\n#partyNote{color:#ffdb99;font-size:12px;margin-top:5px}\n.crew{padding:7px 2px;border-bottom:1px solid #ffffff16}\n#team button{font-size:13px}\n.tag.ally{border:1px solid #81ff96;color:#acff9b;background:#0e271fe6}\nnav button{font-size:13px}\n#team{max-height:41vh;overflow:auto;overscroll-behavior:contain}\n</style>\n<div id=\"labels\"></div>\n<button id=\"pill\" aria-controls=\"panel\" aria-expanded=\"false\" aria-label=\"Multiplayer and chat\">\n<svg viewBox=\"0 0 22 22\" fill=\"none\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"9\" stroke=\"currentColor\" stroke-width=\"1.4\"/><path d=\"M2 11H20M11 2Q2 11 11 20Q20 11 11 2\" stroke=\"currentColor\" stroke-width=\"1.4\"/></svg>\n<span id=\"caption\">Multiplayer</span><span id=\"count\" hidden></span></button>\n<section id=\"panel\" hidden aria-label=\"Embercross multiplayer\">\n<header><div><small>Shared world</small><h2>Embercross</h2></div><button id=\"close\" aria-label=\"Close multiplayer\">\u00d7</button></header>\n<div id=\"status\" role=\"status\"></div>\n<div id=\"intro\">\n<p>Meet other adventurers in town and in the wild. Discover a 20-move pattern first to put your name in World Research.</p>\n<label for=\"alias\">Display name</label>\n<form id=\"start\"><input id=\"alias\" autocomplete=\"off\" maxlength=\"20\" spellcheck=\"false\" required pattern=\"[A-Za-z0-9][A-Za-z0-9 _\\-]{0,19}\" title=\"Start with a letter or number. Spaces, underscores and dashes are allowed.\"><button id=\"join\">Join world</button></form>\n<small>Guests share their name, location, activity, appearance, worn gear and companion with this room. First discoveries keep your display name. Your party can see your health and resource bars. Choose a nickname.</small>\n<small>Your character and loot stay on this device. Fight solo or accept a party invite to share wilderness monsters and rifts. Homes stay private. Leave anytime to play solo.</small>\n</div>\n<div id=\"room\" hidden>\n<nav><button id=\"world\">World</button><button id=\"near\">Nearby</button><button id=\"players\">Players</button><button id=\"partyTab\">Party</button></nav><div id=\"team\" hidden></div>\n<div id=\"chat\">\n<div id=\"log\" role=\"log\" aria-live=\"polite\"></div>\n<form id=\"compose\"><input id=\"say\" aria-label=\"Chat message\" placeholder=\"Talk to the world\u2026\" autocomplete=\"off\" maxlength=\"180\"><button id=\"send\">Send</button></form>\n</div>\n<div id=\"list\" hidden></div><div id=\"details\" hidden></div>\n<div id=\"partyNote\" role=\"status\"></div><small id=\"hint\"></small></div>\n<footer id=\"foot\" class=\"line\" hidden><button id=\"research\">World Research</button><button id=\"leave\">Leave world</button></footer>\n</section>\n\n<aside id=\"invitation\" role=\"status\" hidden><b id=\"inviteName\"></b><small>Share wilderness fights and rifts \u00b7 30 seconds</small><button id=\"accept\">Accept</button><button id=\"decline\">Decline</button></aside>\n";
   $('game').append(host);
   const suggested=clean(data.look.name,20).replace(/[^a-zA-Z0-9 _-]/g,'').trim();
   get('alias').value=legal.test(suggested)?suggested:'Wayfarer';
@@ -54369,9 +54411,28 @@ const realm=(()=>{
   root.addEventListener('focusin',()=>{keys={}});
   get('pill').onclick=()=>{activate();toggle(true)};get('close').onclick=()=>toggle(false);
   for(const t of ['world','near','players'])get(t).onclick=()=>choose(t);
+  rosterRoot=document.createElement('div');rosterRoot.id='partyFrames';rosterRoot.hidden=true;
+  $('activeBrews').after(rosterRoot);
+  get('partyTab').onclick=()=>choose('party');
+  get('accept').onclick=()=>answer(true);get('decline').onclick=()=>answer(false);
+  window.addEventListener('keydown',e=>{
+   if(e.isComposing||e.altKey||e.ctrlKey||e.metaKey||!(e.key==='Enter'||e.code==='NumpadEnter'))return;
+   const src=e.composedPath()[0];
+   if(src===get('say')){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(!e.repeat){if(!get('say').value.trim())toggle(false);else speak(true)}return
+   }
+   if(src?.matches?.('textarea,input,select,[contenteditable=true]')||src?.closest?.('dialog[open]')||mode||tailorDraft||itemMenu||run?.nursery||run?.complete||sanctuaryWilds.visible)return;
+   if(src?.closest?.('button')&&src.matches(':focus-visible')&&e.detail===0&&src.getRootNode()!==root&&src!==document.body)return;
+   if(src?.getRootNode()===root&&src?.matches?.('button:focus-visible')&&!get('panel').hidden&&src!==get('world')&&src!==get('near'))return;
+   e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
+   activate();toggle(true);
+   if(live){choose(tab==='near'?'near':'world');get('say').focus()}
+   else if(!busy){get('alias').focus();get('alias').select()}
+  },true);
   get('start').onsubmit=e=>{e.preventDefault();connect()};get('leave').onclick=()=>stop();
   get('research').onclick=()=>{toggle(false);catalog22.from='';menu('records22')};
-  get('compose').onsubmit=e=>{e.preventDefault();speak()};
+  get('compose').onsubmit=e=>{e.preventDefault();speak(true)};
   window.addEventListener('online',()=>{if(live)read()});
   document.addEventListener('visibilitychange',()=>{if(live&&!document.hidden){lastPose='';read()}});
   window.addEventListener('pagehide',()=>{if(live||busy)stop()});
@@ -54385,7 +54446,7 @@ const realm=(()=>{
    const t=equipmentTint(g);
    return [clean(nameOf(g),70),g.q,g.kit||0,g.il||0,g.s,staff(g)?1:greatsword(g)?2:0,color.test(t)?t:'',!!g.starter]
   });
-  return {v:23,name:alias,look:l,lv:battleLevel(true),style:data.training.style,gear,pet:p?i+8*(p.coat||0):-1,nick:p?clean(ownName(i),20):''}
+  return {v:23,coop:connected?24:1,name:alias,look:l,lv:battleLevel(true),style:data.training.style,gear,pet:p?i+8*(p.coat||0):-1,nick:p?clean(ownName(i),20):''}
  }
  function decode(a){
   if(a?.v!==23||typeof a.name!=='string'||!legal.test(a.name)||!Array.isArray(a.gear)||a.gear.length!==slotNames.length||!validLook(a.look))return;
@@ -54396,16 +54457,17 @@ const realm=(()=>{
    return {empty:false,title:clean(g[0],70),q,kit:int(g[2],0,2),il:int(g[3],0,1000),s:!i&&g[4]===4?4:i,
     weapon:!i?(g[5]===1?'staff':g[5]===2?'greatsword':''):'' ,realmTint:typeof g[6]==='string'&&color.test(g[6])?g[6]:colors[q],starter:g[7]===true}
   });
-  return {name:a.name,look:l,gear,lv:int(a.lv,1,150),style:int(a.style,0,2),pet:int(a.pet,-1,23),nick:clean(a.nick,20)}
+  return {coop:a.coop===24?24:a.coop===1?1:0,name:a.name,look:l,gear,lv:int(a.lv,1,150),style:int(a.style,0,2),pet:int(a.pet,-1,23),nick:clean(a.nick,20)}
  }
- function pose(){
-  const z=zone();if(!z)return ['',0,0,0,0,0,0,0];
+ function pose(privateRoute=false){
+  const z=run.world||privateRoute?zone():'';if(!z)return ['',0,0,0,0,0,0,0];
   const task=job?max(0,kinds.indexOf(job.kind)):0,a=heroArt.heading(task?job:null,hero.dash,hero.spin,false);
   return [z,round(hero.x),round(hero.y),round(a*100)%628,+(!!hero.walk||hero.dash>0),task,task?round((job.phase%1)*100):0,hero.face]
  }
  function move(p,a,instant=false){
   if(!Array.isArray(a)||a.length!==8||typeof a[0]!=='string'||a[0].length>40||!a.slice(1).every(Number.isFinite)||abs(a[1])>250000||abs(a[2])>250000)return;
   const [z,x,y,r,walk,t,phase,face]=a,at=clock(),snap=instant||z!==p.zone||hypot(x-p.x,y-p.y)>240;
+  if(z!==p.zone||p.tx!==x||p.ty!==y)rev++;
   if(z!==p.zone||t!==p.task)dirtyList=true;
   if(snap){p.x=x;p.y=y}
   p.sx=p.x;p.sy=p.y;p.tx=x;p.ty=y;p.zone=z;p.a=clamp(r,-628,628)/100;p.face=face===-1?-1:1;
@@ -54428,11 +54490,11 @@ const realm=(()=>{
    if(!p){p=newcomer(id);others.set(id,p);lastPose=''}
    if(p.ref!==a.presence_ref||p.rev!==a.rev){
     Object.assign(p,look);p.ref=a.presence_ref;p.rev=a.rev;
-    move(p,a.pos,true);p.label=p.name+' · Lv '+p.lv;dirtyList=true
+    if(p.zone!==gate?.id||!gate)move(p,a.pos,true);p.label=p.name+' · Lv '+p.lv;dirtyList=true
    }
   }
   for(const [id,p] of others)if(!found.has(id)){p.tag.remove();others.delete(id);muted.delete(id);dirtyList=true}
-  caption()
+  rev++;if(party)paintFrames();caption()
  }
  function hide(){for(const p of others.values())if(!p.tag.hidden)p.tag.hidden=true}
  const pets=new Array(24);
@@ -54444,7 +54506,7 @@ const realm=(()=>{
   if(!others.size)return;
   const z=zone(),ts=clock();let count=0;
   for(const p of others.values()){
-   if(!z||z!==p.zone||count>=8||!onScreen(p.tx,p.ty,104)){if(!p.tag.hidden)p.tag.hidden=true;continue}
+   if(!z||z!==p.zone||count>=8&&!mate(p.id)||!onScreen(p.tx,p.ty,104)){if(!p.tag.hidden)p.tag.hidden=true;continue}
    count++;
    const elapsed=ts-p.stamp,u=min(1,elapsed/p.travel);
    p.x=p.sx+(p.tx-p.sx)*u;p.y=p.sy+(p.ty-p.sy)*u;
@@ -54526,27 +54588,32 @@ const realm=(()=>{
   const at=clock();
   if(event.event==='move'){
    if(at-p.received<44)return;
-   p.received=at;move(p,a.pos)
+   p.received=at;if(!gate||p.zone!==gate.id||a.pos?.[0])move(p,a.pos)
   }else if(event.event==='chat'&&!muted.has(p.id)&&at-p.said>=900){
    const t=a.scope,body=clean(a.body,180);if(!body||!(t==='world'||t==='near'&&nearby(p)))return;
    p.said=at;post(body,p.name,t,p.id)
   }
  }
- async function speak(){
+ async function speak(close=false){
   const el=get('say'),body=clean(el.value,180),scope=tab,c=channel;
   if(!live||!body||!c||!['near','world'].includes(scope))return;
   if(clock()-lastTalk<1100){text(get('hint'),'Take a breath before sending another message.');return}
   if(scope==='near'&&![...others.values()].some(nearby)){text(get('hint'),'No one is nearby. Try World chat.');return}
-  lastTalk=clock();el.value='';el.focus();
+  lastTalk=clock();el.value='';if(close)toggle(false);else el.focus();
   try{
    if(await c.send({type:'broadcast',event:'chat',payload:{id:who,scope,body}})!=='ok')throw Error();
    if(c===channel)post(body,alias,scope,who)
-  }catch{if(c===channel){if(!el.value)el.value=body;text(get('hint'),'Message not confirmed. Check your connection.')}}
+  }catch{if(c===channel){if(!el.value)el.value=body;if(close){toggle(true);choose(scope);el.focus()}text(get('hint'),'Message not confirmed. Check your connection.')}}
  }
  function offline(c){if(c===channel)stop('Disconnected. Join again when you’re ready.')}
  function tick(){
   if(!live)return;
-  const c=channel,at=clock(),n=others.size;
+  const c=channel,at=clock(),n=others.size;if(party)sendField(at);
+  if(mode&&mapRevision!==rev&&at-lastMap>350){
+   if($('survey'))renderSurvey();
+   else if(mode==='map'&&$('large'))drawMap($('large'),true);
+   mapRevision=rev;lastMap=at
+  }
   if(at-lastRead>60000&&!document.hidden)read();
   if(at-lastCheck>2000){
    const snap=outfit(),s=JSON.stringify(snap);lastCheck=at;
@@ -54569,6 +54636,7 @@ const realm=(()=>{
   c.send({type:'broadcast',event:'move',payload:{id:who,pos}}).then(r=>{if(r!=='ok'&&channel===c)lastPose=''}).catch(()=>offline(c))
  }
  function stop(message=''){
+  clearTimeout(retry);const ws=socket;socket=null;connected=false;ws?.close();clearTeam();
   const c=channel;session++;channel=null;clearInterval(tickId);clearTimeout(bootTimer);busy=live=reading=false;
   if(c)api.removeChannel(c).catch(()=>{});
   if(api)api.auth.stopAutoRefresh().catch(()=>{});
@@ -54616,13 +54684,301 @@ const realm=(()=>{
       if(r!=='ok'||!Array.isArray(board.rows)||!Number.isFinite(Date.parse(board.clock)))throw Error();
       server(board.clock);for(const row of board.rows)remember(row,false);
       lastRead=lastTrack=lastCheck=clock();lastLook=JSON.stringify(snap);sync(c);
-      clearTimeout(bootTimer);busy=false;live=true;caption();choose('world');updateBook();
+      clearTimeout(bootTimer);busy=false;live=true;caption();choose('world');updateBook();openSocket();if(!get('panel').hidden)get('say').focus();
       tickId=setInterval(tick,75);tick();notice('Joined Embercross · '+alias)
      }catch{if(sid===session)stop('Could not sync with Embercross. Try joining again.')}
     })
   }catch{if(sid===session)stop(reason)}
  }
- return {mount,place,hide,claim,now,book,get live(){return live}}
+  // The social room carries appearances and world chat. Render privately scopes
+ // invitations, party vitals, encounter HP and rift positions to a signed-in party.
+ let socket=null,connected=false,linkText='',retry=0,retries=0,self='',pending=null,inviteTimer=0,party='',roster=[],gate=null,launching=0,rosterRoot;
+ let rev=0,mapRevision=0,lastMap=0,seq=0,lastV='',lastPulse=0,lastField=0,lastZone='',lastRun=null,sentAt=0,inviteLock=0;
+ const frames=new Map(),vital=new Map(),targets=new Map(),wounds=new Map();
+ const mate=id=>roster.find(q=>q.tag===id),leader=()=>roster[0]?.handle===self;
+ function announce(s){text(get('partyNote'),s);post(s);notice(s)}
+ function send(obj){
+  if(socket?.readyState!==1||socket.bufferedAmount>131072)return false;
+  socket.send(JSON.stringify(obj));return true
+ }
+ function dismissInvite(){pending=null;clearTimeout(inviteTimer);get('invitation').hidden=true}
+ function answer(accept){
+  if(!pending)return;
+  send({type:'answer',id:pending.id,accept});dismissInvite()
+ }
+ function invite(p){
+  if(!connected||clock()<inviteLock)return;
+  inviteLock=clock()+1500;
+  send({type:'invite',to:p.id});text(get('partyNote'),'Inviting '+p.name+'…')
+ }
+ function offer(p,box){
+  const member=mate(p.id);
+  if(member){make('small','◆ In your party',box);return}
+  if(p.coop===1){const b=make('button','Connecting to the party server…',box);b.className='add';b.disabled=true;return}
+  if(p.coop!==24){make('small','This player needs the latest game to join a party.',box);return}
+  if(party&&(!leader()||roster.length>=4||gate)){make('small',gate?'Close the party rift to invite more players.':leader()?'Party full':'Only your leader can invite.',box);return}
+  const b=make('button',connected?'Invite to party':linkText||'Connecting…',box,()=>invite(p));
+  b.className='add';b.disabled=!connected;b.dataset.invite=p.id;
+ }
+ function drawTeam(){
+  const box=get('team');box.replaceChildren();
+  if(!party){
+   make('h3','Form a party',box);
+   make('p','Invite up to three adventurers. You’ll share wilderness monsters and one rift. Each player keeps their own loot.',box);
+   make('button','Find players',box,()=>choose('players')).className='add';
+   make('small',connected?'Party server online':linkText,box);return
+  }
+  const row=make('div','',box);row.className='line';
+  make('h3','Your party · '+roster.length+'/4',row);
+  make('button','Leave party',row,()=>send({type:'party.leave'}));
+  for(const q of roster){
+   const line=make('div','',box);line.className='line crew';
+   const n=make('div','',line);
+   make('b',q.name+(q.handle===self?' (you)':''),n);
+   make('small',(!q.online?'Disconnected':q===roster[0]?'Party leader':'Member'),n);
+   if(q.handle!==self&&leader())make('button','Remove',line,()=>send({type:'party.remove',handle:q.handle}))
+  }
+  if(gate){
+   make('p','Tier '+roman(gate.tier)+' · '+(gate.cleared?'Rift cleared':'Use the rift gate to enter together.'),box);
+   if(leader())make('button','Close party rift',box,()=>send({type:'rift.close',room:gate.id}));
+  }else if(leader()&&roster.length<4)make('button','Invite a player',box,()=>choose('players')).className='add';
+  make('small','◆ Green diamonds mark your party. Blue dots mark other players.',box)
+ }
+ function frameUpdate(q){
+  const f=frames.get(q.handle);if(!f)return;
+  const v=vital.get(q.tag),p=others.get(q.tag);
+  if(p&&f.look!==p.look){
+   heroArt.friend(f.art,p);f.look=p.look;f.art.hidden=false
+  }
+  const hp=v?.[0]||0,cap=v?.[1]||1,mp=v?.[2]||0;
+  f.hp.style.transform='scaleX('+clamp(hp/cap,0,1)+')';f.mp.style.transform='scaleX('+clamp(mp/100,0,1)+')';
+  f.el.classList.toggle('low',hp/cap<.25);f.el.classList.toggle('dim',!q.online||!connected);
+  text(f.value,!q.online?'Offline':!connected?'Linking…':v?(hp>0?hp+' / '+cap:'Down'):'…');
+  text(f.title,(q===roster[0]?'♛ ':'')+q.name);
+  f.el.title=q.name+' · '+f.value.textContent+' HP · '+mp+' / 100 · Open party'
+ }
+ function paintFrames(){
+  const activeTags=new Set(roster.map(q=>q.tag));
+  for(const k of vital.keys())if(!activeTags.has(k))vital.delete(k);
+  for(const [k,f] of frames)if(!roster.some(q=>q.handle===k)){f.el.remove();frames.delete(k)}
+  for(const q of roster){
+   if(q.handle===self)continue;
+   if(!frames.has(q.handle)){
+    const el=make('button','',rosterRoot,()=>{toggle(true);choose('party')});
+    el.className='partyBar';el.type='button';
+    el.innerHTML='<i><canvas width="106" height="106"></canvas></i><span></span><b><em></em><small></small></b><u><em></em></u>';
+    for(const k of ['pointerdown','pointerup','mousedown','click','dblclick','touchstart','keydown','keyup','wheel'])el.addEventListener(k,e=>e.stopPropagation());
+    frames.set(q.handle,{el,art:el.querySelector('canvas'),title:el.querySelector('span'),hp:el.querySelector('b em'),mp:el.querySelector('u em'),value:el.querySelector('small')})
+   }
+   frameUpdate(q)
+  }
+  rosterRoot.hidden=!frames.size;
+  for(const p of others.values()){
+   const team=!!mate(p.id);p.tag.classList.toggle('ally',team);p.label=(team?'◆ ':'')+p.name+' · Lv '+p.lv
+  }
+  rev++
+ }
+ function markers(scale,mid,w,h,full,u=0,v=0){
+  const z=zone();if(!live||!z)return;
+  for(let pass=0;pass<2;pass++)for(const p of others.values()){
+   if(p.zone!==z||Number(!!mate(p.id))!==pass)continue;
+   const dx=(p.tx-mid.x)*scale,dy=(p.ty-mid.y)*scale;
+   let x=p.tx*scale+u,y=p.ty*scale+v;
+   if(!full){
+    const r=min(w,h)*.46,d=hypot(dx,dy);
+    if(d>r){if(!pass)continue;x-=(1-r/d)*dx;y-=(1-r/d)*dy}
+   }else if(abs(dx)>w/2+8||abs(dy)>h/2+8)continue;
+   if(pass){
+    diamond(x,y,6.5,'#07171e');diamond(x,y,5,'#63ff8b');diamond(x,y,2,'#f2ffcd');
+    if(full){c.font='bold 12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#081520';c.fillStyle='#a8ffb7';c.strokeText(p.name,x,y-9);c.fillText(p.name,x,y-9)}
+   }else{oval(x,y,4,4,'#06152b');oval(x,y,2.85,2.85,'#59bdff');oval(x-.5,y-.5,1,1,'#d2f7ff')}
+  }
+ }
+ function clearField(){
+  lastSentZone='';fieldScan=0;
+  targets.clear();wounds.clear();lastZone='';lastRun=null;lastField=0;
+ }
+ function clearTeam(){
+  clearTimeout(launching);launching=0;dismissInvite();clearField();party='';gate=null;roster=[];paintFrames();text(get('partyTab'),'Party');
+  text(get('partyNote'),'');lastPulse=0;lastV='';
+ }
+ function receiveParty(m){
+  if(m.type==='ready'){self=m.self;send({type:'profile',tag:who,name:alias});return}
+  if(m.type==='profile'){connected=true;retries=seq=0;linkText='';lastPulse=lastField=0;lastZone='';refresh();return}
+  if(m.type==='invite'){
+   if(muted.has(m.from.tag)){send({type:'answer',id:m.id,accept:false});return}
+   dismissInvite();pending=m;text(get('inviteName'),m.from.name+' invited you to a party');
+   get('invitation').hidden=false;inviteTimer=setTimeout(dismissInvite,30000);return
+  }
+  if(m.type==='sent'){announce('Invitation sent to '+m.to+' · 30 seconds');return}
+  if(m.type==='declined'){announce(m.name+' declined the invitation.');return}
+  if(m.type==='error'){
+   clearTimeout(launching);launching=0;
+   announce(({unavailable:'Player unavailable or already in a party.',slow_down:'Wait a moment before inviting again.',expired:'That invitation has expired.',leader_only:'Only the party leader can do that.',roster_locked:'The current rift is locked.',leave_first:'Leave your current party first.'})[m.reason]||'Party action unavailable.');return
+  }
+  if(m.type==='vitals'){
+   const q=mate(m.tag);if(!q)return;vital.set(m.tag,m.v);frameUpdate(q);
+   const p=others.get(q.tag);if(p&&m.pos&&gate&&m.pos[0]===gate.id)move(p,m.pos);
+   else if(p&&p.zone===gate?.id)p.zone='';
+   return
+  }
+  if(m.type==='field'||m.type==='history'){applyField(m);return}
+  if(m.type!=='state'||!connected)return;
+  const old=party,previous=gate;
+  if(!m.code){clearTeam();if(old)announce('Party ended · Your monsters are private.');refresh();return}
+  party=m.code;roster=m.members;gate=m.rift;lastV='';lastPulse=0;
+  if(old!==party){clearField();dismissInvite();announce('Party formed · Wilderness monsters are shared.')}
+  if(gate&&gate.id!==previous?.id&&!launching)announce('Party rift open · Tier '+roman(gate.tier)+' · Enter at the rift gate.');
+  if(gate?.cleared&&!previous?.cleared)announce('Party rift cleared · Your leader can close the gate under Party.');
+  if(!gate&&previous)announce('Party rift closed. Your current run is now private.');
+  text(get('partyTab'),'Party '+roster.length);paintFrames();refresh();
+  if(launching&&gate){
+   clearTimeout(launching);launching=0;
+   if(mode!=='portal'||nearStation()?.kind!=='portal')return;
+   if(gate.cleared||gate.tier>data.high){notice(gate.cleared?'The leader can close this cleared rift.':'That rift tier is locked for you.');return}
+   const enter=()=>{if(!gate||gate.cleared)return;save();begin(gate.tier,false,null,false,gate);activate();sound('boss')};
+   if(parked?.run?.partyRift===gate.id){resumeTrip();return}
+   if(parked)requestTripChange(enter);else enter()
+  }
+ }
+ function openSocket(){
+  if(!live||socket)return;
+  const sid=session;
+  linkText='Waking party server…';
+  const ws=socket=new WebSocket('wss://cinderwake-server.onrender.com/game');
+  ws.onopen=async()=>{
+   try{
+    const s=await api.auth.getSession();if(socket!==ws||session!==sid)return;
+    const token=s.data?.session?.access_token;if(!token){ws.close();return}
+    send({type:'auth',token})
+   }catch{ws.close()}
+  };
+  ws.onmessage=e=>{if(socket!==ws)return;const packet=JSON.parse(e.data);receiveParty(packet)};
+  ws.onerror=()=>{};
+  ws.onclose=e=>{
+   if(socket!==ws)return;
+   socket=null;connected=false;clearField();dismissInvite();clearTimeout(launching);launching=0;
+   linkText=e.code===4009?'Session already active':'Reconnecting…';
+   if(party){paintFrames();notice('Party link lost · Reconnecting…')}
+   if(live){refresh();retry=setTimeout(openSocket,min(30000,1500*2**min(5,retries++)))}
+  }
+ }
+ function launch(){
+  if(!party)return false;
+  if(!connected){notice('Reconnect to the party server first.');return true}
+  if(!launching&&send({type:'rift.open',tier:chosen}))launching=setTimeout(()=>{launching=0;notice('Rift gate timed out. Try again.')},8000);
+  return true
+ }
+ function fieldZone(){
+  if(!party||!connected||!run||run.complete||run.home||run.nursery||run.father||run.race||run.instance||run.mine||hero.hp<=0)return '';
+  if(run.world)return run.reach?.cave?'':'w'+(run.land||0);
+  return run.partyRift&&run.partyRift===gate?.id?gate.id:''
+ }
+ function targetId(e){
+  if(!e||e.minion||e.worm||e.vortex||e.farm||e.southMob||e.guarded||e.roadGuard)return '';
+  if(run.world&&e.wild!=null)return e.partyKey??=('w'+e.wild+'_'+(e.cwId||round(e.origin.x)+','+round(e.origin.y)));
+  if(!run.world&&e.riftSlot!=null)return e.partyKey??=('r'+e.riftSlot);
+  return ''
+ }
+ function shareDamage(e,n,source,focus,critical,secondary){
+  if(!fieldZone())return false;
+  const id=targetId(e);if(!id)return false;
+  const old=wounds.get(e),prev=old?.generation===e.generation?old.n:0;
+  wounds.set(e,{run,generation:e.generation,n:min(e.max,n+prev),source,focus,critical,secondary});
+  e.partyHold=party;e.partyAt=clock();lastField=0;return true
+ }
+ function shadowMob(e){
+  if(!party||!connected||!e.partyOther||e.partyOther!==party||clock()-e.partyAt>1900||!fieldZone())return false;
+  e.x+=(e.partyX-e.x)*.35;e.y+=(e.partyY-e.y)*.35;e.hit=max(0,e.hit-.017);
+  return true
+ }
+ function sendField(at){
+  if(!connected||!party)return;
+  const z=fieldZone();
+  if(at-lastPulse>245){
+   const cap=max(1,round(liveStats().hp)),v=[max(0,round(hero.hp)),cap,max(0,round(hero.mp))];
+   const inside=z&&z===gate?.id,pos=inside?pose(true):null,signature=v.join(',')+'/'+(pos?pos.join(','):'');
+   if(lastV!==signature||at-sentAt>2400){
+    send({type:'vitals',party,v,pos,rift:inside?z:''});lastV=signature;sentAt=at
+   }
+   lastPulse=at
+  }
+  if(lastZone===z&&lastRun===run&&(!z||!wounds.size&&at-fieldScan<125))return;
+  fieldScan=at;
+  if(lastRun!==run||lastZone!==z){targets.clear();lastZone=z;lastRun=run}
+  const rows=[],seen=new Set();
+  function add(e,w){
+   if(!e?.active||e.hp<=0||w&&w.generation!==e.generation)return;
+   const id=targetId(e);if(!id||seen.has(id))return;
+   const t=targets.get(id),near=d2Combat(e,hero)<790**2;
+   if(!w&&!near&&(!e.awake||d2Combat(e,hero)>1950**2))return;
+   if(!w&&e.partyOther===party&&at-e.partyAt<1000&&t&&at-t.at<700)return;
+   if(!w&&t?.e===e&&t.g===e.generation&&at-t.at<1300&&!e.awake&&!e.returning&&abs(t.x-e.x)+abs(t.y-e.y)<2)return;
+   seen.add(id);targets.set(id,{e,g:e.generation,x:e.x,y:e.y,at});
+   const delay=e.wild==null?0:e.champion?120:e.lord||e.king!=null?180:round(.85*(assignedPrey(e)?min(24,15+species[e.wild][4]):round((22+2*species[e.wild][4])*.8)));
+   rows.push([id,round(e.max),max(1,round(e.hp)),round(e.x),round(e.y),(e.awake?1:0)|(e.returning?2:0)|(e.face<0?4:0),clamp(round((e.warn||0)*1000),0,6000),clamp(round((e.lock||0)*100)%629,-628,628),clamp(round(e.rad||0),0,1200),w?.n||0,round(e.origin.x),round(e.origin.y),delay]);
+  }
+  if(z){
+   for(const [e,w] of wounds)if(w.run===run)add(e,w);
+   for(const e of enemies){if(rows.length>=94)break;if(!e.awake&&(abs(e.x-hero.x)>790||abs(e.y-hero.y)>790))continue;add(e)}
+  }
+  wounds.clear();
+  if(rows.length||at-lastField>=900||z!==lastSentZone){
+   for(let i=0;i<max(1,rows.length);i+=94){
+    send({type:'field',zone:z,party,seq:++seq,x:round(hero.x),y:round(hero.y),rows:rows.slice(i,i+94)})
+   }
+   lastField=at;lastSentZone=z
+  }
+  if(targets.size>1350)for(const [id,t] of targets)if(t.e.generation!==t.g||!t.e.active||at-t.at>13000)targets.delete(id)
+ }
+ let fieldScan=0,lastSentZone='';
+ function applyField(m){
+  const z=fieldZone();if(!z||m.zone!==z||m.party&&m.party!==party)return;
+  const dungeon=!run.world;
+  if(m.type==='history'){
+   if(!dungeon)return;
+   const dead=new Set(m.dead);
+   for(const e of enemies)if(dead.has(targetId(e)))e.hp=0;
+   pruneDead()
+  }else{
+   for(const [id,hp,x,y,owner,flags,warn,a,rad,death,delay] of m.rows){
+    let t=targets.get(id),e=t?.e;
+    if(!e||t.g!==e.generation||!e.active||targetId(e)!==id){
+     if(!death)continue;
+     e=enemies.find(o=>targetId(o)===id)
+    }
+    if(!e||!e.active||e.hp<=0)continue;
+    const remote=owner!==self,at=clock();
+    e.partyAt=at;e.partyOther=remote?party:'';
+    if(remote){
+     e.partyX=x;e.partyY=y;
+     if(abs(e.x-x)+abs(e.y-y)>84||!hp){e.x=x;e.y=y}
+     e.awake=!!(flags&1);e.returning=!!(flags&2);e.face=flags&4?-1:1;
+     e.warn=warn/1000;e.lock=a/100;e.rad=rad;e.kx=e.ky=0
+    }
+    if(hp<e.hp&&hp>0){e.hit=.115;if(!e.partyHold)floating(e,e.hp-hp,'#91ffbd')}
+    e.hp=hp;e.partyHold='';
+    if(hp)continue;
+    targets.delete(id);wounds.delete(e);
+    const earned=death&&d2Combat(e,hero)<1000**2;
+    if(earned||death&&dungeon&&e.type===3){
+     const s=liveStats();if(s.sky?.drain&&hero.hp>0)heal(s.hp*s.sky.drain/100);
+     partyDefeat(e,s,currentFocus(),false,true)
+    }else if(!dungeon){
+     if(e.cwId){run.reach.live.delete(e.cwId);run.reach.timers.set(e.cwId,run.elapsed+max(1,delay))}
+     else{e.reserved=true;e.returnTime=run.elapsed+max(1,delay);wildDead.push(e)}
+    }
+    if(!dungeon&&delay>0){if(e.cwId)run.reach.timers.set(e.cwId,run.elapsed+delay);else e.returnTime=run.elapsed+delay}
+   }
+  }
+  if(dungeon){
+   run.essence=min(run.goal,m.essence);
+   if(m.boss&&!run.summoned&&!m.won)summon(m.boss);
+   if(m.won&&!run.won){clearHunt({x:m.boss[0],y:m.boss[1]});notice('Your party cleared this rift.')}
+  }
+ }
+
+ return {mount,place,hide,claim,now,book,markers,launch,shareDamage,shadowMob,get rev(){return rev},get party(){return party},get gate(){return gate},get live(){return live}}
 })();
 
 // Recheck a rejected early read after all late-bound registries exist.
