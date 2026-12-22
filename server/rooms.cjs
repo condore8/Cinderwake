@@ -86,6 +86,25 @@ class Rooms {
     const fail = reason => p.send({type:'error', reason});
     const g = p.group;
     if(!this.diagnostic){
+      // No history or cross-room fallback. Only the authenticated socket supplies identity.
+      if(msg.type==='party.chat'||msg.type==='party.fx'){
+        if(!p.tag||!g||g.code!==msg.party||!g.members.has(p))return;
+        if(msg.type==='party.chat'){
+          if(typeof msg.body!=='string'||msg.body.length>180||now<(p.chatAt||0))return;
+          const body=msg.body.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').trim();
+          if(!body)return;
+          p.chatAt=now+950;
+          const packet={type:msg.type,party:g.code,tag:p.tag,handle:p.handle,name:p.name,body};
+          for(const q of g.members)if(q.group===g)q.send?.(packet);
+        }else{
+          const f=msg.fx;
+          if(!g.run||msg.rift!==g.run.id||now<(p.fxAt||0)||!Array.isArray(f)||f.length!==5||
+             !f.every(n=>Number.isFinite(n)&&Math.abs(n)<250000)||!Number.isInteger(f[0])||f[0]<0||f[0]>31)return;
+          p.fxAt=now+90;
+          for(const q of g.members)if(q!==p&&q.group===g)q.send?.({type:msg.type,party:g.code,rift:g.run.id,tag:p.tag,fx:f});
+        }
+        return;
+      }
       if(msg.type==='vitals'){
         if(!g||msg.party!==g.code||now<(p.vitalsAt||0)||!Array.isArray(msg.v)||msg.v.length!==3||!msg.v.every(n=>Number.isSafeInteger(n)&&n>=0&&n<1e8))return;
         p.vitalsAt=now+155;

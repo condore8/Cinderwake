@@ -110,3 +110,25 @@ test('party vitals, transfers, separate groups and a single rift warden',()=>{
  assert.equal(latest('c').rows[0][1],90);
  assert.equal(act('a',a,'sync').rift.cleared,true);
 });
+test('party messages and rift FX are isolated, roster-bound and server-attributed',()=>{
+ const {connect,act,latest,step}=play();
+ const [a,b,c,d]=['a','b','c','d'].map((id,i)=>{const p=connect(id);act(id,p,'profile',{tag:String(i).repeat(16),name:id});return p});
+ for(const [u,v] of [[a,b],[c,d]]){
+  act(u.id,u,'invite',{to:v.tag});
+  act(v.id,v,'answer',{id:latest(v.id).id,accept:true});
+ }
+ const party=a.group.code,other=latest('c'),body='private';
+ act('a',a,'party.chat',{party,body,name:'c',tag:d.tag});
+ assert.deepEqual(latest('b'),{type:'party.chat',party,body,tag:a.tag,name:a.name,handle:a.handle});
+ assert.equal(latest('a'),latest('b'));assert.equal(latest('c'),other);
+ const sent=latest('b');
+ act('c',c,'party.chat',{party,body:'other group'});
+ act('a',a,'party.chat',{party,body:'too fast'});
+ step(1200);act('a',a,'party.chat',{party,body:'x'.repeat(181)});
+ assert.equal(latest('b'),sent);
+ const rift=act('b',b,'rift.open',{tier:1}).rift.id,fx=[2,55,44,0.2,600];
+ act('a',a,'party.fx',{party,rift:'different',fx});assert.equal(latest('b').type,'state');
+ act('a',a,'party.fx',{party,rift,fx});assert.deepEqual(latest('b').fx,fx);assert.equal(latest('c'),other);
+ act('b',b,'party.leave');const before=latest('a');
+ act('b',b,'party.chat',{party,body});assert.equal(latest('a'),before);
+});
