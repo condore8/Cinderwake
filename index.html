@@ -2771,6 +2771,15 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  .picker29 .glyph29{width:22px;height:22px}
 }
 @media(max-height:640px){.picker29 .runeRow29{padding:3px 5px;min-height:38px}.picker29 .runeRows29{gap:3px}.picker29 .base29{font-size:12px;padding:4px 0}}
+#game #panel .tech>.oath29{width:34px;height:34px}
+#game #choices.picker29 .end29{flex-wrap:wrap;row-gap:4px}
+#game #choices.picker29 .also29{margin-left:auto;color:#b8eeff;border-color:#6691a0}
+#game #choices.picker29 .also29+.saveRune29{margin-left:0}
+#game #choices.picker29 .sockets29 button:disabled b{font-size:12px;line-height:1.06}
+@media(max-width:470px){
+ #game #choices.picker29 .sockets29 button:disabled b{font-size:10px;line-height:1.1;display:block}
+ #game #choices.picker29 .end29 button{font-size:11px;padding:5px 4px}
+}
 </style>
 </head>
 <body><div id="boot" role="status" aria-live="polite">
@@ -2821,7 +2830,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r3</small></div>
+</div><small>v0.80.29-r4</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -8260,7 +8269,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r3</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r4</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -11670,11 +11679,22 @@ function wornLook(){return fitting||data.look}
 
 
 // The Ember Sky. Node ids are permanent save keys. Geometry is shared by all six builds.
-// Unlocks follow the permanent level shown on the portrait, independent of gear.
-// Primary, special and finisher have one active technique per style and spec.
+// Permanent combat training controls unlocks. Temporary gear and potions do not.
 const artLevels29=[[1,2],[1,4,10],[1],[3,15,30],null,null,[5],[8],[1],[12],[24],[36],[6],[9],[14]];
+// Saved skill IDs 0–14 retain their original meaning. Alternate weapon techniques
+// have individual IDs so selecting one never mutates an adjacent assignment.
+const schoolIndex29=[8,11,13],schoolNames29=['Attack','Ranged','Magic'];
+const combatLevel29=(v=data.training.style)=>lv(schoolIndex29[v]);
+const schoolName29=(v=data.training.style)=>schoolNames29[v];
+const skillBase29=code=>code===15?0:code===16||code===17?1:code===18||code===19?3:code;
+const method29=code=>code===15||code===16||code===18?1:code===17||code===19?2:0;
+const barCode29=(id,n=0)=>n===0?id:id===0?15:id===1?15+n:17+n;
+const barSkills29=[0,15,1,16,17,3,18,19,8,6,7,9,10,11,12,13,14];
+const primary29=code=>code===0||code===15;
 const weaponFamily29=i=>i===0||i===1||i===3;
 const needArt29=(i,n=0)=>artLevels29[i]?.[n]??Infinity;
+const skillLevel29=code=>needArt29(skillBase29(code),method29(code));
+const available29=(code,v=data.training.style)=>combatLevel29(v)>=skillLevel29(code);
 const starTree=(()=>{
  const schools=['Steel','Bastion','Wildwood','Hunt','Arcana','Ember'];
  const colors=['#ff9565','#f2c368','#90db88','#6cd9eb','#b59aff','#f292b3'];
@@ -13268,13 +13288,13 @@ const starTree=(()=>{
  const starterRows29=new WeakMap();
  function row(v,i){
   const stored=spec().kit[v*3+slotIx(i)];
-  if(!stored[0]||lv(0)>=needArt29(i,stored[0]))return stored;
+  if(!stored[0]||combatLevel29(v)>=needArt29(i,stored[0]))return stored;
   let basic=starterRows29.get(stored);
   if(!basic){basic=[0,stored[1],stored[2]];starterRows29.set(stored,basic)}
   return basic
  }
  function setMethod29(v,i,j,commit){
-  if(!Number.isInteger(v)||v<0||v>2||!weaponFamily29(i)||!Number.isInteger(j)||lv(0)<needArt29(i,j))return false;
+  if(!Number.isInteger(v)||v<0||v>2||!weaponFamily29(i)||!Number.isInteger(j)||combatLevel29(v)<needArt29(i,j))return false;
   return edit(b=>b.kit[v*3+slotIx(i)][0]=j,commit)
  }
  function label(v,i,n=row(v,i)[0]){
@@ -13285,8 +13305,8 @@ const starTree=(()=>{
   const a=v===1?'1 arrow':v===2&&i?(i===1?'1 spell':'3 spells'):'';
   return [a,i===3?s.cost+' fury':i===1?(round(10*[4.5,3.6,3.8][v]*s.rcd)/10)+'s recovery':''].filter(Boolean).join(' · ')||'Build fury'
  }
- function tip(v,i){
-  const k=row(v,i);return [costText(v,i,stats()),techniques[v][slotIx(i)][k[0]][1],
+ function tip(v,i,n=row(v,i)[0]){
+  const k=row(v,i);return [costText(v,i,stats()),techniques[v][slotIx(i)][n][1],
    ...k.slice(1).filter(j=>j>=0).map(j=>supports[j][0]+' • '+supports[j][1])].join(' ')
  }
  let lastSpec,mods;
@@ -13316,19 +13336,22 @@ const starTree=(()=>{
   s.cost=max(15,round(s.cost*(1-min(50,m.rage)/100)*(m.pact?.5:1)));
   return s
  }
- function bind(s,i){
-  const m=s.sky,k=row(s.discipline,i),ls=k.slice(1),out={...s,slot:i,focus58:currentFocus(),tech:k[0],links:ls,triggered:false};
+ function bind(s,i,n){
+  const m=s.sky,k=row(s.discipline,i),ls=k.slice(1),tech=n??k[0],out={...s,slot:i,focus58:currentFocus(),tech,links:ls,triggered:false};
   // All ordinary damage bonuses share a single additive pool. Support gems and
   // rules that explicitly say "more" multiply the resulting hit.
   out.increased+=i===3?m.q:i===1?m.special:m.basic;
   out.dmg*=(100+out.increased)/(100+s.increased);
   
   if(ls.includes(7)&&!m.sure){out.crit=min(100,out.crit+9);out.critical+=.18}
-  const r=rune29(i,k[0],s.discipline);
+  const r=rune29(i,tech,s.discipline);
   if(r){
    out.inscription29=r;
-   if(i===0&&hasRune29(r,3))out.cd*=.88;
-   if(i===1&&hasRune29(r,1))out.rcd*=.8
+   setSignature29(out,i,tech,r);
+   if(!out.shaped29){
+    if(i===0&&hasRune29(r,3))out.cd*=.88;
+    if(i===1&&hasRune29(r,1))out.rcd*=.8
+   }
   }
   if(i===0&&hero&&run&&auraOn29()){
    if(hero.oath29===13&&hasRune29(hero.oathRune29,4))out.cd*=.92;
@@ -13448,12 +13471,34 @@ const starTree=(()=>{
    if(freeze)chill(unit,seconds);else stop(unit,seconds)
   }
  }
+ function shapedHit29(s,e,power,focus){
+  if(s.fury29)hero.mp=min(100,hero.mp+s.fury29);
+  if(s.mend29&&hero.hp>0)heal(s.hp*s.mend29);
+  if(s.step29)hero.dashCd=max(0,hero.dashCd-s.step29);
+  if(s.surge29)reduceSpecial29(s,s.surge29);
+  if(s.rime29)pulseControl(e,s,112,s.rime29,true);
+  if(s.stun29)pulseControl(e,s,102,s.stun29,false);
+  if(s.echo29&&e.hp>0)queue(e,.5,BURN,s,focus,0,power*s.echo29,null,e.id).target=e;
+  if(s.ring29)queue(e,.3,WAVE,s,focus,90,s.dmg*s.ring29,s.discipline===2?'#b1a4ff':'#ffbc76');
+  if(s.arc29)queue(e,.04,ARC,s,focus,s.arc29,s.dmg*.38,'#82edff',e.id);
+  if(s.pull29){
+   const radius=s.pull29;effect('wave',e,.3,'#b38aff',radius);
+   const count=combatGrid.query(e.x,e.y,radius,false,2);
+   for(let j=0;j<count;j++){
+    const target=combatGrid.at(j,2);
+    if(!attackable(target)||target===e||target.type===3||d2Combat(e,target)>radius*radius||!projectileLine(e,target))continue;
+    const a=angle(target,e),p=min(440,dist(e,target)*5);
+    target.kx+=p*cos(a);target.ky+=p*sin(a)
+   }
+  }
+ }
  function impact(s,e,amount,critical,focus,power){
   const m=s.sky,l=s.links;if(!l)return;
   const first=!s.triggered;s.triggered=true;
   const rune=s.inscription29;
   if(rune){
-   if(s.slot===0){
+   if(s.shaped29){if(first)shapedHit29(s,e,power,focus)}
+   else if(s.slot===0){
     if(hasRune29(rune,1))chill(e,2);
     if(first&&hasRune29(rune,2))hero.mp=min(100,hero.mp+4);
     if(first&&hasRune29(rune,4)&&e.hp>0)queue(e,.50,BURN,s,focus,0,power*.36,null,e.id).target=e;
@@ -13466,7 +13511,7 @@ const starTree=(()=>{
    }else if(first&&s.slot===3){
     if(hasRune29(rune,1))hero.mp=min(100,hero.mp+18);
     if(hasRune29(rune,2))queue(e,.24,WAVE,s,focus,118,s.dmg*1.2,'#f4ad74');
-    if(hasRune29(rune,3))hero.spinCd=max(0,hero.spinCd-2);
+    if(hasRune29(rune,3))reduceSpecial29(s,2);
     if(hasRune29(rune,4))pulseControl(e,s,168,5,true)
    }
   }
@@ -13487,8 +13532,8 @@ const starTree=(()=>{
    if(m.snowblind&&hero.skyDash>time&&hero.frostDash!==hero.skyDash){
     hero.frostDash=hero.skyDash;pulseControl(when,s,93,2.5,true)
    }
-   if(m.afterglow&&s.slot===3&&hero.spinCd>0){
-    hero.spinCd=max(0,hero.spinCd-2);effect('wave',hero,.25,'#ba9dff',46)
+   if(m.afterglow&&s.slot===3&&reduceSpecial29(s,2)){
+    effect('wave',hero,.25,'#ba9dff',46)
    }
    if(m.forgePulse&&s.slot===1&&d2Combat(e,hero)<=85*85)queue(when,.035,WAVE,s,focus,88,s.dmg*.75,'#ff8952');
    if(m.stride&&d2Combat(hero,e)>155*155&&hero.dashCd>0){
@@ -13521,7 +13566,7 @@ const starTree=(()=>{
   stop(e,max(l.includes(9)?.7:0,m.stun));
   const splash=m.splash+(l.includes(3)?40:0),bank=s.discipline===1&&s.slot===1&&s.tech===2;
   if(splash)queue(e,.02,SPLASH,s,focus,77,power*splash/100,'#ff9544',e.id);
-  if(bank||l.includes(0))queue(e,.04,ARC,s,focus,(bank?4:0)+(l.includes(0)?2:0),bank?1.55*s.dmg:power*.42,'#9bf9ff',e.id)
+  if(bank||l.includes(0))queue(e,.04,ARC,s,focus,(bank?4+(s.bounce29||0):0)+(l.includes(0)?2:0),bank?(s.bank29?1.95:1.55)*s.dmg:power*.42,'#9bf9ff',e.id)
  }
  function retaliate(s){
   const m=s.sky;
@@ -13533,7 +13578,10 @@ const starTree=(()=>{
  }
  function blade(v){
   const {source:s,a,focus,big}=v;
-  if(s.tech===1)spawnBolt(a,'#80e2ff',s.dmg*.5,174,focus,s,4,false,null,1);
+  if(s.tech===1){
+   const wings=s.wings29?1:0;
+   for(let j=-wings;j<=wings;j++)spawnBolt(a+j*.27,'#80e2ff',s.dmg*(j?.24:.5),174,focus,s,4+(s.pierce29||0),false,null,1)
+  }
   if(big&&s.sky.quake)for(let i=1;i<=3;i++){
    const o=spellPoint;o.x=hero.x+cos(a)*54*i;o.y=hero.y+sin(a)*54*i;
    if(!projectileLine(hero,o))break;
@@ -13563,21 +13611,21 @@ const starTree=(()=>{
  function meleeR(s){
   const a=aim();
   hero.cd=max(hero.cd,.32);hero.a=a;hero.face=cos(a)<0?-1:1;
-  hero.spinCd=4.5*s.rcd;
+  startSpecial29(s,4.5);
   battleMotion.start(s,a,greatsword(data.gear[0]),true,true)
  }
  function meleeHit(v){
   const {source:s,a,focus:f}=v,p=hero;
   shock(2);sound('hit');
   if(s.tech===1){
-   for(let i=0;i<3&&!run.won&&!run.complete;i++){
+   for(let i=0;i<3+(s.extra29||0)&&!run.won&&!run.complete;i++){
     const pt=spellPoint;pt.x=p.x+cos(a)*(42+i*60);pt.y=p.y+sin(a)*(42+i*60);
     if(!projectileLine(p,pt))break;
     if(i)queue(pt,.112*i,SMASH,s,f).a=a;
     else smash(pt,s,f,a)
    }
-  }else if(blast(p,s,f,123,2.6,'#fe7286',-340)){
-   heal(s.hp*.06);effect('wave',p,.4,'#89efba',47)
+  }else if(blast(p,s,f,123,2.6,'#fe7286',-340*(s.force29||1))){
+   heal(s.hp*(s.harvest29?.12:.06));effect('wave',p,.4,'#89efba',47)
   }
  }
  function meleeQ(q){
@@ -13585,26 +13633,27 @@ const starTree=(()=>{
   if(s.tech===1){
    sweepHit(s,f,q.a);
    if(run.won||run.complete)return;
-   for(let j=1;j<5;j++)queue(hero,j*.31,SWEEP,s,f).a=q.a+j*2.4
+   for(let j=1;j<5+(s.extra29||0);j++)queue(hero,j*(s.tempo29||.31),SWEEP,s,f).a=q.a+j*2.4
   }
   else{
    const r=190*s.area;
    effect('slash',hero,.46,'#ff8750',r,q.a,0);effect('fracture',hero,.44,'#ffd278',r,q.a);
-   blast(hero,s,f,190,5.6,'#ff9260',215,1.5,0,q.a)
+   blast(hero,s,f,190,5.6,'#ff9260',215,s.hammer29?2.2:1.5,0,s.circle29?null:q.a)
   }
  }
  function rangedTechnique(i,s){
   const lance=i===3;
-  if(hero.dash||hero.spin||!lance&&hero.spinCd)return;
+  if(hero.dash||hero.spin||!lance&&specialWait29(s.discipline,s.tech))return;
   const fail=styleFailure();if(fail){log(fail);return}
   if(lance&&hero.mp<s.cost){log('Build '+s.cost+' fury first.');return}
   const first=bolts.length,a=aim(),flight=flRelease(a,s),k=lance?'#ffefa6':s.tech===1?'#ff9b68':'#75fbcc';
   adjust(flAmmoId(),-1);dirty=true;
-  spawnBolt(a,k,s.dmg*(lance?8.2:s.tech===1?3.9:2.45),boltRange+(lance?96:35),currentFocus(),s,
-   (lance?12:s.tech===1?8:1)+s.sky.pierce,true,flight,3,lance?100:s.tech===1?190:24);
-  patternCombat.shotPowers(s,a,true,bolts.length-1,spendCharge(flAmmoId(),1));
+  const wings=s.wings29?1:0;
+  for(let j=-wings;j<=wings;j++)spawnBolt(a+j*.20,k,s.dmg*(lance?8.2:s.tech===1?3.9:2.45)*(j?(lance?.32:.4):1),boltRange+(lance?96:35),currentFocus(),s,
+   (lance?12:s.tech===1?8:1)+(s.pierce29||0)+s.sky.pierce,true,flight,3,(lance?100:s.tech===1?190:24)*(s.force29||1));
+  patternCombat.shotPowers(s,a,true,first+wings,spendCharge(flAmmoId(),1));
   releaseCast(a,k,'fan',first);hero.cd=max(hero.cd,s.cd);
-  if(lance){hero.mp-=s.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(.38,hero.inv)}else hero.spinCd=3.6*s.rcd
+  if(lance){hero.mp-=s.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(.38,hero.inv)}else startSpecial29(s,3.6)
  }
  function spell(o){
   const s=o.source,q=o.ultimate,bow=s.discipline===1,f=o.focus,i=s.tech;
@@ -13617,18 +13666,19 @@ const starTree=(()=>{
     const v=combatGrid.at(j),d2=d2Combat(o,v);
     if(attackable(v)&&d+v.radius>0&&d2<(d+v.radius)**2&&projectileLine(o,v)){e=v;d=d2**.5-v.radius}
    }
-   if(e){zap(o,e,.37,o.col);hit(e,s.dmg*mul*.9,angle(o,e),15,true,f,s);
-    if(!run.won)arc(e,s,f,5,s.dmg*mul*.9,o.col,e.id)}
+   if(e){const strength=s.dmg*mul*(s.relay29?1.25:.9);
+    zap(o,e,.37,o.col);hit(e,strength,angle(o,e),15,true,f,s);
+    if(!run.won)arc(e,s,f,5+(s.bounce29||0),strength,o.col,e.id)}
    return
   }
-  const n=bow?4:q&&i===2?2:3;
+  const n=(bow?4:q&&i===2?2:3)+(s.extra29||0);
   for(let j=0;j<n;j++){
    const atHero=!bow&&q&&i===1,collapse=!bow&&q&&i===2;
-   const power=bow?1.65:mul*(collapse?(j?2.25:.25):q?.8:.43),color=collapse&&j?'#ff9afc':o.col;
-   const r=o.r/s.area*(collapse&&j?1.25:1);
-   const z=queue(o,j*(n===2?.57:.33),SPELL,s,f,r,power,color);
+   const power=bow?1.65:mul*(collapse?(j?(s.collapse29?3.2:2.25):.25):q?(s.sun29?1.1:.8):.43),color=collapse&&j?'#ff9afc':o.col;
+   const r=o.r/s.area*(collapse&&j?(s.giant29?1.65:1.25):1);
+   const z=queue(o,j*(s.tempo29||(n===2?.57:.33)),SPELL,s,f,r,power,color);
    z.a=j;z.flight=o.flight;z.mode=bow?2:atHero?1:0;
-   z.force=bow?0:collapse?j?200:-450:q?18:-145;z.level=bow?1:!q?2:0
+   z.force=bow?0:collapse?j?200:-450*(s.force29||1):q?18:-145*(s.force29||1);z.level=bow?(s.briar29?3:1):!q?2:0
   }
  }
  function setupSpell(o){
@@ -13658,10 +13708,10 @@ const starTree=(()=>{
  const socketText=(n,b=spec())=>n.options?.[b.sockets[n.id]];
  const info=(n,b=plan())=>socketText(n,b)?socketText(n,b)[0]+' · '+describe(socketText(n,b)[1]):n.text;
  const slots58=[0,1,3];
- const badge=i=>labelKey29(i);
+ const badge=i=>['Primary','Special','','Finisher'][i];
  const esc=a=>a.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  function update(){
-  lastSpec=null;
+  syncBar29();lastSpec=null;
   cached=stats();hero.hp=min(hero.hp,cached.hp);save();combatButtons();
   if(!saveOK)alert='The server has not confirmed your save yet.';
   if(mode==='sky')render()
@@ -13882,7 +13932,7 @@ const starTree=(()=>{
    if(currentDraft()||drafts.has(data.sky.specs[j])){alert='Accept or discard the draft before copying.';render();return}
    if(j===data.sky.active)return;
    if(pending!=='copy'+j){pending='copy'+j;render();return}
-   pending='';const b=JSON.parse(JSON.stringify(spec()));b.name=data.sky.specs[j].name;data.sky.specs[j]=b;alert='Copied to '+b.name;update();return
+   pending='';const b=JSON.parse(JSON.stringify(spec()));b.name=data.sky.specs[j].name;for(let v=0;v<3;v++)controls.bar29.layouts29[3*j+v]=layout29(v).slice();data.sky.specs[j]=b;alert='Copied to '+b.name;update();return
   }
   if(op==='cancel'){pending='';render();return}
  }
@@ -14012,15 +14062,15 @@ const starTree=(()=>{
  function kitView(){
   const v=style,r=row(v,key),s=v===data.training.style?stats():loadoutStats(data.gear,{...data.training,style:v});
   const keys=slots58.map(i=>btn('key-'+i,'<small>'+badge(i)+'</small><b>'+label(v,i)+'</b>',key===i)).join('');
-  const opts=techniques[v][slotIx(key)].map(([title,text],j)=>btn('tech-'+j,art(v,key,j)+'<b>'+label(v,key,j)+' · Lv '+needArt29(key,j)+'</b><small>'+text+'</small>',j===r[0]&&lv(0)>=needArt29(key,j),lv(0)<needArt29(key,j))).join('');
+  const opts=techniques[v][slotIx(key)].map(([title,text],j)=>btn('tech-'+j,art(v,key,j)+'<b>'+label(v,key,j)+' · '+schoolName29(v)+' '+needArt29(key,j)+'</b><small>'+(barKeys29(barCode29(key,j),v)||'Off bar')+' · '+text+'</small>',j===r[0]&&combatLevel29(v)>=needArt29(key,j),combatLevel29(v)<needArt29(key,j))).join('');
   const links=[1,2].map(j=>btn('link-'+j,'<small>Link '+j+'</small><b style="color:'+(supports[r[j]]?.[2]||'#e5c79a')+'">'+(supports[r[j]]?.[0]||'+ Empty')+'</b>',socket===j)).join('');
   const items=supports.map(([n,t,c],j)=>btn('support-'+j,'<b style="color:'+c+'">'+runeArt(j)+n+(r.slice(1).includes(j)?' · '+(r[1]===j?1:2):'')+'</b><small>'+t+'</small>',j===r[socket])).join('');
   return '<div class="link58"><div class="skill58"><div class="switch58">'+styles.map((x,i)=>btn('style-'+i,x,i===v)).join('')+'</div>'+
-   '<div class="keys58">'+keys+'</div><div class="eyebrow58">Select one technique</div><div class="methods58">'+opts+'</div>'+
+   '<div class="keys58">'+keys+'</div><div class="eyebrow58">Preview a technique</div><div class="methods58">'+opts+'</div>'+
    '<p>'+costText(v,key,s)+((v===1&&key!==3||v===2&&key===0)?' · 12 fury on first hit':'')+
-   (v===2&&key?' · Uses '+spells[data.training.element][1]:'')+'</p><small>Each style keeps its own links. Change your fighting style in Combat (C).</small></div>'+
-   '<div class="tray58"><div class="eyebrow58">Support gems &nbsp; ✦ &nbsp; '+label(v,key)+'</div><div class="links58">'+links+btn('unlink','Remove',false,r[socket]<0)+'</div>'+
-   '<small>Choose a link, then a gem. Each gem affects only this technique. Triggered hits cannot trigger more gems.</small><div class="gems58">'+items+'</div></div></div>'
+   (v===2&&key?' · Uses '+spells[data.training.element][1]:'')+'</p><small>Right-click any action slot to equip a technique. You can equip several from the same group.</small></div>'+
+   '<div class="tray58"><div class="eyebrow58">Support gems &nbsp; ✦ &nbsp; '+badge(key)+'</div><div class="links58">'+links+btn('unlink','Remove',false,r[socket]<0)+'</div>'+
+   '<small>Choose a link, then a gem. Gems apply to all '+badge(key).toLowerCase()+' techniques in this style. Triggered hits cannot trigger more gems.</small><div class="gems58">'+items+'</div></div></div>'
  }
  function specView(){
   return '<div class="spec58"><div class="rename58"><label for="skyName">Active spec</label><input value="'+esc(spec().name)+'" id="skyName" maxlength="20">'+btn('name','Rename')+'</div>'+
@@ -20461,9 +20511,9 @@ function xp(i,n,covered=false){
   const gained=starTree.budget(data)-priorSky;
   if(gained>0){notice('Skill Tree · +'+gained+(gained===1?' point':' points')+' · O');if(mode==='sky')starTree.refresh()}
  }
- if(i===0&&s.l>before&&hero)newSkills29(before);
- if(i===8&&hero&&openSockets29(s.l)>openSockets29(before)){
-  combatButtons();notice('Attack '+s.l+' · Rune slot '+openSockets29(s.l)+' unlocked');
+ if(s.l>before&&hero&&i===schoolIndex29[data.training.style])newSkills29(before);
+ if(i===schoolIndex29[data.training.style]&&hero&&openSockets29(s.l)>openSockets29(before)){
+  combatButtons();notice(schoolName29()+' '+s.l+' · Rune slot '+openSockets29(s.l)+' unlocked');
   refreshPicker29()
  }
  if(s.l>before){if(hero)hero.proudUntil=time+1.15;if(xpEvents.has(i))xpEvents.get(i).level=s.l;sound('level')}
@@ -24756,7 +24806,7 @@ function begin(tier=1,world=false,zone=null,returning=false,shared=null,trial=nu
  job=null;pin=null;resizeGrid(zone==='father'?31:zone==='millrace'?75:zone==='sinkhole'?(data.surveys.sites[data.land].mega?155:105):home?69:world?realms[data.land].N:instance?49:187);
  clearTimeout(guideTime);override=null;
  run={world,home,skyQueue:[],land:world&&!home?data.land:0,instance,engaged:new Set(),lair:instance?zone:-1,tier,theme:(tier-1)%3,kills:0,boons:[],gold:0,ore:0,items:0,elapsed:0,complete:false,won:false,essence:0,goal:essenceGoal(tier),summoned:false};
- hazards=[];active=[];hero={x:0,y:12,hp:stats().hp,mp:60,gait:0,eatCd:hero?.eatCd||0,balmCd:hero?.balmCd||0,siphon:0,face:1,a:0,walk:false,swing:0,cd:0,dash:0,dashCd:0,spin:0,spinCd:0,spinTick:0,combo:0,inv:0,ward:0,regen:0,chain:0,charge:0};
+ hazards=[];active=[];hero={x:0,y:12,hp:stats().hp,mp:60,gait:0,eatCd:hero?.eatCd||0,balmCd:hero?.balmCd||0,siphon:0,face:1,a:0,walk:false,swing:0,cd:0,dash:0,dashCd:0,spin:0,specialEnds29:null,spinTick:0,combo:0,inv:0,ward:0,regen:0,chain:0,charge:0};
  if(rescued)hero.respawnWard=true;
  cam={x:0,y:-3};fx=[];numbers=[];effects=[];shots=[];enemies=[];drops=[];flash=0;shake=0;started=false;keys={};mouse.active=false;clearTarget();
  xpEvents.clear();$('xpDrops').innerHTML='';
@@ -25663,9 +25713,9 @@ function castPhase(h){
   flash:1-smooth(v/.69)}
 }
 
-function launchShot(fan=false){
- const t=data.training,bow=t.style===1,s=starTree.bind(cached,fan?1:0),fork=!fan&&s.sky.fork,twin=!fan&&bow&&s.tech,ice=!fan&&!bow&&s.tech,n=fan?5:(twin?2:1)+(fork?2:0);
- if(hero.dash||hero.spin||!fan&&hero.cd||fan&&hero.spinCd)return;
+function launchShot(fan=false,variant=0){
+ const t=data.training,bow=t.style===1,s=starTree.bind(cached,fan?1:0,variant),fork=!fan&&s.sky.fork,twin=!fan&&bow&&s.tech,ice=!fan&&!bow&&s.tech,n=(fan?5:(twin?2:1)+(fork?2:0))+(s.extra29||0);
+ if(hero.dash||hero.spin||!fan&&hero.cd||fan&&specialWait29(s.discipline,s.tech))return;
  const problem=styleFailure();
  if(problem){
   if(!hero.cd){log(problem);hero.cd=.55}return
@@ -25674,22 +25724,27 @@ function launchShot(fan=false){
  const a=aim(),flight=bow?flRelease(a,s):null,col=ice?"#88f2ff":flight?.col||(bow?(metals[t.ammo-1]?.[5]||'#ffd48f'):'#8edaff');
  if(bow)adjust(flAmmoId(),-1);
  const primaryStart=bolts.length;
- for(let j=0;j<n;j++)spawnBolt(a+(j-(n-1)*.5)*(twin?.062:.142),col,
+ for(let j=0;j<n;j++)spawnBolt(a+(j-(n-1)*.5)*(twin?.062:.142)*(s.tight29?.5:1),col,
   s.dmg*(fan?1.32:twin?.68:ice?.85:1)*(fork?.6:1),boltRange,currentFocus(),s,
-  (flight?.v?.school===1?(flight.v.myth?3:2):0)+(fan?3:bow?1:ice?4:2)+s.sky.pierce+(cached.prize(0)?2:0)+(!bow&&staff(data.gear[0])?(itemFinish(data.gear[0])?.pierce||0):0),bow,flight);
+  (flight?.v?.school===1?(flight.v.myth?3:2):0)+(fan?3:bow?1:ice?4:2)+(s.pierce29||0)+s.sky.pierce+(cached.prize(0)?2:0)+(!bow&&staff(data.gear[0])?(itemFinish(data.gear[0])?.pierce||0):0),bow,flight);
+ if(s.wings29)for(let j=-1;j<=1;j+=2)spawnBolt(a+j*.24,col,s.dmg*(bow?.25:ice?.85*.36:.28),boltRange,currentFocus(),s,(bow?1:ice?4:2)+(s.pierce29||0)+s.sky.pierce,bow,flight);
  patternCombat.shotPowers(s,a,bow,primaryStart,bow?spendCharge(flAmmoId(),1):0);
  if(!bow&&!fan&&itemFinish(data.gear[0])?.mage){
   hero.combo=hero.chain>0?(hero.combo+1)%3:0;hero.chain=1.05;
   artSwing(cached,a,nearChain(hero,null))
  }
  releaseCast(a,col,fan?'fan':bow?'bow':'bolt',first);
- if(fan)hero.spinCd=3.6*s.rcd;
+ if(fan)startSpecial29(s,3.6);
  hero.cd=s.cd;dirty=true
 }
-function primaryAttack(){if(data.training.style)launchShot();else cleave()}
-function invocation(ultimate){
+function primaryAttack(code){
+ if(!primary29(code)||!available29(code))return;
+ const n=method29(code);
+ if(data.training.style)launchShot(false,n);else cleave(n)
+}
+function invocation(ultimate,n=0){
  const t=data.training,bow=t.style===1,index=bow?-1:t.element,spell=spells[index],cost=bow?1:ultimate?3:1;
- if(hero.dash||hero.spin||!ultimate&&hero.spinCd)return;
+ if(hero.dash||hero.spin||!ultimate&&specialWait29(t.style,n))return;
  if(ultimate&&hero.mp<cached.cost){log('Build '+cached.cost+' fury with basic hits.');return}
  const fail=styleFailure();
  if(fail){log(fail);return}
@@ -25699,9 +25754,9 @@ function invocation(ultimate){
  const p=focusPoint();if(!p){log('Aim at visible ground.');return}
  adjust(id,-cost);dirty=true;
  const first=bolts.length;
- const s=starTree.bind(cached,ultimate?3:1),flight=bow?flRelease(angle(hero,p),s):null,col=flight?.col||(bow?'#ffd488':spell[3]),r=(bow?102:spell[6])*(ultimate?1.22:1)*s.area;
+ const s=starTree.bind(cached,ultimate?3:1,n),flight=bow?flRelease(angle(hero,p),s):null,col=flight?.col||(bow?'#ffd488':spell[3]),r=(bow?102:spell[6])*(ultimate?1.22:1)*s.area;
  // Keep the airborne part of each spell, with no grounded casting time.
- const wind=bow?.34:ultimate?.27:.19;
+ const wind=(bow?.34:ultimate?.27:.19)*(s.wind29||1);
  const o=combatPools.spells.take();
  o.x=p.x;o.y=p.y;o.index=index;o.original=undefined;o.col=col;o.r=r;o.flight=flight;
  o.glyph22=bow?0:spendCharge(id,cost);o.focus=currentFocus();o.source=s;o.age=0;o.wind=wind;o.ultimate=ultimate;o.pulses=0;o.launch=null;
@@ -25709,7 +25764,7 @@ function invocation(ultimate){
  rites[rites.length]=o;
  starTree.setupSpell(o);
  releaseCast(angle(hero,p),o.col,bow?'rain':ultimate?'grand':'spell',first,o);
- if(ultimate){hero.mp-=cached.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(hero.inv,.38)}else hero.spinCd=3.8*s.rcd;
+ if(ultimate){hero.mp-=cached.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(hero.inv,.38)}else startSpecial29(s,3.8);
  tone(150,930,.23,wind,'triangle');tone(470,1650,.15,wind)
 }
 const spellTargets=new Array(4096),swingTargets=new Array(4096);
@@ -25779,7 +25834,7 @@ function boltContacts(b,x,y,width){
   if(dx*dx+dy*dy>r*r||!attackable(e)||seenBolt(b,e.id)||!projectileLine(b,e))continue;
   b.hitIds[b.hitCount++]=e.id;
   if(b.flight)flImpact(b.flight,e,b.dmg,b.a,b.push||28,b.hitCount-1);
-  else hit(e,b.dmg,b.a,28,true,b.focus,b.source,!!(b.sig||b.thorn||b.echoShaft));
+  else hit(e,b.dmg,b.a,28,true,b.focus,b.source,!!(b.sig||b.thorn&&!b.source.inscription29&&!auraOn29()||b.echoShaft));
   burst(b.x,b.y,b.col,5,43,13);
   if(b.hitCount>=b.pierce||run.won){b.remaining=0;break}
  }
@@ -26020,7 +26075,7 @@ function spawnShot(x,y,a,speed,t,damage,col,vortex){
 }
 function spawnBolt(a,col,dmg,remaining,focus,source,pierce,bow=false,flight=null,kind=0,push=0){
  const b=combatPools.bolts.take();
- b.x=hero.x;b.y=hero.y;b.a=a;b.col=col;b.dmg=dmg;b.remaining=boltRange;b.focus=focus;
+ b.x=hero.x;b.y=hero.y;b.a=a;b.col=col;b.dmg=dmg;b.remaining=(kind===2?remaining:boltRange)+(source?.range29||0);b.focus=focus;
  b.source=source;b.pierce=pierce;b.flight=flight;b.bow=bow;b.push=push;
  b.sig=b.home=false;b.turn=b.orbit=b.orbitAngle=b.orbitR=0;
  b.hitCount=0;b.start=null;b.travel=0;b.speed=kind===3?735:bow?535:419;
@@ -26266,9 +26321,9 @@ function aim(){
  else if(e&&keys.KeyJ)a=angle(hero,e);
  return a
 }
-function cleave(){
+function cleave(n=0){
  if(hero.cd>0||hero.spin>0||hero.dash>0)return;
- const s=starTree.bind(cached,0),a=aim();hero.a=a;if(abs(cos(a))>.06)hero.face=cos(a)>0?1:-1;
+ const s=starTree.bind(cached,0,n),a=aim();hero.a=a;if(abs(cos(a))>.06)hero.face=cos(a)>0?1:-1;
  hero.combo=hero.chain>0?(hero.combo+1)%3:0;hero.chain=1.05;
  const big=hero.combo===2,heavy=greatsword(data.gear[0]);
  hero.cd=s.cd*(big?1.2:1);
@@ -26314,7 +26369,7 @@ function resolveCleave(v){
 const facets29={
  0:[['Rime','Direct hits chill ordinary enemies for 2 seconds.'],['Kindling','The first hit of each attack grants 4 extra fury.'],['Quicksilver','Shorten the gap between primary attacks by 12%.'],['Firebrand','Repeat 36% of the first hit after half a second.'],['Forked sky','The first hit arcs to two other targets for 32% damage.']],
  1:[['Quickening','Reduce this special’s cooldown by 20%.'],['Cold front','The first hit chills enemies around the target for 3 seconds.'],['Undertow','Pull ordinary enemies toward you on contact.'],['Aftershock','The first hit creates a delayed blast for 65% weapon damage.'],['Red tide','The first hit heals 3% of your maximum life.']],
- 3:[['Rekindle','Recover 18 fury on the first hit.'],['Shock ring','A second blast erupts around the first target for 120% weapon damage.'],['Hourglass','The first hit removes 2 seconds from your special’s cooldown.'],['Deep winter','The first hit chills enemies in a wide radius for 5 seconds.'],['Final word','Deal 40% more damage to enemies below 35% life.']],
+ 3:[['Rekindle','Recover 18 fury on the first hit.'],['Shock ring','A second blast erupts around the first target for 120% weapon damage.'],['Hourglass','First hit reduces all three specials’ remaining cooldowns by 2s.'],['Deep winter','The first hit chills enemies in a wide radius for 5 seconds.'],['Final word','Deal 40% more damage to enemies below 35% life.']],
  2:[['Fleet','Recover 20% sooner.'],['Longstride','Travel 25% farther in the same time.'],['Frost wake','Chill crossed enemies for 3 seconds.'],['Slipstream','Gain 0.18 seconds of extra invulnerability.'],['Ram','Deal double damage to every enemy crossed.']],
  6:[['Far spark','Increase jump range from 158 to 230.'],['Forked storm','Strike up to 9 targets.'],['Snap frost','Chill each target for 3 seconds.'],['Overcharge','The first strike deals 50% more damage.'],['Live wire','Jumps retain 98% of the previous strike’s damage.']],
  7:[['Wide winter','Increase radius by 30%.'],['Permafrost','Chill lasts 7 seconds.'],['Bitter wind','Knock enemies away from you.'],['Stillness','Freeze ordinary enemies for 1.7 seconds.'],['Ice splinter','Deal 225% damage instead of 145%.']],
@@ -26344,43 +26399,102 @@ const blessings29=[
 ];
 const runeOrder29=[1,6,7,2,8,9,3,10,11,4,12,13,5,14,15];
 for(const id of Object.keys(facets29))facets29[id].push(...(+id===8||+id>=12?blessings29:assault29));
+// Define the five signature runes once per weapon technique. The ten common
+// combat runes remain in positions 6–15, so saved socket numbers stay stable.
+const signature29=(()=>{
+ const book=Array(24);
+ const set=(ix,...rows)=>{book[ix]=rows.concat(assault29)};
+ const mod=(name,description,key,value=1)=>[name,description,key,value];
+ const arc=(name,n)=>mod(name,'The first hit arcs to '+n+' more targets for 38% weapon damage each.','arc29',n);
+ const ring=(name,n)=>mod(name,'First impact erupts after 0.3s for '+n+'% weapon damage in a radius of 90.','ring29',n/100);
+ const echo=(name,n)=>mod(name,'The first enemy struck takes another '+n+'% of that hit after 0.5s.','echo29',n/100);
+ const storm=(name,n)=>mod(name,'Chill ordinary enemies near the first target for '+n+'s.','rime29',n);
+ const stun=(name,n)=>mod(name,'The first impact stuns nearby ordinary enemies for '+n+'s.','stun29',n);
+ const fury=(name,n)=>mod(name,'Restore '+n+' fury on first contact.','fury29',n);
+ const mend=(name,n)=>mod(name,'First contact restores '+n+'% of maximum life.','mend29',n/100);
+ const stride=(name,n)=>mod(name,'First contact removes '+n+'s from Dash recovery.','step29',n);
+ const reach=(name,n)=>mod(name,'Increase effect radius by '+n+'%.','wide29',1+n/100);
+ const fast=(name,n)=>mod(name,'Shorten attack intervals by '+n+'%.','quick29',1-n/100);
+ const ready=(name,n)=>mod(name,'Reduce this skill’s cooldown by '+n+'%.','ready29',1-n/100);
+ const pierce=(name,n)=>mod(name,'Pierce '+n+' extra targets per projectile.','pierce29',n);
+ const last=(name,n)=>mod(name,'Deal '+n+'% more direct damage below 35% target life.','finish29',1+n/100);
+ const pull=(name,n)=>mod(name,'Pull ordinary enemies toward the first impact from within '+n+' units.','pull29',n);
+ const surge=(name,n)=>mod(name,'Reduce all three specials’ remaining cooldowns by '+n+'s on first impact.','surge29',n);
+ book[0]=facets29[0];book[2]=facets29[1];book[5]=facets29[3];
+ set(1,mod('Crosswind','Launch two flanking crescents for 24% weapon damage each.','wings29'),pierce('Wind shear',3),fast('Quickstep',12),mod('Stormfront','Extend crescent range by 120 units.','range29',120),arc('Thunderhead',2));
+ set(3,ready('Hairline',18),mod('Long fault','Add a fourth shock to the line.','extra29'),reach('Rupture',24),stun('Bedrock',1.1),ring('Aftershocks',85));
+ set(4,reach('Long hook',24),storm('Winter harvest',3),mod('Lodestone','Pull enemies 50% harder.','force29',1.5),fury('Blood tithe',22),mod('Second reaping','Double the heal on a successful pull to 12%.','harvest29'));
+ set(6,mod('Seventh sun','Add two sweeps to the five-ring halo.','extra29',2),reach('Great orbit',22),surge('Revolution',2),mod('Whirligig','Shorten the wait between sweeps to 0.21s.','tempo29',.21),mend('Golden hour',6));
+ set(7,mod('Full sundering','Turn the cone into a full circle.','circle29'),mod('Hammerfall','Stun ordinary targets for 2.2s instead of 1.5s.','hammer29'),ring('Molten core',160),fury('Tectonic',26),last('Extinction',42));
+ set(8,pierce('Bodkin',3),fury('Quiver song',5),fast('Quick nock',13),echo('Ghost shaft',42),mod('Wing shot','Fire two flanking arrows at 25% damage. Spend one arrow total.','wings29'));
+ set(9,mod('Third fang','Fire a third arrow in the spread.','extra29'),mod('Snakebite','Narrow the spread for single targets.','tight29'),pierce('Viper',2),stride('Sidewinder',.45),arc('Nest of sparks',3));
+ set(10,mod('Broadside','Fire seven arrows instead of five.','extra29',2),mod('Choke','Narrow the fan by half.','tight29'),storm('Snowblind',4),ready('Fast draw',20),ring('Shrapnel',78));
+ set(11,mod('Siege point','Send two additional shafts down the flanks at 40% power each.','wings29'),pierce('Needle eye',4),mod('Pile driver','Double the shaft’s knockback.','force29',2),echo('Splinter',39),last('Heartseeker',36));
+ set(12,mod('Two more turns','Ricochet to two additional enemies.','bounce29',2),mod('Hot iron','Raise ricochet damage from 155% to 195%.','bank29'),stun('Skipping stone',.85),ready('Rebound',22),ring('Bank burst',90));
+ set(13,reach('Cloud cover',27),storm('Hailstones',4),pull('Trapline',154),fury('Recovered flight',20),ring('Second volley',170));
+ set(14,mod('Overgrowth','Send a fifth volley through the thicket.','extra29'),reach('Spreading roots',22),mod('Stranglehold','Increase chill on each volley to 3s.','briar29'),pull('Tangle',175),surge('Spring thaw',2.5));
+ set(15,mod('Sun fork','Fire two flanking lances at 32% power each.','wings29'),echo('Long shadow',32),arc('Lightning rod',6),mod('Far horizon','Extend the lance’s travel by 160 units.','range29',160),last('Falling star',38));
+ set(16,arc('Static leap',2),fury('Capacitor',6),fast('Quick spark',14),pierce('Conductor',3),mod('Twin current','Split into two additional bolts for 28% power each.','wings29'));
+ set(17,mod('Glacier fork','Launch two flanking lances for 36% power each.','wings29'),storm('Whiteout',3),mod('Icicle','Extend lance range by 130 units.','range29',130),ring('Ice shards',46),mod('Brittle','Deal 27% more direct damage to chilled foes.','brittle29'));
+ set(18,ready('Short ritual',20),reach('Runic circle',25),mod('Flash cast','Shorten the spell’s windup by 45%.','wind29',.55),fury('Spell siphon',15),echo('Refrain',48));
+ set(19,mod('Long circuit','Add three jumps to the relay.','bounce29',3),mod('Arc furnace','Increase every strike from 90% to 125% of spell power.','relay29'),storm('Storm cloud',4),ready('Recharge',18),ring('Thunderclap',92));
+ set(20,mod('Fourth tide','Add a fourth pulse to the well.','extra29'),reach('Ice shelf',30),mod('Undercurrent','Double the inward force of each pulse.','force29',2),stun('Deep freeze',1.25),mend('Meltwater',5));
+ set(21,mod('Snap ritual','Cut the grand spell’s windup in half.','wind29',.5),reach('Grand design',30),pull('Gravity seal',192),echo('Mirror spell',55),surge('Ritual cycle',3));
+ set(22,mod('Encore','Add one more radiant blast.','extra29'),mod('Crescent hymn','Increase each blast from 80% to 110% of spell power.','sun29'),reach('Cathedral',28),mend('Warm chorus',8),fury('Resonance',24));
+ set(23,mod('Singularity','Double the force of the initial pull.','force29',2),mod('Fast collapse','Detonate after 0.32s instead of 0.57s.','tempo29',.32),mod('Supergiant','Expand only the final blast to 165% radius.','giant29'),mod('Black sun','Raise detonation power from 225% to 320%.','collapse29'),last('Eventide',45));
+ return book
+})();
+function setSignature29(out,id,n,mask){
+ const rows=signature29[runeIndex29(id,n,out.discipline)];
+ if(rows===facets29[id])return;
+ out.shaped29=true;
+ for(let j=0;j<5;j++)if(mask&(1<<j)){
+  const entry=rows[j];out[entry[2]]=entry[3]
+ }
+ if(out.quick29)out.cd*=out.quick29;
+ if(out.ready29)out.rcd*=out.ready29;
+ if(out.wide29)out.area*=out.wide29
+}
+
 function runeLevel29(id,n,r){return needArt29(id,n)+(r?runeOffsets29[r]+(id%3):0)}
-function openSockets29(level=lv(8)){
+function openSockets29(level=combatLevel29()){
  for(let i=socketLevels29.length-1;i>0;i--)if(level>=socketLevels29[i])return i+1;
  return 1
 }
 function runeIndex29(id,n,v){
- return id===2?24:id>=6?19+id:v*8+(id===0?0:id===1?2:5)+n
+ return id===2?24+10*v:id>=6?19+id+10*v:v*8+(id===0?0:id===1?2:5)+n
 }
 function hasRune29(mask,r){return (mask&(1<<(r-1)))!==0}
 // Five 4-bit socket values per skill, zero means empty. Decoding never allocates
 // on cast. Ignore duplicated, malformed or currently unavailable selections.
 function packed29(id,n,v){
- const val=data.prefs28?.runes29?.[runeIndex29(id,n,v)];
+ const saved=data.prefs28?.runes29;
+ const val=saved?.[runeIndex29(id,n,saved?.length===34&&(id===2||id>=6)?0:v)];
  return Number.isInteger(val)&&val>0&&val<=1048575?val:0
 }
 function rune29(id,n=0,v=data.training.style){
  let code=packed29(id,n,v);if(!code)return 0;
  let mask=0;
- for(let i=0,slots=openSockets29();i<slots&&code;i++,code>>>=4){
+ for(let i=0,slots=openSockets29(combatLevel29(v));i<slots&&code;i++,code>>>=4){
   const r=code&15;
-  if(r&&lv(0)>=runeLevel29(id,n,r))mask|=1<<(r-1)
+  if(r&&combatLevel29(v)>=runeLevel29(id,n,r))mask|=1<<(r-1)
  }
  return mask
 }
-function runeList29(id,mask){
+function runesFor29(id,n=0,v=data.training.style){return weaponFamily29(id)?signature29[runeIndex29(id,n,v)]:facets29[id]}
+function runeList29(id,mask,n=0){
  let text='';
- for(let r=1;r<=15;r++)if(hasRune29(mask,r))text+=(text?', ':'')+facets29[id][r-1][0];
+ for(let r=1;r<=15;r++)if(hasRune29(mask,r))text+=(text?', ':'')+runesFor29(id,n)[r-1][0];
  return text
 }
 function runePin29(id){
  if(id===4||id===5)return '';
- const picked=rune29(id,method29(id));if(!picked)return '';
+ const picked=rune29(skillBase29(id),method29(id));if(!picked)return '';
  let n=0;for(let r=picked;r;r&=r-1)n++;
  return '<span class="pin29">◆ '+n+'</span>'
 }
 function runeHint29(id){
- const names=runeList29(id,rune29(id,method29(id)));
+ const names=runeList29(skillBase29(id),rune29(skillBase29(id),method29(id)),method29(id));
  return names?' · '+names:''
 }
 function glyph29(n){
@@ -26395,9 +26509,10 @@ function openRunes29(m,q){
  const pic=weaponFamily29(id)?skillTile(id,n):artIcon29(id);
  const desc=weaponFamily29(id)?starTree.techniques[m.style][id===3?2:id][n][1]+' '+starTree.costText(m.style,id,stats())+'.':desc29(id);
  const key=id===2?'Space':cap29(controls.bar29.keys[m.targetSlot]);
- el.innerHTML='<section class="inscribe29" role="dialog" aria-label="'+title+' runes"><header><span class="pic29">'+pic+'</span><div><h3>'+title+'</h3><small>Hitpoints '+lv(0)+' · Attack '+lv(8)+' · '+openSockets29()+' of 5 slots open</small></div><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close rune menu">×</button></header>'+
+ const duplicate=id!==2&&!q.worn&&q.other>=0;
+ el.innerHTML='<section class="inscribe29" role="dialog" aria-label="'+title+' runes"><header><span class="pic29">'+pic+'</span><div><h3>'+title+'</h3><small>'+schoolName29()+' '+combatLevel29()+' · '+openSockets29()+' of 5 slots open</small></div><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close rune menu">×</button></header>'+
  '<div class="base29">'+desc+'</div><div class="sockets29"></div><div class="runeRows29"></div><div class="preview29" id="runeInfo29" aria-live="polite"></div>'+
- '<div class="end29">'+(id===2?'':'<button type="button" data-do="ctx-skills">‹ Skills</button>')+'<button type="button" data-do="ctx-clear29">Clear slot</button><button type="button" class="saveRune29" data-do="ctx-commit29">'+(id===2?'Apply to Space':'Equip on '+key)+'</button></div></section>';
+ '<div class="end29">'+(id===2?'':'<button type="button" data-do="ctx-skills">‹ Skills</button>')+'<button type="button" data-do="ctx-clear29">Clear slot</button>'+(duplicate?'<button type="button" class="also29" data-do="ctx-copy29" title="Use both keys for the same skill, runes and cooldown">Bind both</button>':'')+'<button type="button" class="saveRune29" data-do="ctx-commit29">'+(id===2?'Apply to Space':duplicate?'Swap to '+key:'Equip on '+key)+'</button></div></section>';
  el.scrollTop=0;paintRunes29(m);
  el.querySelector('.saveRune29').focus({preventScroll:true})
 }
@@ -26405,12 +26520,12 @@ function paintRunes29(m){
  const {id,n}=m.runeSkill,el=$('choices'),count=openSockets29(),tray=el.querySelector('.runeRows29'),pos=tray.scrollTop;
  m.preview=-1;m.socket=min(m.socket,count-1);
  el.querySelector('.sockets29').innerHTML=m.slots.map((r,i)=>{
-  const lock=i>=count;
-  return '<button data-do="ctx-socket-'+i+'" aria-pressed="'+(m.socket===i)+'" '+(lock?'disabled ':'')+'><small>Slot '+(i+1)+'</small><b>'+(lock?'Atk '+socketLevels29[i]:r?facets29[id][r-1][0]:'Empty')+'</b></button>'
+  const lock=i>=count,asleep=r&&combatLevel29()<runeLevel29(id,n,r);
+  return '<button data-do="ctx-socket-'+i+'" aria-pressed="'+(m.socket===i)+'" '+(lock?'disabled ':'')+'><small>Slot '+(i+1)+'</small><b>'+(lock?schoolName29()+' '+socketLevels29[i]:r?(asleep?'Inactive · ':'')+runesFor29(id,n)[r-1][0]:'Empty')+'</b></button>'
  }).join('');
  tray.innerHTML=runeOrder29.map(r=>{
-  const need=runeLevel29(id,n,r),ix=m.slots.indexOf(r),locked=lv(0)<need||ix>=count;
-  return '<button type="button" class="runeRow29" data-do="ctx-rune-'+r+'" data-rune29="'+r+'" aria-pressed="'+(ix>=0&&ix<count)+'" aria-disabled="'+locked+'">'+glyph29(r)+'<span><b>'+facets29[id][r-1][0]+'</b><small>'+(ix>=count?'Attack '+socketLevels29[ix]:locked?'Locked · HP '+need:ix<0?'HP '+need:'Slot '+(ix+1)+' · HP '+need)+'</small></span></button>'
+  const need=runeLevel29(id,n,r),ix=m.slots.indexOf(r),locked=combatLevel29()<need||ix>=count;
+  return '<button type="button" class="runeRow29" data-do="ctx-rune-'+r+'" data-rune29="'+r+'" aria-pressed="'+(ix>=0&&!locked)+'" aria-disabled="'+locked+'">'+glyph29(r)+'<span><b>'+runesFor29(id,n)[r-1][0]+'</b><small>'+(ix>=count?schoolName29()+' '+socketLevels29[ix]:(locked?'Locked · ':ix<0?'':'Slot '+(ix+1)+' · ')+schoolName29()+' '+need)+'</small></span></button>'
  }).join('');
  tray.scrollTop=pos;
  el.querySelector('[data-do=ctx-clear29]').disabled=!m.slots[m.socket];
@@ -26419,30 +26534,33 @@ function paintRunes29(m){
 function previewRune29(m,r){
  if(m.preview===r)return;m.preview=r;
  const el=$('runeInfo29'),{id,n}=m.runeSkill;
- if(!r){el.textContent='Select a rune for slot '+(m.socket+1)+'. Level Hitpoints to learn runes and Attack to open slots.';return}
- const [name,detail]=facets29[id][r-1],need=runeLevel29(id,n,r);
- el.innerHTML='<b>'+name+'</b> · '+detail+(lv(0)<need?' Requires Hitpoints '+need+'.':'')
+ if(!r){el.textContent='Select a rune for slot '+(m.socket+1)+'. Train '+schoolName29()+' to unlock runes and slots.';return}
+ const [name,detail]=runesFor29(id,n)[r-1],need=runeLevel29(id,n,r);
+ el.innerHTML='<b>'+name+'</b> · '+detail+(combatLevel29()<need?' Requires '+schoolName29()+' '+need+'.':'')
 }
 function runeAction29(m,k){
  const {id,n,title}=m.runeSkill;
- if(mode||run.complete||run.nursery||m.style!==data.training.style){closeChoices();return}
+ if(mode||run.complete||run.nursery||m.style!==data.training.style||m.spec29!==data.sky.active){closeChoices();return}
  if(k==='skills'){openSkills29(m.targetSlot);return}
  const count=openSockets29();
- if(k==='commit29'){
+ if(k==='commit29'||k==='copy29'){
   let code=0,seen=0;
   for(let i=0;i<5;i++){
    const r=m.slots[i];
    if(!Number.isInteger(r)||r<0||r>15||r&&hasRune29(seen,r))return;
-   if(i<count&&r&&lv(0)<runeLevel29(id,n,r))return;
+   if(i<count&&r&&combatLevel29()<runeLevel29(id,n,r)&&r!==((packed29(id,n,m.style)>>>(4*i))&15))return;
    if(i>=count&&r!==((packed29(id,n,m.style)>>>(4*i))&15))return;
    if(r)seen|=1<<(r-1);
    code|=r<<(4*i)
   }
   const before=data.prefs28?.runes29,ix=runeIndex29(id,n,m.style);
-  const picks=Array.from({length:34},(_,i)=>Number.isInteger(before?.[i])&&before[i]>0&&before[i]<=1048575?before[i]:0);
+  const picks=Array.from({length:54},(_,i)=>{
+   const x=before?.[before?.length===34&&i>=34?24+(i-24)%10:i];
+   return Number.isInteger(x)&&x>0&&x<=1048575?x:0
+  });
   picks[ix]=code;(data.prefs28??={}).runes29=picks;
   if(id===2){save();finishBar29()}
-  else if(!barSwap29('skills',m.targetSlot,id,n)){data.prefs28.runes29=before;return}
+  else if(!barSwap29('skills',m.targetSlot,id,n,k==='copy29')){data.prefs28.runes29=before;return}
   closeChoices();notice(title+' · '+(id===2?'Space':cap29(controls.bar29.keys[m.targetSlot])));return
  }
  if(k==='clear29')m.slots[m.socket]=0;
@@ -26451,10 +26569,14 @@ function runeAction29(m,k){
   m.socket=i
  }else if(/^rune-\d+$/.test(k)){
   const r=+k.slice(5),ix=m.slots.indexOf(r);
-  if(r<1||r>15||ix>=count||lv(0)<runeLevel29(id,n,r)){if(r>0&&r<=15)previewRune29(m,r);return}
+  if(r<1||r>15||ix>=count||combatLevel29()<runeLevel29(id,n,r)){if(r>0&&r<=15)previewRune29(m,r);return}
   if(ix===m.socket)m.slots[ix]=0;
   else{
-   if(ix>=0)m.slots[ix]=m.slots[m.socket];
+   if(ix>=0){
+    const prev=m.slots[m.socket];
+    if(prev&&combatLevel29()<runeLevel29(id,n,prev))return;
+    m.slots[ix]=prev
+   }
    m.slots[m.socket]=r;
    const free=m.slots.indexOf(0);
    if(free>=0&&free<count)m.socket=free
@@ -26466,7 +26588,7 @@ function runeAction29(m,k){
 function openDash29(){
  if(mode||run.complete||run.nursery||tailorDraft)return;
  closeChoices();keys={};$('tip').hidden=true;
- itemMenu={skillPicker:true,targetSlot:-1,style:data.training.style};
+ itemMenu={skillPicker:true,spec29:data.sky.active,targetSlot:-1,style:data.training.style};
  const el=$('choices');el.className='picker29';el.style.left=el.style.top='';el.hidden=false;
  $('dash29').setAttribute('aria-expanded','true');
  openRunes29(itemMenu,{id:2,n:0,title:'Dash',worn:true})
@@ -26521,7 +26643,9 @@ function directPower29(s,e,r){
  if(hasRune29(r,11)&&e.chill>0)v+=.18;
  if(hasRune29(r,14)&&e.hp<e.max*.5)v+=.16;
  if(hasRune29(r,15)&&hero.hp<s.hp*.35)v+=.26;
- if(hasRune29(r,5)&&s.slot===3&&e.hp<e.max*.35)v*=1.4;
+ if(s.brittle29&&e.chill>0)v*=1.27;
+ if(s.finish29&&e.hp<e.max*.35)v*=s.finish29;
+ if(!s.shaped29&&hasRune29(r,5)&&s.slot===3&&e.hp<e.max*.35)v*=1.4;
  return v
 }
 function contact29(s,e,r){
@@ -26536,9 +26660,12 @@ function contact29(s,e,r){
 }
 function holdBuffs29(skills){
  if(!hero)return;
- if(hero.oath29&&(!skills.includes(hero.oath29)||rune29(hero.oath29)!==hero.oathRune29))hero.oath29=0;
- if(hero.cryUntil29&&!skills.includes(14))hero.cryUntil29=0;
- if(hero.sunward29&&!skills.includes(8))hero.sunward29=0
+ if(hero.buffStyle29!==data.training.style){
+  hero.cryUntil29=hero.sunward29=hero.oath29=hero.trail29=0;hero.buffStyle29=data.training.style
+ }
+ if(hero.oath29&&(!available29(hero.oath29)||!skills.includes(hero.oath29)||rune29(hero.oath29)!==hero.oathRune29))hero.oath29=0;
+ if(hero.cryUntil29&&(!available29(14)||!skills.includes(14)))hero.cryUntil29=0;
+ if(hero.sunward29&&(!available29(8)||!skills.includes(8)))hero.sunward29=0
 }
 function callBuff29(id,s,r,delay,col,name){
  const toggle=id!==14;
@@ -26569,7 +26696,10 @@ const arts29=[
  ['Gale Oath',0,0,'#78f2ca','Toggle · Move 12% faster. Only one oath can be active.'],
  ['Warcry',24,0,'#ffb266','Press · Deal 15% more direct damage for 8 seconds.']
 ];
-function artIcon29(id){return id>=12?oathIcon29(id):id<6?skillTile(id):icon(id)}
+function artIcon29(code){
+ const id=skillBase29(code);
+ return id>=12?oathIcon29(id):id<6?skillTile(id,method29(code)):icon(id)
+}
 function drawArt29(id,R){
  const shade=['#1369d5','#08aabf','#e58713','#51a93b','#8a37c7','#d43d0e'][id-6],color=arts29[id-6][3];
  glow(20,20,29,shade,.95);
@@ -26613,6 +26743,24 @@ function drawArt29(id,R){
   for(const w of [7,4,2])line(w===7?'#ea3c0f':w===4?'#ffbb3c':'#fff2b7',w,3,33,15,30,26,23,32,14,36,3);
   lit(25,24,13,'#ffb530',.72)
  }
+}
+// Cooldowns belong to the weapon style and technique, not the input key.
+// Aliases and rearranging a bar therefore cannot refresh a cooldown.
+function specialWait29(v,n){
+ return max(0,(hero.specialEnds29?.[3*v+n]||0)-run.elapsed)
+}
+function startSpecial29(s,seconds){
+ const ends=hero.specialEnds29??=new Float64Array(9);
+ ends[3*s.discipline+s.tech]=run.elapsed+seconds*s.rcd
+}
+function reduceSpecial29(s,amount){
+ const ends=hero.specialEnds29;
+ if(!ends)return false;
+ let hit=false;
+ for(let j=3*s.discipline,last=j+3;j<last;j++)if(ends[j]>run.elapsed){
+  ends[j]=max(run.elapsed,ends[j]-amount);hit=true
+ }
+ return hit
 }
 function artWait29(id){
  return max(0,(hero.artClocks29?.[id]||0)-run.elapsed)
@@ -26695,10 +26843,11 @@ function castArt29(id,s){
 }
 
 
-function cast(i){
+function cast(code){
+ const i=skillBase29(code),n=method29(code);
  if(run.inside||run.nursery)return;
- if(i!==4&&i!==5&&lv(0)<needArt29(i)){
-  if(!mode&&!run.complete)notice(name29(i)+' · Requires Hitpoints level '+needArt29(i));
+ if(i!==4&&i!==5&&!available29(code)){
+  if(!mode&&!run.complete)notice(name29(code)+' · Requires '+schoolName29()+' '+skillLevel29(code));
   return
  }
  if(mode||run.complete||run.home&&i!==2)return;
@@ -26707,18 +26856,18 @@ function cast(i){
  if(job)cancelWork();
  activate();let s=stats();cached=s;
  if(i>=6&&i<=14)return castArt29(i,s);
- if(i===0){primaryAttack();return}
+ if(i===0){primaryAttack(code);return}
  if(data.training.style&&(i===1||i===3)){
-  const chosen=starTree.bind(s,i);
+  const chosen=starTree.bind(s,i,n);
   if(data.training.style===1&&(i===1?chosen.tech:chosen.tech===2))starTree.rangedTechnique(i,chosen);
-  else if(i===1&&data.training.style===1)launchShot(true);else invocation(i===3);
+  else if(i===1&&data.training.style===1)launchShot(true,n);else invocation(i===3,n);
   return
  }
- if(i===1&&hero.spinCd<=0){
- battleMotion.cancel();const spin=starTree.bind(s,1);
- if(spin.tech){starTree.meleeR(spin);return}
+ if(i===1&&specialWait29(0,n)<=0){
+ battleMotion.cancel();const spin=starTree.bind(s,1,n);
+ if(spin.tech){hero.spin=0;hero.spinSource=null;starTree.meleeR(spin);return}
  realm.strike(30,hero.a);
- hero.spinSource=spin;hero.spin=s.has(5)?2.25:1.125;hero.spinLife=hero.spin;battleFace(hero.spin+.9);hero.spinCd=4.5*spin.rcd;sound('dash');tone(820,160,.19,.58,'triangle');spinHit()
+ hero.spinSource=spin;hero.spin=s.has(5)?2.25:1.125;hero.spinLife=hero.spin;battleFace(hero.spin+.9);startSpecial29(spin,4.5);sound('dash');tone(820,160,.19,.58,'triangle');spinHit()
  }
  if(i===2&&hero.dashCd<=0){
  let [x,y]=direction(),a=x||y?atan2(y,x):mouse.active?angle(hero,cursorPoint()):hero.a;
@@ -26733,7 +26882,7 @@ function cast(i){
  if(i===3){
  if(hero.mp<s.cost){log('Need '+s.cost+' fury • land a cleave','#a3dcff');return}
  battleMotion.cancel();hero.mp-=s.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(hero.inv,.4);
- battleMotion.slam(starTree.bind(s,3),aim())
+ battleMotion.slam(starTree.bind(s,3,n),aim())
  }
  if(i===4)eat();else if(i===5){if(carry('balm'))useGood('balm');else log('No Bloodroot in your pack.')}
 }
@@ -26762,7 +26911,7 @@ function clickWorld(gather=false){
  if(job)cancelWork();
  if(run.world)pin=null;
  let p=cursorPoint();clearTarget();tracking=underMouse();
- if(tracking){if(canAutoAttack(tracking))cast(0);return}
+ if(tracking){if(canAutoAttack(tracking))cast(input29('Mouse0'));return}
  if(run.world){
   const b=doorAt(p);
   if(b){keys.Mouse0=false;route(b.x,b.y+17,false,b);return}
@@ -26801,7 +26950,7 @@ function playerTick(dt){
  if(challenge&&dt>0&&hero===owner)markVelocity(dt,x,y)
 }
 function stepPlayer(dt){
- for(let key of ['siphon','cd','swing','chain','inv','dashCd','ward','dash','spin','spinTick','spinCd'])hero[key]=max(0,hero[key]-dt);
+ for(let key of ['siphon','cd','swing','chain','inv','dashCd','ward','dash','spin','spinTick'])hero[key]=max(0,hero[key]-dt);
  battleMotion.tick(dt);
  if(run.complete)return;
  hero.frost=max(0,(hero.frost||0)-dt);let [x,y]=direction();
@@ -26824,7 +26973,7 @@ function stepPlayer(dt){
  let p=cursorPoint();
  if(tracking&&!attackable(tracking)){clearTarget();if(keys.Mouse0)tracking=near(enemies,124)}
  if(!mode&&!radarWalk&&keys.Mouse0&&!tracking&&!interacting&&!hero.charge){
- if(override&&input29('Mouse0')===0)tracking=override;
+ if(override&&primary29(input29('Mouse0')))tracking=override;
  else if(!pathTarget||dist(p,pathTarget)>9)route(p.x,p.y)
  }
  if(tracking){
@@ -26860,7 +27009,7 @@ function stepPlayer(dt){
  heroArt.advance(dt,hero.dash?0:hero.x-startX,hero.dash?0:hero.y-startY);
  tickRelease(dt);
  if(run.inside)return;
- if(attack&&!run.home)primaryAttack();
+ if(attack&&!run.home)primaryAttack(input29(keys.main29||(keys.KeyJ?'KeyJ':'Mouse0')));
  if(hero.spin>0&&hero.spinTick<=0)spinHit()
 }
 function spinHit(){
@@ -38785,7 +38934,7 @@ function combatView(){
  let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Switch with Y to work toward a different upgrade.</p><p class="subtle">Greatswords have +22 reach and take 45% longer to swing. Both hands are required. Strength adds 3.25% melee damage per level. Defense unlocks armor and shields.</p>':
  v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p>'+flCombatInfo():
  '<p style="color:'+sp[3]+'">'+sp[1]+' · '+sp[0]+'</p><p>'+sp[8]+'</p><p class="subtle">Arc Bolt is free. Make '+sp[1]+' in Spellcraft'+(t.element>=8?' → Fuse with':'')+'. A staff must be equipped.</p>';
- const keyRows=[0,1,3].map(i=>'<div class="tech">'+skillTile(i)+'<span><b>'+starTree.label(v,i)+'</b><small>'+starTree.costText(v,i,s)+'</small></span><kbd>'+labelKey29(i)+'</kbd></div>').join('');
+ const keyRows='<p><b>'+schoolName29(v)+' '+combatLevel29(v)+'</b> · '+openSockets29()+' of 5 rune slots per skill</p>'+controls.bar29.skills.map((code,i)=>'<div class="tech">'+artIcon29(code)+'<span><b>'+name29(code)+'</b><small>'+skillAccess29(code)+'</small></span><kbd>'+cap29(controls.bar29.keys[i])+'</kbd></div>').join('');
  return '<div class="entry58"><span>◆ '+starTree.spec().name+' · '+starTree.remaining()+'</span>'+action('editBar29','Action bar')+action('sky','Skill Tree & skill links · O',true,true)+'</div>'+('<p><b>'+styles[v]+' · '+(data.gear[0].empty?'Unarmed':nameOf(data.gear[0]))+'</b> &nbsp; Equip a weapon in your pack (I) to change style.</p>')+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+(v===1?flAmmoChoices():'')+choices+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
  (styleFailure()?'<div class="negative">'+styleFailure()+'</div>':'')+'<div class="actions compact">'+action('bench'+(4+v),['Smith gear','Fletch','Craft spells'][v])+(v===1?action('bench8','Leatherworking'):v===2?action('bench9','Staves & robes'):'')+action('gear','Equipment')+'</div></section></div><p class="hint">Z · Equipped gear &nbsp; ◆ &nbsp; Y · Cycle focus, arrows or spell</p>'
 }
@@ -39193,42 +39342,80 @@ const defaultBar29=[0,1,8,3,6,7],defaultKeys29=['Mouse0','Mouse2','Digit1','Digi
 const choices29=[0,1,3,6,7,8,9,10,11,12,13,14];
 const validKey29=key=>typeof key==='string'&&/^(Mouse[012]|Key[QRJ]|Digit[1-9]|Numpad[1-9]|BracketLeft|BracketRight|Semicolon|Quote|Comma|Period|Backquote|Backslash|Minus|Equal)$/.test(key);
 function readBar29(saved){
- // Retire only the old Dash and Space entries. A player may have moved either one.
+ // r2 retired Space and Dash from the six movable slots. Keep custom keybinds.
  function read(input,defaults,test,retired){
   if(!Array.isArray(input)||input.length!==6||new Set(input).size!==6)return defaults.slice();
   const values=input.slice(),i=values.indexOf(retired);
   if(i!==-1)values[i]=values.includes(defaults[i])?defaults.find(x=>!values.includes(x)):defaults[i];
   return values.every(test)?values:defaults.slice()
  }
- return {skills:read(saved?.skills,defaultBar29,i=>choices29.includes(i),2),keys:read(saved?.keys,defaultKeys29,validKey29,'Space')}
+ const keys=read(saved?.keys,defaultKeys29,validKey29,'Space');
+ const legacy=read(saved?.legacy29??saved?.skills,defaultBar29,i=>choices29.includes(i),2);
+ const layouts=Array(18).fill(null);
+ for(let j=0;j<18;j++){
+  const a=saved?.layouts29?.[j];
+  if(Array.isArray(a)&&a.length===6&&a.every(x=>barSkills29.includes(x)))layouts[j]=a.slice()
+ }
+ return {skills:legacy.slice(),keys,legacy29:legacy,layouts29:layouts}
+}
+function layout29(v=data.training.style,spec=data.sky.active){
+ const a=controls.bar29,p=spec*3+v;
+ if(!a.layouts29[p]){
+  // Use the saved technique, even if it currently needs more training.
+  const kit=data.sky.specs[spec].kit;
+  a.layouts29[p]=a.legacy29.map(id=>{
+   if(!weaponFamily29(id))return id;
+   const n=kit[v*3+(id===3?2:id)]?.[0];
+   return Number.isInteger(n)&&Number.isFinite(needArt29(id,n))?barCode29(id,n):id
+  })
+ }
+ return a.layouts29[p]
+}
+function syncBar29(){
+ const a=controls.bar29,saved=layout29(),basic=combatLevel29()<2&&saved.includes(15);
+ const next=basic?saved.map(x=>x===15?0:x):saved;
+ if(a.skills!==next){
+  a.skills=next;
+  if(typeof keys!=='undefined'){keys.main29='';keys.Mouse0=keys.KeyJ=false}
+  if(itemMenu?.skillPicker&&(itemMenu.style!==data.training.style||itemMenu.spec29!==data.sky.active))closeChoices()
+ }
+ return a
+}
+function barKeys29(code,v=data.training.style){
+ const a=v===data.training.style?controls.bar29.skills:layout29(v),key=controls.bar29.keys;
+ let out='';
+ for(let i=0;i<6;i++)if(a[i]===code)out+=(out?' / ':'')+cap29(key[i]);
+ return out
 }
 function cap29(code){
  return ({Mouse0:'LMB',Mouse1:'MMB',Mouse2:'RMB',Space:'Space',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Backquote:'~',Backslash:'\\',Minus:'−',Equal:'='})[code]||code.replace(/^(Digit|Key)/,'').replace('Numpad','N')
 }
 function labelKey29(id){
- if(id===2)return 'Space';
- const index=controls.bar29.skills.indexOf(id);
- return index<0?'Off bar':cap29(controls.bar29.keys[index])
+ return id===2?'Space':barKeys29(id)||'Off bar'
 }
-function name29(id){return id<6?currentBar()[id]:arts29[id-6][0]}
-function desc29(id){
+function name29(code){
+ const id=skillBase29(code);
+ return weaponFamily29(id)?starTree.label(data.training.style,id,method29(code)):id<6?currentBar()[id]:arts29[id-6][0]
+}
+function desc29(code){
+ const id=skillBase29(code);
  if(id>=6){
   const [,duration,mp,,details]=arts29[id-6];if(!duration)return details;return details+' '+(mp?mp+' fury · ':'')+(+((duration*stats().rcd).toFixed(1)))+'s cooldown.'
  }
  if(id===2)return 'Evade and deal 100% weapon damage to each enemy crossed.';
  const v=data.training.style;
- return starTree.tip(v,id)
+ return starTree.tip(v,id,method29(code))
 }
 // This is a movement control, independent of both mouse buttons and all four skill keys.
 function combatButtons(){
- const a=controls.bar29;holdBuffs29(a.skills);
+ const a=syncBar29();holdBuffs29(a.skills);
  let html='<button type="button" id="dash29" class="hbtn" data-do="dash29" data-tip="Dash" aria-label="Dash · Space" aria-keyshortcuts="Space" aria-haspopup="dialog" aria-expanded="false">'+skillTile(2)+runePin29(2)+'<span class="cd" hidden></span><span class="key">Space</span></button>';
  for(let slot=0;slot<8;slot++){
   const id=slot<6?a.skills[slot]:slot-2,k=slot<6?cap29(a.keys[slot]):buttons[id],label=name29(id);
   const disabled=run.home&&id!==2;
-  const need=slot<6?skillLevel29(id):0,locked=lv(0)<need;
+  const need=slot<6?skillLevel29(id):0,locked=combatLevel29()<need;
   const attrs=slot<6?'aria-haspopup="dialog" aria-expanded="false" '+(locked?'data-needs29="Lv '+need+'" ':''):'';
-  html+='<button '+attrs+(disabled?'disabled ':'')+'id="a'+slot+'" class="hbtn '+(slot>=6?'item29':slot===2?'sep29':'')+'" aria-label="'+label+' · '+k+(locked?' · Requires Hitpoints level '+need:'')+'" data-tip="'+label+'" data-do="a'+slot+'">'+artIcon29(id)+runePin29(id)+'<span class="cd" hidden></span><span class="key">'+k+'</span>'+(slot>=6?'<b class="count"></b>':'')+'</button>'
+  html+='<button '+attrs+(disabled?'disabled ':'')+'id="a'+slot+'" class="hbtn '+(slot>=6?'item29':slot===2?'sep29':'')+'" aria-label="'+label+' · '+k+(locked?' · Requires '+schoolName29()+' '+need:'')+'" data-tip="'+label+'" data-do="a'+slot+'">'+artIcon29(id)+runePin29(id)+'<span class="cd" hidden></span><span class="key">'+k+'</span>'+(slot>=6?'<b class="count"></b>':'')+'</button>'
  }
  dom('skills',html);
  dashHud29()
@@ -39259,11 +39446,12 @@ function dashHud29(){
 }
 function barHud29(s,emptyBow,noSpecial,noUltimate){
  dashHud29();
- const cd=cdValues;cd[0]=emptyBow?-1:0;cd[1]=hero.spinCd||(noSpecial?-1:0);
+ const cd=cdValues;cd[0]=emptyBow?-1:0;cd[1]=noSpecial?-1:0;
  cd[3]=hero.mp<s.cost||noUltimate?-1:0;cd[4]=hero.eatCd;cd[5]=hero.balmCd;
  for(let i=0;i<8;i++){
   const id=i<6?controls.bar29.skills[i]:i-2;
-  let value=id<6?cd[id]:artWait29(id)||(hero.mp<arts29[id-6][2]?-1:0);
+  const group=skillBase29(id);
+  let value=group===1?specialWait29(data.training.style,method29(id))||cd[1]:group<6?cd[group]:artWait29(id)||(hero.mp<arts29[id-6][2]?-1:0);
   const toggled=(id===12||id===13)&&hero.oath29===id;
   const end=id===8?hero.sunward29:id===14?hero.cryUntil29:0;
   const guarding=toggled||end>run.elapsed;
@@ -39280,25 +39468,20 @@ function input29(code){
  const slot=controls.bar29.keys.indexOf(code);
  if(slot>=0)return controls.bar29.skills[slot];
  const alias=code==='KeyJ'?0:code==='KeyR'?1:code==='KeyQ'?3:-1;
- if(alias>=0&&controls.bar29.skills[alias]===alias&&controls.bar29.keys[alias]===defaultKeys29[alias])return alias;
+ if(alias>=0&&skillBase29(controls.bar29.skills[alias])===alias&&controls.bar29.keys[alias]===defaultKeys29[alias])return controls.bar29.skills[alias];
  return -1
 }
 function fire29(id,code){
  if(id<0||mode||run.complete)return;
- if(id===0){
+ if(primary29(id)&&available29(id)){
   if(code==='KeyJ')keys.KeyJ=true;
   else keys.main29=code
  }
  cast(id)
 }
-// The stored bar uses one family per button. Technique and both gem links
-// continue to live in the active spec, independently for each combat style.
-function method29(id){return weaponFamily29(id)?starTree.row(data.training.style,id)[0]:0}
-function skillLevel29(id){return needArt29(id,method29(id))}
-function skillTitle29(id,n){return weaponFamily29(id)?starTree.label(data.training.style,id,n):name29(id)}
-function skillAccess29(id){
- const level=skillLevel29(id);
- return (lv(0)<level?'Unlocks at Hitpoints level ':'Hitpoints level ')+level
+function skillTitle29(id,n,v=data.training.style){return weaponFamily29(id)?starTree.label(v,id,n):name29(id)}
+function skillAccess29(code){
+ return (available29(code)?'':'Requires ')+schoolName29()+' '+skillLevel29(code)
 }
 function refreshPicker29(){
  const m=itemMenu;
@@ -39309,54 +39492,51 @@ function refreshPicker29(){
  m.socket=max(0,m.slots.slice(0,openSockets29()).indexOf(0));paintRunes29(m)
 }
 function newSkills29(before){
+ const levelNow=combatLevel29();
  const names=[];
  for(const id of choices29)for(let j=0;j<artLevels29[id].length;j++){
   const level=needArt29(id,j);
-  if(level>before&&level<=lv(0))names.push(skillTitle29(id,j))
+  if(level>before&&level<=levelNow)names.push(skillTitle29(id,j))
  }
  let found=0;
  for(const id of [2,...choices29])for(let n=0;n<artLevels29[id].length;n++)for(let r=1;r<=15;r++){
-  const need=runeLevel29(id,n,r);if(before<need&&need<=lv(0))found++
+  const need=runeLevel29(id,n,r);if(before<need&&need<=levelNow)found++
  }
- if(!names.length&&!found)return;
+ if(!names.length&&!found){refreshPicker29();return}
  combatButtons();refreshPicker29();
  if(mode==='pause'&&tab29===1)renderMenu();
  if(mode==='sky')starTree.refresh();
  notice('Unlocked • '+(names.length>2?names.length+' skills':names.join(' and '))+(found?(names.length?' + ':'')+found+(found>1?' runes':' rune'):'')+' · Right-click your bar')
 }
-function switchOnBar29(field,i,value){
- const a=controls.bar29[field],other=a.indexOf(value);
- if(other!==-1)a[other]=a[i];
+function switchOnBar29(field,i,value,copy=false){
+ const a=field==='skills'?layout29():controls.bar29.keys,other=a.indexOf(value);
+ if(!copy&&other!==-1&&a[i]!==value)a[other]=a[i];
  a[i]=value;selected29=i;listen29=-1;
- keys={};storeControls()
+ keys={};clearTarget();syncBar29();storeControls()
 }
 function finishBar29(){
  combatButtons();hud(true);
  if(mode==='pause')renderMenu()
 }
-function barSwap29(field,i,value,n){
+function barSwap29(field,i,value,n,copy=false){
  if(!Number.isInteger(i)||i<0||i>=6)return false;
  if(field==='skills'){
-  if(!choices29.includes(value))return false;
-  if(n===undefined)n=method29(value);
-  if(!Number.isInteger(n)||lv(0)<needArt29(value,n))return false;
-  if(weaponFamily29(value)&&starTree.spec().kit[data.training.style*3+(value===3?2:value)][0]!==n){
-   // Commit the technique and the slot in a single validated save.
-   if(!starTree.setMethod29(data.training.style,value,n,()=>switchOnBar29(field,i,value)))return false;
-   hud(true);if(mode==='pause')renderMenu();return true
+  if(n!==undefined){
+   if(!choices29.includes(value)||!Number.isInteger(n)||!Number.isFinite(needArt29(value,n)))return false;
+   value=barCode29(value,n)
   }
- }else if(field!=='keys'||!validKey29(value))return false;
- switchOnBar29(field,i,value);save();finishBar29();return true
+  if(!barSkills29.includes(value)||!available29(value))return false
+ }else if(field!=='keys'||!validKey29(value)||copy)return false;
+ switchOnBar29(field,i,value,copy);save();finishBar29();return true
 }
 function openSkills29(slot){
  if(mode||run.complete||run.nursery||tailorDraft||!Number.isInteger(slot)||slot<0||slot>=6)return;
  closeChoices();
- const a=controls.bar29,key=cap29(a.keys[slot]),current=a.skills[slot],v=data.training.style,L=lv(0);
+ const a=controls.bar29,key=cap29(a.keys[slot]),current=a.skills[slot],v=data.training.style,L=combatLevel29(v);
  const list=[];
  function card(id,n=0){
-  const title=skillTitle29(id,n),need=needArt29(id,n),locked=L<need,other=a.skills.indexOf(id);
-  const same=other!==-1&&n===method29(id),worn=same&&other===slot;
-  const onKey=same?cap29(a.keys[other]):'';
+  const title=skillTitle29(id,n),need=needArt29(id,n),locked=L<need,code=barCode29(id,n),other=a.skills.indexOf(code);
+  const worn=code===current,onKey=barKeys29(code);
   const i=list.push({id,n,title,need,other,worn})-1;
   const badge=locked?'Locked':worn?'Equipped':onKey;
   const pic=weaponFamily29(id)?skillTile(id,n):artIcon29(id);
@@ -39367,17 +39547,17 @@ function openSkills29(slot){
  const rows=row('Primary',card(0)+card(0,1))+row('Special',card(1)+card(1,1)+card(1,2))+
   row('Finisher',card(3)+card(3,1)+card(3,2))+row('Shared',[8,6,7,9,10,11].map(i=>card(i)).join(''))+row('Buffs',[12,13,14].map(i=>card(i)).join(''));
  const el=$('choices');
- itemMenu={skillPicker:true,targetSlot:slot,style:v,list,preview:-1};
+ itemMenu={skillPicker:true,spec29:data.sky.active,targetSlot:slot,style:v,list,preview:-1};
  keys={};$('tip').hidden=true;hideGearPeek();hideBuffInfo();hideDropHint();
  const target=$('a'+slot);
  target.setAttribute('aria-expanded','true');
  el.className='picker29';
  el.style.left=el.style.top='';
  el.innerHTML='<section role="dialog" aria-label="Choose a skill for '+key+'">'+
-  '<header><kbd>'+key+'</kbd><div><h3>Choose a skill</h3><small>'+styles[v]+' · Hitpoints level '+L+' · Select a skill to fit runes</small></div><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close skill menu">×</button></header>'+
+  '<header><kbd>'+key+'</kbd><div><h3>Choose a skill</h3><small>'+styles[v]+' · '+schoolName29(v)+' '+L+' · Mix any skills on your bar</small></div><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close skill menu">×</button></header>'+
   '<div class="rows29">'+rows+'</div><footer><div id="effect29"></div><div id="swap29"></div></footer></section>';
  el.hidden=false;el.scrollTop=0;
- const start=list.findIndex(q=>q.id===current&&q.n===method29(current));
+ const start=list.findIndex(q=>barCode29(q.id,q.n)===current);
  const b=el.querySelector('[data-choice29="'+start+'"]');
  previewSkill29(start);
  b?.focus?.({preventScroll:true});
@@ -39389,8 +39569,8 @@ function previewSkill29(index){
  const {id,n,title,need,worn,other}=q,v=menu.style,bar=controls.bar29,i=menu.targetSlot,old=name29(bar.skills[i]),dest=cap29(bar.keys[i]);
  const desc=weaponFamily29(id)?starTree.techniques[v][id===3?2:id][n][1]+' '+starTree.costText(v,id,stats())+'.':desc29(id);
  $('effect29').innerHTML='<b>'+title+'</b> &nbsp;'+desc;
- $('swap29').textContent=lv(0)<need?'Requires Hitpoints level '+need:worn?'Equipped on '+dest+' · Select to edit runes.':
-  other>=0&&other!==i?'Equip on '+dest+' · Move '+old+' to '+cap29(bar.keys[other])+(n!==method29(id)?' and replace '+name29(id):''):
+ $('swap29').textContent=combatLevel29(v)<need?'Requires '+schoolName29(v)+' '+need:worn?'Equipped on '+dest+' · Select to edit runes.':
+  other>=0&&other!==i?'Equip on '+dest+' · Move '+old+' to '+cap29(bar.keys[other])+' or bind both':
   'Replace '+old+' on '+dest+(weaponFamily29(id)?' · Support gems stay linked.':'')
 }
 function focusPick29(e){
@@ -39408,19 +39588,19 @@ function equipPick29(k){
  if(m.runeSkill)return runeAction29(m,k);
  if(!/^skill-\d+$/.test(k))return;
  const q=m.list[Number(k.slice(6))];
- if(!q||mode||run.complete||run.nursery||m.style!==data.training.style){closeChoices();return}
- if(lv(0)<q.need){previewSkill29(m.list.indexOf(q));return}
+ if(!q||mode||run.complete||run.nursery||m.style!==data.training.style||m.spec29!==data.sky.active){closeChoices();return}
+ if(combatLevel29(m.style)<q.need){previewSkill29(m.list.indexOf(q));return}
  openRunes29(m,q)
 }
 function bindings29(){
  const a=controls.bar29,skill=a.skills[selected29];
  const rows=a.skills.map((id,i)=>'<div class="slotRow29 '+(i===selected29?'focus29':'')+'"><button data-do="bar29-slot-'+i+'" aria-pressed="'+(i===selected29)+'">'+artIcon29(id)+'<b>'+name29(id)+'</b></button><button data-do="bar29-bind-'+i+'" aria-label="Rebind '+name29(id)+'" class="bind29">'+(listen29===i?'…':cap29(a.keys[i]))+'</button></div>').join('');
- const library=choices29.map(id=>{
-  const level=skillLevel29(id),locked=lv(0)<level;
+ const library=barSkills29.map(id=>{
+  const level=skillLevel29(id),locked=combatLevel29()<level;
   return '<button data-do="bar29-pick-'+id+'" aria-pressed="'+(skill===id)+'" '+(locked?'disabled ':'')+'title="'+skillAccess29(id)+'">'+artIcon29(id)+'<span>'+name29(id)+'</span><small>Lv '+level+(!locked&&a.skills.includes(id)?' · '+labelKey29(id):'')+'</small></button>'
  }).join('');
  return '<section class="bindings29"><div class="row"><h3>Action bar</h3>'+action('bar29-reset','Reset defaults')+'</div>'+
- '<p id="bindHint29" role="status">'+(listen29<0?'Right-click a slot in play to see every technique. Here, select a slot to change it or click its key to rebind.':'Press a key or mouse button for '+name29(a.skills[listen29])+'. Esc cancels.')+'</p>'+
+ '<p id="bindHint29" role="status">'+(listen29<0?'Choose any skill for any slot. Right-click the bar in play to fit runes. Click a key to rebind it.':'Press a key or mouse button for '+name29(a.skills[listen29])+'. Esc cancels.')+'</p>'+
  '<div class="pair29"><div>'+rows+'</div><div class="book29">'+library+'<div class="fixedDash29">'+skillTile(2)+'<span>Dash</span><small>Lv 1 · Space · Fixed</small></div></div></div>'+
  '<div class="info"><b>'+name29(skill)+' · '+labelKey29(skill)+' · '+skillAccess29(skill)+'</b><p>'+desc29(skill)+'</p></div>'+
  '<p class="hint">Space always dashes in combat. Bind skills to 1–9, the number pad, Q, R, J, punctuation or a mouse button. F eats food and G uses Bloodroot. Alt + 1–5 marks resources. Shift + 1–6 changes your build.</p></section>'
@@ -39434,8 +39614,8 @@ function barAction29(k){
  const [,action,id]=k.split('-'),n=Number(id);listen29=-1;
  if(action==='tab'&&nonnegative(n)&&n<=4)tab29=n;
  if((action==='bind'||action==='slot')&&n>=0&&n<6){selected29=n;if(action==='bind')listen29=n}
- if(action==='pick'&&choices29.includes(n))return barSwap29('skills',selected29,n);
- if(action==='reset'){controls.bar29=readBar29(null);selected29=2;storeControls();save();combatButtons();hud(true)}
+ if(action==='pick'&&barSkills29.includes(n))return barSwap29('skills',selected29,n);
+ if(action==='reset'){controls.bar29.layouts29[data.sky.active*3+data.training.style]=defaultBar29.slice();controls.bar29.keys=defaultKeys29.slice();syncBar29();selected29=2;storeControls();save();combatButtons();hud(true)}
  renderMenu()
 }
 function listenBar29(e){
@@ -39576,7 +39756,7 @@ function tooltip(key){
 
  Cleave:(mouseMoves()?'Left-click an enemy to chase and strike. Shift + click swings in place.':'Left-click to swing toward your pointer. Move with WASD.')+' Hold to keep attacking. Every third strike hits all around you.',
  Vortex:'Right-click or R to spin through packs for '+(s.has(5)?'2.25':'1.1')+' seconds. Move freely while spinning.',
- Dash:'Space • Hitpoints level 1 • Dash in your movement direction or toward the cursor. Evade attacks and deal 100% weapon damage to each enemy you touch, once per dash.',
+ Dash:'Space • '+schoolName29()+' 1 • Dash in your movement direction or toward the cursor. Evade attacks and deal 100% weapon damage to each enemy you touch, once per dash.',
  Nova:'Q • spend '+s.cost+' fury to stun nearby monsters and unleash a blast of arcane energy.',
  Bloodroot:'G · Restore 10% of maximum life · 15 s cooldown',Eat:foodHint()})[key]||''
 }
@@ -40062,7 +40242,7 @@ function guideCost(cost){
 }
 function guideText(d){
  return ({
-  0:'Defeat monsters to train Hitpoints. The finishing skill grants a quarter of its XP on that kill. Each level adds 3 maximum life. Hitpoints also unlocks combat skills and individual runes.',
+  0:'Defeat monsters to train Hitpoints. The finishing skill grants a quarter of its XP on that kill. Each level adds 3 maximum life.',
   1:'Press E to mine. Tap Space as the marker crosses gold for an early, guaranteed hit. Copper and Tin have a wider target. E collects timed bonus ore. At 10/40/75 press R for +1/2/3 ore per swing for 12 seconds (60s cooldown). Golem seams get double speed instead. Each sinkhole clear has a 1 in 6 chance of a Deepstone shrine. Gifts stack. Shrine rerolls unlock at 30/60/90/99 for 1/2/3/5 tries.',
   2:'Smelt ore into bars at a furnace. Use bars at an anvil to make weapons, plate armor, tools and arrowheads. Store extra bars at the anvil.',
   3:'Use materials to prepare spells, weave cloth into robes or make staves. Magic determines which spells and staves you can use. Robes require Defense.',
@@ -40070,12 +40250,12 @@ function guideText(d){
   5:'Press E at ripples. Hold Z to pull right and release to drift left. Keep the marker in turquoise for half a catch to land two fish. Feeding Frenzy (R) widens the band and gives 1.5×/1.75×/2× speed at level 10/40/75 for 12s, with a 60s cooldown. Raw fish fill your fishing bag first. Rods use worm bait and fly fishing uses feather lures. Buy supplies at the Fishing Shop or General Store.',
   6:'At Honeyfields, gather carrots and pumpkins by the farmhouse, pick red apples and collect eggs at the coop. Each spot replenishes in 45 seconds. Each bed uses one seed. Claim a starter parcel at a bed or buy seeds at the general store. Use Find in Kitchen gardens to locate each patch.',
   7:'Use a range or light a log from your toolbelt. Cook from your pack or fishing bag. Press F to eat your strongest food.',
-  8:'Choose Melee and select Attack in Combat (C). Landing hits unlocks stronger blades and more rune slots for every combat style. A greatsword has longer reach and uses both hands.',
+  8:'Choose Melee and select Attack in Combat (C). Landing hits unlocks stronger blades, melee techniques and runes. A greatsword has longer reach and uses both hands.',
   9:'Choose Melee and select Strength in Combat. Each level adds 3.25% melee damage. Train Attack to equip stronger blades.',
   10:'Choose Melee and select Defense in Combat. Each level reduces incoming damage. Defense lets you wear plate, leather and robes, or equip a shield.',
-  11:'Equip a bow and select arrows in Combat. Land hits for XP and gain 3.2% bow damage per level. Bows use both hands. Leather armor requires Defense.',
+  11:'Equip a bow and select arrows in Combat. Land hits to learn ranged techniques and runes, and gain 3.2% bow damage per level. Bows use both hands. Leather armor requires Defense.',
   12:'Bind higher bows with a matching string material. Cut logs into bows or wooden arrows. Smith metal heads at an anvil, then fit them to wooden arrows. Try Fletching Experiment or arrow range for special designs.',
-  13:'Choose Magic in Combat. Arc Bolt is free and trains Magic. Prepare spells in Arcanism. Each invocation uses one spell, or three for a Grand cast.',
+  13:'Choose Magic in Combat. Arc Bolt is free and trains Magic to unlock skills and runes. Prepare spells in Arcanism. Each invocation uses one spell, or three for a Grand cast.',
   14:'Pair cut gems with a bar. Steel and higher settings use an inlay. Cast rings in Embercross’s Crafting Hall or at a furnace, or set pendants and earrings by hand. Crafting also lets you wear jewelry.',
   15:'Combine herbs and other ingredients in your pack. Different potion effects stack. Drinking the same potion again refreshes its timer.',
   16:'Talk to a skull-marked master for a hunt. Report to any master for the original rate. Every 10th task pays 5× marks and every 100th pays 25× instead. Canceling resets your streak. Spend marks at an anvil to reroll traits.',
@@ -40117,9 +40297,6 @@ function guideChapters(d){
  });
  if(d===0){
   add('Base life',points(),btn('gear','Equipment'),'Before bonuses from equipment and Vitality.');
-  add('Combat skills',[...choices29,2].flatMap(id=>artLevels29[id].map((l,n)=>
-   row(l,skillTitle29(id,n),'Rune unlocks from Hitpoints '+runeLevel29(id,n,1)+' to '+runeLevel29(id,n,15)))),
-   combat+btn('disc8','Attack guide'),styles[data.training.style]+' and shared skills. Right-click an action slot to see its runes. Train Attack to use more at once.');
   add('Recovery',cookbook.slice().sort((a,b)=>b.heal-a.heal).map(r=>row(1,goods[r.id][0],'Heals '+r.heal+'% of maximum life · Cooking '+r.level,itemArt(r.id))),btn('disc7','Cooking guide'),'All foods can be eaten at Hitpoints 1. The Cooking level is needed to prepare them.')
  }
  if(d===1||d===4){
@@ -40158,10 +40335,17 @@ function guideChapters(d){
   add('Meals',cookbook.filter(r=>!seafood(r)).map(make),links);
   add('Fish',cookbook.filter(seafood).map(make),links)
  }
+ const v29=schoolIndex29.indexOf(d);
+ if(v29>=0){
+  const school=schoolName29(v29);
+  add('Combat skills',[...choices29,2].flatMap(id=>artLevels29[id].map((l,n)=>
+   row(l,skillTitle29(id,n,v29),'Runes unlock from '+school+' '+runeLevel29(id,n,1)+' to '+runeLevel29(id,n,15)))),
+   combat,styles[v29]+' and shared skills. Right-click any slot to equip a skill or change its runes.');
+  add('Rune slots',socketLevels29.map((l,i)=>row(l,'Slot '+(i+1),i?'Equip up to '+(i+1)+' different runes on each skill.':'Equip one unlocked rune on each skill.')),
+   combat,school+' opens slots for '+styles[v29]+' combat, including Dash. Every skill has 15 runes to choose from.')
+ }
  if(d===8){
   add('Blades',gearRows(4,g=>g.s===0&&!greatsword(g)),combat+btn('bench4','Smithing'));
-  add('Rune slots',socketLevels29.map((l,i)=>row(l,'Slot '+(i+1),i?'Equip up to '+(i+1)+' different runes on each skill.':'Equip one unlocked rune on each skill.')),
-   combat+btn('disc0','Hitpoints guide'),'Your trained Attack level opens slots on every skill, including Dash. Right-click a skill on the action bar to choose from its 15 runes.');
   add('Greatswords',gearRows(4,greatsword),combat+btn('bench4','Smithing'));
   milestones([[3,'Longer Cleave reach'],[50,'+15% critical chance']],combat)
  }
@@ -48546,21 +48730,21 @@ function pressWorld(e){
     if(dist(hero,n)<stationRange(n)&&(!n.south||hfReach(n)))useStation(n);else markStation(n);
     return
    }
-   if(input29('Mouse0')!==0&&!run.home&&(!mouseMoves()||stand||enemy)){fire29(input29('Mouse0'),'Mouse0');return}
+   if(!primary29(input29('Mouse0'))&&!run.home&&(!mouseMoves()||stand||enemy)){fire29(input29('Mouse0'),'Mouse0');return}
    if(mouseMoves()){
     keys.Mouse0=true;keys.stand=stand;
-    if(!run.home&&stand){clearTarget();cast(0)}else clickWorld()
-   }else if(!run.home){keys.Mouse0=true;cast(0)}
+    if(!run.home&&stand){clearTarget();cast(input29('Mouse0'))}else clickWorld()
+   }else if(!run.home){keys.Mouse0=true;cast(input29('Mouse0'))}
   }
 
   return
  }
  if(e.button===0){
-  if(input29('Mouse0')!==0&&(!mouseMoves()||e.shiftKey||underMouse())){fire29(input29('Mouse0'),'Mouse0');return}
+  if(!primary29(input29('Mouse0'))&&(!mouseMoves()||e.shiftKey||underMouse())){fire29(input29('Mouse0'),'Mouse0');return}
   keys.Mouse0=true;
   keys.stand=!!(e.shiftKey||keys.ShiftLeft||keys.ShiftRight);
   if(mouseMoves()&&!keys.stand)clickWorld(e.altKey);
-  else{clearTarget();cast(0)}
+  else{clearTarget();cast(input29('Mouse0'))}
  }
 }
 // Pointer events only fire down/up for the first/last mouse button. Mouse
@@ -48838,7 +49022,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r3  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r4  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -49321,7 +49505,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r3',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r4',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
