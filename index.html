@@ -74,18 +74,14 @@ canvas{display:block}
 #boss.vortex .bar{height:.92em;box-shadow:0 1px 5px #11091e}
 #boss.vortex i{background:linear-gradient(#f6ceff,#c57aff 31%,#7335c4 79%,#b568d5);box-shadow:inset -2px 0 #ffe2ff}
 #boss.vortex .bar:after{content:"";position:absolute;inset:2px 33.333%;border-inline:2px solid #241333ad}
-#purse,#menus,#skills,#options{display:flex;align-items:center;gap:.53em}
+#purse,#skills{display:flex;align-items:center;gap:.53em}
 #purse{left:1.7em;bottom:5.6em;gap:.4em;font-size:.93em;font-family:Georgia;color:#f5d190}
 #purse .sprite{width:1.48em;height:1.48em}
 #purse span{margin-right:.55em}
-#menus{left:1.55em;bottom:1.4em}
-#options{left:8.97em;bottom:1.71em;gap:.52em}
 .hbtn{position:relative;display:grid;place-items:center;padding:0;width:2.95em;height:2.95em;background:linear-gradient(#2d3341,#0d1522);border:1px solid #a48958;box-shadow:inset 0 0 0 2px #11151c,inset 0 0 0 3px #524836,0 2px 6px #020913;border-radius:4px}
 .hbtn:hover,.hbtn:focus-visible,.action:hover:not(:disabled),.tab.on,.tab:hover,.option:hover{border-color:#f4ce8d;color:#ffdf9e;box-shadow:inset 0 0 15px #edab4522,0 0 9px #d8a66233}
 .hbtn:active{transform:translateY(2px)}
 .hbtn svg{width:1.45em;height:1.45em;stroke:#ebd39d;fill:none;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
-#options .hbtn{width:2.32em;height:2.32em;border-radius:50%;border-color:#857451}
-#options svg{width:1.18em;height:1.18em}
 .key,kbd{font:600 .68em/1.26 'Segoe UI',Arial,sans-serif;letter-spacing:.035em;padding:.11em .39em;color:#f7e6c1;background:#0b111c;border:1px solid #826846;border-radius:.26em;box-shadow:0 1px 3px #040611}
 .key{position:absolute;right:-.25em;bottom:-.39em}
 #skills{left:50%;bottom:1.4em;transform:translateX(-50%);background:linear-gradient(transparent,#090e19);gap:.52em;padding:.32em .5em;border-block:1px solid #736046;box-shadow:0 0 0 2px #080b13,0 0 0 3px #594b39,inset 0 0 0 3px #14141a}
@@ -247,8 +243,6 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
 .tileIcon.road{background:#918b78}.tileIcon.tree{background:#ba8ad9;border-radius:50%}
 .tileIcon.water{border-radius:50%;background:#3caabe}.tileIcon.hedge{height:12px;background:#639d3f}
 @media(max-width:730px){.plans{grid-template-columns:1fr}.plotCell .tileIcon{height:65%;width:65%}}
-#extraMenu{right:1.7em;top:19.3em}
-#extraMenu button{font:normal .83em Georgia;padding:.48em 1.1em;background:#0c1423df;border-color:#ad8953}
 .journal{grid-template-columns:.85fr 1.25fr}
 .record{display:flex;align-items:center;gap:10px;padding:8px 11px;line-height:1.1;width:100%;text-align:left;background:#101e2c;border:1px solid #2b4052;margin:3px 0;font:15px Georgia;color:#e8d8c1}
 .record small{margin-left:auto;color:#abc4cf}.record.selected,.record:hover{background:#273841;border-color:#c1975b}
@@ -305,7 +299,6 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
 #dock button:active{background:#89cfc82a}
 #dock button:disabled{cursor:default}
 .withSheet #objective{top:4.7em;right:11.8em;padding:.45em .7em;max-width:16em}
-.withSheet #extraMenu{right:11.8em;top:1.85em}
 #panel .loadout{position:relative;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(67px,auto);gap:6px 10px;background:radial-gradient(ellipse,#38506066,transparent 74%);padding:.4em .6em}
 #panel .loadout:before{content:'';position:absolute;left:50%;width:1px;top:9%;bottom:10%;background:#95784d}
 #panel .loadout:after{content:'';position:absolute;left:14%;right:14%;height:1px;top:42%;background:#95784d}
@@ -313,19 +306,15 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
 #panel .loadout .slot small{align-self:end}
 #panel .loadout .slot b{align-self:start;font-size:12px}
 #panel .loadout .slot img{grid-row:1/3;width:30px;height:30px}
-@media(max-width:1100px){#options{font-size:.9em;left:9.6em}}
 @media(max-width:900px),(max-height:580px){
- #options{font-size:.78em;left:10.6em}
  #dock{width:min(21.25vw,33.15vh);right:1em}
  .withSheet #objective{top:5.2em;right:11em;font-size:.82em;max-width:14em}
- .withSheet #extraMenu{right:10em}
  .withSheet #map{width:6.55em;height:6.55em}
  #panel .loadout .slot{grid-template-columns:1fr;justify-items:center;text-align:center}
  #panel .loadout .slot img{grid-row:auto}
 }
 @media(max-width:760px){
  #dock{width:min(22.95vw,33.15vh);right:.75em;bottom:1.28em}
- #options{left:1.75em;bottom:6.32em}
  #purse{bottom:8.1em}
  #feed{bottom:10.4em}
  #skills{font-size:.86em}
@@ -1629,7 +1618,6 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .xpNumber.long{font-size:.61em}
 .xpNumber.levelGain{color:#ffde82}
 @keyframes xpFall{0%{opacity:0;transform:translateY(0)}8%,62%{opacity:1}100%{opacity:0;transform:translateY(5em)}}
-.withSheet #extraMenu{top:7.45em}
 .withSheet #objective{top:9.92em}
 @media(max-width:900px),(max-height:580px){
  .xpGain{width:3.45em}
@@ -2415,11 +2403,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #game #panel .packLayout:has(.bagStrip25){grid-template-columns:1fr}
 #game #panel .vaultLayout:has(.bagStrip25){grid-template-columns:minmax(245px,1fr) minmax(240px,1.45fr)}
 @media(max-width:640px){#game #panel .vaultLayout:has(.bagStrip25){grid-template-columns:1fr}}
-#options .live svg{stroke:#84e7d2}
-#options [data-do="sky"]{border-color:#aa99dc}
-#options [data-do="sky"] svg{stroke:#d7c8ff}
 #options .count{z-index:1}
-@media(min-width:761px){#options{gap:.4em;font-size:min(1em,1.19vw);left:calc(136 * var(--ui))}}
 .fuse25{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.fuse25 button{padding:.55em .1em;font-size:clamp(11px,1.3vw,15px);min-width:0}
 .fusionCard25{background:linear-gradient(120deg,#282944,#101625);border:1px solid #645773;border-radius:6px;margin:10px 0;padding:12px;line-height:1.4}.fusionCard25 .sprite{float:left;margin-right:10px}.fusionCard25 strong,.fusionCard25 small{display:block}.fusionCard25 p{clear:both;padding-top:8px}
 .adventure25{--a25:#d9b577;max-width:1040px;margin:auto;color:#f2e7cd}
@@ -2441,11 +2425,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .chest25{border:1px solid #aa864e;background:radial-gradient(ellipse at top left,#363647,#101926 72%);margin:14px auto;padding:16px;border-radius:6px;color:#f2d493}
 .chest25 h3{margin:0}.chest25 p,.chest25 small{color:#bacdd7;display:block}.chest25 details{border-top:1px solid #82705588;padding:9px 0}.chest25 summary{cursor:pointer;padding:6px 0}.chest25 summary b{float:right;color:#ffda77}
 .parcel25{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:6px;max-height:34vh;overflow:auto;margin:10px auto}.parcel25>div{background:#0c1525aa;padding:8px;display:flex;align-items:center;gap:10px}.parcel25 .sprite{flex:none;width:36px;height:36px}
-</style><style>#extraMenu{display:flex;align-items:stretch;justify-content:flex-end;gap:.38em;white-space:nowrap}
-#extraMenu button{padding:.4em .72em}
-#extraMenu .homeKey{display:flex;gap:.48em;align-items:center;color:#ffe6b4;background:linear-gradient(#22323f,#101923);border-color:#c8a364}
-#extraMenu .homeKey kbd{font-size:.86em;color:#ffebb8;border-color:#bd9457;box-shadow:0 1px #050a11}
-#extraMenu .homeKey:hover,#extraMenu .homeKey:focus-visible{border-color:#ffdc8e;background:#394651}
+</style><style>
 #rHome .incubator{border:1px solid #937447;border-radius:9px;padding:14px;margin-bottom:18px;background:linear-gradient(115deg,#263945,#131e30 80%)}
 #rHome .incHeading,#rHome .incChoice,#rHome .incChoice>div,#rHome .incBed{display:flex;gap:10px;align-items:center}
 #rHome .incHeading{margin:0 0 11px;flex-wrap:wrap}
@@ -2637,17 +2617,13 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #panel .bindings29 .fixedDash29 small{color:#9edbe4;text-align:right}
 /* Keep the key labels and the two outer corners clear of the character tabs
    and utility buttons when the viewport is too narrow for a single row. */
-@media(min-width:761px) and (max-width:895px){
- #game #options{display:grid;grid-template-columns:repeat(3,auto);bottom:1em}
-}
 @media(min-width:641px) and (max-width:760px){
  #game #skills{font-size:1.55vw}
 }
 @media(max-width:640px){
  #game #hud{--bar-unit:min(3.27vw,14px);--bar-top:calc(5 * var(--bar-unit) + 6px)}
  #game #skills{font-size:var(--bar-unit)}
- #game #menus,#game #dock{bottom:var(--bar-top)}
- #game #options{left:11.6em;bottom:calc(var(--bar-top) + .65em)}
+ #game #dock{bottom:var(--bar-top)}
  #game #purse{bottom:calc(var(--bar-top) + 3.95em)}
  #game :is(#prompt,#guide,#work,#gather){bottom:calc(var(--bar-top) + 8em);left:38%;max-width:73vw;white-space:normal}
  #game #buffRail,#game #feed{bottom:calc(var(--bar-top) + 7em)}
@@ -2781,10 +2757,6 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  #game #choices.picker29 .end29 button{font-size:11px;padding:5px 4px}
 }
 
-/* A permanent entry point below the portrait. It takes its own line above buffs. */
-#hud #abilities5{pointer-events:auto;display:flex;align-items:center;gap:.54em;flex:none;margin:.15em 0 .4em 5.8em;padding:.36em .86em .4em .63em;font:normal .85em Georgia,serif;letter-spacing:.025em;color:#ffe4aa;border:1px solid #aa8852;border-radius:3px;background:linear-gradient(#293644ed,#101621f7);box-shadow:inset 0 0 0 2px #0d1421,0 2px 5px #03091599;white-space:nowrap}
-#abilities5 svg{width:1.22em;height:1.22em;color:#8defdb;fill:#102f38;stroke:currentColor;stroke-width:1.55}
-#hud #abilities5:is(:hover,:focus-visible,[aria-expanded=true]){color:#fff9eb;border-color:#ffda91;background:linear-gradient(#295457,#142c3b)}
 #choices .barStrip5{flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:9px 3px;border-bottom:1px solid #91775466;background:linear-gradient(90deg,transparent,#080e1590,transparent)}
 #choices .barStrip5 button{display:grid;justify-items:center;align-items:center;gap:5px;padding:4px 0 6px;color:#ffe1ac;background:linear-gradient(#182634,#111a24);box-shadow:inset 0 0 0 2px #0c131b;border:1px solid #5e625e;border-radius:4px;min-width:0}
 #choices .barStrip5 button:last-child{border-style:dashed}
@@ -2806,6 +2778,83 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  #choices .runeRow29 b{font-size:12px}
 }
 @media(max-height:490px){#choices .barStrip5 .pic29,#choices .barStrip5 .dots5{display:none}}
+
+/* Game menu. Share its vertical footprint with the purse and the online chat. */
+#game{
+ --quick-size:min(2.34vw,33 * var(--ui));--quick-gap:min(.31vw,6px);
+ --quick-bottom:calc(24 * var(--ui));--quick-height:var(--quick-size);
+ --purse-bottom:calc(var(--quick-bottom) + var(--quick-height) + 18px);
+ --chat-clearance:calc(var(--purse-bottom) + 24 * var(--ui))
+}
+#game #quickMenu{
+ display:flex;align-items:center;left:min(1.7vw,1.6em);bottom:var(--quick-bottom);
+ gap:calc(2 * var(--quick-gap) + 2px);pointer-events:auto
+}
+#game #quickMenu :is(#menus,#options){
+ position:static;display:flex;align-items:center;font-size:inherit;gap:var(--quick-gap)
+}
+#game #quickMenu #options::before{
+ content:"";position:absolute;transform:translateX(calc(-1 * var(--quick-gap) - 2px));
+ width:1px;height:72%;background:linear-gradient(transparent,#e3ba7b,transparent)
+}
+#game #quickMenu .hbtn{
+ width:var(--quick-size);height:var(--quick-size);border-radius:4px;
+ padding:0 0 calc(.13 * var(--quick-size));border-color:#a88a56;
+ background:linear-gradient(#2a3445f7,#0d1523f7 80%);box-shadow:inset 0 0 0 2px #0d1422, inset 0 0 0 3px #ffe4a12b,0 2px 5px #020917bd
+}
+#game #quickMenu svg{width:64%;height:74%;stroke:#f1d69e;stroke-width:1.6;pointer-events:none}
+#game #quickMenu #abilities5 svg{fill:#143c43;stroke:#84eddb}
+#game #quickMenu [data-do="sky"] svg{stroke:#d3b7ff}
+#game #quickMenu :is([data-do="recall"],[data-do="townReview"]) svg{stroke:#9cdfff}
+#game #quickMenu .live svg{stroke:#84e7d2}
+#game #quickMenu .key{
+ left:50%;right:auto;bottom:-.67em;transform:translateX(-50%);text-align:center;
+ font:600 clamp(10px,.67vw,13px)/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:0;
+ color:#ffeac1;background:#0b111dfc;border-color:#907a55;min-width:1.58em;
+ padding:1px .29em;white-space:nowrap;pointer-events:auto
+}
+#game #quickMenu .count{top:-.65em;right:-.32em;font-size:clamp(10px,.71vw,14px);pointer-events:none}
+#game #quickMenu .hbtn:is(:hover,:focus-visible,[aria-expanded=true]){
+ background:linear-gradient(#355062,#172430);border-color:#ffe2a1;box-shadow:inset 0 0 0 2px #08151f,0 0 7px #ffd08077
+}
+#game #quickMenu .hbtn:is(:hover,:focus-visible,[aria-expanded=true]) .key{color:#fff;border-color:#ffda91}
+#game #purse{left:min(1.7vw,1.7em);bottom:var(--purse-bottom)}
+@media(max-width:1219px){
+ #game{
+  --quick-size:clamp(26px,3.9vw,36px);--quick-gap:clamp(4px,.52vw,6px);--quick-bottom:16px;
+  --quick-height:calc(2 * var(--quick-size) + 13px)
+ }
+ #game #quickMenu{flex-direction:column;align-items:flex-start;gap:13px}
+ #game #quickMenu #options::before{display:none}
+ #game #quickMenu .key{font-size:10px}
+ #game #purse{max-width:42vw;flex-wrap:nowrap}
+}
+@media(max-width:920px){
+ #game{--chat-clearance:calc(var(--purse-bottom) + 44px)}
+ #game #purse{flex-wrap:wrap;max-width:32vw}
+}
+@media(max-width:640px){
+ #game{--quick-bottom:calc(min(16.35vw,70px) + 6px);--quick-size:clamp(30px,7.65vw,36px)}
+ #game #quickMenu{left:2vw}
+ #game #purse{left:2vw;max-width:68vw}
+ #game #hud :is(#prompt,#guide,#work,#gather){bottom:var(--chat-clearance)}
+}
+
+#panel .shortcuts8{border-block:1px solid #8a724e66;padding:13px 0 15px;margin:10px auto 18px}
+#panel .shortcuts8 .row{gap:8px;flex-wrap:wrap}
+#panel #menuHint8{color:#c4d6de;font:14px/1.4 'Segoe UI',Arial,sans-serif;margin:8px 0 11px}
+#panel .keyGrid8{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#panel .keyGrid8 button{display:flex;justify-content:space-between;align-items:center;gap:5px;text-align:left;padding:6px 9px;min-height:39px;font:15px/1.2 Georgia,serif}
+#panel .keyGrid8 kbd{font-size:13px;min-width:2.5em;padding:3px;text-align:center}
+#panel .keyGrid8 [aria-pressed=true] kbd{border-color:#83e7d2;color:#97ffe9}
+#game #panel .amount8{display:flex;align-items:center;gap:.6em;flex-wrap:wrap;justify-content:center;margin:.6em 0;padding:8px 5px;border-block:1px solid #9175488a;background:#111c2bfa;color:#e9cd96;position:sticky;top:0;z-index:1}
+#panel .amount8 .tabs{margin:0;display:flex;flex-wrap:nowrap;gap:4px}
+#panel .amount8 .tab{padding:6px 10px;min-width:35px}
+#panel .amount8 .tab[aria-pressed=true]{color:#e0fffb;background:#1e5358;border-color:#8ee3d4}
+#panel #transfer8{width:104px;height:35px;font:15px 'Segoe UI',Arial,sans-serif;padding:5px 7px;background:#0b131f;color:#ffecbf;border:1px solid #c49f66;border-radius:4px}
+#panel #transfer8:user-invalid{border-color:#f3857a}
+@media(max-width:760px){#panel .keyGrid8{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .keyGrid8 button{font-size:14px;padding:5px 6px}#panel .rackLine,#panel .rackToolbar{flex-wrap:wrap}#panel .rackLine .flex{flex:1 1 50%}}
+@media(max-width:460px){#panel .keyGrid8{grid-template-columns:1fr}#panel .amount8 .tab{min-width:30px;padding:6px}#game #panel .rackEntry28 .flex{flex:1 1 60%}#game #panel .rackEntry28 .action{padding:6px;font-size:13px}}
 </style>
 </head>
 <body><div id="boot" role="status" aria-live="polite">
@@ -2856,7 +2905,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r6</small></div>
+</div><small>v0.80.29-r8</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -2871,10 +2920,8 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
   <div id="map"><span id="mapName"></span><span id="sunTime" hidden></span><canvas width="156" height="156" id="radar" data-do="radarMove" aria-label="Click minimap to walk"></canvas><b>N</b><div id="needle"></div><button class="radarMinus" data-do="radarOut" aria-label="Zoom minimap out">−</button><button class="radarPlus" data-do="radarIn" aria-label="Zoom minimap in">+</button></div>
   <div id="objective"><div id="task"></div><div id="goal"></div><div id="meter"><i></i></div></div>
   <div id="purse" data-tip="Supplies"></div>
-  <div id="menus"></div>
+  <nav id="quickMenu" aria-label="Game menu"><div id="menus"></div><div id="options"></div></nav>
   <div id="skills"></div>
-  <div id="extraMenu"></div>
-  <div id="options"></div>
   <div id="villageLabels" hidden></div>
   <div id="gather" hidden></div>
   <div id="work" hidden><span id="workName"></span><div class="track"><i id="workFill"></i></div></div>
@@ -2888,7 +2935,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
       <div class="bar mp"><i></i><strong></strong></div>
       <div class="bar xp"><i></i></div>
     </div>
-  </section><button id="abilities5" type="button" data-do="abilities5" aria-haspopup="dialog" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 22 9 12 23 2 9Z M2 9H22 M12 1 8 9 12 23 16 9Z"/></svg>Combat Abilities</button><div id="activeBrews" role="list" aria-label="Active buffs"></div><div id="dropStack"><div id="feed"></div></div></div><aside id="buffInfo" role="tooltip" hidden></aside>
+  </section><div id="activeBrews" role="list" aria-label="Active buffs"></div><div id="dropStack"><div id="feed"></div></div></div><aside id="buffInfo" role="tooltip" hidden></aside>
   <div id="prompt"></div>
   
   <section id="nearLoot" aria-label="Nearby loot" hidden></section>
@@ -4065,14 +4112,14 @@ const spells=[
  // Element, invocation, level, color, ingredients, yield, base area, damage, effect.
  ['Fire','Sunfall',1,'#ff782b',{m0:1},5,89,3.2,'A meteor scorches the ground twice after impact.'],
  ['Water','Moonwell',5,'#42baff',{fish:1},5,96,3,'A rising tide restores up to 15 fury on hit.'],
- ['Air','Skyreaver',10,'#76ffd5',{l1:1},5,109,3.7,'A cyclone pulls enemies into its eye.'],
+ ['Air','Skyreaver',10,'#76ffd5',{glint:1},5,109,3.7,'A cyclone pulls enemies into its eye.'],
  ['Earth','Faultline',20,'#f6b351',{m3:1},5,102,4.5,'A crown of stone stuns lesser foes for 1.6 seconds.'],
  ['Ice','Winterglass',35,'#8feeff',{m4:1},5,112,5.2,'Frost crystals slow movement by 65% for 5 seconds.'],
  ['Storm','Heavenbreak',50,'#aba0ff',{m5:1},5,115,6,'Forked lightning jumps to six targets beyond the circle.'],
  ['Shadow','Event Horizon',70,'#ed6afa',{m6:1},5,122,7,'A collapsing star doubles damage below half life.'],
  ['Light','Daybreak',85,'#fff29c',{m7:1},5,138,9,'Solar pillars grant 2 seconds of protection on hit.']
 ];
-// The eight basic spells retain their original indices and materials.
+// The eight basic spells retain their original indices.
 // Fusion shares the Spellcraft experiment board. Its outputs are ordinary bankable spell stacks.
 const fusionPairs=[[0,0],[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7]];
 const fusionSpells=[
@@ -4260,7 +4307,7 @@ function recipesFor(page,i){
  if((page===8||page===9)&&m){
   const mage=page===9,skill=mage?3:18,kit=mage?2:1,level=m[1];
   const rows=armorSlots.filter(s=>s!==SHIELD).map(s=>({
-   skill,level,cost:{[mage?provisions.weave[i]:provisions.leather[i]]:barCost[s],...(i?{['l'+i]:1}:{})},
+   skill,level,cost:{[mage?provisions.weave[i]:provisions.leather[i]]:barCost[s],...(i&&!mage?{['l'+i]:1}:{})},
    gear:tierGear(s,i,kit,true),xp:m[3]*barCost[s]
   }));
   if(mage){
@@ -5949,7 +5996,7 @@ function outfitCommand(k){
    g.outfitter=true;
    give(rollGear(g,g.kit));
   }else lootGood(id,n);
-  feedback='Bought '+(g?g.name:n+' × '+goods[id][0])+' for '+price+' coins. Open inventory with I to equip.';
+  feedback='Bought '+(g?g.name:n+' × '+goods[id][0])+' for '+price+' coins. Open inventory with '+caps8.pack+' to equip.';
   save()
  }
  renderMenu();return true
@@ -6281,7 +6328,7 @@ function seamSpace(n){
 function seamReady(n){
  if(seamSpace(n)>0)return true;
  cancelWork();jobHud();
- notice('Ore bag and inventory full · Press T to bank and return.');
+ notice('Ore bag and inventory full · Press '+caps8.recall+' to bank and return.');
  return false
 }
 function seamRoll(n){
@@ -6456,13 +6503,38 @@ function rackLink28(k){
  (k==='gem'?'<small>Bars shared with Smithing</small>':'')+'</div>':''
 }
 function rackIds28(k){const r=rackCatalog28();return Object.keys(r).filter(i=>r[i].includes(k))}
+// Both types of workshop storage use the same limit for either direction.
+let lastTransfer8='';
+function amountBar8(value,actionPrefix){
+ const tab=(n,label)=>'<button type="button" class="tab '+(n===value?'on':'')+'" aria-pressed="'+(n===value)+'" data-do="'+actionPrefix+n+'">'+label+'</button>';
+ const input=value==='x'?'<input id="transfer8" aria-label="Custom transfer amount" type="number" inputmode="numeric" min="1" step="1" required placeholder="Amount" value="'+lastTransfer8+'">':'';
+ return '<div class="amount8" role="group" aria-label="Deposit and withdraw amount"><span>Amount</span><div class="tabs">'+tab(1,1)+tab(5,5)+tab(10,10)+tab('x','X')+tab(0,'All')+'</div>'+input+'</div>'
+}
+function chooseAmount8(n){
+ if(!['0','1','5','10','x'].includes(n))return;
+ const value=n==='x'?n:Number(n);
+ if(mode==='rack28')rackQty28=value;else storeQty=value;
+ renderMenu();
+ if(value==='x'){const input=$('transfer8');input.focus({preventScroll:true});input.select()}
+}
+function readAmount8(input,report=false){
+ const n=input?.valueAsNumber;
+ if(!input)return 0;
+ const ok=Number.isSafeInteger(n)&&n>0&&/^\d+$/.test(input.value);
+ input.setCustomValidity(ok?'':'Enter a positive whole number.');
+ if(!ok){if(report){input.focus();input.reportValidity()}return 0}
+ lastTransfer8=n;return n
+}
+function transferLimit8(value){
+ return value==='x'?readAmount8($('transfer8'),true):value===0?Infinity:value
+}
 function rackView28(){
- const k=rack28,ids=rackIds28(k),qty=[1,5,10,0].map(n=>action('supplies28-qty-'+n,n||'All',true,rackQty28===n)).join('');
+ const k=rack28,ids=rackIds28(k),qty=amountBar8(rackQty28,'supplies28-qty-');
  const rows=ids.map(id=>({id,n:rackCount28(k,id),have:rackSupply28(id)})).filter(r=>r.n||r.have);
- return '<div class="route28"><h2>'+rackNames28[k]+' storage</h2><p>Use items directly from storage here. Deposits include notes and gathering bags. '+(k==='gem'||k==='anvil'?'Bars are shared with Crafting and Smithing.':'')+'</p>'+
- '<div class="workbar">'+qty+action('supplies28-all','Deposit all',rows.some(r=>r.have),true)+action('back','Back')+'</div>'+
+ return '<div class="route28"><h2>'+rackNames28[k]+' storage</h2><p>Choose how many to deposit, withdraw or send to the bank. Deposits include notes and gathering bags. '+(k==='gem'||k==='anvil'?'Bars are shared with Crafting and Smithing.':'')+'</p>'+
+ qty+'<div class="workbar">'+action('supplies28-all','Deposit all',rows.some(r=>r.have),true)+action('back','Back')+'</div>'+
  (rows.length?rows.map(({id,n,have})=>'<div class="rackEntry28">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small>'+fmt(have)+' carried · '+fmt(n)+' stored'+(isBar28(id)?' · shared':'')+'</small></span>'+
- action('supplies28-put-'+id,'Deposit',have>0)+action('supplies28-get-'+id,'Take',n>0&&roomFor(id)>0)+action('supplies28-bank-'+id,'To bank',n>0)+'</div>').join(''):
+ action('supplies28-put-'+id,'Deposit',have>0)+action('supplies28-get-'+id,'Withdraw',n>0&&roomFor(id)>0)+action('supplies28-bank-'+id,'To bank',n>0)+'</div>').join(''):
  '<div class="info">No supplies here yet. Use Send to stations at the bank, or bring any of these materials.<p>'+ids.map(id=>goods[id][0]).join(' · ')+'</p></div>')+'</div>'
 }
 function sendList28(){
@@ -6517,12 +6589,12 @@ function supplyAct28(key){
  }
  if(mode!=='rack28'||!atRack28(rack28))return;
  let moved=0;
- if(op==='qty'&&[1,5,10,0].includes(+x))rackQty28=+x;
+ if(op==='qty')return chooseAmount8(x);
  else if(op==='all'){for(const id of rackIds28(rack28))moved+=rackPut28(rack28,id,Infinity)}
- else if(op==='put')moved=rackPut28(rack28,x,rackQty28||Infinity);
- else if(op==='get'||op==='bank')moved=rackGet28(rack28,x,rackQty28||Infinity,op==='bank');
- if(moved){dirty=true;save()}
- const pos=$('panel').scrollTop;renderMenu();$('panel').scrollTop=pos
+ else if(op==='put')moved=rackPut28(rack28,x,transferLimit8(rackQty28));
+ else if(op==='get'||op==='bank')moved=rackGet28(rack28,x,transferLimit8(rackQty28),op==='bank');
+ if(!moved)return;
+ dirty=true;save();renderMenu()
 }
 
 function materialCount(id){return heldMaterial(id)+extraSupply28(id)+benchNotes(id)+(benchStorage(id)?.[id[1]]||0)}
@@ -6653,11 +6725,11 @@ function smithStorageView(){
   return '<div class="rackLine">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b>'+
    '<small>'+fmt(loose)+' loose · '+fmt(carry('note_'+id))+' noted'+(bag?' · '+bag+' in ore bag':'')+'</small></span>'+
    '<span class="rackCount">'+fmt(n)+'<small>stored</small></span>'+
-   action('rackPut-'+i,'Deposit',depositable(id)>0)+action('rackTake-'+i,'Take',n>0&&roomFor(id)>0)+action('rackNote-'+i,'Notes',n>0&&roomFor('note_'+id)>0)+'</div>'
+   action('rackPut-'+i,'Deposit',depositable(id)>0)+action('rackTake-'+i,'Withdraw',n>0&&roomFor(id)>0)+action('rackNote-'+i,'Notes',n>0&&roomFor('note_'+id)>0)+'</div>'
  }).join('');
  return '<div class="row"><h2>'+label+' storage</h2>'+action('back',ore?'Back to smelting':'Back to smithing')+'</div>'+
-  '<p class="subtle">Choose an amount and press Deposit beside a material, or deposit everything below. Notes convert automatically. Take returns loose items. Notes withdraw a stack. '+(ore?'Smelt':'Smith')+' from storage at any smithy.</p>'+
-  '<div class="workbar"><span>Amount</span>'+[1,5,10,0].map(q=>action('rackQty-'+q,q||'All',true,storeQty===q)).join('')+'</div>'+
+  '<p class="subtle">Select how many to deposit or withdraw. Deposited notes convert automatically. Use Notes to withdraw a stack. '+(ore?'Smelt':'Smith')+' from storage at any smithy.</p>'+
+  amountBar8(storeQty,'rackQty-')+
   '<div class="rackToolbar"><span>Pack · '+used()+' / '+capacity25()+'</span>'+
   (ore&&data.gatherBags.ore?action('rackBag','Fill ore bag',bagSpace('ore')>0&&store.some(Boolean)):'')+
   action('rackAll','Deposit all '+item.toLowerCase()+' ('+fmt(available)+')',available>0,true)+'</div>'+rows
@@ -6689,9 +6761,9 @@ function metalStoreCommand(k){
    const count=min(n,bagSpace('ore'));
    store[i]-=count;data.gatherBags.ore[i]+=count
   })
- }else if((m=k.match(/^rackQty-(0|1|5|10)$/)))storeQty=+m[1];
+ }else if((m=k.match(/^rackQty-(0|1|5|10|x)$/))){chooseAmount8(m[1]);return true}
  else if((m=k.match(/^rack(Put|Take|Note)-([0-7])$/))){
-  const i=+m[2],limit=storeQty||Infinity;
+  const i=+m[2],limit=transferLimit8(storeQty);if(!limit)return true;
   if(i>=store.length)return true;
   if(m[1]==='Put')deposit(i,limit);
   else{
@@ -8312,7 +8384,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r6</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r8</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -14045,14 +14117,14 @@ const starTree=(()=>{
  function choose(id,right=false){
   if(!graph[id])return;
   sel=id;pending='';hover=-1;alert='';routeNote='';
-  if($('skyDetail'))$('skyDetail').scrollTop=0;
+  
   if(!id){refresh();return}
   if(right)refund();else unlockPath(id)
  }
  function focusNode(id,z){
   const n=graph[id];if(!n)return;sel=id;pending='';alert='';hover=-1;routeNote='';
   if(z){camX=n.x;camY=n.y;zoom=z}
-  if($('skyDetail'))$('skyDetail').scrollTop=0;
+  
   refresh();
   if(z&&window.matchMedia?.('(max-width:790px),(max-height:535px)')?.matches)$('skyMap')?.scrollIntoView({block:'center'})
  }
@@ -14291,7 +14363,7 @@ const starTree=(()=>{
   if(mode!=='sky')return;
   if(!alert&&$('panel').querySelector('.info58')){render();return}
   if(page||!$('skyMap')){render();return}
-  $('skyDetail').innerHTML=summary();
+  const detail=$('skyDetail'),priorY=detail.scrollTop;detail.innerHTML=summary();detail.scrollTop=priorY;
   $('skyPool').textContent=plannedPool();
   $('panel').querySelector('[data-sky=page-0]').textContent='Passive tree'+(currentDraft()?' •':'');
   $('actions59').innerHTML=controls();
@@ -14300,10 +14372,13 @@ const starTree=(()=>{
   resizeMap()
  }
  function render(){
-  const p=$('panel'),oldTray=$('panel').querySelector('.tray58'),top=oldTray&&page===1?p.scrollTop:0,scroll=oldTray?.scrollTop||0;p.className='skyPanel';
+  const p=$('panel'),samePage=p.className==='skyPanel'&&p._skyPage8===page,previous=new Map();
+  if(samePage&&p.nodeType===1)eachPane8(p,(el,id)=>previous.set(id,el.scrollTop));
+  p._skyPage8=page;p.className='skyPanel';
   p.innerHTML='<header class="top58"><h2>Skill Tree · Constellations</h2><div>'+['Passive tree','Skill links','Specs'].map((n,i)=>btn('page-'+i,n+(i===0&&currentDraft()?' •':''),i===page)).join('')+'</div><div class="specTag58">'+btn('page-2','◆ '+spec().name)+'<b id="skyPool">'+remaining()+'</b></div><button data-do="back" aria-label="Close constellations" class="close">×</button></header>'+
     (alert?'<div class="info58">'+alert+'</div>':'')+(page===0?treeView():page===1?kitView():specView());
-  p.scrollTop=top;if(page===1)p.querySelector('.tray58').scrollTop=scroll;
+  if(previous.size)eachPane8(p,(el,id)=>{if(previous.has(id))el.scrollTop=previous.get(id)});
+  else p.scrollTop=0;
   p.onclick=e=>{if(mode!=='sky')return;const b=e.target.closest?.('[data-sky]');if(!b||b.disabled)return;unlock();sound('click');cmd(b.dataset.sky)};
   if(page===0){
    const q=$('skyFind');q.oninput=()=>find(q.value);q.onkeydown=e=>{if(e.key==='Enter')find(q.value,true);if(e.key==='Escape'){q.blur();q.value='';find('')}};
@@ -16220,7 +16295,7 @@ function leaveNursery(){
 }
 function nurseryKey(e){
  if(e.ctrlKey||e.metaKey||e.altKey||e.code==='F8'||e.code==='F3')return false;
- const k=e.code;
+ const k=menuKey8(e)==='trainer'?'KeyH':e.code==='KeyH'?'':e.code;
  if(mode){
   if(k==='KeyH'&&mode==='trainer'&&trainerPage!==6){e.preventDefault();if(!e.repeat){tending=null;openPetBook();renderMenu()}return true}
   if(k==='Escape'||k==='KeyH'&&mode==='trainer')return false;
@@ -18662,7 +18737,7 @@ const accounts=(()=>{
 function save(){
  if(!accounts.online||accounts.exiting||!data.look.created)return;
  sanctuaryWilds.beforeSave();dirty=false;
- data.prefs28={runes29:data.prefs28?.runes29,bar29:controls.bar29,loot:controls.loot,movement:controls.movement,crosshair:controls.crosshair};
+ data.prefs28={menu8:controls.menu8,runes29:data.prefs28?.runes29,bar29:controls.bar29,loot:controls.loot,movement:controls.movement,crosshair:controls.crosshair};
  try{accounts.queue(JSON.stringify(lootSnapshot()))}catch{saveOK=false}
 }
 // Starling Sanctuary • character-bound Wilds
@@ -19290,9 +19365,9 @@ function keyEvent(e){
  if(e.code==='F3'||e.code==='F8')return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  e.stopPropagation();
- if(e.key==='Escape'||e.code==='KeyH'){
+ if(e.key==='Escape'||menuKey8(e)==='trainer'){
   e.preventDefault();if(e.repeat)return;
-  const dlg=root.getElementById('dlg');if(dlg.open)dlg.close();else leave(e.code==='KeyH'?'book':'exit')
+  const dlg=root.getElementById('dlg');if(dlg.open)dlg.close();else leave(menuKey8(e)==='trainer'?'book':'exit')
  }
 }
 function showSummary(){
@@ -20560,7 +20635,7 @@ function trainingGuide(){
  '<div class="inset"><h3>Wilds rewards</h3><p>5 taps · '+tapXP27[s.tapLevel||0]+' XP. Upgrade Tap XP to earn more and unlock automatic taps at level 3.<br>Each adoption · 2 XP plus a rescue level bonus<br>Each challenge star · 35 XP<br>Each new Wilds rank or scout coat · 100 XP<br>Open a business · 20 XP<br>Every five levels in a business · 25 XP<br>Buy a boost rank · 10 XP<br>Grant a wish · 50 XP<br>Hold a festival · 500 XP</p></div>'+
  '<p>Every 5 Wilds XP applied to a pet also grants 1 Trainer XP. Each pet gets a bonus talent point at 250, 25,000 and 250,000 Wilds XP. Normal points every three pet levels and mastery points still apply.</p>'+
  (p?'<p class="teal">'+ownName(owner.active)+' · '+fmt(p.wildXP||0)+' Wilds XP applied · '+bonus(p)+' / 3 bonus points</p>':'')+
- '<p>Switching pets keeps earned XP with that pet. Open its profile with H to collect it. Unassigned XP waits for the next eligible companion. Scouts boost this sanctuary and stay here. Moonlit and Starborn discoveries also unlock the matching coat in My pets → Name &amp; scarf. Rescues go to families.</p>')
+ '<p>Switching pets keeps earned XP with that pet. Open its profile with '+caps8.trainer+' to collect it. Unassigned XP waits for the next eligible companion. Scouts boost this sanctuary and stay here. Moonlit and Starborn discoveries also unlock the matching coat in My pets → Name &amp; scarf. Rescues go to families.</p>')
 }
 function tapBoard27(){
  sync();mark();
@@ -25862,7 +25937,7 @@ function styleFailure(){
  const t=data.training;
  if(!canSwitchTo(t.style))return 'Equip the matching weapon first · I';
  if(t.style!==1)return '';
- if(data.gear[0].s!==4)return 'Equip a bow first · B → Crafting → Fletching, I to equip';
+ if(data.gear[0].s!==4)return 'Equip a bow first · '+caps8.guide25+' → Crafting → Fletching, '+caps8.pack+' to equip';
  return ''
 }
 function focusPoint(){
@@ -25953,7 +26028,7 @@ function invocation(ultimate,n=0){
  if(fail){log(fail);return}
  if(!bow&&lv(13)<spell[2]){log('Requires Magic '+spell[2]);return}
  const id=bow?flAmmoId():'cast'+index;
- if(cost&&carry(id)<cost){log('Need '+cost+' × '+goods[id][0]+' · B → Crafting');return}
+ if(cost&&carry(id)<cost){log('Need '+cost+' × '+goods[id][0]+' · '+caps8.guide25+' → Crafting');return}
  const p=focusPoint();if(!p){log('Aim at visible ground.');return}
  const first=bolts.length;
  const s=starTree.bind(cached,ultimate?3:1,n),flight=bow?flRelease(angle(hero,p),s):null,col=flight?.col||(bow?'#ffd488':spell[3]),r=(bow?102:spell[6])*(ultimate?1.22:1)*s.area;
@@ -26811,6 +26886,7 @@ function glyph29(n,row){
  return '<svg aria-hidden="true" class="glyph29 g'+n+'" style="color:'+color+'" viewBox="0 0 24 24"><path d="M12 1L22 8V16L12 23L2 16V8Z" fill="#0c1724" stroke="currentColor"/><path d="'+path+'" transform="translate(2 2) rotate('+(n>10?90:n>5?45:0)+' 10 10)" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 }
 function openRunes29(m,q){
+ if(!m.runeSkill)m.offset8=pickerPosition8();
  m.runeSkill=q;
  const {id,n,title}=q,code=packed29(id,n,m.style),el=$('choices');
  m.slots=Array.from({length:5},(_,i)=>(code>>>(4*i))&15);
@@ -26850,7 +26926,7 @@ function previewRune29(m,r){
 function runeAction29(m,k){
  const {id,n,title}=m.runeSkill;
  if(mode||run.complete||run.nursery||m.style!==data.training.style||m.spec29!==data.sky.active){closeChoices();return}
- if(k==='skills'){openSkills29(m.targetSlot<0?0:m.targetSlot,m.hub5);return}
+ if(k==='skills'){openSkills29(m.targetSlot<0?0:m.targetSlot,m.hub5,m.offset8);return}
  const count=openSockets29();
  if(k==='commit29'||k==='copy29'){
   let code=0,seen=0;
@@ -26870,7 +26946,7 @@ function runeAction29(m,k){
   picks[ix]=code;(data.prefs28??={}).runes29=picks;
   if(id===2){save();finishBar29()}
   else if(!barSwap29('skills',m.targetSlot,id,n,k==='copy29')){data.prefs28.runes29=before;return}
-  closeChoices();if(m.hub5)menu5(id===2?0:m.targetSlot);notice(title+' · '+(id===2?'Space':cap29(controls.bar29.keys[m.targetSlot])));return
+  closeChoices();if(m.hub5)openSkills29(id===2?0:m.targetSlot,true,m.offset8);notice(title+' · '+(id===2?'Space':cap29(controls.bar29.keys[m.targetSlot])));return
  }
  if(k==='clear29')m.slots[m.socket]=0;
  else if(/^socket-[0-4]$/.test(k)){
@@ -27999,7 +28075,7 @@ function travelReview(){
   run.mine&&!run.won?'You can also return through the sinkhole entrance. ':'';
  return '<h2>Bank in town?</h2><p>Pause '+tripName()+' and return to '+innTitle()+'. Use the violet portal outside the inn to come back to this spot.</p>'+
   '<p class="subtle">'+extra+(inRift()?'Missed drops travel to the Shipping House. Recovery costs '+fee25(run)+' gold.':'Ground loot keeps its two-minute timer.')+' Starting another encounter or reloading closes the portal.</p>'+
-  '<div class="actions">'+action('back','Stay here')+action('travelKey','T · '+homeTravelLabel(),true,true)+'</div>'
+  '<div class="actions">'+action('back','Stay here')+action('travelKey',caps8.recall+' · '+homeTravelLabel(),true,true)+'</div>'
 }
 function replaceReview(){
  return '<h2>Close the return portal?</h2><p>Starting another encounter ends your visit to '+parked.name+'. Unfinished progress will be lost. Rift shipments already at the Shipping House are safe.</p>'+
@@ -28096,7 +28172,7 @@ function bankTrip(){
   goHome(true)
  }
  notice(name+' · Portal outside '+innTitle(parked.inn));sound('loot');
- if(parcel)log(mailMessage25(parcel)+' · B → Explore','#ffd589')
+ if(parcel)log(mailMessage25(parcel)+' · '+caps8.guide25+' → Explore','#ffd589')
 }
 function resumeTrip(){
  if(roostLocked())return;
@@ -28391,7 +28467,7 @@ function seek(i){
  if(kind==='cook'){pointTo('range');return}
  let pool=nodes.filter(n=>n.kind===kind&&!n.secondary&&!n.spent&&!growing(n)&&trained(n));
  pool.sort((a,b)=>dist(a,hero)-dist(b,hero));
- if(!pool.length&&run.home){log('Use H to place a station, or T for town.');return}
+ if(!pool.length&&run.home){log('Use '+caps8.trainer+' to place a station, or '+caps8.recall+' for town.');return}
  if(!pool.length){log('No available sites yet. Check the map.');return}
  markStation(pool[0]);sound('click')
 }
@@ -37640,7 +37716,7 @@ function townHud(){
  if(run.inside){roomHud(run.inside);drawMap($('radar'));return}
  const here=interior();
  areaHud(run.home?'Willowgate':here?.title||district(hero.x,hero.y),
-  run.home?'Private estate &nbsp; ✦ &nbsp; H to build':(run.reach&&cwOuter(hero.x,hero.y)?'Caldris':realms[run.land].name)+' &nbsp; ✦ &nbsp; P · Atlas');
+  run.home?'Private estate &nbsp; ✦ &nbsp; '+caps8.trainer+' to build':(run.reach&&cwOuter(hero.x,hero.y)?'Caldris':realms[run.land].name)+' &nbsp; ✦ &nbsp; '+caps8.atlas+' · Atlas');
  if(pin?.kind==='cityGate'&&dist(hero,pin)<60){notice(pin.title);pin=null}
  if(pin?.kind==='court'&&!inCourt(pin))pin=null;
  if(pin?.preyId!=null){const prey=slayerDestination();if(prey){pin.x=prey.x;pin.y=prey.y;pin.preyId=prey.id}else pin=null}
@@ -37653,7 +37729,7 @@ function townHud(){
   setHidden($('guide'),true);
   dom('prompt',(n.spent||growing(n)||!trained(n)?'':'<kbd>E</kbd> ')+stationName(n)+(n.rich&&n.kind!=='fish'?' · Rich':''))
  }
- if(run.home){dom('task','Your home');dom('goal','H · Build &nbsp; T · Home teleport')}
+ if(run.home){dom('task','Your home');dom('goal',caps8.trainer+' · Build &nbsp; '+caps8.recall+' · Home teleport')}
  else if(here?.civic==='keep'&&!pin){
   dom('task',courtRoom(here,hero.x,hero.y));dom('goal',here.storey===0?'1F · East stair to the King':here.storey===1?'2F · West stair down · East stair up':'3F · West stair to Crown Court')
  }else if(here?.house&&!pin){dom('task',here.title);dom('goal',here.zone?run.hamlets[here.zone-1].name:realms[run.land].city)}else if(here&&!pin){dom('task',here.name+' · '+here.role);dom('goal','E · Talk at the counter')}else wildHud();
@@ -37716,16 +37792,16 @@ function portalView(){
 }
 function worldMapView(){
  if(run.home)return buildView();
- return '<div class="columns march"><div><div class="row"><h3>'+realms[run.land].name+'</h3>'+action('atlas','P · Atlas',true,true)+action('dens','Hunts')+'</div><canvas id="large" width="630" height="630"></canvas><p class="hint">◆ Mine &nbsp; ● Grove &nbsp; ◈ Lair &nbsp; / &nbsp; Red dots · Packs</p></div><div>'+
+ return '<div class="columns march"><div><div class="row"><h3>'+realms[run.land].name+'</h3>'+action('atlas',caps8.atlas+' · Atlas',true,true)+action('dens','Hunts')+'</div><canvas id="large" width="630" height="630"></canvas><p class="hint">◆ Mine &nbsp; ● Grove &nbsp; ◈ Lair &nbsp; / &nbsp; Red dots · Packs</p></div><div>'+
  guideChoices()+'<p class="hint">Select a material to '+(mouseMoves()?'walk to':'mark')+' an available site. Counts show your supplies and percentages show the chance per swing.</p></div></div>'+
- '<p class="hint">Press E beside a resource or Alt-click it. Use the south entrance of each building.</p><div class="actions compact">'+trades.slice(2).map((t,i)=>action('seek'+(i+2),t.name)).join('')+action('place0','Rift gate')+action('place1','Smithy')+action('place2','Inn')+action('place3','General store')+action('find-office','Shipping house')+action('place6','Apothecary')+action('place7','Mill')+action('place4','Bank')+action('place5','Home portal')+action('journal','Hunts')+action('recall','T · '+innTitle())+'</div>'
+ '<p class="hint">Press E beside a resource or Alt-click it. Use the south entrance of each building.</p><div class="actions compact">'+trades.slice(2).map((t,i)=>action('seek'+(i+2),t.name)).join('')+action('place0','Rift gate')+action('place1','Smithy')+action('place2','Inn')+action('place3','General store')+action('find-office','Shipping house')+action('place6','Apothecary')+action('place7','Mill')+action('place4','Bank')+action('place5','Home portal')+action('journal','Hunts')+action('recall',caps8.recall+' · '+innTitle())+'</div>'
 }
 function worldPause(){
- if(run.home)return '<h3>Willowgate Estate</h3><p>Press H to build and rearrange rooms. Press E at a workstation, a plot or your south gate. Construction uses the lowest grade of wood first, including banked logs. Farm plots keep growing while you are away.</p><div class="actions">'+action('back','Close',true,true)+action('layout','Build')+action('recall','T · '+innTitle())+'</div>'+saves();
- return '<div class="controls">'+[['E','Use nearby station'],['I / K / U','Inventory, skills, gear'],['P','World atlas and ships'],['L','Hunt journal'],['/','Item guide and recipes'],['F','Eat cooked food'],['G / X','Life / fury remedy'],['C','Combat loadout'],['Z / Y','Equipment / focus'],['O','Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['H','Build at home'],['Alt + 1 – 5','Find a skill location'],['M','World map'],['T',homeTravelLabel()],['B','Adventurer’s Guide']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')+'</div>'+
+ if(run.home)return '<h3>Willowgate Estate</h3><p>Press '+caps8.trainer+' to build and rearrange rooms. Press E at a workstation, a plot or your south gate. Construction uses the lowest grade of wood first, including banked logs. Farm plots keep growing while you are away.</p><div class="actions">'+action('back','Close',true,true)+action('layout','Build')+action('recall',caps8.recall+' · '+innTitle())+'</div>'+saves();
+ return '<div class="controls">'+[['E','Use nearby station'],[caps8.pack+' / '+caps8.skill+' / '+caps8.gear,'Inventory, skills, gear'],[caps8.atlas,'World atlas and ships'],[caps8.journal,'Hunt journal'],['/','Item guide and recipes'],['F','Eat cooked food'],['G / X','Life / fury remedy'],[caps8.combat,'Combat loadout'],[caps8.abilities5,'Combat Abilities'],['Z / Y','Equipment / focus'],[caps8.sky,'Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],[caps8.trainer,'Build at home'],['Alt + 1 – 5','Find a skill location'],[caps8.map,'World map'],[caps8.recall,homeTravelLabel()],[caps8.guide25,'Adventurer’s Guide']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')+'</div>'+
  '<p>Walk through a shop’s south door. Press E at the counter to talk. The bank is northwest of the plaza. Use the blue arch for rifts and the purple gate for housing. Press L for wilderness hunts. Open M to find ore and timber. Press E once to gather until the site runs out. Use the furnace and anvil in the smithy. Press Alt + 4 for gardens.</p>'+
  '<p class="subtle">'+(mouseMoves()?'Click a door to walk inside. Alt-click a resource to approach and gather.':'Move through the door with WASD. Press E near a resource or Alt-click to mark it.')+' Move or press Backspace to stop an activity.</p>'+
- '<div class="actions">'+action('back','Close',true,true)+action('map','Map')+action('recall','T · '+innTitle())+'</div>'+saves()
+ '<div class="actions">'+action('back','Close',true,true)+action('map','Map')+action('recall',caps8.recall+' · '+innTitle())+'</div>'+saves()
 }
 function worldCommand(k){
  if(materialsCommand(k))return true;
@@ -38970,7 +39046,7 @@ function wildHud(){
   dom('task',pin.kind==='hunt'?species[pin.s][0]:bosses[pin.boss].place);
   dom('goal',dist(hero,pin)>50?round(dist(hero,pin)/10)+' m · see map':pin.kind==='hunt'?'J · Strike   R · Vortex':'E · Enter lair')
  }else if(target&&(!pin||fieldTarget(pin))){dom('task','Wilderness');dom('goal','J · Strike &nbsp; R · Vortex &nbsp; F · Eat')}
- else if(!pin&&dist(hero,{x:0,y:0})<245)dom('goal','L · Hunts   / · Item guide');
+ else if(!pin&&dist(hero,{x:0,y:0})<245)dom('goal',caps8.journal+' · Hunts   / · Item guide');
  slayerTracker();vortexTracker()
  if(pin?.kind==='hunt'&&dist(hero,pin)<88)pin=null
 }
@@ -38994,7 +39070,7 @@ function journalView(){
  const details=s>=0?'<h3 style="color:'+r[7]+'">'+r[0]+'</h3><p>'+r[1]+' · Level '+huntLevel(r[4])+' · '+fmt(round(wildLife(s)*(cwHomes.get(s)?.first+4===s?2.3:1)))+' life</p><p>'+(s>=cwStart?tactics[riftBreeds[r[8]][7]]:speciesTips[r[8]]||tactics[enemies.find(e=>e.wild===s)?.tactic||'bite'])+'</p>'+(counterHint(s)?'<p class="hint">'+counterHint(s)+'</p>':'')+crown+'<div class="card">' +icon(slots[speciesSlots[s]],2)+'<div><b>'+r[9]+'</b><small>Tier '+r[4]+' rare · '+num(r[10]*100)+'% per kill</small></div></div>'+
  provisions.journal(provisions.fields[s])+gemRecord(r[4])+r[11].map(([k,p])=>'<div class="card">'+itemArt(k)+'<span class="flex">'+goods[k][0]+'</span>'+round(p*100)+'%</div>').join('')+'<p class="subtle">'+(r[4]+2+(s===feastLord?105:0))+' coins guaranteed. Each listed drop rolls separately.</p><p>Defeated · '+fmt(data.journey.records[i])+'</p>':bossPanel(i-9);
  const lairs=run.land?'':'<h3>Private lairs</h3>'+bosses.map((m,j)=>'<button data-do="read'+(9+j)+'" class="record '+(i===j+9?'selected':'')+'"><span style="color:'+m.tint+'">✦</span> '+m.place+'<small>Lv '+huntLevel(m.tier)+'</small></button>').join('');
- return assignmentCard()+'<div class="columns journal"><section><h3>'+(cwHomes.get(s)?.name||realms[run.land].name)+'</h3>'+action('atlas','Regional bestiary')+action('fb-show-chase0','Hunt essences')+action('fb-show-hide','Item guide')+'<p>Combat level '+power+'</p>'+sidebar+lairs+'<div class="actions">'+action('atlas','World atlas')+action('dens','Hunt map')+action('masterRoute','Find Mercenary Master')+'</div></section><section>'+huntPortrait(i)+details+'<div class="actions">'+action('routeHunt'+i,mouseMoves()?'Travel to '+(s>=0?'habitat':'lair'):'Mark on map',true,true)+'</div><p class="hint">Red levels mean tougher defenses. Train your active combat style and equip better gear. Press T to recall.</p></section></div>'
+ return assignmentCard()+'<div class="columns journal"><section><h3>'+(cwHomes.get(s)?.name||realms[run.land].name)+'</h3>'+action('atlas','Regional bestiary')+action('fb-show-chase0','Hunt essences')+action('fb-show-hide','Item guide')+'<p>Combat level '+power+'</p>'+sidebar+lairs+'<div class="actions">'+action('atlas','World atlas')+action('dens','Hunt map')+action('masterRoute','Find Mercenary Master')+'</div></section><section>'+huntPortrait(i)+details+'<div class="actions">'+action('routeHunt'+i,mouseMoves()?'Travel to '+(s>=0?'habitat':'lair'):'Mark on map',true,true)+'</div><p class="hint">Red levels mean tougher defenses. Train your active combat style and equip better gear. Press '+caps8.recall+' to recall.</p></section></div>'
 }
 function huntCommand(k){
  if(lairCommand29(k))return true;
@@ -39200,7 +39276,7 @@ function cycleStyle(change){
   const i=(t.element+j)%spells.length;
   if(lv(13)>=spells[i][2]&&t.runes[i]){chooseStyle(2,i);return}
  }
- log('No prepared spell to cycle · B → Crafting')
+ log('No prepared spell to cycle · '+caps8.guide25+' → Crafting')
 }
 function skillMeter(id){
  const s=data.skills[id];
@@ -39221,7 +39297,7 @@ function skillTile(i,variant){
 }
 function styleTip(key){
  const t=data.training,sp=spells[t.element];
- if(key==='Combat')return 'C opens Combat. O opens the Skill Tree. Shift + 1–6 changes spec. Z opens your equipped gear. Your weapon sets your style. Y changes focus, arrows or spell.';
+ if(key==='Combat')return caps8.combat+' opens Combat. '+caps8.sky+' opens the Skill Tree. Shift + 1–6 changes spec. Z opens your equipped gear. Your weapon sets your style. Y changes focus, arrows or spell.';
  for(const i of [0,1,3])if(key===starTree.label(t.style,i)&&starTree.row(t.style,i).some((n,j)=>j?n>=0:n>0))return starTree.tip(t.style,i);
  if(key==='Loose arrow')return 'Fire one '+goods[loaded5()?flAmmoId():'arr0'][0].toLowerCase().slice(0,-1)+' at your target.';
  if(key==='Fan shot')return 'Piercing spread · '+shotCost5()+'';
@@ -39266,7 +39342,7 @@ function benchView(){
   const g=r.gear,cap=recipeCapacity(r);
   return '<button class="entry" '+(cap?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?(qualities[g.q]?qualities[g.q]+' base · ':'')+describe(g)+' · '+(jewels?slots[g.s]:requiredLevel(g))+' · +'+fmt(r.xp)+' XP':'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Make')+'</small></button>'
  }).join('');
- const hint=benchContext==='furnace'?'Choose a gem and a ring. Each cast uses a matching bar and a cut gem.':leather?'Tan the matching hide at the top of each tier. Use the item guide to find its hunting grounds.':robes?'Weave cloth with the tier ingredient at the bottom of each list. Bind matching cloth to robes and staves.':jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Uses loose bars, then notes, then stored bars. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
+ const hint=benchContext==='furnace'?'Choose a gem and a ring. Each cast uses a matching bar and a cut gem.':leather?'Tan the matching hide at the top of each tier. Use the item guide to find its hunting grounds.':robes?'Weave cloth with the tier ingredient at the bottom of each list. Robes need matching cloth. Only staves require logs.':jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Uses loose bars, then notes, then stored bars. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
  const sub=!benchContext&&(craft===6||robes)?'<div class="actions compact">'+action('bench6','Spells',robes,!robes)+action('bench9','Staves & robes',!robes,robes)+'</div>':'';
  return sub+(leather?bagTabs28():'')+'<div class="columns"><section>'+skillMeter(skill)+action('fb-show-'+(leather?provisions.raw[i]:robes&&i?provisions.weave[i]:'sinew'),'Item guide')+'<p class="subtle">'+hint+'</p><div class="scrollBox">'+list+'</div></section><section>'+(smith?familySelector():'')+(craft===6&&i===8?'<h3>Home teleport scroll</h3><p>'+goods.homeScroll[3]+'</p>':craft===6?'<h3 style="color:'+spells[i][3]+'">'+spells[i][1]+' · Magic '+spells[i][2]+'</h3><p>'+spells[i][8]+'</p>':'')+
  (recipesFor(craft,i).length>1?sortButton22():'')+'<div class="scrollBox" id="recipes">'+pieces+'</div>'+(benchContext?'':'<div class="actions compact">'+action('gear','Equipment')+action('combat','Combat')+'</div>')+'</section></div>'
@@ -39526,6 +39602,10 @@ function forgedIcon(g,v){
 }
 
 const glyphs={
+ abilities5:'M12 2 22 9 12 22 2 9Z M2 9H22 M12 2 8 9 12 22 16 9Z',
+ journal:'M20 12a8 8 0 1 1-8-8m4 8a4 4 0 1 1-4-4m0 4 9-9m-4 4V4l3-2v3h3l-2 2z',
+ teleport:'M2 11 12 3 22 11M5 9v7m14-7v7M9 17v-5h6v5M5 16c-6 2-2 5 7 5s13-3 7-5',
+ layout:'M3 18 14 7l3 3L6 21zM10 5l3-3 9 9-3 3z',
  adventure25:'M12 6C9 4 5 4 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9h4m-4 4h4m8-5-2 3 2 3 2-3z',
  sky:'M12 2l3 3-3 3-3-3zM12 8v9m-3 3 3-3 3 3-3 3zM5 10l3 3-3 3-3-3zM19 10l3 3-3 3-3-3zM8 13h8',
  multiplayer:'M9 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8M2 21v-2a7 6 0 0 1 14 0v2zM16 5a3 3 0 0 1 0 6m1 3q5 0 5 6h-3',
@@ -39622,7 +39702,77 @@ function icon(id,q=0,kit=-1){
  }
  return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
 }
-function hbtn(k,tip,hot='',action=k){return '<button class="hbtn" aria-label="'+tip+'" data-tip="'+tip+'" data-do="'+action+'">'+svg(k)+(hot?'<span class="key">'+hot+'</span>':'')+'</button>'}
+// Each action has a stable id, independent of the physical key used to open it.
+const menuDefaults8={
+ combat:['Combat','KeyC'],abilities5:['Combat Abilities','F1'],sky:['Skill Tree','KeyO'],
+ guide25:['Adventurer’s Guide','KeyB'],journal:['Hunts','KeyL'],recall:['Home Teleport','KeyT'],
+ multiplayer:['Multiplayer','F2'],map:['Map','KeyM'],sound:['Sound','F7'],full:['Fullscreen','F11'],pause:['Settings','Escape'],
+ skill:['Skills','KeyK'],pack:['Inventory','KeyI'],gear:['Equipment','KeyU'],bags:['Storage','KeyN'],
+ trainer:['Pets / Build','KeyH'],atlas:['Atlas','KeyP']
+};
+const menuIds8=Object.keys(menuDefaults8);
+let listenMenu8='',menuMessage8='',mapped8=Object.create(null),caps8=Object.create(null);
+function allowedMenu8(code){
+ return typeof code==='string'&&/^(Escape|Key[BCHIJKLMNOPQRTU]|Shift\+Key[BCEFGHIJKLMNOPQRTUVXYZ]|F(?:1|2|6|7|10|11)|(?:Digit|Numpad)[1-9]|BracketLeft|BracketRight|Semicolon|Quote|Comma|Period|Backquote|Backslash|Minus|Equal)$/.test(code)
+}
+function readMenu8(saved,bar){
+ const defaults=()=>Object.fromEntries(menuIds8.map(id=>[id,menuDefaults8[id][1]]));
+ if(!saved||typeof saved!=='object')return defaults();
+ const result=defaults(),used=new Set(bar.keys);
+ for(const id of menuIds8){
+  const code=saved[id]??result[id];
+  if(!allowedMenu8(code)||used.has(code))return defaults();
+  used.add(code);result[id]=code
+ }
+ return result
+}
+function refreshKeys8(){
+ mapped8=Object.create(null);
+ for(const id of menuIds8){
+  const code=controls.menu8[id];mapped8[code]=id;
+  caps8[id]=code==='Escape'?'Esc':code.startsWith('Shift+')?'⇧'+cap29(code.slice(6)):cap29(code)
+ }
+ goods.homeScroll[3]='Press '+caps8.recall+' to consume one scroll for an instant return to your inn. Bank your scrolls to use the free five-second cast.'
+}
+function menuKey8(e){
+ return mapped8[e.shiftKey?'Shift+'+e.code:e.code]
+}
+function menuBindingView8(){
+ const buttons=menuIds8.map(id=>{
+  const listening=listenMenu8===id,label=menuDefaults8[id][0];
+  return '<button type="button" data-do="bar29-menu-'+id+'" aria-pressed="'+listening+'" aria-label="Rebind '+label+'"><span>'+label+'</span><kbd>'+(listening?'…':caps8[id])+'</kbd></button>'
+ }).join('');
+ return '<section class="bindings29 shortcuts8"><div class="row"><h3>Menu shortcuts</h3>'+action('bar29-restoreMenu','Reset menu keys')+'</div>'+
+ '<p role="status" id="menuHint8">'+(menuMessage8||'Select a shortcut, then press a key. Shared menu keys swap. You can also use Shift with a letter. Esc cancels.')+'</p>'+
+ '<div class="keyGrid8">'+buttons+'</div></section>'
+}
+function commitMenu8(message){
+ listenMenu8='';menuMessage8=message;keys={};clearTarget();refreshKeys8();
+ storeControls();setupHud();hud(true);save();renderMenu()
+}
+function captureMenu8(e){
+ if(e.type!=='keydown')return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.repeat||e.isComposing||/^(Shift|Control|Alt|Meta)/.test(e.code))return;
+ if(e.code==='Escape'){listenMenu8='';menuMessage8='';renderMenu();return}
+ const id=listenMenu8,code=(e.shiftKey?'Shift+':'')+e.code,bar=controls.bar29;
+ const fail=msg=>{menuMessage8=msg+' Esc cancels.';$('menuHint8').textContent=menuMessage8};
+ if(e.ctrlKey||e.altKey||e.metaKey||!allowedMenu8(code))return fail(code==='Space'?'Space is reserved for Dash.':'Reserved key. Try an unused number, a menu key or Shift with a letter.');
+ if(bar.keys.includes(code))return fail('That key is on your action bar. Rebind the skill first.');
+ const other=mapped8[code],old=controls.menu8[id];
+ if(other&&other!==id)controls.menu8[other]=old;
+ controls.menu8[id]=code;
+ const label=menuDefaults8[id][0];
+ commitMenu8(other&&other!==id?label+' swapped keys with '+menuDefaults8[other][0]+'.':label+' shortcut saved.')
+}
+function hbtn(k,tip,action=k){
+ const id=action==='townReview'?'recall':action==='layout'?'trainer':action;
+ const hot=caps8[id],shortcut=controls.menu8[id]==='Escape'?'Escape':hot.replace('⇧','Shift+');
+ const meta=k==='abilities5'?' id="abilities5" aria-haspopup="dialog" aria-controls="choices" aria-expanded="false"':
+  action==='sound'?' aria-pressed="'+data.sound+'"':'';
+ return '<button class="hbtn" type="button"'+meta+' aria-label="'+tip+'" aria-keyshortcuts="'+shortcut+'" data-tip="'+tip+'" data-do="'+action+'">'+svg(k)+
+  '<span class="key" aria-hidden="true">'+hot+'</span>'+(k==='multiplayer'?'<b class="count" hidden></b>':'')+'</button>'
+}
 const abilities=['Cleave','Vortex','Dash','Nova','Eat'],buttons=['LMB','RMB','SPACE','Q','F','G'];
 // Repaint the portrait only on a pose change, blink or equipment refresh.
 let lastPortraitMood='',lastPortraitBlink=false;
@@ -39640,15 +39790,17 @@ function portraitFrame(force=false){
 function setupHud(){
  $('portrait').setAttribute('aria-label',data.look.name||'Knight');
  portraitFrame(true);
- dom('menus',hbtn('combat','Combat','C')+hbtn('adventure25','Adventurer’s Guide','B','guide25'));
- dom('options',hbtn('sky','Skill Tree · O','O')+hbtn('multiplayer','Multiplayer · Enter').replace('</button>','<b class="count" hidden></b></button>')+hbtn('map','Map')+hbtn(data.sound?'sound':'mute','Sound','','sound')+hbtn('full','Fullscreen')+hbtn('pause','Settings','Esc'));realm.caption();
+ const activity=run.world?(run.home?hbtn('layout','Build'):hbtn('journal','Hunts')):'';
+ const home=run.father?'':hbtn('teleport','Home teleport',run.world?'recall':'townReview');
+ dom('menus',hbtn('combat','Combat')+hbtn('abilities5','Combat Abilities')+hbtn('sky','Skill Tree')+
+  hbtn('adventure25','Adventurer’s Guide','guide25')+activity+home);
+ dom('options',hbtn('multiplayer','Multiplayer')+hbtn('map',run.home?'Build':'Map')+
+  hbtn(data.sound?'sound':'mute','Sound','sound')+hbtn('full','Fullscreen')+hbtn('pause','Settings'));
+ realm.caption();
  stationLabels();
  $('game').classList.toggle('outside',run.world);
  setHidden($('meter'),run.world);
  combatBar=true;combatButtons();
- const homeButton=run.father?'':'<button class="action homeKey" data-do="'+(run.world?'recall':'townReview')+'" data-tip="Home teleport" aria-keyshortcuts="T"><kbd>T</kbd> Home teleport</button>';
- const activity=run.world?(run.home?action('layout','H · Build'):action('journal','L · Hunts')):'';
- dom('extraMenu',activity+homeButton);
 }
 const defaultBar29=[0,1,8,3,6,7],defaultKeys29=['Mouse0','Mouse2','Digit1','Digit2','Digit3','Digit4'];
 const choices29=[0,1,3,6,7,8,9,10,11,12,13,14];
@@ -39838,7 +39990,7 @@ function barSwap29(field,i,value,n,copy=false){
    value=barCode29(value,n)
   }
   if(!barSkills29.includes(value)||!available29(value))return false
- }else if(field!=='keys'||!validKey29(value)||copy)return false;
+ }else if(field!=='keys'||!validKey29(value)||mapped8[value]||copy)return false;
  switchOnBar29(field,i,value,copy);save();finishBar29();return true
 }
 function barStrip5(slot){
@@ -39857,7 +40009,11 @@ function barStrip5(slot){
 function menu5(i=0){
  if(i===6)openDash29(true);else openSkills29(i,true)
 }
-function openSkills29(slot,hub5=false){
+function pickerPosition8(){
+ const panel=$('choices'),list=panel?.querySelector?.('.rows29');
+ return list?[panel.scrollTop,list.scrollTop]:null
+}
+function openSkills29(slot,hub5=false,position=null){
  if(mode||run.complete||run.nursery||tailorDraft||!Number.isInteger(slot)||slot<0||slot>=6)return;
  closeChoices();
  const a=controls.bar29,key=cap29(a.keys[slot]),current=a.skills[slot],v=data.training.style,L=combatLevel29(v);
@@ -39890,7 +40046,8 @@ function openSkills29(slot,hub5=false){
  const b=el.querySelector('[data-choice29="'+start+'"]');
  previewSkill29(start);
  b?.focus?.({preventScroll:true});
- b?.scrollIntoView?.({block:'nearest'})
+ if(position){el.scrollTop=position[0];el.querySelector('.rows29').scrollTop=position[1]}
+ else b?.scrollIntoView?.({block:'nearest'})
 }
 function previewSkill29(index){
  const menu=itemMenu,q=menu?.list?.[index];if(!menu?.skillPicker||!q||menu.preview===index)return;
@@ -39914,7 +40071,9 @@ $('choices').addEventListener('focusin',focusPick29);
 function equipPick29(k){
  const m=itemMenu;
  if(k==='cancel'){closeChoices();return}
- if(m.hub5&&/^bar5-[0-6]$/.test(k)&&!m.runeSkill){menu5(+k[5]);return}
+ if(m.hub5&&/^bar5-[0-6]$/.test(k)&&!m.runeSkill){
+  const slot=+k[5];if(slot===6)menu5(slot);else openSkills29(slot,true,pickerPosition8());return
+ }
  if(m.runeSkill)return runeAction29(m,k);
  if(!/^skill-\d+$/.test(k))return;
  const q=m.list[Number(k.slice(6))];
@@ -39941,21 +40100,31 @@ function tabTitle29(){
 function barAction29(k){
  if(k==='editBar29'){menu('pause');tab29=1;renderMenu();return}
  if(mode!=='pause')return;
- const [,action,id]=k.split('-'),n=Number(id);listen29=-1;
+ const [,action,id]=k.split('-'),n=Number(id);listen29=-1;listenMenu8='';menuMessage8='';
+ if(action==='menu'&&menuIds8.includes(id)){
+  listenMenu8=id;menuMessage8='Press a key for '+menuDefaults8[id][0]+'. Esc cancels.';renderMenu();return
+ }
+ if(action==='restoreMenu'){controls.menu8=readMenu8(null,controls.bar29);commitMenu8('Default menu keys restored.');return}
  if(action==='tab'&&nonnegative(n)&&n<=4)tab29=n;
  if((action==='bind'||action==='slot')&&n>=0&&n<6){selected29=n;if(action==='bind')listen29=n}
  if(action==='pick'&&barSkills29.includes(n))return barSwap29('skills',selected29,n);
- if(action==='reset'){controls.bar29.layouts29[data.sky.active*3+data.training.style]=defaultBar29.slice();controls.bar29.keys=defaultKeys29.slice();syncBar29();selected29=2;storeControls();save();combatButtons();hud(true)}
+ if(action==='reset'){
+  const conflict=defaultKeys29.find(k=>mapped8[k]);
+  if(conflict){$('bindHint29').textContent='Rebind '+menuDefaults8[mapped8[conflict]][0]+' before restoring the default skill keys.';return}
+  controls.bar29.layouts29[data.sky.active*3+data.training.style]=defaultBar29.slice();controls.bar29.keys=defaultKeys29.slice();syncBar29();selected29=2;storeControls();save();combatButtons();hud(true)}
  renderMenu()
 }
 function listenBar29(e){
- if(mode!=='pause'||tab29!==1||listen29<0)return;
+ if(mode!=='pause'||tab29!==1)return;
+ if(listenMenu8)return captureMenu8(e);
+ if(listen29<0)return;
  const code=e.type==='mousedown'?'Mouse'+e.button:e.code;
  e.preventDefault();e.stopImmediatePropagation();
  if(code==='Escape'){listen29=-1;renderMenu();return}
  if(e.repeat||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||!validKey29(code)){
   $('bindHint29').textContent=code==='Space'?'Space is reserved for Dash. Choose another key or press Esc.':'Reserved key. Try 1–9, Q, R, J, punctuation or a mouse button. Esc cancels.';return
  }
+ if(mapped8[code]){$('bindHint29').textContent='Used by '+menuDefaults8[mapped8[code]][0]+'. Choose another key or press Esc.';return}
  barSwap29('keys',listen29,code)
 }
 window.addEventListener('keydown',listenBar29,true);
@@ -40008,17 +40177,17 @@ function hudPass(force){
  updateDock(force);
  const s=liveStats(),boss=run.instance&&override?.sovereign!=null&&override.hp>0?override:enemies.find(e=>e.type===3&&e.hp>0);
  if(force){
- if(run.home)dom('guide','<kbd>H</kbd> Build &nbsp; <kbd>E</kbd> Interact &nbsp; <kbd>T</kbd> Home teleport');
- else if(run.world)dom('guide','<span><kbd>E</kbd> Interact</span><span><kbd>Alt + click</kbd> Gather</span><span><kbd>M</kbd> Map</span><span><kbd>O</kbd> Skill Tree</span><span><kbd>P</kbd> Atlas</span><span><kbd>T</kbd> Home teleport</span>');
+ if(run.home)dom('guide','<kbd>'+caps8.trainer+'</kbd> Build &nbsp; <kbd>E</kbd> Interact &nbsp; <kbd>'+caps8.recall+'</kbd> Home teleport');
+ else if(run.world)dom('guide','<span><kbd>E</kbd> Interact</span><span><kbd>Alt + click</kbd> Gather</span><span><kbd>'+caps8.map+'</kbd> Map</span><span><kbd>'+caps8.sky+'</kbd> Skill Tree</span><span><kbd>'+caps8.atlas+'</kbd> Atlas</span><span><kbd>'+caps8.recall+'</kbd> Home teleport</span>');
  else dom('guide',(mouseMoves()?'<span><kbd>LMB</kbd> Move</span>':'<span><kbd>WASD</kbd> Move</span>')+
  controls.bar29.skills.slice(0,2).map((id,i)=>'<span><kbd>'+cap29(controls.bar29.keys[i])+'</kbd> '+name29(id)+'</span>').join('')+
- '<span><kbd>Space</kbd> Dash</span><span><kbd>T</kbd> Home teleport</span><span><kbd>Esc</kbd> Controls</span>')
+ '<span><kbd>Space</kbd> Dash</span><span><kbd>'+caps8.recall+'</kbd> Home teleport</span><span><kbd>'+caps8.pause+'</kbd> Controls</span>')
  }
  if(!run.world&&!run.mine&&!run.race&&!run.father){
   const name=run.instance?bosses[run.lair].place:regions[region(hero.x,hero.y)]||riftShapes[run.layout];
   areaHud(name,(run.instance?'Enrage '+run.trial29.rank+' · '+run.trial29.count+' boss'+(run.trial29.count===1?'':'es'):'Rift '+roman(run.tier)+' &nbsp; ✦ &nbsp; '+(run.family||'Cinderwake')))
  }
- dom('combatMode','<kbd>C</kbd> '+styles[data.training.style]+' · '+styleSummary());
+ dom('combatMode','<kbd>'+caps8.combat+'</kbd> '+styles[data.training.style]+' · '+styleSummary());
  if($('level').textContent!==String(lv(0)))$('level').textContent=lv(0);bar('#hero .hp',hero.hp,s.hp);bar('.mp',hero.mp,100);bar('.xp',lv(0)===99?1:data.skills[0].x,lv(0)===99?1:need(lv(0)));
  let state=[data.gold,data.ore,rawCount(),woodCount(),fishTotal(),data.estate.grain].join('-');if(state!==lastPurse||force){dom('purse',purse()+(run.world?gatherPurse():''));lastPurse=state}
  hudClass($('boss'),'vortex',!!(run.world&&run.vortex&&!run.vortexBoss&&dist(hero,run.vortex)<445));
@@ -40072,16 +40241,19 @@ function hudPass(force){
 }
 function tooltip(key){
  const s=stats();
+ if(key==='Combat Abilities')return 'Choose a slot, equip skills and set runes. ['+caps8.abilities5+']';
+ if(key==='Hunts')return 'Review your hunts and track your progress. ['+caps8.journal+']';
+ if(key==='Skill Tree')return 'View your skill tree and spend points. ['+caps8.sky+']';
  if(key==='Home teleport'){
   const n=carry('homeScroll');
-  return 'Press T to return to '+innTitle()+'. '+(n?'Instantly uses 1 home teleport scroll ('+fmt(n)+' carried).':'Free 5-second cast. Move to cancel.')+(!run.world?' Use the portal by the inn to return.':'')
+  return 'Press '+caps8.recall+' to return to '+innTitle()+'. '+(n?'Instantly uses 1 home teleport scroll ('+fmt(n)+' carried).':'Free 5-second cast. Move to cancel.')+(!run.world?' Use the portal by the inn to return.':'')
  }
  if(key==='Supplies')return (run.world?'Gold · Shards · Raw ore · Logs · Fish · Grain':'Gold · Shards')+'. Open I for individual materials.';
 
  return styleTip(key)||({Knight:'Hitpoints '+lv(0)+' • '+data.skills[0].x+' / '+need(lv(0))+' XP. Kills grant 25% of the finishing skill’s XP. Each level adds 3 life.',
- 'Rift map':'Red marks enemies, blue marks ore, gold marks shrines. Click explored ground to walk. Scroll to zoom. M opens the map.',
- Backpack:'Inspect supplies and gear, use remedies or craft field items. [I]',Masteries:'Track nineteen permanent skills and their next unlocks. [K]','Adventurer’s Guide':'Start a quest, find materials and learn to play. [B]',Forge:'View recipes or find the furnace and anvil.',
- Map:'Show the explored world. [M]',Settings:'Controls, town and save files. The game keeps running. [Esc]',Sound:'Turn sound '+(data.sound?'off':'on')+'.',Fullscreen:'Toggle fullscreen.',
+ 'Rift map':'Red marks enemies, blue marks ore, gold marks shrines. Click explored ground to walk. Scroll to zoom. '+caps8.map+' opens the map.',
+ Backpack:'Inspect supplies and gear, use remedies or craft field items. ['+caps8.pack+']',Masteries:'Track nineteen permanent skills and their next unlocks. ['+caps8.skill+']','Adventurer’s Guide':'Start a quest, find materials and learn to play. ['+caps8.guide25+']',Forge:'View recipes or find the furnace and anvil.',
+ Map:'Show the explored world. ['+caps8.map+']',Settings:'Controls, town and save files. The game keeps running. ['+caps8.pause+']',Sound:'Turn sound '+(data.sound?'off':'on')+'.',Fullscreen:'Toggle fullscreen.',
 
 
  Cleave:(mouseMoves()?'Left-click an enemy to chase and strike. Shift + click swings in place.':'Left-click to swing toward your pointer. Move with WASD.')+' Hold to keep attacking. Every third strike hits all around you.',
@@ -40133,7 +40305,7 @@ function keepWorldAction(){
  return !run?.complete&&(!!tracking||!!pathTarget&&(!interacting||collecting(interacting)))
 }
 function menu(m,skillId=-1,recipePage=-1){
- listen29=-1;if(m==='pause'&&mode!=='pause'&&mode!=='lootFilter')tab29=0;
+ listen29=-1;listenMenu8='';menuMessage8='';if(m==='pause'&&mode!=='pause'&&mode!=='lootFilter')tab29=0;
  chosenBag28=null;if(m!==mode)bagsTab28=false;
  if(m==='vault'&&mode!=='vault')vaultQuery27='';
  if(m==='guide25'){
@@ -40175,6 +40347,7 @@ function menu(m,skillId=-1,recipePage=-1){
  mode=m;confirmAction='';feedback='';$('tip').hidden=true;$('modal').hidden=false;renderMenu()
 }
 function closeMenu(){
+ offsets8.clear();page8='';listenMenu8='';menuMessage8='';
  listen29=-1;
  const draft22=mode==='workshop'?workshopDraft:mode==='experiment'?experiment:null;
  if(draft22?.seq&&!draft22.result&&!draft22.quick){keepAttempt(draft22);save()}
@@ -40209,7 +40382,47 @@ function back(){
  if(mode==='results'){goHome(true);return}
  if(run.complete)menu('results');else closeMenu()
 }
+// Keep the outer panel and independent lists in place across menu rebuilds.
+// Positions are scoped to this visit, so a newly opened menu starts fresh.
+const offsets8=new Map();
+let page8='';
+function scrollPage8(){
+ switch(mode){
+  case 'pause':return 'settings'+tab29;
+  case 'forge':return 'forge'+craft+'/'+benchContext;
+  case 'rack28':return 'rack/'+rack28;
+  case 'metalStore':return 'metal/'+storeBench;
+  case 'skill':return 'manual'+discipline+'/'+guidePage;
+  case 'guide25':return 'guide'+guideTab25;
+  case 'trainer':return 'trainer'+trainerPage;
+  default:return mode
+ }
+}
+const panes8='.scrollBox,.pack,.stashGrid,.artList,.sgScroll,.tray58,.skill58,.spec58,#skyDetail,#shopShelf,#shopPack,.pbag28,.sendList28,.cwList,.wayList,.traceTray,.fbBody>section,.lotWrap>section,.workLayout section:first-child,.bagStrip25,#rMap,.rParty,.rfBook,.parcel25,.lfList,.book29,.tradeFoot';
+function eachPane8(panel,fn){
+ fn(panel,'panel');
+ const seen=Object.create(null);
+ panel.querySelectorAll(panes8).forEach(el=>{
+  const name=el.id?'#'+el.id:el.classList[0]||el.parentNode.classList[0]||el.tagName;
+  const i=seen[name]||0;seen[name]=i+1;fn(el,name+':'+i)
+ })
+}
 function renderMenu(){
+ const panel=$('panel');
+ if(page8&&panel?.nodeType===1){
+  const offsets=new Map();
+  eachPane8(panel,(el,key)=>offsets.set(key,[el.scrollLeft,el.scrollTop]));
+  offsets8.set(page8,offsets)
+ }
+ const next=scrollPage8(),saved=offsets8.get(next);
+ renderPage8();
+ page8=next;
+ if(saved)eachPane8(panel,(el,key)=>{
+  const pos=saved.get(key);
+  if(pos){el.scrollLeft=pos[0];el.scrollTop=pos[1]}
+ })
+}
+function renderPage8(){
  clearInterval(trainerClock);
  if(mode==='trainer'&&(trainerPage===13||trainerPage===9||trainerPage===4&&!run?.nursery?.foster)){trainerPage=13;$('tip').hidden=true;sanctuaryWilds.show();return}
  if(sanctuaryWilds.visible)sanctuaryWilds.hide();
@@ -40244,7 +40457,7 @@ function renderMenu(){
 
   if($('sightSettings')){sightSample();syncSight()}
  }
- if(mode==='combat'||mode==='forge'&&craft>=4){
+ if(!offsets8.has(scrollPage8())&&(mode==='combat'||mode==='forge'&&craft>=4)){
   const list=document.querySelector('.scrollBox'),on=list?.querySelector('.chosen');
   if(on?.offsetTop&&on.offsetTop+on.offsetHeight>list.clientHeight)list.scrollTop=on.offsetTop-70
  }
@@ -40645,7 +40858,7 @@ function guideChapters(d){
   milestones(guideMilestones[2],btn('art-notes','Forge journal')+btn('bench1','Mythics'))
  }
  if(d===3||d===13){
-  add('Spells',[row(1,'Home teleport scroll','1 cloth + 1 rune dust · Press T to use one for an instant return.',itemArt('homeScroll'),bench(6,8)),...basicSpells()],d===3?btn('bench6','Prepare spells'):combat);
+  add('Spells',[row(1,'Home teleport scroll','1 cloth + 1 rune dust · Press '+caps8.recall+' to use one for an instant return.',itemArt('homeScroll'),bench(6,8)),...basicSpells()],d===3?btn('bench6','Prepare spells'):combat);
   add('Fusions',fusions(),btn('work-open-6','Spellcraft & fusion')+btn('gw-book-F','Arcane journal'),'Combine any two elements in Spellcraft. Four prepared spells make five casts before pattern bonuses.');
   add('Staves',d===13?gearRows(9,staff):tiers(9).filter(r=>staff(r.gear)).map(make),btn('gw-open-S','Staff experiment')+btn('bench9','Staves & robes'));
   if(d===3){
@@ -40771,7 +40984,7 @@ function renderSkills(panel){
  const title=reading?'<button class="sgLink" data-do="sg-all">‹ All skills</button><span class="sgCaption">Skill guide</span>':'<h2>Skills</h2><span class="sgTotal">Total level &nbsp; <b>'+total+'</b></span>';
  const nav=reading?'':'<div class="tabs">'+Object.entries(tabNames).map(([k,v])=>'<button type="button" class="tab '+(k==='skill'?'on':'')+'" data-do="'+k+'">'+v+'</button>').join('')+'</div>';
  panel.innerHTML='<header class="sgHeader">'+title+'<button data-do="sg-close" aria-label="Close skills" class="close">×</button></header>'+nav+skillsView()+
- (reading?'':'<div class="sgHint"><button class="sgLink" data-do="sky">O · Skill Tree &amp; constellations</button></div>');
+ (reading?'':'<div class="sgHint"><button class="sgLink" data-do="sky">'+caps8.sky+' · Skill Tree &amp; constellations</button></div>');
  panel.scrollTop=0
 }
 let guideTab25=0;
@@ -40794,13 +41007,13 @@ function guide25(){
   if(stage<4&&!firstRoad25())intro+=' Return to Embercross to pick up the trail.';
   cta=(firstRoad25()?action('adv-road',['Find noticeboard','Find mill wheel','Find arch','Find Maris'][stage],true,true):'')+
    '<div class="advProgress">'+[0,1,2,3].map((j)=>'<i class="'+(j<stage?'done':j===stage?'next':'')+'"></i>').join('')+'<small>'+stage+' / 4'+(stage===4?' · Complete':'')+'</small></div>';
-  content=card('map','Learn your way around',walk+'. Press E beside a person, resource or door. Enter town buildings from the south. Use M for the map and T to return to your chosen inn.',place('adv-inn','Find inn')+action('map',run.home?'Estate':'Open map'))+
+  content=card('map','Learn your way around',walk+'. Press E beside a person, resource or door. Enter town buildings from the south. Use '+caps8.map+' for the map and '+caps8.recall+' to return to your chosen inn.',place('adv-inn','Find inn')+action('map',run.home?'Estate':'Open map'))+
    card('gear','Pack for the road','Fish, then cook your catch at a range. F eats prepared food. Store anything you want to keep at the bank. You have '+(capacity25()-used())+' free slots across '+tier+(tier===1?' bag.':' bags.'),place('seek2','Find fish')+place('seek4','Find range')+action('pack','Inventory'))+
    card('combat','Win your first fight','Equip a weapon. Use your basic attack and dash out of orange warnings. Find your bindings under Settings → Controls. Press V beside drops to gather them.',tab(1,'Learn combat')+action('gear','Equipment'))+
-   card('forge','Make an upgrade','Mine ore, smelt it into bars at a furnace and use the anvil to make a weapon. K shows each skill’s requirements and rewards.',place('seek0','Find ore')+action('forge','Craft recipes')+tab(2,'Crafting'))
+   card('forge','Make an upgrade','Mine ore, smelt it into bars at a furnace and use the anvil to make a weapon. '+caps8.skill+' shows each skill’s requirements and rewards.',place('seek0','Find ore')+action('forge','Craft recipes')+tab(2,'Crafting'))
  }else if(guideTab25===1){
   cover='Build your fighting style';intro='Your equipped weapon sets your style. Change weapons in Inventory, then open Combat to choose your focus. You can dodge during the warning before a hit lands.';
-  cta=action('combat','C · Combat',true,true)+action('gear','U · Equipment');
+  cta=action('combat',caps8.combat+' · Combat',true,true)+action('gear',caps8.gear+' · Equipment');
   content=card('combat','Blade and shield','Hold your basic attack to chain swings. Strike a group with the third swing or spend your special on a spin. A two-handed blade trades the shield for reach.',action('bench4','Smith gear'))+
    card('gear','Bows and arrows','Fire wooden arrows for free or equip a stack in Combat. Each volley uses one. Y cycles ammo. Empty stacks revert to wood.',action('work-open-5','Fletching'))+
    card('sky','Staves and spells','Equip a staff. Arc Bolt is free. Only a direct cast of the named spell uses a copy. Grand casts use fury. Combine two elements in Spellcraft to learn a fusion.',action('work-open-9','Staves & robes')+action('work-open-6','Spellcraft'))+
@@ -40819,7 +41032,7 @@ function guide25(){
   content=card('map','Honeyfields','Walk south for farm work, livestock and the mill. Gather seeds in the wild and grow ingredients to cook or brew.',place('seek3','Farming')+place('seek4','Cooking'))+
    card('combat','Take a contract','Visit a Mercenary Master, check your assigned quarry and complete hunts for marks. Look up monsters and their drops in the journal.',place('journal','Hunts')+action('adv-items','Drop sources'))+
    card('sky','Enter a rift','Approach the gate and press E. Defeat packs to summon the warden. Watch for shrines and save your dash for the boss. Rifts are private unless you enter in a party. The Shipping House holds missed drops for a gold fee when you leave or fall.',place('adv-gate','Find rift gate')+action('map',run.home?'Estate':'Map'))+
-   card('forge','Build a home','Buy a deed in town for 250 coins. At Willowgate, press H to build rooms from logs. Expand your estate with workshops and farm plots.',run.home?action('map','Build'):action('skill','Skills'))
+   card('forge','Build a home','Buy a deed in town for 250 coins. At Willowgate, press '+caps8.trainer+' to build rooms from logs. Expand your estate with workshops and farm plots.',run.home?action('map','Build'):action('skill','Skills'))
  }else if(guideTab25===4){
   cover='Find companions';intro='You can see other adventurers in the wild. Everyone fights their own monsters until they form a party. Each player keeps their own loot.';
   cta=action('adv-online','Multiplayer',true,true);
@@ -40830,14 +41043,14 @@ function guide25(){
  }else{
   cover='Controls at a glance';intro=walk+'. Choose another movement mode in Settings. The world keeps moving while you read menus.';cta=action('pause','Settings');
   const chart=(title,keys)=>'<article><h3>'+title+'</h3>'+keys.map(([k,v])=>'<div class="advKey"><kbd>'+k+'</kbd>'+v+'</div>').join('')+'</article>';
-  content=chart('On the road',[['E','Interact or collect'],['V','Collect all'],['M / P','Map / atlas'],['T','Home teleport to your inn'],['Alt + 1–5','Find a gathering or cooking site']])+chart('In battle',[...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['F','Eat'],['G / X','Life / fury remedy']])+chart('Your character',[['O','Skill Tree'],['K','Skill manuals'],['C / Y','Combat / focus'],['I / U','Inventory / equipment'],['H','Pet journal or build at home']])+chart('Menus and chat',[['B','Adventurer’s Guide'],['/','Items and drop sources'],['L','Hunt journal'],['Enter','Open chat or send'],['Esc','Back or settings']])
+  content=chart('On the road',[['E','Interact or collect'],['V','Collect all'],[caps8.map+' / '+caps8.atlas,'Map / atlas'],[caps8.recall,'Home teleport to your inn'],['Alt + 1–5','Find a gathering or cooking site']])+chart('In battle',[...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['F','Eat'],['G / X','Life / fury remedy']])+chart('Your character',[[caps8.abilities5,'Combat Abilities'],[caps8.sky,'Skill Tree'],[caps8.skill,'Skill manuals'],[caps8.combat+' / '+'Y','Combat / focus'],[caps8.pack+' / '+caps8.gear,'Inventory / equipment'],[caps8.trainer,'Pet journal or build at home']])+chart('Menus and chat',[[caps8.guide25,'Adventurer’s Guide'],['/','Items and drop sources'],[caps8.journal,'Hunt journal'],[caps8.multiplayer,'Multiplayer'],['Enter','Open chat or send'],[caps8.sound,'Toggle sound'],[caps8.full,'Fullscreen'],[caps8.pause,'Settings'],['Esc','Back']])
  }
- return '<section class="adventure25"><header><h2>Adventurer’s Guide</h2><small>B · Open or close</small></header><nav>'+guideChapters25.map((s,j)=>action('adv-'+j,s,true,j===guideTab25)).join('')+'</nav><div class="advCover"><div><small>'+guideChapters25[guideTab25]+'</small><h3>'+cover+'</h3><p>'+intro+'</p></div><aside>'+cta+'</aside></div><div class="advGrid">'+content+'</div></section>'
+ return '<section class="adventure25"><header><h2>Adventurer’s Guide</h2><small>'+caps8.guide25+' · Open or close</small></header><nav>'+guideChapters25.map((s,j)=>action('adv-'+j,s,true,j===guideTab25)).join('')+'</nav><div class="advCover"><div><small>'+guideChapters25[guideTab25]+'</small><h3>'+cover+'</h3><p>'+intro+'</p></div><aside>'+cta+'</aside></div><div class="advGrid">'+content+'</div></section>'
 }
 function actGuide25(k){
  if(mode!=='guide25'||!k.startsWith('adv-'))return false;
  const id=k.slice(4);
- if(/^[0-5]$/.test(id)){guideTab25=+id;renderMenu();$('panel').scrollTop=0}
+ if(/^[0-5]$/.test(id)){guideTab25=+id;renderMenu()}
  if(id==='online'){closeMenu();realm.showPanel()}
  if(id==='pets'&&!run.home)menu('trainer');
  if(id==='items')provisions.show('hide');
@@ -40919,7 +41132,7 @@ function resultsView(){
  <p class="center">${run.won?'The warden fell. You earned gear and '+(run.tier%5===0?'two seals.':'one seal.'):'You kept your gear, resources and skill XP.'}</p>
  ${statRow([['Slain',run.kills],['Gold',run.gold],['Shards',run.ore],['Items',run.items]])}
  <p class="hint">${riftShapes[run.layout]} · ${floor(run.elapsed/60)}m ${floor(run.elapsed%60)}s · ${run.essence} / ${run.goal} kills</p>
- ${run.receipt25?'<div class="chest25">'+mailMessage25(run.receipt25)+'<small>In town, open B → Explore → Shipping House.</small></div>':''}
+ ${run.receipt25?'<div class="chest25">'+mailMessage25(run.receipt25)+'<small>In town, open '+caps8.guide25+' → Explore → Shipping House.</small></div>':''}
  ${run.items&&run.lastGear?(data.journey.vault.gear.includes(run.lastGear)?'<p class="positive center">Sent to the bank</p>':'')+itemRow(run.lastGear)+power(run.lastGear):''}
  <div class="actions">${action('home',returnLabel(),true,true)+action('gear','Review gear')}</div>`
 }
@@ -41122,7 +41335,7 @@ function pauseView(){
    <button data-do="wasd" class="tab ${mouseMoves()?'':'on'}" aria-pressed="${!mouseMoves()}">WASD</button>
    <button data-do="mouse" class="tab ${mouseMoves()?'on':''}" aria-pressed="${mouseMoves()}">Mouse</button>
   </div>
-  </div>`+bindings29();
+  </div>`+menuBindingView8()+bindings29();
  if(tab29===2)return common+`<div class="preferences">  <div class="row" role="group" aria-label="Camera zoom">
    <span class="label">Zoom</span>
    ${action('zoomOut','<span class="zoomMinus" role="img" aria-label="Zoom out"></span>',controls.zoom>zoomMin)+action('zoomReset',controls.zoom+'%')+action('zoomIn','+',controls.zoom<zoomMax)}
@@ -41143,19 +41356,19 @@ function pauseView(){
  if(tab29===4)return common+lootPrefsLink()+sightSettings();
  common+=`
  <div class="actions compact">${action('appearance','Customize character')}</div>
- <p class="subtle">T reads the home spell for five seconds. Move or attack to cancel. A carried home teleport scroll is consumed for instant travel. Wild enemies turn back at 1.5 screens from you or their spawn. They cannot be hit on the way back and heal fully at home. Press Backspace to stop work.</p>
-  <p class="subtle"><kbd>T</kbd> Home teleport to ${innTitle()} &nbsp; <kbd>Shift</kbd> Hold to walk &nbsp; <kbd>V</kbd> Loot selected items &nbsp; <kbd>Wheel</kbd> Zoom &nbsp; <kbd>0</kbd> Reset zoom</p>
+ <p class="subtle">${caps8.recall} reads the home spell for five seconds. Move or attack to cancel. A carried home teleport scroll is consumed for instant travel. Wild enemies turn back at 1.5 screens from you or their spawn. They cannot be hit on the way back and heal fully at home. Press Backspace to stop work.</p>
+  <p class="subtle"><kbd>${caps8.recall}</kbd> Home teleport to ${innTitle()} &nbsp; <kbd>Shift</kbd> Hold to walk &nbsp; <kbd>V</kbd> Loot selected items &nbsp; <kbd>Wheel</kbd> Zoom &nbsp; <kbd>0</kbd> Reset zoom</p>
 `;
  if(run.world)return common+worldPause();
  if(run.father)return common+'<p>Watch the egg rings, dodge the volleys and move diagonally away from crossing lanes. The arena opens after victory or defeat.</p>';
- if(run.race)return common+'<p>West · Defeat the gnawers. East · Shut off the water to bypass combat. Cross the spillway and search behind the bell.</p><div class="actions">'+action('back','Resume',true,true)+action('south-leave','Exit to mill')+action('travelKey','T · '+innTitle())+'</div>'+saves();
+ if(run.race)return common+'<p>West · Defeat the gnawers. East · Shut off the water to bypass combat. Cross the spillway and search behind the bell.</p><div class="actions">'+action('back','Resume',true,true)+action('south-leave','Exit to mill')+action('travelKey',caps8.recall+' · '+innTitle())+'</div>'+saves();
  if(run.won&&run.instance)return common+'<h3>Lair cleared · Enrage '+run.trial29.rank+'</h3><p>'+run.kills+' defeated · '+fmt(run.gold)+' coins · '+(run.relics29||0)+' relics. The green portal takes you outside the lair. Use T to bank in town.</p><div class="actions">'+action('back','Keep exploring')+action('rematch',trialLabel29())+action('exitLair29','Outside lair',true,true)+'</div>'+saves();
- if(run.won)return common+'<h3>Portal open</h3><p>'+(run.mine?(unclaimedShrine()?'Take a Deepstone gift before leaving. ':'The surveyor has another assignment. '):'The fight is over. ')+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the blue seams and collect your gear. Press T anywhere or use the green portal to return to town. Press V for nearby loot. The violet portal outside the inn brings you back. '+(inRift()?'Missed loot goes to the Shipping House when you leave.':'Ground loot expires after two minutes.')+'</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch',trialLabel29()):'')+action('exitHunt','T · '+innTitle())+'</div>'+saves();
+ if(run.won)return common+'<h3>Portal open</h3><p>'+(run.mine?(unclaimedShrine()?'Take a Deepstone gift before leaving. ':'The surveyor has another assignment. '):'The fight is over. ')+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the blue seams and collect your gear. Press '+caps8.recall+' anywhere or use the green portal to return to town. Press V for nearby loot. The violet portal outside the inn brings you back. '+(inRift()?'Missed loot goes to the Shipping House when you leave.':'Ground loot expires after two minutes.')+'</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch',trialLabel29()):'')+action('exitHunt',caps8.recall+' · '+innTitle())+'</div>'+saves();
  return common+`<p>${run.mine?'Break every golem, then defeat the Colossus in the central pit.':run.instance?bosses[run.lair].tactic:'Slay '+run.goal+' rift monsters to summon the warden. Each counts once. Summoned minions do not count.'}</p>
- <div class="controls">${[mouseMoves()?['LMB','Click the ground to move']:['WASD','Move or use arrow keys'],['C','Combat loadout'],['Z / Y','Equipment / focus'],['O','Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['F','Eat food'],['E','Mine or use a shrine'],['I / K / U','Inventory, skills, armor'],['B','Adventurer’s Guide'],['M','Map']].map(([k,d])=>`<div><kbd>${k}</kbd> ${d}</div>`).join('')}</div>
+ <div class="controls">${[mouseMoves()?['LMB','Click the ground to move']:['WASD','Move or use arrow keys'],[caps8.combat,'Combat loadout'],[caps8.abilities5,'Combat Abilities'],['Z / Y','Equipment / focus'],[caps8.sky,'Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['F','Eat food'],['E','Mine or use a shrine'],[caps8.pack+' / '+caps8.skill+' / '+caps8.gear,'Inventory, skills, armor'],[caps8.guide25,'Adventurer’s Guide'],[caps8.map,'Map']].map(([k,d])=>`<div><kbd>${k}</kbd> ${d}</div>`).join('')}</div>
  <p class="subtle">${mouseMoves()?'Hold left-click on the ground to steer. Shift + left-click uses the bound skill in place. Alt-click ore to mine.':'Hold your basic attack to strike while moving or standing still. Walk up to a resource and press E.'} Press C to review abilities and costs.</p>
  ${confirmAction==='retire'?`<div class="info">Pause this hunt and return to ${innTitle()}? Take the violet portal outside the inn to resume. ${inRift()?'Missed loot goes to the Shipping House. Recovery costs '+fee25(run)+' gold.':'Ground loot keeps its two-minute timer.'}<div class="actions">${action('yes','Return to town')+action('cancel','Cancel')}</div></div>`:
- `<div class="actions">${action('back','Close',true,true)+action('gear','Equipment')+action('retire','T · '+innTitle())}</div>`}
+ `<div class="actions">${action('back','Close',true,true)+action('gear','Equipment')+action('retire',caps8.recall+' · '+innTitle())}</div>`}
  ${saves()}`
 }
 function familyGuide(){
@@ -41298,8 +41511,8 @@ function act(k){
 }
 
 // Quick tabs and workshops share the game clock.
-const dockTabs=[['skill','Skills','K'],['pack','Inventory','I'],['gear','Equipment','U'],['bags','Storage','N']];
-const dockBindings=Object.fromEntries(dockTabs.map(([id,,hot])=>['Key'+hot,id]));
+const dockTabs=[['skill','Skills'],['pack','Inventory'],['gear','Equipment'],['bags','Storage']];
+
 const tabWidth=290/dockTabs.length,minerHeight=86;
 function sheetHeight(){return pocket==='bags'?498+minerHeight:458}
 // Each coordinate is shared by the quick view and the full equipment inspector.
@@ -41336,7 +41549,7 @@ function toggleDock(tab){
 function dockKey(id,x,y,w,h,title,hint,tab=false,tint='',slot=null){
  dockCells.set(id,{title,hint,tint});
  const height=tab?58:sheetHeight();
- return '<button type="button" '+(slot==null?'':'data-pack-slot="'+slot+'" ')+'data-do="dock-'+id+'" aria-label="'+title+(/^d\d+$/.test(id)?' · '+ironDetail(+id.slice(1)).replace('<br>',' · '):'')+'" '+(tab?'aria-pressed="'+(pocket===id)+'"':'')+' style="left:'+x/3+'%;top:'+100*y/height+'%;width:'+w/3+'%;height:'+100*h/height+'%"></button>'
+ return '<button type="button" '+(slot==null?'':'data-pack-slot="'+slot+'" ')+'data-do="dock-'+id+'" aria-label="'+title+(/^d\d+$/.test(id)?' · '+ironDetail(+id.slice(1)).replace('<br>',' · '):'')+'" '+(tab?'aria-keyshortcuts="'+caps8[id].replace('⇧','Shift+').replace(/^Esc$/,'Escape')+'" aria-pressed="'+(pocket===id)+'"':'')+' style="left:'+x/3+'%;top:'+100*y/height+'%;width:'+w/3+'%;height:'+100*h/height+'%"></button>'
 }
 function dockTip(e){
  const k=e.target?.closest?.('[data-do]')?.dataset?.do;
@@ -41472,7 +41685,7 @@ function updateDock(force=false){
  if(sheet.style.aspectRatio!==ratio)sheet.style.aspectRatio=ratio;
  setHidden(sheet,!pocket);hudClass($('game'),'withSheet',!!pocket);
  dockCells.clear();
- const tabButtons=dockTabs.map(([k,name,hot],i)=>dockKey(k,5+i*tabWidth,4,tabWidth,50,name+' ('+hot+')',k==='bags'?'Press N for bags, smithy storage and rift miners.':'Press '+hot+' to toggle this tab.',true)).join('');
+ const tabButtons=dockTabs.map(([k,name],i)=>dockKey(k,5+i*tabWidth,4,tabWidth,50,name+' ('+caps8[k]+')','Press '+caps8[k]+(k==='bags'?' for bags, smithy storage and rift miners.':' to toggle this tab.'),true)).join('');
  if(tabButtons!==tabMarkup){dom('tabKeys',tabButtons);tabMarkup=tabButtons}
  let keys='';
  if(pocket){
@@ -41496,7 +41709,7 @@ function updateDock(force=false){
   }
   if(pocket==='pack'){
    keys+=dockKey('coins',15,374,149,35,'Coin pouch',fmt(data.gold)+' coins · No inventory space used.')+
-    dockKey('belt',169,374,116,35,'Toolbelt','View tools and manage bags. Press N for storage and rift miners.');
+    dockKey('belt',169,374,116,35,'Toolbelt','View tools and manage bags. Press '+caps8.bags+' for storage and rift miners.');
    dockEntries=carriedCells();keys+=bagBar25(true);
    if(spread25&&bagCount25()>1)keys+=packGrid(false,'live25');
    else keys+=showPetBags28(true);
@@ -41517,7 +41730,7 @@ function updateDock(force=false){
   }
   if(pocket==='skill')dockSkillCells((i,x,y,w,h,tint)=>{
    const s=data.skills[i];
-   keys+=dockKey('d'+i,x,y,w,h,disciplines[i]+' · Level '+s.l,ironDetail(i)+(i===19?'<br>H · Open the Starling Roost.':'<br>Click to open the '+disciplines[i]+' guide.'),false,tint)
+   keys+=dockKey('d'+i,x,y,w,h,disciplines[i]+' · Level '+s.l,ironDetail(i)+(i===19?'<br>'+caps8.trainer+' · Open the Starling Roost.':'<br>Click to open the '+disciplines[i]+' guide.'),false,tint)
   })
 
  }
@@ -41558,7 +41771,7 @@ function pouch(x,y){
 }
 function paintTabs(){
  dockFrame(58);
- dockTabs.forEach(([key,name,hot],i)=>{
+ dockTabs.forEach(([key,name],i)=>{
   const on=pocket===key,mid=tabWidth/2;
   at(5+i*tabWidth,5,()=>{
    if(on){box(0,0,tabWidth,48,'#1f454a');box(0,0,tabWidth,2,dockMint);glow(mid,4,42,'#4ddfcc',.27,.65)}
@@ -41569,7 +41782,7 @@ function paintTabs(){
    if(key==='pack')pouch(mid,17);
    if(key==='gear')at(mid,18,()=>helm('#8dbcd3'),1.14,1.14);
    if(key==='bags')at(mid,27,()=>shippingCrate(0,0,'#6dd5c3'),1.58,1.5);
-   dockText(hot,tabWidth-10,11,12,on?dockMint:'#e6c281','center',14,'Arial,sans-serif',true);
+   dockText(caps8[key],tabWidth-3,10,caps8[key].length===1?12:10,on?dockMint:'#e6c281','right',23,'Arial,sans-serif',true);
    dockText(name,mid,39,13.5,on?'#e4ffef':dockPale,'center',tabWidth-6)
   })
  })
@@ -41600,7 +41813,7 @@ function paintSheet(crew){
  if(pocket==='skill'){paintSkills();return}
  dockFrame(sheetHeight());
  const pack=pocket==='pack',armor=pocket==='gear',bags=pocket==='bags',title=bags?'Storage & crews':pack?'Inventory':armor?'Equipment':'Skills';
- const metric=bags?'N · Toggle':pack?used()+' / '+capacity25():armor?'Lv '+lv(10)+' Defense':'Total '+data.skills.reduce((n,s)=>n+s.l,0);
+ const metric=bags?caps8.bags+' · Toggle':pack?used()+' / '+capacity25():armor?'Lv '+lv(10)+' Defense':'Total '+data.skills.reduce((n,s)=>n+s.l,0);
  dockText(title,18,24,20,dockPale);dockText(metric,244,25,13,dockGold,'right',103,'Arial,sans-serif');
  box(253,14,1,20,'#766445');dockText('×',273,24,24,dockGold,'center');
  line('#836b45',1,14,42,286,42);diamond(150,42,3,dockGold);
@@ -41839,7 +42052,7 @@ function chooseBatch(i){
  const scroll=$('panel').scrollTop,recipes=$('recipes')?.scrollTop;
  renderMenu();$('panel').scrollTop=scroll;
  if($('recipes'))$('recipes').scrollTop=recipes||0;
- if(customBatch){$('makeQuantity')?.focus();$('makeQuantity')?.select()}
+ if(customBatch){$('makeQuantity')?.focus({preventScroll:true});$('makeQuantity')?.select()}
 }
 function readBatch(input){
  const n=input.valueAsNumber;
@@ -48761,9 +48974,10 @@ const controlKey='cinderwake.worldpreview.controls.1',zoomMin=60,zoomMax=150;
 function loadControls(){
  let saved;
  try{saved=JSON.parse(localStorage.getItem(controlKey))}catch{}
+ const bar=readBar29(saved?.bar29);
  return {
   // A manual WebGL trial lasts one session. Ignore any older forced setting.
-  bar29:readBar29(saved?.bar29),
+  bar29:bar,menu8:readMenu8(saved?.menu8,bar),
   graphics:readGraphics(saved?.graphics?.renderer==='webgl'?{...saved.graphics,renderer:'auto'}:saved?.graphics),
   performanceMode:saved?.performanceMode===true,
   weather:[0,1,2].includes(saved?.weather)?saved.weather:2,
@@ -48777,7 +48991,7 @@ function loadControls(){
   zoom:Number.isFinite(saved?.zoom)?clamp(round(saved.zoom),zoomMin,zoomMax):100
  }
 }
-const controls=loadControls();
+const controls=loadControls();refreshKeys8();
 // A safe launch reduces expensive effects for this session only.
 const compatibilityVisuals=window.cwDisplay?.compatibility===true;
 // Effective settings only. Zooming back in restores individual choices.
@@ -49117,12 +49331,19 @@ window.addEventListener('keydown',e=>{
   else if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();e.target.blur()}
   return
  }
+ if(e.target.id==='transfer8'){
+  if(e.code==='Escape'){e.preventDefault();e.target.blur()}
+  if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(readAmount8(e.target,true))e.target.blur()}
+  return
+ }
  if(e.target.id==='makeQuantity'){
   if(e.code==='Escape'){e.preventDefault();e.target.value=lastBatch;readBatch(e.target);e.target.blur()}
   if(e.code==='Enter'||e.code==='NumpadEnter'){e.preventDefault();if(readBatch(e.target))e.target.blur();else e.target.reportValidity()}
   return
  } if(itemMenu){
-  if(e.code==='Escape'){e.preventDefault();closeChoices();return}
+  if(e.code==='Escape'||itemMenu.hub5&&menuKey8(e)==='abilities5'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+   e.preventDefault();if(!e.repeat)closeChoices();return
+  }
   if(e.target.tagName==='INPUT'){if(e.code==='Enter'||e.code==='NumpadEnter')pickChoice('amount');return}
   if(movementKeys.has(e.code)||itemMenu.skillPicker&&e.code==='Space')closeChoices();else return
  }
@@ -49132,7 +49353,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Tab'||e.code==='Space'&&e.target.tagName==='BUTTON')return
  }
  if(mode==='fieldbook'){
-  if(e.code==='KeyB'&&e.target.tagName!=='INPUT'){e.preventDefault();menu('guide25');return}
+  if(menuKey8(e)==='guide25'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.target.tagName!=='INPUT'){e.preventDefault();menu('guide25');return}
   if(e.code==='Escape'){e.preventDefault();back()}
   else if(e.code==='Slash'&&e.target.tagName!=='INPUT'){e.preventDefault();$('fbSearch')?.focus()}
   return
@@ -49145,14 +49366,22 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;
  if((mode==='skill'||mode==='sky')&&['Tab','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;
  let k=e.code;if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Tab'].includes(k))e.preventDefault();
+ if((e.defaultPrevented&&k!=='Tab'&&k!=='Space'&&!movementKeys.has(k))||e.isComposing||e.target.isContentEditable||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+ const hot=menuKey8(e);
+ if(k==='Escape'&&mode){if(!e.repeat)back();return}
+ if(hot&&(hot==='abilities5'&&(!mode||mode==='pause'||mode==='combat')||!mode&&(hot==='multiplayer'||hot==='sound'||hot==='full'))){
+  const button=$('quickMenu').querySelector('[data-do="'+hot+'"]');
+  if(button){e.preventDefault();if(!e.repeat)button.click();return}
+ }
+ if(hot&&k[0]==='F')e.preventDefault();
  if(e.repeat)return;
  if(e.shiftKey&&/^(Digit|Numpad)[1-6]$/.test(k)&&(!mode||mode==='sky')&&!run.complete){
   e.preventDefault();starTree.equip(+k.at(-1)-1);return
  }
- if(k==='KeyT'&&(!mode||['pause','results','map','atlas','build'].includes(mode)||!run.world&&!['skill','lootFilter'].includes(mode))){
+ if(hot==='recall'&&(!mode||['pause','results','map','atlas','build'].includes(mode)||!run.world&&!['skill','lootFilter'].includes(mode))){
   e.preventDefault();travelKey();return
  }
- if(lootKey(k,e))return;
+ if(!hot&&lootKey(k,e))return;
  if(!mode&&!itemMenu&&fieldInput(k)){e.preventDefault();return}
  if(!itemMenu&&!mode&&job?.kind==='ore'&&(k==='Space'||k==='KeyR'&&rushBonus())){
   e.preventDefault();miningInput(k);return
@@ -49172,21 +49401,26 @@ window.addEventListener('keydown',e=>{
  if(mode==='workshop'&&!workshopDraft.book&&!workshopDraft.quick&&!workshopDraft.result&&/^(Digit|Numpad)[1-8]$/.test(k)){e.preventDefault();if(!e.repeat){unlock();act('work-step-'+(+k.at(-1)-1))}return}
  if(mode==='experiment'&&/^(Digit|Numpad)[1-8]$/.test(k)){e.preventDefault();unlock();act('art-hit-'+(+k.at(-1)-1));return}
  unlock();
- if(!mode&&pocket&&k==='Escape'){toggleDock('');return}
- if(!mode){
+ if(!mode&&pocket&&k==='Escape'&&(!hot||hot==='pause')){toggleDock('');return}
+ if(!mode&&!hot){
   const id=input29(k);
   if(id>=0){e.preventDefault();fire29(id,k);return}
  }
- if(!mode&&dockBindings[k]){toggleDock(dockBindings[k]);return}
- if(k==='Escape'){if(!mode)menu('pause');else back();return}
+ if(!mode&&hot&&dockTabs.some(a=>a[0]===hot)){toggleDock(hot);return}
+ if(hot==='pause'){if(!mode)menu('pause');else back();return}
  if(k==='Backspace'&&run.homeReading){e.preventDefault();stopReading();return}
  if(k==='Backspace'&&job){e.preventDefault();cancelWork();jobHud();return}
  if(!mode||mode==='pause'){
 
   if(k==='Digit0'||k==='Numpad0'){setZoom(100);return}
  }
- const views={...(!run.home?{KeyH:'trainer'}:{}),KeyO:'sky',KeyU:'gear',KeyC:'combat',KeyI:'pack',...(run.world&&!run.home?{KeyP:'atlas',KeyL:'journal'}:{}),...(run.home?{KeyH:'build'}:{}),KeyK:'skill',KeyB:'guide25',KeyM:run.home?'build':'map',Tab:run.home?'build':'map'};
- if(views[k]&&mode!=='shrine'&&mode!=='results'){if(mode===views[k])back();else menu(views[k]);return}
+ let view=hot;
+ if(view==='trainer')view=run.home?'build':'trainer';
+ else if(view==='map'||k==='Tab')view=run.home?'build':'map';
+ else if(view==='journal'||view==='atlas'){if(!run.world||run.home)return}
+ else if(view!=='sky'&&view!=='gear'&&view!=='combat'&&view!=='pack'&&view!=='skill'&&view!=='guide25')view=null;
+ if(view&&mode!=='shrine'&&mode!=='results'){e.preventDefault();if(mode===view)back();else menu(view);return}
+ if(hot)return;
  if(mode)return;
  if(k==='KeyZ'||k==='KeyY'){cycleStyle(k==='KeyZ');return}
  if(k==='KeyG'||k==='KeyX'){const id=k==='KeyG'?'balm':'spark';if(carry(id))useGood(id);else log('No '+goods[id][0]+' in your pack.');return}
@@ -49214,6 +49448,7 @@ document.addEventListener('change',e=>{
  if(mode==='pause'&&e.target.id==='sightColor'&&e.target.value!==controls.crosshair.color)editSight({color:e.target.value})
 });
 document.addEventListener('input',e=>{
+ if(e.target.id==='transfer8'){readAmount8(e.target);return}
  if(mode==='vault'&&e.target.id==='vaultSearch'){filterVault27(false);return}
  if(e.target.id==='makeQuantity'){readBatch(e.target);return}
  if(mode==='lootFilter'&&['lootSearch','lootGroup'].includes(e.target.id)){lootPageIndex=0;$('lootResults').innerHTML=lootOptions(lootMatches());return}
@@ -49379,7 +49614,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r6  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r8  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -49862,7 +50097,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r6',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r8',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -54492,14 +54727,14 @@ function cwHud(){
  const r=run.reach,a=cwHere(),d=r.cave;
  if(active.length||data.slayer.task||run.vortex&&dist(run.vortex,hero)<560)return;
  if(d){
-  dom('task',a.den);dom('goal',r.cleared?.has(a.i)?'Search the hoard · T to town':'Defeat '+a.names[4]);return
+  dom('task',a.den);dom('goal',r.cleared?.has(a.i)?'Search the hoard · '+caps8.recall+' to town':'Defeat '+a.names[4]);return
  }
  if(data.flags.length){
   const f=data.flags[0];
   if(dist(f,hero)>60){dom('task',cwSpotName(f)||'Waypoint');dom('goal',round(dist(f,hero)/10)+' m · M for map');return}
  }
  if(!a.i){
-  if(hypot(hero.x,hero.y)<245&&!hero.room){dom('task','Caldris · 24 regions');dom('goal','P · Post roads   M · Map')}
+  if(hypot(hero.x,hero.y)<245&&!hero.room){dom('task','Caldris · 24 regions');dom('goal',caps8.atlas+' · Post roads   '+caps8.map+' · Map')}
   return
  }
  dom('task',a.name+' · Lv '+huntLevel(a.t)+'+');
@@ -56954,7 +57189,7 @@ function innButton(id){
  return action('ward-bind-'+id,bound?'✓ T returns here':'Set as T destination',!bound,true)
 }
 function resting(id){
- return '<h3>Guest book</h3><p>Press T to return to '+innTitle()+'. You’ll also respawn there after a defeat. Change your destination at any inn.</p>'+innButton(id)+
+ return '<h3>Guest book</h3><p>Press '+caps8.recall+' to return to '+innTitle()+'. You’ll also respawn there after a defeat. Change your destination at any inn.</p>'+innButton(id)+
  '<p>Stay until the next bell to change the time of day.</p>'+['Breakfast','Lunch','Supper','Midnight'].map((s,i)=>action('ward-rest-'+i,s)).join(' ')
 }
 function innRecall(){
@@ -57001,7 +57236,7 @@ function routeList(t,n){
  const active=ward.tab||0;
  const content=active===1?group(false):active===2?r.lights.map(p=>tile(40+p.a.i,p.name,p.a.name,data.march.lights.includes(p.a.i))).join(''):active===3?nearInns:tile(0,'Embercross','Market square',true)+group(true);
  const nav=['Towns','Roadside inns','Beacons','Starter inns'].map((label,i)=>action('ward-tab-'+i,label,true,i===active)).join('');
- return '<p>T · '+innTitle()+' &nbsp; · &nbsp; Visit a settlement or light a beacon to open its route.</p>'+
+ return '<p>'+caps8.recall+' · '+innTitle()+' &nbsp; · &nbsp; Visit a settlement or light a beacon to open its route.</p>'+
   (t?postTask(t,n)+action('ward-book-'+t.id,'Explore '+t.name):'')+
   '<div class="actions roadTabs">'+nav+'</div><div class="routes31 wayList">'+content+'</div>'
 }
@@ -57791,7 +58026,7 @@ const characterStudio=(()=>{
 // The desktop script and the standalone HTML share the same readiness gate.
 // Tests without a DOM keep the synchronous entry point.
 function enterWorld(){
- if(accounts.online){controls.bar29=readBar29(data.prefs28?.bar29);combatButtons();hud(true)}
+ if(accounts.online){controls.bar29=readBar29(data.prefs28?.bar29);controls.menu8=readMenu8(data.prefs28?.menu8??controls.menu8,controls.bar29);refreshKeys8();setupHud();hud(true)}
 
  gameClock.reset();requestAnimationFrame(frame);
  if(data.look.created)realm.mount();
@@ -57895,7 +58130,7 @@ const realm=(()=>{
   if(!root)return;
   const icon=$('options')?.querySelector('[data-do="multiplayer"]');
   if(icon){
-   const badge=icon.querySelector('.count'),label='Multiplayer · '+(busy?'Joining…':live?(others.size+1)+' online':'Enter')+(unread?' · '+unread+' unread':'');
+   const badge=icon.querySelector('.count'),label='Multiplayer · '+(busy?'Joining…':live?(others.size+1)+' online':'Players')+(unread?' · '+unread+' unread':'');
    if(icon.dataset.tip!==label){icon.dataset.tip=label;icon.setAttribute('aria-label',label)}
    icon.classList.toggle('live',live);badge.hidden=!unread;text(badge,String(unread))
   }
@@ -58021,7 +58256,7 @@ const realm=(()=>{
  function buildChat28(){
   const dock=document.createElement('aside');dock.id='dock28';dock.hidden=true;
    const ico=(d)=>'<svg viewBox="0 0 20 20"><path d="'+d+'"/></svg>',settings=ico('M2 5h5m4 0h7M2 15h9m4 0h3M9 3v4H6V3zM14 13v4h-3v-4z'),min=ico('M4 10h12'),group=ico('M11 16v-1a5 5 0 0 0-10 0v1zm-2-11a3 3 0 1 1-6 0 3 3 0 0 1 6 0m4-2a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5h-4');
-  dock.innerHTML="<style>\n#dock28{position:absolute;left:0;bottom:clamp(100px,15vh,135px);width:min(510px,62vw);padding:12px 0 7px 21px;background:linear-gradient(90deg,rgb(6 15 32 / var(--shade28,.79)),rgb(8 17 31 / calc(var(--shade28,.79)*.75)) 67%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 93%,transparent);font:16px/24px Georgia,serif;color:#f2f0e4;text-shadow:0 1px 2px #000,1px 1px #0009;pointer-events:none;text-align:left;--lines28:5}\n#dock28:has(#message28[hidden]){background:none;mask-image:none;width:auto}\n#dock28 nav,#message28{margin:0;display:flex;align-items:center;gap:3px}\n#dock28 nav{height:34px;width:min(100%,383px);padding:0 9px 0 5px}\n#dock28 nav button,#dock28 #entry28,#dock28 select{flex:none;min-width:0;background:none;box-shadow:none;border:0;border-radius:0;padding:0 10px;color:#cbd8e5;font:bold 14px Arial,sans-serif;text-shadow:inherit;min-height:29px;pointer-events:auto}\n#dock28 nav button[aria-pressed=true],#dock28 nav button:hover{color:#ffe3a0;box-shadow:inset 0 -2px #e3ac58}\n#dock28 nav button.icon28{padding:5px;color:#eed59d}\n#dock28 svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}\n#tools28{position:relative}\n#dock28 #settings28{position:absolute;left:8px;top:36px;z-index:1;padding:10px 17px;background:#101d2bf7;border:1px solid #a68054;display:flex;gap:16px;pointer-events:auto;font:13px Arial}\n#dock28 #settings28 input{display:block;margin:0;width:96px;accent-color:#eed59d}\n#stream28{height:min(33vh,calc(var(--lines28)*24px));margin:4px 12px 7px;overflow:hidden;overflow-wrap:anywhere;scrollbar-color:#9a855c transparent;scrollbar-width:thin}\n#dock28:focus-within #stream28{pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;user-select:text}\n#dock28 .world,#dock28 select.world{color:#e4bbff}\n#dock28 .near,#dock28 select.near{color:#8dedbd}\n#dock28 .squad,#dock28 select.squad{color:#8adaff}\n#stream28 small{font:13px Georgia;color:inherit;margin-right:5px}\n#stream28 .notice28,#error28{color:#ffda94;font:15px/24px Georgia}\n#message28{height:31px;margin:0 8px 3px;width:min(95%,405px)}\n#dock28 select{padding:0 3px;color-scheme:dark;cursor:pointer}\n#dock28 option{background:#101e2c;color:#fff2d2}\n#dock28 #entry28{flex:1;font:15px Arial;padding:4px;color:#fff}\n#dock28 #entry28::placeholder{color:#c0ccd9;opacity:1}\n#dock28 #entry28:focus{background:#061526d9;outline:1px solid #b29a69}\n#dock28 #error28{margin-left:12px}\n@media(max-width:900px),(max-height:580px){\n#dock28{width:min(400px,75vw);padding:8px 0 5px 5px;font:14px/20px Georgia;bottom:92px}\n#dock28 nav button{font-size:12px;padding:0 4px}\n#dock28 nav{gap:1px}\n#stream28{height:min(22vh,calc(var(--lines28)*20px))}\n#dock28 #stream28 .notice28{font-size:13px}\n}\n</style><button id=\"restore28\" hidden>Chat</button>\n<div id=\"tools28\"><nav aria-label=\"Chat filters\"><button data-feed=\"all\">All</button><button data-feed=\"world\">World</button><button data-feed=\"near\">Nearby</button><button data-feed=\"squad\">Party</button><button id=\"players28\" class=\"icon28\" style=\"margin-left:auto\" title=\"Players\" aria-label=\"Players\">"+group+"</button><button class=\"icon28\" id=\"prefs28\" title=\"Chat settings\" aria-label=\"Chat settings\">"+settings+"</button><button class=\"icon28\" id=\"min28\" title=\"Minimize\" aria-label=\"Minimize chat\">"+min+"</button></nav>\n<div id=\"settings28\" hidden><label>Lines<input id=\"lines28\" type=\"range\" value=\"5\" min=\"3\" max=\"9\"></label><label>Background<input id=\"shade28\" type=\"range\" value=\"79\" min=\"0\" max=\"100\"></label></div><div id=\"stream28\" role=\"log\" aria-label=\"Messages\"></div><div id=\"error28\" role=\"status\" hidden></div></div>\n<form id=\"message28\"><select id=\"speak28\" aria-label=\"Send to\"><option value=\"world\">World</option><option value=\"near\">Nearby</option><option value=\"squad\" id=\"chatParty28\" disabled>Party</option></select><input id=\"entry28\" placeholder=\"Enter to chat\" maxlength=\"180\" autocomplete=\"off\" aria-label=\"Chat message\"></form>\n";
+  dock.innerHTML="<style>\n#dock28{position:absolute;left:0;bottom:max(var(--chat-clearance),clamp(100px,15vh,135px));width:min(510px,62vw);padding:12px 0 7px 21px;background:linear-gradient(90deg,rgb(6 15 32 / var(--shade28,.79)),rgb(8 17 31 / calc(var(--shade28,.79)*.75)) 67%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 93%,transparent);font:16px/24px Georgia,serif;color:#f2f0e4;text-shadow:0 1px 2px #000,1px 1px #0009;pointer-events:none;text-align:left;--lines28:5}\n#dock28:has(#message28[hidden]){background:none;mask-image:none;width:auto}\n#dock28 nav,#message28{margin:0;display:flex;align-items:center;gap:3px}\n#dock28 nav{height:34px;width:min(100%,383px);padding:0 9px 0 5px}\n#dock28 nav button,#dock28 #entry28,#dock28 select{flex:none;min-width:0;background:none;box-shadow:none;border:0;border-radius:0;padding:0 10px;color:#cbd8e5;font:bold 14px Arial,sans-serif;text-shadow:inherit;min-height:29px;pointer-events:auto}\n#dock28 nav button[aria-pressed=true],#dock28 nav button:hover{color:#ffe3a0;box-shadow:inset 0 -2px #e3ac58}\n#dock28 nav button.icon28{padding:5px;color:#eed59d}\n#dock28 svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}\n#tools28{position:relative}\n#dock28 #settings28{position:absolute;left:8px;top:36px;z-index:1;padding:10px 17px;background:#101d2bf7;border:1px solid #a68054;display:flex;gap:16px;pointer-events:auto;font:13px Arial}\n#dock28 #settings28 input{display:block;margin:0;width:96px;accent-color:#eed59d}\n#stream28{height:min(33vh,calc(var(--lines28)*24px));margin:4px 12px 7px;overflow:hidden;overflow-wrap:anywhere;scrollbar-color:#9a855c transparent;scrollbar-width:thin}\n#dock28:focus-within #stream28{pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;user-select:text}\n#dock28 .world,#dock28 select.world{color:#e4bbff}\n#dock28 .near,#dock28 select.near{color:#8dedbd}\n#dock28 .squad,#dock28 select.squad{color:#8adaff}\n#stream28 small{font:13px Georgia;color:inherit;margin-right:5px}\n#stream28 .notice28,#error28{color:#ffda94;font:15px/24px Georgia}\n#message28{height:31px;margin:0 8px 3px;width:min(95%,405px)}\n#dock28 select{padding:0 3px;color-scheme:dark;cursor:pointer}\n#dock28 option{background:#101e2c;color:#fff2d2}\n#dock28 #entry28{flex:1;font:15px Arial;padding:4px;color:#fff}\n#dock28 #entry28::placeholder{color:#c0ccd9;opacity:1}\n#dock28 #entry28:focus{background:#061526d9;outline:1px solid #b29a69}\n#dock28 #error28{margin-left:12px}\n@media(max-width:900px),(max-height:580px){\n#dock28{width:min(400px,75vw);padding:8px 0 5px 5px;font:14px/20px Georgia;bottom:max(var(--chat-clearance),92px)}\n#dock28 nav button{font-size:12px;padding:0 4px}\n#dock28 nav{gap:1px}\n#stream28{height:min(22vh,calc(var(--lines28)*20px))}\n#dock28 #stream28 .notice28{font-size:13px}\n}\n</style><button id=\"restore28\" hidden>Chat</button>\n<div id=\"tools28\"><nav aria-label=\"Chat filters\"><button data-feed=\"all\">All</button><button data-feed=\"world\">World</button><button data-feed=\"near\">Nearby</button><button data-feed=\"squad\">Party</button><button id=\"players28\" class=\"icon28\" style=\"margin-left:auto\" title=\"Players\" aria-label=\"Players\">"+group+"</button><button class=\"icon28\" id=\"prefs28\" title=\"Chat settings\" aria-label=\"Chat settings\">"+settings+"</button><button class=\"icon28\" id=\"min28\" title=\"Minimize\" aria-label=\"Minimize chat\">"+min+"</button></nav>\n<div id=\"settings28\" hidden><label>Lines<input id=\"lines28\" type=\"range\" value=\"5\" min=\"3\" max=\"9\"></label><label>Background<input id=\"shade28\" type=\"range\" value=\"79\" min=\"0\" max=\"100\"></label></div><div id=\"stream28\" role=\"log\" aria-label=\"Messages\"></div><div id=\"error28\" role=\"status\" hidden></div></div>\n<form id=\"message28\"><select id=\"speak28\" aria-label=\"Send to\"><option value=\"world\">World</option><option value=\"near\">Nearby</option><option value=\"squad\" id=\"chatParty28\" disabled>Party</option></select><input id=\"entry28\" placeholder=\"Enter to chat\" maxlength=\"180\" autocomplete=\"off\" aria-label=\"Chat message\"></form>\n";
   root.append(dock);
   for(const el of get('tools28').querySelectorAll('[data-feed]'))el.onclick=()=>{el.blur();filter28(el.dataset.feed)};
   get('speak28').onchange=e=>{
