@@ -2905,7 +2905,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r8</small></div>
+</div><small>v0.80.29-r9</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -8384,7 +8384,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r8</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r9</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -20887,7 +20887,10 @@ function give(g,ground=false){
 }
 function temperCost(g){return [round((12+g.r*9+floor(g.il/3)*3)*(lv(2)>=8?.8:1)),lv(2)>=99?0:2+floor(g.r/2)]}
 function mythCost(){return [40,6,2]}
+// The Tour has no chat. Once connected, local HUD messages belong in chat only.
+let chatLog9=null;
 function log(t,c='#e9d8b2'){
+ if(chatLog9){chatLog9(t,c);return}
  if($('feed').firstElementChild?.textContent===t)return;
  const el=document.createElement('div');el.style.color=c;el.textContent=t;$('feed').prepend(el);if($('feed').children.length>2)$('feed').lastChild.remove();
  setTimeout(()=>el.remove(),4300)
@@ -43408,7 +43411,7 @@ function openVortex(seed=floor(Math.random()*4294967296)){
  data.storms??=Array(6).fill(null);
  const v=run.vortex=data.storms[run.land]={...p,seed,kills:0,wave:0,next:0,strike:1.7,pattern:0,group:[]};
  vortexPulse(v,0);
- if(onScreen(v.x,v.y,155))notice('A monster vortex tears open!');
+ if(onScreen(v.x,v.y,155))log('A monster vortex tears open!','#ecc1ff');
  dirty=true;return v
 }
 function fadeVortexUnit(u){
@@ -43827,7 +43830,7 @@ function meteorTick28(dt){
   if(n){
    n.spent=true;if(pin===n)pin=null;if(interacting===n)interacting=null;if(job?.n===n)cancelWork();
    const i=nodes.indexOf(n);if(i>=0)nodes.splice(i,1);
-   run.meteor28=null;stationView=null;notice('The Starstone meteor has cooled.')
+   run.meteor28=null;stationView=null;log('The Starstone meteor has cooled.','#ffdf92')
   }
   delete data.meteor28;save();return
  }
@@ -43840,7 +43843,7 @@ function meteorTick28(dt){
  if(!p||run.vortex&&dist(run.vortex,p)<460)return;
  data.meteor28={land:run.land,x:p.x,y:p.y,until:0};attachMeteor28(Date.now());save();
  const line='A Starstone meteor fell '+vortexBearing(p)+' of '+realms[run.land].city+'. Check the atlas.';
- log(line,'#ffdf92');notice(line)
+ log(line,'#ffdf92')
 }
 function riftStar28(tier,roll){return tier>=15&&roll<.005}
 function meteorArt28(){
@@ -49614,7 +49617,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r8  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r9  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -50097,7 +50100,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r8',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r9',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -58153,12 +58156,14 @@ const realm=(()=>{
   get('chat').hidden=tab==='players'||tab==='party';get('list').hidden=tab!=='players'||!!inspect;get('details').hidden=!inspect;
   if(tab==='party'){drawTeam();text(get('hint'),'');return}
   if(tab!=='players'){
-   const box=get('log');box.replaceChildren();
+   const box=get('log'),top=box.scrollTop;
+   const follow=box.dataset.channel!==tab||box.scrollHeight-box.clientHeight-top<6;
+   box.dataset.channel=tab;box.replaceChildren();
    for(const a of chat){
     if((tab==='squad'?a.tab!==tab:a.tab&&a.tab!==tab)||muted.has(a.id))continue;
     const row=make('p','',box);
     if(a.name){make('b',a.name+'  ',row);row.append(document.createTextNode(a.body))}
-    else{row.className='news';row.textContent=a.body}
+    else drawNotice9(row,a,'news')
    }
    if(tab==='squad'){
     if(!box.childElementCount)make('small','Only current party members receive these messages.',box);
@@ -58166,7 +58171,7 @@ const realm=(()=>{
     text(get('hint'),'Party only · Enter to send · Esc to close');return
    }
    if(!box.childElementCount)make('small',tab==='world'?'Welcome to Embercross. Say hello to the realm.':'Say hello to adventurers within 480 steps.',box);
-   box.scrollTop=box.scrollHeight;
+   box.scrollTop=follow?box.scrollHeight:top;
    get('say').placeholder=tab==='world'?'Talk to the world…':'Speak nearby…';
    text(get('hint'),tab==='world'?'Enter to chat or send · Esc to cancel · Select a nameplate to invite.':'Shown to nearby players. Messages travel through the whole room.');return
   }
@@ -58188,8 +58193,47 @@ const realm=(()=>{
   }
   box.scrollTop=pos;text(get('hint'),'Select an adventurer to invite them, inspect their gear or mute them.')
  }
- function post(body,name='',target='',id=''){
-  chat.push({body,name,tab:target,id});if(chat.length>70)chat.shift();
+ function drawNotice9(row,line,style){
+  row.className=style;
+  if(line.tab==='world'){
+   row.classList.add('worldLine9');
+   row.title='World notification';
+   if(line.tint)row.style.color=line.tint;
+   row.textContent='◆  '+line.body
+  }else row.textContent=(style==='notice28'?'◆  ':'')+line.body
+ }
+ // Local display only. Never use the player chat transport for game events.
+ let lastLine9='',until9=0,queued9=false;
+ function worldLine9(body,tint){
+  const at=clock();
+  if(body===lastLine9&&at<until9)return;
+  lastLine9=body;until9=at+4300;
+  post(body,'','world','',tint)
+ }
+ function joinLog9(){
+  chatLog9=worldLine9;
+  const feed=$('feed');
+  while(feed.lastElementChild){
+   const line=feed.lastElementChild;
+   worldLine9(line.textContent,line.style.color);line.remove()
+  }
+ }
+ function post(body,name='',target='',id='',tint=''){
+  chat.push({body,name,tab:target,id,tint});if(chat.length>70)chat.shift();
+  if(!name&&target==='world'){
+   // A batch of announcements should cost only one chat redraw.
+   if(get('panel').hidden?compact28||!visible28(target):tab!==target)unread=min(99,unread+1);
+   if(!queued9){
+    queued9=true;
+    queueMicrotask(()=>{
+     queued9=false;if(!live)return;
+     if(unread)caption();
+     if(get('panel').hidden){if(compact28||visible28('world'))dockChat28()}
+     else if(tab==='world')refresh()
+    })
+   }
+   return
+  }
   if(get('panel').hidden&&!compact28&&visible28(target)){dockChat28();return}
   if(get('panel').hidden||(target&&tab!==target)){unread=min(99,unread+1);caption();dockChat28()}
   else if(tab!=='players')refresh()
@@ -58234,7 +58278,7 @@ const realm=(()=>{
     const badge=make('span','',row);badge.className=a.tab;
     make('small','['+channels28[a.tab]+']  ',badge);make('strong',a.name,badge);
     row.append(document.createTextNode('  '+a.body))
-   }else{row.className='notice28';row.textContent='◆  '+a.body}
+   }else drawNotice9(row,a,'notice28')
   }
   if(!rows.childNodes.length)make('div',feed28==='squad'?'Party messages are private.':'Welcome to Embercross. Press Enter to chat.',rows).className='notice28';
   log.replaceChildren(rows);
@@ -58276,7 +58320,7 @@ const realm=(()=>{
  function mount(){
   if(root||typeof previewStore!=='undefined'||!window.HTMLElement||typeof document.body?.attachShadow!=='function'||!data.look.created)return;
   const host=document.createElement('div');host.id='cwOnline';root=host.attachShadow({mode:'open'});
-  root.innerHTML="<style>\n:host{position:absolute;inset:0;display:block;z-index:3;pointer-events:none;font:14px/1.4 system-ui,sans-serif;color:#e9e8df;--gold:#f8d18c;--mint:#84e7d2;--line:#705839}\n*{box-sizing:border-box}button,input{font:inherit;pointer-events:auto;min-height:32px;border:1px solid var(--line);color:#ffe4b5;background:linear-gradient(#263247,#111824);border-radius:4px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff17,0 2px 4px #0004}\nbutton:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.17)}button:disabled{cursor:default;opacity:.56}\ninput{border-color:#4e5d6b;background:#080f18;color:#ffefcf;min-width:0;width:100%;cursor:text;user-select:text}\ninput:focus,button:focus-visible{outline:2px solid #89e1cb;outline-offset:1px}\nbutton[aria-pressed=true],#join,#send{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n[hidden]{display:none!important}\n#panel{position:absolute;left:clamp(9px,2vw,28px);bottom:clamp(16px,13vh,118px);width:min(352px,95vw);max-height:min(590px,84vh);background:radial-gradient(ellipse at 12% 0,#29374b,transparent 62%),#0d1521fa;border:1px solid #ad8a54;border-radius:7px;box-shadow:0 10px 38px #040509b3,inset 0 0 0 3px #080f19,inset 0 0 0 4px #514331;pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:17px;scrollbar-color:#8f7552 #0b101a;scrollbar-width:thin}\nheader,nav,form,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}nav{margin:11px 0 8px}nav button{flex:1;padding:5px 3px}\nh2,h3{margin:0;color:var(--gold);font:24px Georgia,serif}h3{font-size:18px}small,#status,#hint{font-size:12px;color:#b7c5cd}#status{margin:5px 0}#status.ok,b{color:var(--mint)}\nheader small{letter-spacing:2.2px;text-transform:uppercase;font:11px Georgia,serif;color:#eac993;display:block;margin-bottom:3px}\n#intro p{margin:.7em 0}#intro small{display:block;line-height:1.5;margin:10px 0 0}label{display:block;font-size:12px;color:var(--gold);margin:10px 0 4px}\n#join{white-space:nowrap}#log,#list,#details{max-height:min(31vh,235px);min-height:95px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:6px 8px;background:#050a128c;border:1px solid #374357;border-radius:4px;user-select:text}\n#details{max-height:43vh}#log p{margin:4px 0}#log .news{color:#ffe0a0}#compose{margin:7px 0}\n#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;text-align:left}#list span{color:#b4d8d6;font-size:12px}\n#details p{margin:4px 0;font-size:13px;border-bottom:1px solid #ffffff10;padding:2px}#details .line{margin-bottom:9px}\n#details strong{display:block}footer{border-top:1px solid #aa87594d;margin-top:11px;padding-top:9px}\nfooter button{font-size:13px}#leave{color:#ebbea9}#hint{display:block;margin:4px 0}\n.tag{position:absolute;top:0;left:0;pointer-events:auto;min-height:0;border:0;background:#071623c7;border-bottom:1px solid #80cbb588;color:#a2ffdf;box-shadow:0 2px 3px #09051240;text-shadow:0 1px 2px #000;padding:2px 6px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}\n@media(max-height:525px),(max-width:650px){#panel{bottom:6px;max-height:calc(100% - 12px);left:6px;padding:13px}#log,#list,#details{min-height:64px;max-height:29vh}h2{font-size:20px}.tag{font-size:10px}}\n\n#invitation{pointer-events:auto;position:absolute;top:clamp(40px,14vh,140px);left:50%;transform:translateX(-50%);width:min(308px,90vw);padding:14px;text-align:center;background:linear-gradient(#203447,#0d1523);border:1px solid #e5b969;box-shadow:0 6px 26px #030712b5,inset 0 0 0 3px #0b111c;border-radius:7px}\n#invitation small{display:block;margin:4px auto 9px}\n#invitation button{min-width:97px;margin:3px}\n.add,#accept{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n.add{width:100%;margin:7px 0}\n#team small{display:block;margin-top:3px}\n#partyNote{color:#ffdb99;font-size:12px;margin-top:5px}\n.crew{padding:7px 2px;border-bottom:1px solid #ffffff16}\n#team button{font-size:13px}\n.tag.ally{border:1px solid #81ff96;color:#acff9b;background:#0e271fe6}\nnav button{font-size:13px}\n#team{max-height:41vh;overflow:auto;overscroll-behavior:contain}\n</style>\n<div id=\"labels\"></div>\n<section id=\"panel\" hidden aria-label=\"Embercross multiplayer\">\n<header><div><small>Shared world</small><h2>Embercross</h2></div><button id=\"close\" aria-label=\"Close multiplayer\">\u00d7</button></header>\n<div id=\"status\" role=\"status\"></div>\n<div id=\"intro\">\n<p>Meet other adventurers in town and in the wild. Discover a 20-move pattern first to put your name in World Research.</p>\n<label for=\"alias\">Display name</label>\n<form id=\"start\"><input id=\"alias\" autocomplete=\"off\" maxlength=\"20\" spellcheck=\"false\" required pattern=\"[A-Za-z0-9][A-Za-z0-9 _\\-]{0,19}\" title=\"Start with a letter or number. Spaces, underscores and dashes are allowed.\"><button id=\"join\">Join world</button></form>\n<small>Players share their display name, location, activity, appearance, worn gear and companion with this room. First discoveries keep your display name. Your party can see your health and resource bars. Choose a nickname.</small>\n<small>Disconnecting from the room keeps your character signed in. Save and sign out to switch accounts.</small>\n</div>\n<div id=\"accountBar\" hidden style=\"display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0 10px\"><small id=\"cloudState\" role=\"status\"></small><button id=\"logout\">Sign out</button></div><div id=\"room\" hidden>\n<nav><button id=\"world\">World</button><button id=\"near\">Nearby</button><button id=\"players\">Players</button><button id=\"partyTab\">Party</button></nav><div id=\"team\" hidden></div>\n<button id=\"squad\" hidden style=\"width:100%;margin:0 0 7px;color:#80ffbe\">Party chat</button><div id=\"chat\">\n<div id=\"log\" role=\"log\" aria-live=\"polite\"></div>\n<form id=\"compose\"><input id=\"say\" aria-label=\"Chat message\" placeholder=\"Talk to the world\u2026\" autocomplete=\"off\" maxlength=\"180\"><button id=\"send\">Send</button></form>\n</div>\n<div id=\"list\" hidden></div><div id=\"details\" hidden></div>\n<div id=\"partyNote\" role=\"status\"></div><small id=\"hint\"></small></div>\n<footer id=\"foot\" class=\"line\" hidden><button id=\"research\">World Research</button><button id=\"leave\">Leave world</button></footer>\n</section>\n\n<aside id=\"invitation\" role=\"status\" hidden><b id=\"inviteName\"></b><small>Share wilderness fights and rifts \u00b7 30 seconds</small><button id=\"accept\">Accept</button><button id=\"decline\">Decline</button></aside>\n";
+  root.innerHTML="<style>\n:host{position:absolute;inset:0;display:block;z-index:3;pointer-events:none;font:14px/1.4 system-ui,sans-serif;color:#e9e8df;--gold:#f8d18c;--mint:#84e7d2;--line:#705839}\n*{box-sizing:border-box}button,input{font:inherit;pointer-events:auto;min-height:32px;border:1px solid var(--line);color:#ffe4b5;background:linear-gradient(#263247,#111824);border-radius:4px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff17,0 2px 4px #0004}\nbutton:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.17)}button:disabled{cursor:default;opacity:.56}\ninput{border-color:#4e5d6b;background:#080f18;color:#ffefcf;min-width:0;width:100%;cursor:text;user-select:text}\ninput:focus,button:focus-visible{outline:2px solid #89e1cb;outline-offset:1px}\nbutton[aria-pressed=true],#join,#send{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n[hidden]{display:none!important}\n#panel{position:absolute;left:clamp(9px,2vw,28px);bottom:clamp(16px,13vh,118px);width:min(352px,95vw);max-height:min(590px,84vh);background:radial-gradient(ellipse at 12% 0,#29374b,transparent 62%),#0d1521fa;border:1px solid #ad8a54;border-radius:7px;box-shadow:0 10px 38px #040509b3,inset 0 0 0 3px #080f19,inset 0 0 0 4px #514331;pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:17px;scrollbar-color:#8f7552 #0b101a;scrollbar-width:thin}\nheader,nav,form,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}nav{margin:11px 0 8px}nav button{flex:1;padding:5px 3px}\nh2,h3{margin:0;color:var(--gold);font:24px Georgia,serif}h3{font-size:18px}small,#status,#hint{font-size:12px;color:#b7c5cd}#status{margin:5px 0}#status.ok,b{color:var(--mint)}\nheader small{letter-spacing:2.2px;text-transform:uppercase;font:11px Georgia,serif;color:#eac993;display:block;margin-bottom:3px}\n#intro p{margin:.7em 0}#intro small{display:block;line-height:1.5;margin:10px 0 0}label{display:block;font-size:12px;color:var(--gold);margin:10px 0 4px}\n#join{white-space:nowrap}#log,#list,#details{max-height:min(31vh,235px);min-height:95px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:6px 8px;background:#050a128c;border:1px solid #374357;border-radius:4px;user-select:text}\n#details{max-height:43vh}#log p{margin:4px 0}#log .news{color:#ffe0a0}.worldLine9{padding-left:1em;text-indent:-1em}#compose{margin:7px 0}\n#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;text-align:left}#list span{color:#b4d8d6;font-size:12px}\n#details p{margin:4px 0;font-size:13px;border-bottom:1px solid #ffffff10;padding:2px}#details .line{margin-bottom:9px}\n#details strong{display:block}footer{border-top:1px solid #aa87594d;margin-top:11px;padding-top:9px}\nfooter button{font-size:13px}#leave{color:#ebbea9}#hint{display:block;margin:4px 0}\n.tag{position:absolute;top:0;left:0;pointer-events:auto;min-height:0;border:0;background:#071623c7;border-bottom:1px solid #80cbb588;color:#a2ffdf;box-shadow:0 2px 3px #09051240;text-shadow:0 1px 2px #000;padding:2px 6px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}\n@media(max-height:525px),(max-width:650px){#panel{bottom:6px;max-height:calc(100% - 12px);left:6px;padding:13px}#log,#list,#details{min-height:64px;max-height:29vh}h2{font-size:20px}.tag{font-size:10px}}\n\n#invitation{pointer-events:auto;position:absolute;top:clamp(40px,14vh,140px);left:50%;transform:translateX(-50%);width:min(308px,90vw);padding:14px;text-align:center;background:linear-gradient(#203447,#0d1523);border:1px solid #e5b969;box-shadow:0 6px 26px #030712b5,inset 0 0 0 3px #0b111c;border-radius:7px}\n#invitation small{display:block;margin:4px auto 9px}\n#invitation button{min-width:97px;margin:3px}\n.add,#accept{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n.add{width:100%;margin:7px 0}\n#team small{display:block;margin-top:3px}\n#partyNote{color:#ffdb99;font-size:12px;margin-top:5px}\n.crew{padding:7px 2px;border-bottom:1px solid #ffffff16}\n#team button{font-size:13px}\n.tag.ally{border:1px solid #81ff96;color:#acff9b;background:#0e271fe6}\nnav button{font-size:13px}\n#team{max-height:41vh;overflow:auto;overscroll-behavior:contain}\n</style>\n<div id=\"labels\"></div>\n<section id=\"panel\" hidden aria-label=\"Embercross multiplayer\">\n<header><div><small>Shared world</small><h2>Embercross</h2></div><button id=\"close\" aria-label=\"Close multiplayer\">\u00d7</button></header>\n<div id=\"status\" role=\"status\"></div>\n<div id=\"intro\">\n<p>Meet other adventurers in town and in the wild. Discover a 20-move pattern first to put your name in World Research.</p>\n<label for=\"alias\">Display name</label>\n<form id=\"start\"><input id=\"alias\" autocomplete=\"off\" maxlength=\"20\" spellcheck=\"false\" required pattern=\"[A-Za-z0-9][A-Za-z0-9 _\\-]{0,19}\" title=\"Start with a letter or number. Spaces, underscores and dashes are allowed.\"><button id=\"join\">Join world</button></form>\n<small>Players share their display name, location, activity, appearance, worn gear and companion with this room. First discoveries keep your display name. Your party can see your health and resource bars. Choose a nickname.</small>\n<small>Disconnecting from the room keeps your character signed in. Save and sign out to switch accounts.</small>\n</div>\n<div id=\"accountBar\" hidden style=\"display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0 10px\"><small id=\"cloudState\" role=\"status\"></small><button id=\"logout\">Sign out</button></div><div id=\"room\" hidden>\n<nav><button id=\"world\">World</button><button id=\"near\">Nearby</button><button id=\"players\">Players</button><button id=\"partyTab\">Party</button></nav><div id=\"team\" hidden></div>\n<button id=\"squad\" hidden style=\"width:100%;margin:0 0 7px;color:#80ffbe\">Party chat</button><div id=\"chat\">\n<div id=\"log\" role=\"log\" aria-live=\"polite\"></div>\n<form id=\"compose\"><input id=\"say\" aria-label=\"Chat message\" placeholder=\"Talk to the world\u2026\" autocomplete=\"off\" maxlength=\"180\"><button id=\"send\">Send</button></form>\n</div>\n<div id=\"list\" hidden></div><div id=\"details\" hidden></div>\n<div id=\"partyNote\" role=\"status\"></div><small id=\"hint\"></small></div>\n<footer id=\"foot\" class=\"line\" hidden><button id=\"research\">World Research</button><button id=\"leave\">Leave world</button></footer>\n</section>\n\n<aside id=\"invitation\" role=\"status\" hidden><b id=\"inviteName\"></b><small>Share wilderness fights and rifts \u00b7 30 seconds</small><button id=\"accept\">Accept</button><button id=\"decline\">Decline</button></aside>\n";
   $('game').append(host);buildChat28();
   get('logout').onclick=accounts.signout;
   get('alias').value=accounts.player;get('alias').readOnly=true;
@@ -58414,7 +58458,7 @@ const realm=(()=>{
   book[k]=[k,at,row.maker];
   if(announce){
    const msg='World first · '+row.maker+' forged '+grandByKey(k).title;
-   post(msg);notice(msg);log(msg,'#f6ce7d')
+   log(msg,'#f6ce7d')
   }
   return true
  }
@@ -58445,25 +58489,26 @@ const realm=(()=>{
   const receipt=d.result,owner=data,sid=session;
   const pending='Checking World Research…';
   if(receipt)receipt.bounty=pending;
-  let msg;
+  let msg,first=false,alreadyAnnounced=false;
   try{
    const res=await rpc('cw_craft',{p_design:grandKey(m),p_moves:m.code,p_maker:alias});
    if(data!==owner||!res.row||res.row.design!==grandKey(m))return;
-   if(session===sid){server(res.clock);remember(res.row,true);updateBook()}
+   if(session===sid){server(res.clock);alreadyAnnounced=!!book[res.row.design];remember(res.row,!res.first);updateBook()}
    // Remember a completed online craft in this character's solo history as well.
    // This prevents switching to solo to collect a second first-discovery bounty.
    if(!page.at){page.at=Date.now();dirty=true}
    const value=int(res.gold,0,50000,0);
    if(value){
     accounts.record('task','royalty',value,grandKey(m));adjust('gold',value);page.last=Date.now();dirty=true;
-    msg=(res.first?'World first · ':'Guild royalty · ')+m.title+' · +'+fmt(value)+' gold';
+    first=!!res.first;
+    msg=(first?'World first · ':'Guild royalty · ')+m.title+' · +'+fmt(value)+' gold';
     sound('level');tone(440,880,.14,.42,'triangle');tone(660,1320,.12,.7,'sine')
    }else msg=m.title+' · Already published or on the 24-hour reward cooldown.'
   }catch{msg='Could not confirm the guild reward. Your craft is safe. Check World Research before crafting again.'}
   if(receipt)receipt.bounty=msg;
   const el=$('realmBounty');
   if(d.result===receipt&&el?.textContent===pending&&(d===experiment||d===workshopDraft))el.textContent=msg;
-  log(msg,'#ffda84');notice(msg)
+  if(session===sid&&!(first&&alreadyAnnounced)){log(msg,'#ffda84');if(!first)notice(msg)}
  }
   // Remote events only drive the visitor rig and resident sprite sheets.
  const fxList=[];
@@ -58699,6 +58744,7 @@ const realm=(()=>{
   if(c)api.removeChannel(c).catch(()=>{});
 
   get('labels').replaceChildren();others.clear();fxList.length=0;muted.clear();chat.length=0;
+  chatLog9=null;lastLine9='';until9=0;get('stream28').replaceChildren();
   for(const k in book)delete book[k];
   base=clockAt=lastRead=lastSent=lastList=lastCheck=lastTrack=unread=0;lastPose=lastLook=selected='';alert=message;tab='world';lastTalk=-5000;
   get('say').value='';get('log').replaceChildren();get('details').replaceChildren();get('list').replaceChildren();
@@ -58737,7 +58783,7 @@ const realm=(()=>{
       if(r!=='ok'||!Array.isArray(board.rows)||!Number.isFinite(Date.parse(board.clock)))throw Error();
       server(board.clock);for(const row of board.rows)remember(row,false);
       lastRead=lastTrack=lastCheck=clock();lastLook=JSON.stringify(snap);sync(c);
-      clearTimeout(bootTimer);busy=false;live=true;roomGate28();caption();choose('world');dockChat28();updateBook();openSocket();if(!get('panel').hidden)get('say').focus();
+      clearTimeout(bootTimer);busy=false;live=true;joinLog9();roomGate28();caption();choose('world');dockChat28();updateBook();openSocket();if(!get('panel').hidden)get('say').focus();
       tickId=setInterval(tick,75);tick();notice('Joined Embercross · '+alias)
      }catch{if(sid===session)stop('Could not sync with Embercross. Try joining again.')}
     })
