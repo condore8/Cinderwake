@@ -2674,7 +2674,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.31</small></div>
+</div><small>v0.80.32</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -8114,7 +8114,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.31</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.32</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -18081,7 +18081,7 @@ const solo30=(()=>{
   try{
    if(copy){if(await open(backup,true))notice('Solo copy updated on this device.');return}
    if(!backup){save();await flush();backup=await read();if(!backup)return}
-   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));a.download='Cinderwake-'+backup.kind+'-0.80.31.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));a.download='Cinderwake-'+backup.kind+'-0.80.32.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }catch(e){notice(e.message||'Could not save the copy.')}
  }
  return {open,queue,flush,parse,transfer}
@@ -18102,12 +18102,12 @@ const remote30=(()=>{
   return new Promise((resolve,reject)=>{
    socket?.close();const ws=socket=new WebSocket('wss'+host.slice(5)+'/play');let joined=false,fail='connection';const unpack=decoder31();
    const timer=setTimeout(()=>ws.close(),90000);
-   ws.onopen=()=>{send({t:'auth',token,codec:31});note.textContent='Loading the server world…'};
+   ws.onopen=()=>{send({t:'auth',token,codec:31,client:32});note.textContent='Loading the server world…'};
    ws.onmessage=e=>{
     if(socket!==ws)return;
     const m=JSON.parse(e.data);
     if(m.t==='stop'){fail=m.reason;return}
-    if(m.t==='open'&&m.name===username&&['0.80.30','0.80.31'].includes(m.version)){
+    if(m.t==='open'&&m.name===username&&['0.80.30','0.80.31','0.80.32'].includes(m.version)){
      clearTimeout(timer);tag=m.tag;joined=alive=true;previous='';scene=0;serverMode='';latest=0;
      clearInterval(heartbeat);heartbeat=setInterval(()=>send({t:'ping'}),18000);
      api.auth.onAuthStateChange((event,s)=>{if(event==='TOKEN_REFRESHED'&&s&&socket===ws)send({t:'renew',token:s.access_token})});
@@ -18117,16 +18117,17 @@ const remote30=(()=>{
     if(m.t==='quota'){note.textContent='Free online capacity is used up. Solo play is still available.';return}
     if(m.t==='party'&&realm.live){realm.partyMessage30(m.packet);return}
     if(m.t==='frame'&&playing&&accounts.online&&!accounts.exiting)apply(unpack(m));
-    else if(m.t==='copy'||m.t==='export')solo30.transfer(m.backup,m.t==='copy');
+    else if(m.t==='copy'||m.t==='export'){accounts.update('',m.committed);solo30.transfer(m.backup,m.t==='copy')}
     else if(m.t==='wait')notice('Saving is busy. Try again in a moment.');
     else if(m.t==='bye'){quitResolve?.();quitResolve=null}
-    else if(m.t==='saved'||m.t==='saving')accounts.update(m.t==='saving'?'Retrying server save…':'')
+    else if(m.t==='saved')accounts.update('',m.committed);
+    else if(m.t==='saving')accounts.update('Retrying autosave…')
    };
    ws.onclose=()=>{
     if(socket!==ws)return;
     clearTimeout(timer);clearInterval(heartbeat);alive=playing=false;
     if(!joined){reject(Error(fail));return}
-    if(!accounts.exiting||quitResolve)accounts.stop(fail==='quota'?'Free server traffic limit reached. Return to the title screen to play solo.':fail==='session'?'Your account is open on another device. Sign in again to resume.':'Combat server disconnected. Sign in again to resume from your last confirmed save.')
+    if(!accounts.exiting||quitResolve)accounts.stop(fail==='save'?'Could not confirm your latest autosave. Reconnect to check your character.':fail==='quota'?'Free server traffic limit reached. Return to the title screen to play solo.':fail==='session'?'Your account is open on another device. Sign in again to resume.':'Combat server disconnected. Sign in again to resume from your last confirmed save.')
    }
   })
  }
@@ -18302,9 +18303,14 @@ const accounts=(()=>{
  let client,ready=!enabled,exiting=false,locked=false,player='',revision='',last='',timer=0,flight=null,retry=null,pending=null,failures=0,issue='',pulse=0;
  const events=[];
  const online=()=>!!player&&ready&&!locked;
- function status(){return issue||(online()?'Server autosave':'Solo · saved on this device')}
- function update(message=''){
+ let savedAt32='';
+ function status(){return issue||(online()?(savedAt32?'Last saved at '+savedAt32:'Autosave on'):'Solo · saved on this device')}
+ function update(message='',committed=false){
+  if(committed===true)savedAt32=new Date().toLocaleTimeString();
+  if(issue===message&&!committed)return;
   issue=message;
+  const badge=$('saveStatus32');
+  if(badge)badge.textContent=status();
   const alert=$('cwCloudIssue');
   if(alert){alert.hidden=!message;alert.textContent=message}
   realm.cloudStatus()
@@ -18421,6 +18427,7 @@ const accounts=(()=>{
   const finish=()=>{if(ready&&!exiting&&data.look.created){save();if(online()){remote30.send({t:'reset'});remote30.send({t:'flush'})}}};
   document.addEventListener('visibilitychange',()=>document.hidden?finish():heartbeat());
   window.addEventListener('pagehide',finish);
+  document.addEventListener('freeze',finish);
   window.addEventListener('pageshow',e=>{if(e.persisted&&player)location.reload()});
  }
  return {enabled,login,queue,stop,update,record,signout,status,get client(){return client},get online(){return online()},get player(){return player},get ready(){return ready},get exiting(){return exiting}}
@@ -39977,8 +39984,8 @@ function resultsView(){
 }
 function saves(){
  if(!accounts.online)return `<p class="hint">Solo · saved in this browser. Solo progress stays offline. Solo backups require this browser’s device key.</p><div class="actions compact">${action('signout27','Save & return to login',true,true)+action('export','Download solo backup')+action('calm',data.calm?'Enable shake':'Disable shake')}</div>`;
- return `<p class="hint">Signed in as <b>${accounts.player}</b> · ${accounts.status()}. Update your independent solo copy whenever you like.</p>
- <div class="actions compact">${action('signout27','Save & sign out',true,true)+action('copySolo30','Update solo copy')+action('export','Export for solo')+action('calm',data.calm?'Enable shake':'Disable shake')}</div>`
+ return `<p class="hint">Signed in as <b>${accounts.player}</b> · <span id="saveStatus32">${accounts.status()}</span><br>Online progress saves automatically. You can close the game without signing out.</p>
+ <div class="actions compact">${action('signout27','Sign out',true,true)+action('copySolo30','Update solo copy')+action('export','Export for solo')+action('calm',data.calm?'Enable shake':'Disable shake')}</div>`
 }
 // Store only exceptions. Existing saves and newly introduced drops default to enabled.
 const lootRanks=dropNames.map((_,i)=>'q:'+i);
@@ -48338,7 +48345,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.31  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.32  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -48821,7 +48828,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.31',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.32',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -56861,7 +56868,7 @@ const realm=(()=>{
   get('intro').hidden=live||busy;get('room').hidden=!live;get('foot').hidden=!(live||busy);get('research').hidden=!live;
   get('status').classList.toggle('ok',live);
   text(get('status'),busy?'Connecting to the private room…':live?alias+' · '+(others.size+1)+' online'+(zone()?'':' · Private area')+(alert?' · '+alert:''):alert||(accounts.online?'Disconnected · Sign in complete':'Playing solo'));
-  text(get('leave'),'Save & sign out');get('leave').hidden=true;
+  text(get('leave'),'Sign out');get('leave').hidden=true;
   cloudStatus()
  }
  function refresh(){
@@ -57001,7 +57008,7 @@ const realm=(()=>{
   if(!accounts.online)return;
   if(root||typeof previewStore!=='undefined'||!window.HTMLElement||typeof document.body?.attachShadow!=='function'||!data.look.created)return;
   const host=document.createElement('div');host.id='cwOnline';root=host.attachShadow({mode:'open'});
-  root.innerHTML="<style>\n:host{position:absolute;inset:0;display:block;z-index:3;pointer-events:none;font:14px/1.4 system-ui,sans-serif;color:#e9e8df;--gold:#f8d18c;--mint:#84e7d2;--line:#705839}\n*{box-sizing:border-box}button,input{font:inherit;pointer-events:auto;min-height:32px;border:1px solid var(--line);color:#ffe4b5;background:linear-gradient(#263247,#111824);border-radius:4px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff17,0 2px 4px #0004}\nbutton:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.17)}button:disabled{cursor:default;opacity:.56}\ninput{border-color:#4e5d6b;background:#080f18;color:#ffefcf;min-width:0;width:100%;cursor:text;user-select:text}\ninput:focus,button:focus-visible{outline:2px solid #89e1cb;outline-offset:1px}\nbutton[aria-pressed=true],#join,#send{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n[hidden]{display:none!important}\n#panel{position:absolute;left:clamp(9px,2vw,28px);bottom:clamp(16px,13vh,118px);width:min(352px,95vw);max-height:min(590px,84vh);background:radial-gradient(ellipse at 12% 0,#29374b,transparent 62%),#0d1521fa;border:1px solid #ad8a54;border-radius:7px;box-shadow:0 10px 38px #040509b3,inset 0 0 0 3px #080f19,inset 0 0 0 4px #514331;pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:17px;scrollbar-color:#8f7552 #0b101a;scrollbar-width:thin}\nheader,nav,form,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}nav{margin:11px 0 8px}nav button{flex:1;padding:5px 3px}\nh2,h3{margin:0;color:var(--gold);font:24px Georgia,serif}h3{font-size:18px}small,#status,#hint{font-size:12px;color:#b7c5cd}#status{margin:5px 0}#status.ok,b{color:var(--mint)}\nheader small{letter-spacing:2.2px;text-transform:uppercase;font:11px Georgia,serif;color:#eac993;display:block;margin-bottom:3px}\n#intro p{margin:.7em 0}#intro small{display:block;line-height:1.5;margin:10px 0 0}label{display:block;font-size:12px;color:var(--gold);margin:10px 0 4px}\n#join{white-space:nowrap}#log,#list,#details{max-height:min(31vh,235px);min-height:95px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:6px 8px;background:#050a128c;border:1px solid #374357;border-radius:4px;user-select:text}\n#details{max-height:43vh}#log p{margin:4px 0}#log .news{color:#ffe0a0}#compose{margin:7px 0}\n#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;text-align:left}#list span{color:#b4d8d6;font-size:12px}\n#details p{margin:4px 0;font-size:13px;border-bottom:1px solid #ffffff10;padding:2px}#details .line{margin-bottom:9px}\n#details strong{display:block}footer{border-top:1px solid #aa87594d;margin-top:11px;padding-top:9px}\nfooter button{font-size:13px}#leave{color:#ebbea9}#hint{display:block;margin:4px 0}\n.tag{position:absolute;top:0;left:0;pointer-events:auto;min-height:0;border:0;background:#071623c7;border-bottom:1px solid #80cbb588;color:#a2ffdf;box-shadow:0 2px 3px #09051240;text-shadow:0 1px 2px #000;padding:2px 6px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}\n@media(max-height:525px),(max-width:650px){#panel{bottom:6px;max-height:calc(100% - 12px);left:6px;padding:13px}#log,#list,#details{min-height:64px;max-height:29vh}h2{font-size:20px}.tag{font-size:10px}}\n\n#invitation{pointer-events:auto;position:absolute;top:clamp(40px,14vh,140px);left:50%;transform:translateX(-50%);width:min(308px,90vw);padding:14px;text-align:center;background:linear-gradient(#203447,#0d1523);border:1px solid #e5b969;box-shadow:0 6px 26px #030712b5,inset 0 0 0 3px #0b111c;border-radius:7px}\n#invitation small{display:block;margin:4px auto 9px}\n#invitation button{min-width:97px;margin:3px}\n.add,#accept{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n.add{width:100%;margin:7px 0}\n#team small{display:block;margin-top:3px}\n#partyNote{color:#ffdb99;font-size:12px;margin-top:5px}\n.crew{padding:7px 2px;border-bottom:1px solid #ffffff16}\n#team button{font-size:13px}\n.tag.ally{border:1px solid #81ff96;color:#acff9b;background:#0e271fe6}\nnav button{font-size:13px}\n#team{max-height:41vh;overflow:auto;overscroll-behavior:contain}\n</style>\n<div id=\"labels\"></div>\n<section id=\"panel\" hidden aria-label=\"Embercross multiplayer\">\n<header><div><small>Shared world</small><h2>Embercross</h2></div><button id=\"close\" aria-label=\"Close multiplayer\">\u00d7</button></header>\n<div id=\"status\" role=\"status\"></div>\n<div id=\"intro\">\n<p>Meet other adventurers in town and in the wild. Discover a 20-move pattern first to put your name in World Research.</p>\n<label for=\"alias\">Display name</label>\n<form id=\"start\"><input id=\"alias\" autocomplete=\"off\" maxlength=\"20\" spellcheck=\"false\" required pattern=\"[A-Za-z0-9][A-Za-z0-9 _\\-]{0,19}\" title=\"Start with a letter or number. Spaces, underscores and dashes are allowed.\"><button id=\"join\">Join world</button></form>\n<small>Players share their display name, location, activity, appearance, worn gear and companion with this room. First discoveries keep your display name. Your party can see your health and resource bars. Choose a nickname.</small>\n<small>Disconnecting from the room keeps your character signed in. Save and sign out to switch accounts.</small>\n</div>\n<div id=\"accountBar\" hidden style=\"display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0 10px\"><small id=\"cloudState\" role=\"status\"></small><button id=\"logout\">Save &amp; sign out</button></div><div id=\"room\" hidden>\n<nav><button id=\"world\">World</button><button id=\"near\">Nearby</button><button id=\"players\">Players</button><button id=\"partyTab\">Party</button></nav><div id=\"team\" hidden></div>\n<button id=\"squad\" hidden style=\"width:100%;margin:0 0 7px;color:#80ffbe\">Party chat</button><div id=\"chat\">\n<div id=\"log\" role=\"log\" aria-live=\"polite\"></div>\n<form id=\"compose\"><input id=\"say\" aria-label=\"Chat message\" placeholder=\"Talk to the world\u2026\" autocomplete=\"off\" maxlength=\"180\"><button id=\"send\">Send</button></form>\n</div>\n<div id=\"list\" hidden></div><div id=\"details\" hidden></div>\n<div id=\"partyNote\" role=\"status\"></div><small id=\"hint\"></small></div>\n<footer id=\"foot\" class=\"line\" hidden><button id=\"research\">World Research</button><button id=\"leave\">Leave world</button></footer>\n</section>\n\n<aside id=\"invitation\" role=\"status\" hidden><b id=\"inviteName\"></b><small>Share wilderness fights and rifts \u00b7 30 seconds</small><button id=\"accept\">Accept</button><button id=\"decline\">Decline</button></aside>\n";
+  root.innerHTML="<style>\n:host{position:absolute;inset:0;display:block;z-index:3;pointer-events:none;font:14px/1.4 system-ui,sans-serif;color:#e9e8df;--gold:#f8d18c;--mint:#84e7d2;--line:#705839}\n*{box-sizing:border-box}button,input{font:inherit;pointer-events:auto;min-height:32px;border:1px solid var(--line);color:#ffe4b5;background:linear-gradient(#263247,#111824);border-radius:4px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff17,0 2px 4px #0004}\nbutton:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.17)}button:disabled{cursor:default;opacity:.56}\ninput{border-color:#4e5d6b;background:#080f18;color:#ffefcf;min-width:0;width:100%;cursor:text;user-select:text}\ninput:focus,button:focus-visible{outline:2px solid #89e1cb;outline-offset:1px}\nbutton[aria-pressed=true],#join,#send{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n[hidden]{display:none!important}\n#panel{position:absolute;left:clamp(9px,2vw,28px);bottom:clamp(16px,13vh,118px);width:min(352px,95vw);max-height:min(590px,84vh);background:radial-gradient(ellipse at 12% 0,#29374b,transparent 62%),#0d1521fa;border:1px solid #ad8a54;border-radius:7px;box-shadow:0 10px 38px #040509b3,inset 0 0 0 3px #080f19,inset 0 0 0 4px #514331;pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:17px;scrollbar-color:#8f7552 #0b101a;scrollbar-width:thin}\nheader,nav,form,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}nav{margin:11px 0 8px}nav button{flex:1;padding:5px 3px}\nh2,h3{margin:0;color:var(--gold);font:24px Georgia,serif}h3{font-size:18px}small,#status,#hint{font-size:12px;color:#b7c5cd}#status{margin:5px 0}#status.ok,b{color:var(--mint)}\nheader small{letter-spacing:2.2px;text-transform:uppercase;font:11px Georgia,serif;color:#eac993;display:block;margin-bottom:3px}\n#intro p{margin:.7em 0}#intro small{display:block;line-height:1.5;margin:10px 0 0}label{display:block;font-size:12px;color:var(--gold);margin:10px 0 4px}\n#join{white-space:nowrap}#log,#list,#details{max-height:min(31vh,235px);min-height:95px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:6px 8px;background:#050a128c;border:1px solid #374357;border-radius:4px;user-select:text}\n#details{max-height:43vh}#log p{margin:4px 0}#log .news{color:#ffe0a0}#compose{margin:7px 0}\n#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;text-align:left}#list span{color:#b4d8d6;font-size:12px}\n#details p{margin:4px 0;font-size:13px;border-bottom:1px solid #ffffff10;padding:2px}#details .line{margin-bottom:9px}\n#details strong{display:block}footer{border-top:1px solid #aa87594d;margin-top:11px;padding-top:9px}\nfooter button{font-size:13px}#leave{color:#ebbea9}#hint{display:block;margin:4px 0}\n.tag{position:absolute;top:0;left:0;pointer-events:auto;min-height:0;border:0;background:#071623c7;border-bottom:1px solid #80cbb588;color:#a2ffdf;box-shadow:0 2px 3px #09051240;text-shadow:0 1px 2px #000;padding:2px 6px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}\n@media(max-height:525px),(max-width:650px){#panel{bottom:6px;max-height:calc(100% - 12px);left:6px;padding:13px}#log,#list,#details{min-height:64px;max-height:29vh}h2{font-size:20px}.tag{font-size:10px}}\n\n#invitation{pointer-events:auto;position:absolute;top:clamp(40px,14vh,140px);left:50%;transform:translateX(-50%);width:min(308px,90vw);padding:14px;text-align:center;background:linear-gradient(#203447,#0d1523);border:1px solid #e5b969;box-shadow:0 6px 26px #030712b5,inset 0 0 0 3px #0b111c;border-radius:7px}\n#invitation small{display:block;margin:4px auto 9px}\n#invitation button{min-width:97px;margin:3px}\n.add,#accept{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n.add{width:100%;margin:7px 0}\n#team small{display:block;margin-top:3px}\n#partyNote{color:#ffdb99;font-size:12px;margin-top:5px}\n.crew{padding:7px 2px;border-bottom:1px solid #ffffff16}\n#team button{font-size:13px}\n.tag.ally{border:1px solid #81ff96;color:#acff9b;background:#0e271fe6}\nnav button{font-size:13px}\n#team{max-height:41vh;overflow:auto;overscroll-behavior:contain}\n</style>\n<div id=\"labels\"></div>\n<section id=\"panel\" hidden aria-label=\"Embercross multiplayer\">\n<header><div><small>Shared world</small><h2>Embercross</h2></div><button id=\"close\" aria-label=\"Close multiplayer\">\u00d7</button></header>\n<div id=\"status\" role=\"status\"></div>\n<div id=\"intro\">\n<p>Meet other adventurers in town and in the wild. Discover a 20-move pattern first to put your name in World Research.</p>\n<label for=\"alias\">Display name</label>\n<form id=\"start\"><input id=\"alias\" autocomplete=\"off\" maxlength=\"20\" spellcheck=\"false\" required pattern=\"[A-Za-z0-9][A-Za-z0-9 _\\-]{0,19}\" title=\"Start with a letter or number. Spaces, underscores and dashes are allowed.\"><button id=\"join\">Join world</button></form>\n<small>Players share their display name, location, activity, appearance, worn gear and companion with this room. First discoveries keep your display name. Your party can see your health and resource bars. Choose a nickname.</small>\n<small>Disconnecting from the room keeps your character signed in. Progress saves automatically. Sign out to switch accounts.</small>\n</div>\n<div id=\"accountBar\" hidden style=\"display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0 10px\"><small id=\"cloudState\" role=\"status\"></small><button id=\"logout\">Sign out</button></div><div id=\"room\" hidden>\n<nav><button id=\"world\">World</button><button id=\"near\">Nearby</button><button id=\"players\">Players</button><button id=\"partyTab\">Party</button></nav><div id=\"team\" hidden></div>\n<button id=\"squad\" hidden style=\"width:100%;margin:0 0 7px;color:#80ffbe\">Party chat</button><div id=\"chat\">\n<div id=\"log\" role=\"log\" aria-live=\"polite\"></div>\n<form id=\"compose\"><input id=\"say\" aria-label=\"Chat message\" placeholder=\"Talk to the world\u2026\" autocomplete=\"off\" maxlength=\"180\"><button id=\"send\">Send</button></form>\n</div>\n<div id=\"list\" hidden></div><div id=\"details\" hidden></div>\n<div id=\"partyNote\" role=\"status\"></div><small id=\"hint\"></small></div>\n<footer id=\"foot\" class=\"line\" hidden><button id=\"research\">World Research</button><button id=\"leave\">Leave world</button></footer>\n</section>\n\n<aside id=\"invitation\" role=\"status\" hidden><b id=\"inviteName\"></b><small>Share wilderness fights and rifts \u00b7 30 seconds</small><button id=\"accept\">Accept</button><button id=\"decline\">Decline</button></aside>\n";
   $('game').append(host);buildChat28();
   get('logout').onclick=accounts.signout;
   get('alias').value=accounts.player;get('alias').readOnly=true;
@@ -57378,7 +57385,7 @@ const realm=(()=>{
   }
   if(!box){
    box=document.createElement('dialog');box.id='roomGate28';
-   box.innerHTML='<h2>Embercross</h2><p role="status"></p><button type="button">Reconnect</button> <button type="button">Save &amp; sign out</button>';
+   box.innerHTML='<h2>Embercross</h2><p role="status"></p><button type="button">Reconnect</button> <button type="button">Sign out</button>';
    box.addEventListener('cancel',e=>e.preventDefault());
    box.querySelector('button').onclick=()=>connect();
    box.lastElementChild.onclick=accounts.signout;
