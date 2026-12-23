@@ -2616,7 +2616,44 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #panel :is(.lairSizes29,.lairTiers29) button:hover:enabled{color:#fff7c5;border-color:#eac274;background-color:#264849}
 #panel .lairTiers29 button:disabled{opacity:.52;cursor:default}
 #panel .lairSizes29 button[aria-pressed=true]{color:white;background:#14545a;border-color:#ffd378}
-</style></head>
+</style><style>
+/* Fixed movement control at the left edge of the action bar. */
+#game #skills #dash29{
+ border-radius:50%;margin-right:.58em;flex:none;isolation:isolate;
+ background:#081322;border:1px solid #0c2335;
+ box-shadow:0 0 0 1px #e2c694,0 0 0 3px #402e1c,0 0 0 4px #0a1019,0 0 .65em #5de5ff70
+}
+#skills #dash29::before{
+ content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+ background:conic-gradient(#94f4ff var(--dash-fill,100%),#35434e 0);
+ mask:radial-gradient(closest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px))
+}
+#skills #dash29 .sprite{width:85%;height:85%;border-radius:50%}
+#skills #dash29 .key{bottom:-1.03em;color:#a6efff;border-color:#648a91;letter-spacing:.02em}
+#skills #dash29 .cd{inset:2px;border-radius:50%;background:#051527df;color:#efffff;font:700 1.03em/1 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#game #skills #dash29:disabled{opacity:1;filter:none;box-shadow:0 0 0 1px #b09974,0 0 0 3px #402e1c,0 0 0 4px #0a1019}
+#panel .bindings29 .fixedDash29{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #405864;border-radius:4px;background:#0c1c27;font-size:.96em}
+#panel .fixedDash29 .sprite{width:30px;height:30px;flex:none;border-radius:50%;border:1px solid #80c7cc}
+#panel .bindings29 .fixedDash29 small{color:#9edbe4;text-align:right}
+/* Keep the key labels and the two outer corners clear of the character tabs
+   and utility buttons when the viewport is too narrow for a single row. */
+@media(min-width:761px) and (max-width:895px){
+ #game #options{display:grid;grid-template-columns:repeat(3,auto);bottom:1em}
+}
+@media(min-width:641px) and (max-width:760px){
+ #game #skills{font-size:1.55vw}
+}
+@media(max-width:640px){
+ #game #hud{--bar-unit:min(3.27vw,14px);--bar-top:calc(5 * var(--bar-unit) + 6px)}
+ #game #skills{font-size:var(--bar-unit)}
+ #game #menus,#game #dock{bottom:var(--bar-top)}
+ #game #options{left:11.6em;bottom:calc(var(--bar-top) + .65em)}
+ #game #purse{bottom:calc(var(--bar-top) + 3.95em)}
+ #game :is(#prompt,#guide,#work,#gather){bottom:calc(var(--bar-top) + 8em);left:38%;max-width:73vw;white-space:normal}
+ #game #buffRail,#game #feed{bottom:calc(var(--bar-top) + 7em)}
+}
+</style>
+</head>
 <body><div id="boot" role="status" aria-live="polite">
 <svg class="wake-scene" aria-hidden="true" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
 <defs>
@@ -2665,7 +2702,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r1</small></div>
+</div><small>v0.80.29-r2</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -8104,7 +8141,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r1</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r2</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -26235,11 +26272,11 @@ function cast(i){
  }
  if(i===2&&hero.dashCd<=0){
  let [x,y]=direction(),a=x||y?atan2(y,x):mouse.active?angle(hero,cursorPoint()):hero.a;
- battleMotion.cancel();hero.dodgeTrail=[];flDash();lapDash(s,a);hero.da=a;hero.dash=.18;hero.dashCd=(s.has(5)?1.12:1.72)*s.rollCD;hero.skyDash=time+2;hero.inv=max(hero.inv,.32+s.sky.fleet);hero.face=cos(a)>0?1:-1;
+ battleMotion.cancel();hero.dodgeTrail=[];flDash();lapDash(s,a);hero.da=a;hero.dash=.18;hero.dashCd=(s.has(5)?1.12:1.72)*s.rollCD;hero.dashTotal29=hero.dashCd;hero.skyDash=time+2;hero.inv=max(hero.inv,.32+s.sky.fleet);hero.face=cos(a)>0?1:-1;
  hero.dashSource=s;hero.dashFocus=currentFocus();hero.dashId=++dashSerial;hero.dashStep=false;
  if(s.signs&&!run.home)patternCombat.dash(s,a);
  if(s.has(4))effect('star',hero,.43,'#ffb781',75);
- burst(hero.x,hero.y,'#61d9ff',9);sound('dash')
+ burst(hero.x,hero.y,'#61d9ff',9);sound('dash');dashHud29()
  }
  if(i===3){
  if(hero.mp<s.cost){log('Need '+s.cost+' fury • land a cleave','#a3dcff');return}
@@ -36761,7 +36798,7 @@ function worldMapView(){
 }
 function worldPause(){
  if(run.home)return '<h3>Willowgate Estate</h3><p>Press H to build and rearrange rooms. Press E at a workstation, a plot or your south gate. Construction uses the lowest grade of wood first, including banked logs. Farm plots keep growing while you are away.</p><div class="actions">'+action('back','Close',true,true)+action('layout','Build')+action('recall','T · '+innTitle())+'</div>'+saves();
- return '<div class="controls">'+[['E','Use nearby station'],['I / K / U','Inventory, skills, gear'],['P','World atlas and ships'],['L','Hunt journal'],['/','Item guide and recipes'],['F','Eat cooked food'],['G / X','Life / fury remedy'],['C','Combat loadout'],['Z / Y','Equipment / focus'],['O','Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['H','Build at home'],['Alt + 1 – 5','Find a skill location'],['M','World map'],['T',homeTravelLabel()],['B','Adventurer’s Guide']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')+'</div>'+
+ return '<div class="controls">'+[['E','Use nearby station'],['I / K / U','Inventory, skills, gear'],['P','World atlas and ships'],['L','Hunt journal'],['/','Item guide and recipes'],['F','Eat cooked food'],['G / X','Life / fury remedy'],['C','Combat loadout'],['Z / Y','Equipment / focus'],['O','Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['H','Build at home'],['Alt + 1 – 5','Find a skill location'],['M','World map'],['T',homeTravelLabel()],['B','Adventurer’s Guide']].map(([k,v])=>'<div><kbd>'+k+'</kbd> '+v+'</div>').join('')+'</div>'+
  '<p>Walk through a shop’s south door. Press E at the counter to talk. The bank is northwest of the plaza. Use the blue arch for rifts and the purple gate for housing. Press L for wilderness hunts. Open M to find ore and timber. Press E once to gather until the site runs out. Use the furnace and anvil in the smithy. Press Alt + 4 for gardens.</p>'+
  '<p class="subtle">'+(mouseMoves()?'Click a door to walk inside. Alt-click a resource to approach and gather.':'Move through the door with WASD. Press E near a resource or Alt-click to mark it.')+' Move or press Backspace to stop an activity.</p>'+
  '<div class="actions">'+action('back','Close',true,true)+action('map','Map')+action('recall','T · '+innTitle())+'</div>'+saves()
@@ -38689,17 +38726,24 @@ function setupHud(){
  const activity=run.world?(run.home?action('layout','H · Build'):action('journal','L · Hunts')):'';
  dom('extraMenu',activity+homeButton);
 }
-const defaultBar29=[0,1,2,3,6,7],defaultKeys29=['Mouse0','Mouse2','Digit1','Digit2','Digit3','Digit4'];
-const choices29=[0,1,2,3,6,7,8,9,10,11];
-const validKey29=key=>typeof key==='string'&&/^(Mouse[012]|Key[QRJ]|Digit[1-9]|Numpad[1-9]|Space|BracketLeft|BracketRight|Semicolon|Quote|Comma|Period|Backquote|Backslash|Minus|Equal)$/.test(key);
+const defaultBar29=[0,1,8,3,6,7],defaultKeys29=['Mouse0','Mouse2','Digit1','Digit2','Digit3','Digit4'];
+const choices29=[0,1,3,6,7,8,9,10,11];
+const validKey29=key=>typeof key==='string'&&/^(Mouse[012]|Key[QRJ]|Digit[1-9]|Numpad[1-9]|BracketLeft|BracketRight|Semicolon|Quote|Comma|Period|Backquote|Backslash|Minus|Equal)$/.test(key);
 function readBar29(saved){
- const read=(input,fallback,test)=>Array.isArray(input)&&input.length===6&&new Set(input).size===6&&input.every(test)?input.slice():fallback.slice();
- return {skills:read(saved?.skills,defaultBar29,i=>choices29.includes(i)),keys:read(saved?.keys,defaultKeys29,validKey29)}
+ // Retire only the old Dash and Space entries. A player may have moved either one.
+ function read(input,defaults,test,retired){
+  if(!Array.isArray(input)||input.length!==6||new Set(input).size!==6)return defaults.slice();
+  const values=input.slice(),i=values.indexOf(retired);
+  if(i!==-1)values[i]=values.includes(defaults[i])?defaults.find(x=>!values.includes(x)):defaults[i];
+  return values.every(test)?values:defaults.slice()
+ }
+ return {skills:read(saved?.skills,defaultBar29,i=>choices29.includes(i),2),keys:read(saved?.keys,defaultKeys29,validKey29,'Space')}
 }
 function cap29(code){
  return ({Mouse0:'LMB',Mouse1:'MMB',Mouse2:'RMB',Space:'Space',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Backquote:'~',Backslash:'\\',Minus:'−',Equal:'='})[code]||code.replace(/^(Digit|Key)/,'').replace('Numpad','N')
 }
 function labelKey29(id){
+ if(id===2)return 'Space';
  const index=controls.bar29.skills.indexOf(id);
  return index<0?'Off bar':cap29(controls.bar29.keys[index])
 }
@@ -38712,19 +38756,46 @@ function desc29(id){
  const v=data.training.style;
  return starTree.tip(v,id)
 }
+// This is a movement control, independent of both mouse buttons and all four skill keys.
 function combatButtons(){
  const a=controls.bar29;
- let html='';
+ let html='<button type="button" id="dash29" class="hbtn" data-do="dash29" data-tip="Dash" aria-label="Dash · Space" aria-keyshortcuts="Space">'+skillTile(2)+'<span class="cd" hidden></span><span class="key">Space</span></button>';
  for(let slot=0;slot<8;slot++){
   const id=slot<6?a.skills[slot]:slot-2,k=slot<6?cap29(a.keys[slot]):buttons[id],label=name29(id);
   const disabled=run.home&&id!==2;
   html+='<button '+(disabled?'disabled ':'')+'id="a'+slot+'" class="hbtn '+(slot>=6?'item29':slot===2?'sep29':'')+'" aria-label="'+label+' · '+k+'" data-tip="'+label+'" data-do="a'+slot+'">'+artIcon29(id)+'<span class="cd" hidden></span><span class="key">'+k+'</span>'+(slot>=6?'<b class="count"></b>':'')+'</button>'
  }
- dom('skills',html)
+ dom('skills',html);
+ dashHud29()
+}
+// Sample the gameplay timer on the existing HUD pass. Reductions and instant
+// resets affect the arc and the number together, without a second timer.
+function dashHud29(){
+ let clock=cdNodes[8];
+ if(!clock?.isConnected){
+  clock=$('dash29')?.querySelector('.cd');
+  if(!clock)return;
+  clock._tenths=0;cdNodes[8]=clock
+ }
+ const left=hero.dashCd,tenths=Math.ceil(left*10);
+ if(clock._tenths===tenths)return;
+ clock._tenths=tenths;
+ const button=clock.parentElement;
+ clock.hidden=!tenths;
+ if(tenths){
+  clock.textContent=(tenths/10).toFixed(1);
+  button.style.setProperty('--dash-fill',round(100*(1-left/(hero.dashTotal29||left)))+'%');
+  if(!button.disabled)button.disabled=true
+ }else{
+  button.style.removeProperty('--dash-fill');
+  button.disabled=false;
+  clock.textContent=''
+ }
 }
 function barHud29(s,emptyBow,noSpecial,noUltimate){
+ dashHud29();
  const cd=cdValues;cd[0]=emptyBow?-1:0;cd[1]=hero.spinCd||(noSpecial?-1:0);
- cd[2]=hero.dashCd;cd[3]=hero.mp<s.cost||noUltimate?-1:0;cd[4]=hero.eatCd;cd[5]=hero.balmCd;
+ cd[3]=hero.mp<s.cost||noUltimate?-1:0;cd[4]=hero.eatCd;cd[5]=hero.balmCd;
  for(let i=0;i<8;i++){
   const id=i<6?controls.bar29.skills[i]:i-2;
   let value=id<6?cd[id]:artWait29(id)||(hero.mp<arts29[id-6][2]?-1:0);
@@ -38738,9 +38809,10 @@ function barHud29(s,emptyBow,noSpecial,noUltimate){
 }
 let tab29=0,listen29=-1,selected29=2;
 function input29(code){
+ if(code==='Space')return 2;
  const slot=controls.bar29.keys.indexOf(code);
  if(slot>=0)return controls.bar29.skills[slot];
- const alias=code==='KeyJ'?0:code==='KeyR'?1:code==='Space'?2:code==='KeyQ'?3:-1;
+ const alias=code==='KeyJ'?0:code==='KeyR'?1:code==='KeyQ'?3:-1;
  if(alias>=0&&controls.bar29.skills[alias]===alias&&controls.bar29.keys[alias]===defaultKeys29[alias])return alias;
  return -1
 }
@@ -38753,6 +38825,7 @@ function fire29(id,code){
  cast(id)
 }
 function barSwap29(field,i,value){
+ if(field==='skills'?!choices29.includes(value):!validKey29(value))return;
  const a=controls.bar29[field],other=a.indexOf(value);
  if(other!==-1)a[other]=a[i];
  a[i]=value;selected29=i;listen29=-1;
@@ -38764,9 +38837,9 @@ function bindings29(){
  const library=choices29.map(id=>'<button data-do="bar29-pick-'+id+'" aria-pressed="'+(skill===id)+'">'+artIcon29(id)+'<span>'+name29(id)+'</span><small>'+(a.skills.includes(id)?labelKey29(id):'')+'</small></button>').join('');
  return '<section class="bindings29"><div class="row"><h3>Action bar</h3>'+action('bar29-reset','Reset defaults')+'</div>'+
  '<p id="bindHint29" role="status">'+(listen29<0?'Select a skill to change it. Click its key to rebind. A key or skill already in use swaps places.':'Press a key or mouse button for '+name29(a.skills[listen29])+'. Esc cancels.')+'</p>'+
- '<div class="pair29"><div>'+rows+'</div><div class="book29">'+library+'</div></div>'+
+ '<div class="pair29"><div>'+rows+'</div><div class="book29">'+library+'<div class="fixedDash29">'+skillTile(2)+'<span>Dash</span><small>Space · Fixed</small></div></div></div>'+
  '<div class="info"><b>'+name29(skill)+' · '+labelKey29(skill)+'</b><p>'+desc29(skill)+'</p></div>'+
- '<p class="hint">Use 1–9, the number pad, Q, R, J, Space, punctuation or a mouse button. F eats food and G uses Bloodroot. Alt + 1–5 marks resources. Shift + 1–6 changes your build.</p></section>'
+ '<p class="hint">Space always dashes in combat. Bind skills to 1–9, the number pad, Q, R, J, punctuation or a mouse button. F eats food and G uses Bloodroot. Alt + 1–5 marks resources. Shift + 1–6 changes your build.</p></section>'
 }
 function tabTitle29(){
  return '<div class="nav29">'+['Game','Controls','Graphics','Audio','Interface'].map((s,i)=>'<button data-do="bar29-tab-'+i+'" aria-pressed="'+(tab29===i)+'">'+s+'</button>').join('')+'</div>'
@@ -38787,7 +38860,7 @@ function listenBar29(e){
  e.preventDefault();e.stopImmediatePropagation();
  if(code==='Escape'){listen29=-1;renderMenu();return}
  if(e.repeat||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||!validKey29(code)){
-  $('bindHint29').textContent='Reserved key. Try 1–9, Q, R, J, Space, punctuation or a mouse button. Esc cancels.';return
+  $('bindHint29').textContent=code==='Space'?'Space is reserved for Dash. Choose another key or press Esc.':'Reserved key. Try 1–9, Q, R, J, punctuation or a mouse button. Esc cancels.';return
  }
  barSwap29('keys',listen29,code)
 }
@@ -38845,7 +38918,7 @@ function hudPass(force){
  else if(run.world)dom('guide','<span><kbd>E</kbd> Interact</span><span><kbd>Alt + click</kbd> Gather</span><span><kbd>M</kbd> Map</span><span><kbd>O</kbd> Skill Tree</span><span><kbd>P</kbd> Atlas</span><span><kbd>T</kbd> Home teleport</span>');
  else dom('guide',(mouseMoves()?'<span><kbd>LMB</kbd> Move</span>':'<span><kbd>WASD</kbd> Move</span>')+
  controls.bar29.skills.slice(0,2).map((id,i)=>'<span><kbd>'+cap29(controls.bar29.keys[i])+'</kbd> '+name29(id)+'</span>').join('')+
- '<span><kbd>T</kbd> Home teleport</span><span><kbd>Esc</kbd> Controls</span>')
+ '<span><kbd>Space</kbd> Dash</span><span><kbd>T</kbd> Home teleport</span><span><kbd>Esc</kbd> Controls</span>')
  }
  if(!run.world&&!run.mine&&!run.race&&!run.father){
   const name=run.instance?bosses[run.lair].place:regions[region(hero.x,hero.y)]||riftShapes[run.layout];
@@ -39654,7 +39727,7 @@ function guide25(){
  }else{
   cover='Controls at a glance';intro=walk+'. Choose another movement mode in Settings. The world keeps moving while you read menus.';cta=action('pause','Settings');
   const chart=(title,keys)=>'<article><h3>'+title+'</h3>'+keys.map(([k,v])=>'<div class="advKey"><kbd>'+k+'</kbd>'+v+'</div>').join('')+'</article>';
-  content=chart('On the road',[['E','Interact or collect'],['V','Collect all'],['M / P','Map / atlas'],['T','Home teleport to your inn'],['Alt + 1–5','Find a gathering or cooking site']])+chart('In battle',[...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['F','Eat'],['G / X','Life / fury remedy']])+chart('Your character',[['O','Skill Tree'],['K','Skill manuals'],['C / Y','Combat / focus'],['I / U','Inventory / equipment'],['H','Pet journal or build at home']])+chart('Menus and chat',[['B','Adventurer’s Guide'],['/','Items and drop sources'],['L','Hunt journal'],['Enter','Open chat or send'],['Esc','Back or settings']])
+  content=chart('On the road',[['E','Interact or collect'],['V','Collect all'],['M / P','Map / atlas'],['T','Home teleport to your inn'],['Alt + 1–5','Find a gathering or cooking site']])+chart('In battle',[...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['F','Eat'],['G / X','Life / fury remedy']])+chart('Your character',[['O','Skill Tree'],['K','Skill manuals'],['C / Y','Combat / focus'],['I / U','Inventory / equipment'],['H','Pet journal or build at home']])+chart('Menus and chat',[['B','Adventurer’s Guide'],['/','Items and drop sources'],['L','Hunt journal'],['Enter','Open chat or send'],['Esc','Back or settings']])
  }
  return '<section class="adventure25"><header><h2>Adventurer’s Guide</h2><small>B · Open or close</small></header><nav>'+guideChapters25.map((s,j)=>action('adv-'+j,s,true,j===guideTab25)).join('')+'</nav><div class="advCover"><div><small>'+guideChapters25[guideTab25]+'</small><h3>'+cover+'</h3><p>'+intro+'</p></div><aside>'+cta+'</aside></div><div class="advGrid">'+content+'</div></section>'
 }
@@ -39976,7 +40049,7 @@ function pauseView(){
  if(run.won&&run.instance)return common+'<h3>Lair cleared · Enrage '+run.trial29.rank+'</h3><p>'+run.kills+' defeated · '+fmt(run.gold)+' coins · '+(run.relics29||0)+' relics. The green portal takes you outside the lair. Use T to bank in town.</p><div class="actions">'+action('back','Keep exploring')+action('rematch',trialLabel29())+action('exitLair29','Outside lair',true,true)+'</div>'+saves();
  if(run.won)return common+'<h3>Portal open</h3><p>'+(run.mine?(unclaimedShrine()?'Take a Deepstone gift before leaving. ':'The surveyor has another assignment. '):'The fight is over. ')+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the blue seams and collect your gear. Press T anywhere or use the green portal to return to town. Press V for nearby loot. The violet portal outside the inn brings you back. '+(inRift()?'Missed loot goes to the Shipping House when you leave.':'Ground loot expires after two minutes.')+'</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch',trialLabel29()):'')+action('exitHunt','T · '+innTitle())+'</div>'+saves();
  return common+`<p>${run.mine?'Break every golem, then defeat the Colossus in the central pit.':run.instance?bosses[run.lair].tactic:'Slay '+run.goal+' rift monsters to summon the warden. Each counts once. Summoned minions do not count.'}</p>
- <div class="controls">${[mouseMoves()?['LMB','Click the ground to move']:['WASD','Move or use arrow keys'],['C','Combat loadout'],['Z / Y','Equipment / focus'],['O','Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['F','Eat food'],['E','Mine or use a shrine'],['I / K / U','Inventory, skills, armor'],['B','Adventurer’s Guide'],['M','Map']].map(([k,d])=>`<div><kbd>${k}</kbd> ${d}</div>`).join('')}</div>
+ <div class="controls">${[mouseMoves()?['LMB','Click the ground to move']:['WASD','Move or use arrow keys'],['C','Combat loadout'],['Z / Y','Equipment / focus'],['O','Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['F','Eat food'],['E','Mine or use a shrine'],['I / K / U','Inventory, skills, armor'],['B','Adventurer’s Guide'],['M','Map']].map(([k,d])=>`<div><kbd>${k}</kbd> ${d}</div>`).join('')}</div>
  <p class="subtle">${mouseMoves()?'Hold left-click on the ground to steer. Shift + left-click uses the bound skill in place. Alt-click ore to mine.':'Hold your basic attack to strike while moving or standing still. Walk up to a resource and press E.'} Press C to review abilities and costs.</p>
  ${confirmAction==='retire'?`<div class="info">Pause this hunt and return to ${innTitle()}? Take the violet portal outside the inn to resume. ${inRift()?'Missed loot goes to the Shipping House. Recovery costs '+fee25(run)+' gold.':'Ground loot keeps its two-minute timer.'}<div class="actions">${action('yes','Return to town')+action('cancel','Cancel')}</div></div>`:
  `<div class="actions">${action('back','Close',true,true)+action('gear','Equipment')+action('retire','T · '+innTitle())}</div>`}
@@ -48062,6 +48135,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(k.startsWith('dock-')){fromSlot(+el.dataset.packSlot,()=>useDock(k.slice(5)));return}
+ if(k==='dash29'){cast(2);return}
  if(k.length===2&&k[0]==='a'){const i=Number(k[1]);cast(i<6?controls.bar29.skills[i]:i-2);return}
  if(k.startsWith('bar29-')||k==='editBar29'){barAction29(k);return}
  uiAudio.action(k);
@@ -48161,7 +48235,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r1  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r2  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -48644,7 +48718,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r1',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r2',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
