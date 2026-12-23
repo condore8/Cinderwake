@@ -2780,6 +2780,32 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  #game #choices.picker29 .sockets29 button:disabled b{font-size:10px;line-height:1.1;display:block}
  #game #choices.picker29 .end29 button{font-size:11px;padding:5px 4px}
 }
+
+/* A permanent entry point below the portrait. It takes its own line above buffs. */
+#hud #abilities5{pointer-events:auto;display:flex;align-items:center;gap:.54em;flex:none;margin:.15em 0 .4em 5.8em;padding:.36em .86em .4em .63em;font:normal .85em Georgia,serif;letter-spacing:.025em;color:#ffe4aa;border:1px solid #aa8852;border-radius:3px;background:linear-gradient(#293644ed,#101621f7);box-shadow:inset 0 0 0 2px #0d1421,0 2px 5px #03091599;white-space:nowrap}
+#abilities5 svg{width:1.22em;height:1.22em;color:#8defdb;fill:#102f38;stroke:currentColor;stroke-width:1.55}
+#hud #abilities5:is(:hover,:focus-visible,[aria-expanded=true]){color:#fff9eb;border-color:#ffda91;background:linear-gradient(#295457,#142c3b)}
+#choices .barStrip5{flex:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:9px 3px;border-bottom:1px solid #91775466;background:linear-gradient(90deg,transparent,#080e1590,transparent)}
+#choices .barStrip5 button{display:grid;justify-items:center;align-items:center;gap:5px;padding:4px 0 6px;color:#ffe1ac;background:linear-gradient(#182634,#111a24);box-shadow:inset 0 0 0 2px #0c131b;border:1px solid #5e625e;border-radius:4px;min-width:0}
+#choices .barStrip5 button:last-child{border-style:dashed}
+#choices .barStrip5 button:hover,#choices .barStrip5 button:focus-visible{border-color:#ffe593;color:white}
+#choices .barStrip5 button[aria-pressed=true]{color:#a9f6ec;background:linear-gradient(#255556,#133135);border-color:#70d6c5;box-shadow:inset 0 -2px #90e9d9}
+#choices .barStrip5 b{font:700 11px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:.04em}
+#choices .dots5{display:flex;gap:3px;padding-top:1px}
+#choices .dots5 i{height:4px;width:4px;transform:rotate(45deg);background:#424456}
+#choices .dots5 .filled5{background:#7ff9ce;box-shadow:0 0 4px #5bdda9}
+#choices .dots5 .free5{background:#917b58}
+#choices .pic29 .oath29{height:100%;width:100%;display:block}
+#choices .runeRow29 span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px),(max-height:700px){
+ #choices .barStrip5{gap:3px;padding:4px 0}
+ #choices .barStrip5 button{gap:4px;padding:3px 0 4px}
+ #choices .barStrip5 .pic29{width:23px;height:23px}
+ #choices .dots5{gap:2px}
+ #choices .dots5 i{width:3px;height:3px}
+ #choices .runeRow29 b{font-size:12px}
+}
+@media(max-height:490px){#choices .barStrip5 .pic29,#choices .barStrip5 .dots5{display:none}}
 </style>
 </head>
 <body><div id="boot" role="status" aria-live="polite">
@@ -2830,7 +2856,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r4</small></div>
+</div><small>v0.80.29-r6</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -2862,7 +2888,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
       <div class="bar mp"><i></i><strong></strong></div>
       <div class="bar xp"><i></i></div>
     </div>
-  </section><div id="activeBrews" role="list" aria-label="Active buffs"></div><div id="dropStack"><div id="feed"></div></div></div><aside id="buffInfo" role="tooltip" hidden></aside>
+  </section><button id="abilities5" type="button" data-do="abilities5" aria-haspopup="dialog" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1 22 9 12 23 2 9Z M2 9H22 M12 1 8 9 12 23 16 9Z"/></svg>Combat Abilities</button><div id="activeBrews" role="list" aria-label="Active buffs"></div><div id="dropStack"><div id="feed"></div></div></div><aside id="buffInfo" role="tooltip" hidden></aside>
   <div id="prompt"></div>
   
   <section id="nearLoot" aria-label="Nearby loot" hidden></section>
@@ -4118,7 +4144,10 @@ const packPrizes=[
  ['Glasswinter',1,'Take 15% less damage and resist enemy frost.'],
  ['Tempest Lens',3,'Crafted spells strike 35% harder.']
 ];
-const arrowBonus=[0,3,6,11,18,27,38,54];
+const arrowBonus=[2,5,9,14,21,30,42,58];
+// First contact of a release. Higher heads and feather effects stack independently.
+const heads5=['Unlimited','Barbed · bleed 2 × 6%','Venom · poison 3 × 6%','Cinder · burn 2 × 12%','Rime · chill 2s, burst 27%','Nightshade · poison 4 × 9%','Wildfire · burn 3 × 11% + splash 18%','Tempest · 45% shock, arc to 3 for 26%'];
+const headTint5=['#ffd48f','#d99558','#92f7ad','#ff9b68','#62bcff','#75fbcc','#ffb23b','#ffefa6'];
 function newTraining(){return {style:0,stance:0,element:0,ammo:0,heads:Array(7).fill(0),arrows:Array(8).fill(0),runes:Array(spells.length).fill(0)}}
 function validTraining(t){
  return !!t&&['style','stance','element','ammo'].every((k,i)=>nonnegative(t[k])&&t[k]<(i<2?3:i===2?spells.length:8))&&['heads','arrows','runes'].every((k,i)=>Array.isArray(t[k])&&t[k].length===(i===2?spells.length:i?8:7)&&t[k].every(nonnegative))
@@ -4214,12 +4243,12 @@ function recordDamage(e,skill,n){
 }
 function addSupplies(goods){
  gems.forEach(([name,col,tier],i)=>goods['gem'+i]=[name,'gems.'+i,true,'Craft jewelry with a '+metals[i][0].toLowerCase()+' bar at Crafting '+metals[i][1]+'. Found on tier '+tier+' monsters and in '+(i?minerals[i+1][0]:'copper or tin')+' deposits.']);
- goods.arr0=['Wooden arrows','training.arrows.0',true,'Use with a bow or add metal tips in Fletching.'];
+ goods.arr0=['Wooden arrows','training.arrows.0',true,'+2 damage · Bows have unlimited wooden shots. Use these shafts for Fletching.'];
  metals.forEach(([name],i)=>{
   goods['head'+i]=[name+' heads','training.heads.'+i,true,'Combine with wooden arrows in Fletching.'];
-  goods['arr'+(i+1)]=[name+' arrows','training.arrows.'+(i+1),true,'+'+arrowBonus[i+1]+' damage · select in Combat.']
+  goods['arr'+(i+1)]=[name+' arrows','training.arrows.'+(i+1),true,'+'+arrowBonus[i+1]+' damage · '+heads5[i+1]+' on first hit. Select in Combat.']
  });
- spells.forEach(([name,cast],i)=>goods['cast'+i]=[cast+' spell','training.runes.'+i,true,name+' · select in Combat. Use one per cast or three for a Grand cast.'])
+ spells.forEach(([name,cast],i)=>goods['cast'+i]=[cast+' spell','training.runes.'+i,true,name+' · select in Combat. Only a direct cast of this spell consumes a copy.'])
 }
 const barCost=[2,3,1,1,0,2,2,1,1,0,0,0,0,1,2];
 function recipesFor(page,i){
@@ -4311,7 +4340,7 @@ function flAmmo(j){
 }
 function addQuills(list){
  for(let j=0;j<96;j++){
-  const o=flAmmo(j);list[o.id]=[o.name,'fletch.stack.'+j,true,'Ranged '+(o.tier?metals[o.tier-1][1]:1)+' · +'+arrowBonus[o.tier]+' damage. '+o.text+' Pair with '+flSchools[o.i][0]+' for +5% damage.']
+  const o=flAmmo(j);list[o.id]=[o.name,'fletch.stack.'+j,true,'Ranged '+(o.tier?metals[o.tier-1][1]:1)+' · +'+arrowBonus[o.tier]+' damage. '+(o.tier?heads5[o.tier]+'. ':'')+o.text+' Pair with '+flSchools[o.i][0]+' for +5% damage.']
  }
 }
 function newFletch(){return {slot:-1,stack:Array(96).fill(0),book:{},recent:[],notes:0,bow:null,arrow:null}}
@@ -4425,9 +4454,21 @@ function flEquip(j){
  if(!nonnegative(j)||j>=96||!data.fletch.stack[j]||lv(11)<ammoLevel(j%8)||!canSwitchTo(1))return false;
  return chooseStyle(1,j%8,j)
 }
+function loaded5(){
+ const t=data.training,j=data.fletch.slot;
+ return (j<0?t.ammo>0&&t.arrows[t.ammo]>0:data.fletch.stack[j]>0)&&lv(11)>=ammoLevel(t.ammo)
+}
+function shotCost5(){return loaded5()?'1 equipped arrow':'Free wooden shot'}
+function consumeArrow5(){
+ if(!loaded5())return data.training.ammo===0&&data.fletch.slot<0&&carry('arr0')?spendCharge('arr0',1):0;
+ const id=flAmmoId(),mark=spendCharge(id,1);
+ adjust(id,-1);dirty=true;
+ if(!carry(id)){data.training.ammo=0;data.fletch.slot=-1;cached=stats();combatButtons()}
+ return mark
+}
 function flSelection(){
  const j=data.fletch.slot;
- return j<0?null:flAmmo(j)
+ return j<0||!loaded5()?null:flAmmo(j)
 }
 function flPaired(v,a){return !!(v&&a&&v.school===a.i)}
 function flMultiplier(v,a){return (a?.keen?1.06:1)*(flPaired(v,a)?1.05:1)}
@@ -4435,9 +4476,10 @@ function flMultiplier(v,a){return (a?.keen?1.06:1)*(flPaired(v,a)?1.05:1)}
 // Damage uses the equipment at launch. Echoes never spend ammunition or proc again.
 function flRelease(angle,source){
  const v=flItem(data.gear[0]),ammo=flSelection();
- if(!v&&!ammo)return null;
- const cast={v,ammo,x:hero.x,y:hero.y,source,focus:currentFocus(),done:false,scale:1,shock:false,
-  col:ammo?.col||v?.col,lit:new Map()};
+ const tier=loaded5()?data.training.ammo:0;
+ if(!v&&!ammo&&!tier)return null;
+ const cast={v,ammo,tier,x:hero.x,y:hero.y,source,focus:currentFocus(),done:false,scale:1,shock:false,
+  col:ammo?.col||(tier?headTint5[tier]:v?.col),lit:v?.school===3?new Map():null};
  const i=v?.school;
  if(i===0||i===5){
   const id=i===0?'kestrel':'bell',period=i===0?4:5;
@@ -4484,9 +4526,10 @@ function flImpact(cast,e,dmg,a,push,passed=0){
   }
   scale*=1+cast.lit.get(e.id)*(v.myth?.1:.06)
  }
- hit(e,dmg*scale,a,push,true,focus,source);
+ if(!hit(e,dmg*scale,a,push,true,focus,source))return false;
  if(cast.done||run.won)return true;
  cast.done=true;
+ if(cast.tier)starTree.arrowHead5(cast,e);
  if(cast.shock)flightSplash(e,source,focus,99,v.col,v.myth?1:.65,145);
  if(!m||run.won)return true;
  if(m.i===0)flightSplash(e,source,focus,58,m.col,m.keen?.34:.21,4);
@@ -5859,7 +5902,7 @@ function shopAction28(k){
 const outfitNames=['Melee Armory','Ranged Outfitters','Magic Emporium'];
 const outfitTips=[
  'Plate armor and shields · Greatswords need both hands.',
- 'Leather armor · Bows use both hands. Each shot spends one arrow.',
+ 'Leather armor · Bows use both hands. Bows supply free wooden arrows.',
  'Cloth robes · Staves strengthen spells. Arc Bolt costs nothing.'
 ];
 function outfitRows(style){
@@ -5879,7 +5922,7 @@ function outfitStock(style){
  return '<div class="tradeHeading" style="color:'+kitTints[style]+'">'+styles[style]+' · Starter gear<small>Level 1</small></div><div class="outfitNote">'+outfitTips[style]+'</div><div class="outfitList">'+
  outfitRows(style).map(({g,id,n,price},j)=>{
   const label=g?g.name:(n>1?n+' × ':'')+goods[id][0];
-  const details=g?describe(g):id==='arr0'?'Bow ammunition':id==='cast0'?'Magic · 5 casts':id==='hide'?'Tan in Leatherworking':'Weave in Arcanism';
+  const details=g?describe(g):id==='arr0'?'Fletching supplies':id==='cast0'?'Magic · 5 casts':id==='hide'?'Tan in Leatherworking':'Weave in Arcanism';
   return '<button class="outfitRow" data-do="outfit-'+style+'-'+j+'">'+(g?gearArt(g):itemArt(id))+'<span>'+label+'<small>'+details+'</small></span><b class="'+(data.gold<price?'poor':'')+'">'+fmt(price)+' g</b></button>'
  }).join('')+'</div>'
 }
@@ -8224,7 +8267,7 @@ function catalogView(){
  '<div class="workHeader">'+motifSchools.map(([n],j)=>action('codex-skill-'+(j+4),n,true,i===j)).join('')+'</div>'+
  '<div class="workHeader">'+(rareFirst22?[0,6,5,4,3,2,1]:[0,1,2,3,4,5,6]).map(j=>action('codex-rank-'+j,j?rarityNames22[j-1]:'All',true,c.rank===j-1)).join('')+sortButton22()+'</div>'+
  '<div class="find22"><input id="search22" type="search" autocomplete="off" placeholder="Search effects or stats" aria-label="Search effects or stats"><b>'+count+' mastered · '+motifs[i].filter(seen25).length+' seen · '+motifSchools[i][0]+'</b></div>'+
- '<p class="hint">'+(meta?.p===c.p?'Tier '+(meta.t+1)+' · '+meta.n+' slots. Select a filled slot on the board to replace a section.':'Open an experiment in this skill to place patterns.')+' Values shown at '+(meta?.p===c.p?'your tier or the required tier, whichever is higher.':'the first eligible tier.')+' One mythical per item. Identical powers trigger once. '+(c.p===6?'Grand casts use three charges.':c.p===5?'Arrows carry charges for direct shots and volleys.':'')+'</p>'+
+ '<p class="hint">'+(meta?.p===c.p?'Tier '+(meta.t+1)+' · '+meta.n+' slots. Select a filled slot on the board to replace a section.':'Open an experiment in this skill to place patterns.')+' Values shown at '+(meta?.p===c.p?'your tier or the required tier, whichever is higher.':'the first eligible tier.')+' One mythical per item. Identical powers trigger once. '+(c.p===6?'Only casting the selected spell directly uses a charge.':c.p===5?'Arrows carry charges for direct shots and volleys.':'')+'</p>'+
  '<div class="grid22" id="cards22">'+catalogCards()+'</div>'
 }
 function bindCatalog(){
@@ -8269,7 +8312,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r4</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r6</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -10617,6 +10660,30 @@ const combatArt=(()=>{
   });
   contact[i]={img,w,h,calm:data.calm}
  }
+ // Compile the colored crescents, arrowheads, stars, crescents with satellites and
+ // thorn patterns onto one immutable page. Both backends sample the same cells.
+ const runeSheet5=[];
+ function warmRunes5(){
+  for(let page=0;page<2;page++)runeSheet5[page]=buffer(15*64,13*64,()=>{
+   for(let i=13*page;i<13*(page+1);i++)for(let j=0;j<15;j++){
+    const col=infusions5[sigils5[i]][0],x=32+64*j,y=32+64*(i%13);
+    const family=j%5,n=2+2*floor(j/5);
+    c.save();c.translate(x,y);c.scale(2,2);
+    c.lineJoin='round';c.lineCap='round';
+    for(let h=0;h<n;h++){
+     c.rotate(TAU/n);
+     c.lineWidth=1.6;c.strokeStyle=col;c.fillStyle=col+'52';c.beginPath();
+     if(family===0){c.moveTo(0,-12);c.quadraticCurveTo(6,-14,12,-4);c.quadraticCurveTo(6,-10,0,-12)}
+     if(family===1){c.moveTo(-3,-6);c.lineTo(0,-13);c.lineTo(3,-6);c.lineTo(0,-8);c.closePath()}
+     if(family===2){c.moveTo(-4,-4);c.lineTo(0,-12);c.lineTo(3,-5);c.lineTo(0,-7);c.lineTo(0,-2)}
+     if(family===3){c.arc(0,0,11,-1.6,-.79);c.moveTo(0,-6);c.arc(0,-6,1,0,TAU)}
+     if(family===4){c.moveTo(-1,-3);c.lineTo(3,-9);c.lineTo(-2,-7);c.lineTo(1,-13)}
+     c.fill();c.stroke();c.strokeStyle='#fff8da';c.lineWidth=.43;c.stroke()
+    }
+    c.restore()
+   }
+  })
+ }
  function warmRing(col){
   if(!col||rings.has(col))return;
   const img=buffer(208,152,()=>at(104,76,()=>{
@@ -10653,7 +10720,8 @@ const combatArt=(()=>{
    for(const key in riftBreeds)warmShots(riftBreeds[key][2])
   });
   for(const k of new Set(['#ffb23b',...spells.map(s=>s[3]),'#89edff','#80e2ff','#92f7ad','#ffefa6','#ff9b68','#75fbcc','#ffd48f','#88f2ff','#8edaff',...metals.map(m=>m[5]),...flSchools.map(m=>m[3]),...flFeathers]))jobs.push(()=>warmBolt(k));
-  for(const k of wavePalette)jobs.push(()=>warmRing(k));
+  jobs.push(warmRunes5);
+  for(const k of new Set([...wavePalette,...headTint5]))jobs.push(()=>warmRing(k));
   jobs.push(()=>{
    for(const k of projectiles.keys())warmRing(k);
    for(const r of traits)warmRing(r[1])
@@ -10769,6 +10837,16 @@ const combatArt=(()=>{
    if(!inView(x,y,max(100,o.kind==='contact'?134:2*(o.size||0)+64))&&o.kind!=='zap')continue;
    const u=1-o.t/o.d,alpha=1-u*u;
    let img=null,tx=0,ty=0,w=0,h=0,l=0,t=0,z=1;
+   if(o.kind==='seal5'){
+    const frame=o.extra,lx=frame%15*64,ly=floor(frame/15)%13*64,sheet=runeSheet5[frame>=195?1:0];
+    if(!sheet)continue;
+    const rad=o.size*(.64+.42*Math.sqrt(max(u,0)))/28,rot=o.a+(data.calm?0:(frame%2?1:-1)*u*.66);
+    const ca=cos(rot)*rad,sa=sin(rot)*rad,px=x-32*(ca-sa),py=y-32*Y*(ca+sa);
+    const opacity=alpha*(data.calm?.34:o.size>=35?.61:.93);
+    if(g&&g.pose(sheet,lx,ly,64,64,px,py,ca,sa*Y,-sa,ca*Y,opacity)){pending=true;continue}
+    if(pending){g.queueEffects();g.begin(ox,oy);pending=false}
+    c.save();c.transform(ca,sa*Y,-sa,ca*Y,px,py);c.globalAlpha=opacity;c.drawImage(sheet,lx,ly,64,64,0,0,64,64);c.restore();continue
+   }
    if(o.kind==='contact'){
     const i=o.extra.critical?12:(o.size===1?8:o.size===.78?4:0)+(o.extra.cut??3);
     const b=contact[i];
@@ -10845,7 +10923,7 @@ const combatArt=(()=>{
  // sheets. Other regions are streamed on first use and pinned during combat.
  function reside(gpu){
   if(!ready||gpu.residentCombat)return;
-  gpu.residentCombat=true;
+  gpu.residentCombat=true;for(const page of runeSheet5)gpu.retain(page);
   // On limited devices keep the prewarm local and use nearby() for enemies.
   // Stamps, poses and spell layers retain the exact same artwork on demand.
   if(!gpu.smallAtlas){
@@ -13275,7 +13353,7 @@ const starTree=(()=>{
   [[['Cleave','Three swings finish in a full sweep.'],['Gale edge','Each swing launches a short piercing crescent. The blade deals 75% damage, the wave deals 50%.']],
    [['Vortex','Spin through enemies while moving.'],['Fault cut','Drive three rising shocks down a line. Each deals 185% damage and briefly stuns.'],['Iron harvest','Pull in nearby foes for 260% damage. Recover 6% max life on contact.']],
    [['Nova','Release a stunning blast around you.'],['Blade halo','Five sweeping rings follow you for 125% damage each.'],['Worldsplitter','A crushing shock deals 560% in a broad cone and stuns for 1.5s.']]],
-  [[['Loose arrow','A single straight shot.'],['Twin fangs','Launch two arrows at a slight angle for 68% damage each. Costs one arrow.']],
+  [[['Loose arrow','A single straight shot.'],['Twin fangs','Launch two arrows at a slight angle for 68% damage each. Uses a single shot.']],
    [['Fan shot','Five piercing arrows in a fan.'],['Bore shot','Drive one heavy shaft through eight foes for 390% damage and knockback.'],['Bank shot','A 245% shot rebounds to four nearby foes for 155% each.']],
    [['Arrowfall','Rain arrows on a circle and stun the pack.'],['Briar field','Pin a pack in a thicket. Four volleys deal 165% each and slow lesser enemies.'],['Sky lance','A narrow, piercing shot deals 820% damage to up to twelve foes.']]],
   [[['Arc Bolt','Free projectile. Pierces two targets.'],['Ice lance','A free bolt pierces four targets for 85% damage and chills lesser foes.']],
@@ -13301,12 +13379,12 @@ const starTree=(()=>{
   if(!n&&v===2&&i)return (i===3?'Grand ':'')+spells[data.training.element][1];
   return techniques[v][slotIx(i)][n][0]
  }
- function costText(v,i,s){
-  const a=v===1?'1 arrow':v===2&&i?(i===1?'1 spell':'3 spells'):'';
+ function costText(v,i,s,n=row(v,i)[0]){
+  const a=v===1?shotCost5():v===2?(i===1&&n===0?'1 '+spells[data.training.element][1]+' spell':'No spell cost'):'';
   return [a,i===3?s.cost+' fury':i===1?(round(10*[4.5,3.6,3.8][v]*s.rcd)/10)+'s recovery':''].filter(Boolean).join(' · ')||'Build fury'
  }
  function tip(v,i,n=row(v,i)[0]){
-  const k=row(v,i);return [costText(v,i,stats()),techniques[v][slotIx(i)][n][1],
+  const k=row(v,i);return [costText(v,i,stats(),n),techniques[v][slotIx(i)][n][1],
    ...k.slice(1).filter(j=>j>=0).map(j=>supports[j][0]+' • '+supports[j][1])].join(' ')
  }
  let lastSpec,mods;
@@ -13347,7 +13425,7 @@ const starTree=(()=>{
   const r=rune29(i,tech,s.discipline);
   if(r){
    out.inscription29=r;
-   setSignature29(out,i,tech,r);
+   setSignature29(out,i,tech,r);customize5(out,runeIndex29(i,tech,s.discipline),r);
    if(!out.shaped29){
     if(i===0&&hasRune29(r,3))out.cd*=.88;
     if(i===1&&hasRune29(r,1))out.rcd*=.8
@@ -13355,7 +13433,7 @@ const starTree=(()=>{
   }
   if(i===0&&hero&&run&&auraOn29()){
    if(hero.oath29===13&&hasRune29(hero.oathRune29,4))out.cd*=.92;
-   out.cd*=1-.07*auraCount29(15)
+
   }
   return out
  }
@@ -13411,13 +13489,137 @@ const starTree=(()=>{
    q.length=w
   }
  }
+ function arrowHead5(cast,e){
+  const {tier:t,source:s,focus:f}=cast,col=headTint5[t],power=s.dmg;
+  effect('wave',e,.31,col,t===6?80:t===4?56:23);
+  if(t===7){
+   queue(e,.07,ARC,s,f,3,power*.26,col,e.id);
+   if(e.hp>0)queue(e,.12,BURN,s,f,0,power*.45,col,e.id).target=e;
+   return
+  }
+  if(t===4){chill(e,2);queue(e,.08,SPLASH,s,f,56,power*.27,col);return}
+  if(t===6)queue(e,.11,SPLASH,s,f,80,power*.18,col);
+  if(e.hp<=0)return;
+  const hits=t===5?4:t===2||t===6?3:2,delay=t===2||t===5?.72:.38;
+  const part=t===3?.12:t===5?.09:t===6?.11:.06;
+  for(let i=1;i<=hits;i++)queue(e,i*delay,BURN,s,f,0,power*part,col,e.id).target=e
+ }
+ // Secondary rune hits always use the snapshot taken at release. They cannot
+ // retrigger a rune or spend an additional arrow, spell or charge.
+ const fieldPoint5={x:0,y:0};
+ function arrange5(row,s,at,a){
+  const form=row.path5,f=s.focus58??currentFocus(),power=s.dmg*row.scale5,col=infusions5[row.kind5][0];
+  const dx=at.x-hero.x,dy=at.y-hero.y;
+  let prev=null;
+  for(let j=0;j<row.count5;j++){
+   let x=at.x,y=at.y,r=row.rad5,dir=a,offset=0,delay=.055,track=null;
+   switch(form){
+    case 'b':offset=38+66*j;delay+=j*.115;break;
+    case 'd':dir+=j*2.094;offset=63;delay+=j*.14;break;
+    case 'f':dir+=j*PI+PI/2;offset=84;delay=.27;break;
+    case 'g':dir+=j?.94:-.94;offset=61;break;
+    case 'i':delay+=j*.27;break;
+    case 'j':dir+=PI;break;
+    case 'k':delay=.35;break;
+    case 'l':track=at;delay=.13+j*.39;break;
+    case 'm':dir+=j?.89:-.89;offset=73;delay=.14;break;
+    case 'n':delay=.8;break;
+    case 'o':offset=(j+1)*80;delay+=j*.12;break;
+    case 'p':dir+=j?PI/2:-PI/2;offset=50;delay=.21;break;
+    case 'q':case 'x':{
+     let best=null,d=180*180;
+     const n=combatGrid.query(x,y,180,false,2);
+     for(let k=0;k<n;k++){
+      const t=combatGrid.at(k,2);
+      if(t===at||t===prev||!attackable(t))continue;
+      const dd=d2Combat(at,t);if(dd<d&&projectileLine(at,t)){best=t;d=dd}
+     }
+     if(!best)return;
+     prev=track=best;x=best.x;y=best.y;zap(at,best,.28,col);delay=.11;break
+    }
+    case 'r':x-=dx*(j+1)/3;y-=dy*(j+1)/3;delay+=j*.15;break;
+    case 's':dir+=j*2.094;offset=95-j*46;delay+=j*.19;break;
+    case 't':delay+=j*.52;break;
+    case 'u':x-=dx*(j+1)/3;y-=dy*(j+1)/3;delay=.15;break;
+    case 'v':dir+=PI/2;offset=(j-1)*47;delay=.25+.21*j;break;
+    case 'w':dir+=PI/2;offset=(j-1)*76;break;
+    case 'y':dir+=j*2.094;offset=62;delay=.13;break;
+    case 'z':r=j?51:115;delay+=j*.49;break
+   }
+   x+=offset*cos(dir);y+=offset*sin(dir);
+   // Validate each projected center against the cast origin, including gaps in a line.
+   fieldPoint5.x=x;fieldPoint5.y=y;
+   if((x!==at.x||y!==at.y)&&!projectileLine(at,fieldPoint5))continue;
+   const z=queue(fieldPoint5,delay,9,s,f,r,power,col,track?track.id:0);
+   z.flight=row;z.target=track;z.a=dir;
+   if(delay>=.25&&!track&&form!=='i')stamp5(row,z,dir,delay,34)
+  }
+ }
+ function event5(s,book,mask,when,at,a){
+  if(!mask||run.complete||run.won||hero.hp<=0)return;
+  let total=0,slot=0;
+  if(when==='A')for(let bits=mask;bits;bits&=bits-1)total++;
+  for(let j=0;mask;j++,mask>>>=1){
+   if(!(mask&1))continue;
+   const row=books5[book][j];
+   if(when==='A'){
+    const theta=a+(slot-total*.5+.5)*.64,d=43+slot%2*6;
+    const v=stamp5(row,hero,theta,.3,16+row.form5%3*2);
+    v.x+=cos(theta)*d;v.y+=sin(theta)*d;slot++
+   }
+   if(row.when5===when&&!run.home&&!run.inside&&!hero.room)arrange5(row,s,at,a)
+  }
+ }
+ function field5(z){
+  const row=z.flight,s=z.source,f=z.focus,k=row.kind5,p=row.path5;
+  if(z.target){
+   if(z.target.id!==z.exclude||!attackable(z.target)||!enemies.includes(z.target)||!projectileLine(z,z.target))return;
+   z.x=z.target.x;z.y=z.target.y
+  }else if(p==='i'){z.x=hero.x;z.y=hero.y}
+  const r=z.n*s.area;
+  stamp5(row,z,z.a,.32,r);
+  const n=combatGrid.query(z.x,z.y,r,false,1);
+  let first=true;
+  for(let i=0;i<n&&!run.won&&!run.complete;i++){
+   const e=combatGrid.at(i,1),ds=d2Combat(z,e);
+   if(!attackable(e)||ds>(r+e.radius)**2||p==='c'&&ds<(r*.53-e.radius)**2||!projectileLine(z,e))continue;
+   let dir=angle(z,e);
+   if((p==='e'||p==='j'||p==='h')&&cos(dir-z.a)<(p==='h'?-.22:.51))continue;
+   let push=0;
+   if(k==='P')push=190;
+   if(k==='G'||k==='M')push=-min(Math.sqrt(ds)*4,240);
+   if(k==='U'){dir=angle(e,hero);push=170}
+   if(k==='A'||k==='X'){dir+=k==='A'?PI/2:2.17;push=185}
+   const double=k==='C'&&e.hp>.8*e.max||k==='E'&&e.hp<.35*e.max||k==='D'&&(e.stun>0||e.chill>0)||k==='K'&&e.chill>0;
+   if(!hit(e,z.amount*(double?2:1),dir,push,false,f,s,true))continue;
+   if(run.won||run.complete)return;
+   if(k==='I'||k==='K')chill(e,2);
+   if(k==='J'||k==='N')chill(e,1.5);
+   if(k==='S'||k==='J')stop(e,k==='S'?.45:.3);
+   if(first){
+    if(k==='H'||k==='Z'||k==='Y'&&hero.hp<s.hp*.5)heal(s.hp*(k==='Y'?.03:.01));
+    if(k==='R')hero.mp=min(100,hero.mp+3);
+    if(k==='T')hero.dashCd=max(0,hero.dashCd-.24);
+    if(k==='W')hero.trail29=run.elapsed+2;
+    if(k==='O')reduceSpecial29(s,.3);
+    if(k==='L')queue(e,.36,SPLASH,s,f,53,z.amount*.6,z.col);
+    if(k==='Q')queue(e,.14,ARC,s,f,1,z.amount*.5,z.col,e.id);
+    if(k==='B'||k==='M'||k==='N'||k==='V'||k==='F'||k==='Z'){
+     const ticks=k==='V'||k==='Z'?3:k==='F'?2:1;
+     for(let j=1;j<=ticks;j++)queue(e,j*(ticks===3?.8:ticks===2?.32:k==='B'?.7:1),BURN,s,f,0,z.amount*(ticks===1?.55:.24),z.col,e.id).target=e
+    }
+    first=false
+   }
+  }
+ }
  function fireJob(z){
+  if(z.kind===9){field5(z);return}
   const s=z.source,f=z.focus,k=z.kind;
   if(k>=101){patternCombat.fire(z);return}
   if(k===BURN){
    const e=z.target;
    if(e.id!==z.exclude||!attackable(e)||!enemies.includes(e))return;
-   effect('fracture',e,.22,'#ff9d70',19,0);hit(e,z.amount,angle(hero,e),0,false,f,s,true)
+   effect('fracture',e,.22,z.col||'#ff9d70',19,0);hit(e,z.amount,angle(hero,e),0,false,f,s,true)
   }else if(k===ARC)arc(z,s,f,z.n,z.amount,z.col,z.exclude);
   else if(k===WAVE||k===SPLASH){
    const wave=k===WAVE,r=z.n*s.area;
@@ -13480,7 +13682,7 @@ const starTree=(()=>{
   if(s.stun29)pulseControl(e,s,102,s.stun29,false);
   if(s.echo29&&e.hp>0)queue(e,.5,BURN,s,focus,0,power*s.echo29,null,e.id).target=e;
   if(s.ring29)queue(e,.3,WAVE,s,focus,90,s.dmg*s.ring29,s.discipline===2?'#b1a4ff':'#ffbc76');
-  if(s.arc29)queue(e,.04,ARC,s,focus,s.arc29,s.dmg*.38,'#82edff',e.id);
+  if(s.arc29)queue(e,.04,ARC,s,focus,s.thirdArc5?3:s.arc29,s.dmg*.38,'#82edff',e.id);
   if(s.pull29){
    const radius=s.pull29;effect('wave',e,.3,'#b38aff',radius);
    const count=combatGrid.query(e.x,e.y,radius,false,2);
@@ -13624,7 +13826,7 @@ const starTree=(()=>{
     if(i)queue(pt,.112*i,SMASH,s,f).a=a;
     else smash(pt,s,f,a)
    }
-  }else if(blast(p,s,f,123,2.6,'#fe7286',-340*(s.force29||1))){
+  }else if(blast(p,s,f,123,2.6,'#fe7286',-340*(s.force29||1)*(s.hook5?1.25:1))){
    heal(s.hp*(s.harvest29?.12:.06));effect('wave',p,.4,'#89efba',47)
   }
  }
@@ -13646,12 +13848,12 @@ const starTree=(()=>{
   if(hero.dash||hero.spin||!lance&&specialWait29(s.discipline,s.tech))return;
   const fail=styleFailure();if(fail){log(fail);return}
   if(lance&&hero.mp<s.cost){log('Build '+s.cost+' fury first.');return}
-  const first=bolts.length,a=aim(),flight=flRelease(a,s),k=lance?'#ffefa6':s.tech===1?'#ff9b68':'#75fbcc';
-  adjust(flAmmoId(),-1);dirty=true;
+  const first=bolts.length,a=aim(),flight=flRelease(a,s),k=flight?.col||(lance?'#ffefa6':s.tech===1?'#ff9b68':'#75fbcc');
+  const mark5=consumeArrow5();
   const wings=s.wings29?1:0;
   for(let j=-wings;j<=wings;j++)spawnBolt(a+j*.20,k,s.dmg*(lance?8.2:s.tech===1?3.9:2.45)*(j?(lance?.32:.4):1),boltRange+(lance?96:35),currentFocus(),s,
    (lance?12:s.tech===1?8:1)+(s.pierce29||0)+s.sky.pierce,true,flight,3,(lance?100:s.tech===1?190:24)*(s.force29||1));
-  patternCombat.shotPowers(s,a,true,first+wings,spendCharge(flAmmoId(),1));
+  patternCombat.shotPowers(s,a,true,first+wings,mark5);
   releaseCast(a,k,'fan',first);hero.cd=max(hero.cd,s.cd);
   if(lance){hero.mp-=s.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(.38,hero.inv)}else startSpecial29(s,3.6)
  }
@@ -13666,9 +13868,9 @@ const starTree=(()=>{
     const v=combatGrid.at(j),d2=d2Combat(o,v);
     if(attackable(v)&&d+v.radius>0&&d2<(d+v.radius)**2&&projectileLine(o,v)){e=v;d=d2**.5-v.radius}
    }
-   if(e){const strength=s.dmg*mul*(s.relay29?1.25:.9);
+   if(e){if(s.frostLock5)stop(e,.6);const strength=s.dmg*mul*(s.relay29?1.25:.9);
     zap(o,e,.37,o.col);hit(e,strength,angle(o,e),15,true,f,s);
-    if(!run.won)arc(e,s,f,5+(s.bounce29||0),strength,o.col,e.id)}
+    if(!run.won)arc(e,s,f,5+(s.bounce29||0)+(s.moreJumps5?2:0),strength,o.col,e.id)}
    return
   }
   const n=(bow?4:q&&i===2?2:3)+(s.extra29||0);
@@ -14067,8 +14269,8 @@ const starTree=(()=>{
   const items=supports.map(([n,t,c],j)=>btn('support-'+j,'<b style="color:'+c+'">'+runeArt(j)+n+(r.slice(1).includes(j)?' · '+(r[1]===j?1:2):'')+'</b><small>'+t+'</small>',j===r[socket])).join('');
   return '<div class="link58"><div class="skill58"><div class="switch58">'+styles.map((x,i)=>btn('style-'+i,x,i===v)).join('')+'</div>'+
    '<div class="keys58">'+keys+'</div><div class="eyebrow58">Preview a technique</div><div class="methods58">'+opts+'</div>'+
-   '<p>'+costText(v,key,s)+((v===1&&key!==3||v===2&&key===0)?' · 12 fury on first hit':'')+
-   (v===2&&key?' · Uses '+spells[data.training.element][1]:'')+'</p><small>Right-click any action slot to equip a technique. You can equip several from the same group.</small></div>'+
+   '<p>'+costText(v,key,s,r[0])+((v===1&&key!==3||v===2&&key===0)?' · 12 fury on first hit':'')+
+   '</p><small>Right-click any action slot to equip a technique. You can equip several from the same group.</small></div>'+
    '<div class="tray58"><div class="eyebrow58">Support gems &nbsp; ✦ &nbsp; '+badge(key)+'</div><div class="links58">'+links+btn('unlink','Remove',false,r[socket]<0)+'</div>'+
    '<small>Choose a link, then a gem. Gems apply to all '+badge(key).toLowerCase()+' techniques in this style. Triggered hits cannot trigger more gems.</small><div class="gems58">'+items+'</div></div></div>'
  }
@@ -14410,7 +14612,7 @@ const starTree=(()=>{
  window.addEventListener('resize',resizeMap);
 
 
- return {setMethod29,plan,choose,alternate,migrateSky,buffs,remaining,spec,freshSky,valid,budget,paths,graph,stranded,apply,bind,scale,impact,blade,meleeR,meleeHit,meleeQ,retaliate,rangedTechnique,setupSpell,spell,pulse,label,tip,costText,row,supports,techniques,ledger,art,open,refresh,cmd,equip,render}
+ return {event5,arrowHead5,setMethod29,plan,choose,alternate,migrateSky,buffs,remaining,spec,freshSky,valid,budget,paths,graph,stranded,apply,bind,scale,impact,blade,meleeR,meleeHit,meleeQ,retaliate,rangedTechnique,setupSpell,spell,pulse,label,tip,costText,row,supports,techniques,ledger,art,open,refresh,cmd,equip,render}
 })();
 
 function migrate(d){
@@ -20568,7 +20770,7 @@ function liveStats(){
  // Only simulation and the read-only HUD share this sheet. Previews, rerolls
  // and casts requesting private stat objects still use stats()/loadoutStats().
  const key=liveInputs,t=data.training,b=data.sky.specs[data.sky.active];
- key.begin();key.add(data);key.read(data.gear);key.add(t.style);key.add(t.ammo);key.add(data.fletch.slot);
+ key.begin();key.add(data);key.read(data.gear);key.add(t.style);key.add(t.ammo);key.add(data.fletch.slot);key.add(loaded5());
  key.add(data.rune);if(data.shrine28)key.read(data.shrine28.active);key.add(run?.world);key.read(run?.boons);key.add(b);key.read(b.ids);key.read(b.sockets);
  for(let i=0;i<data.skills.length;i++)key.add(lv(i));
  const now=Date.now();let buffs=0;
@@ -20589,7 +20791,7 @@ function loadoutStats(gear,t,treePreview){
  // A sword inscribed with Intellect channels that stat even while casting.
  if(t.style===2&&!worn.includes(gear[0]))finish.intellect+=itemFinish(gear[0])?.added.intellect||0;
  const bonus=equipmentBonuses(worn,t.style,finish),bow=gear[0].s===4,heavy=!t.style&&greatsword(gear[0]);
- const base=[(bow||staff(gear[0])||gear[0].empty?5:g[0])*(1+.0325*(combatSkill(9)+arts.force-1)),bow?(g[0]+arrowBonus[t.ammo])*flMultiplier(flItem(gear[0]),flSelection())*(1+.032*(combatSkill(11)-1)):0,19+2*(combatSkill(13)-1)+(staff(gear[0])?g[0]:0)][t.style];
+ const base=[(bow||staff(gear[0])||gear[0].empty?5:g[0])*(1+.0325*(combatSkill(9)+arts.force-1)),bow?(g[0]+arrowBonus[loaded5()?t.ammo:0])*flMultiplier(flItem(gear[0]),flSelection())*(1+.032*(combatSkill(11)-1)):0,19+2*(combatSkill(13)-1)+(staff(gear[0])?g[0]:0)][t.style];
  return starTree.apply(provisions.apply({signs:crownIds(worn),jewels:lapPowers(worn),arts,finish,bonus,regen:bonus.regen,prize,evade:min(42,g[8]+(run?.boons.includes(6)?20:0)),elite:(1+aff(0)*.1)*(relic(0)?1.45:1),armor:(1-min(35,arts.guard+finish.guard)/100)*(buff(2)?.88:1)*(1-g[10]/100)*(1-g[4]/100)*pow(.95,aff(1))*(prize(1)?.85:1)/(1+.004*(combatSkill(10)-1))*(relic(1)?.72:1),killFury:2*aff(2),vortex:(1+aff(3)*.12)*(relic(2)?1.85:1),fury:aff(4)*2+(relic(2)?4:0),critical:1.85+(arts.bonus+finish.fury)/100+bonus.critical+(run?.boons.includes(7)?1.1:0)+aff(5)*.06,
  hp:round((140+arts.health+bonus.life+g[11]+g[1]+g[5]+g[6]+g[13]+(lv(0)-1)*3)),dmg:base*bonus.damage*(buff(6)?1.2:1)*(buff([1,3,4][t.style])?[1.15,1.18,1.2][t.style]:1)*(1+(g[7]+g[12])/100)*(r(0)?lv(3)>=50?1.24:1.12:1)*(run?.boons.includes(0)?1.3:1),
  speed:(1+min(30,arts.move+finish.pace)/100)*bonus.move*(buff(5)?1.15:1)*(run?.world?222:174)*(1+g[2]/100)*(run?.boons.includes(3)?1.32:1),crit:min(100,arts.crit+finish.crit+bonus.crit+(buff(0)?8:0)+g[3]+g[9]+(lv(8)>=50?15:0)+(run?.boons.includes(2)?24:0)),p,has:i=>p.includes(i),
@@ -21246,6 +21448,7 @@ const battleMotion=(()=>{
   poly(k,x-r,y,x-r*.15,y-r*.18,x,y-1.34*r,x+.14*r,y-r*.19,x+r,y,x+.15*r,y+.16*r,x,y+r*1.34,x-.12*r,y+.2*r);
  }
  function start(s,a,heavy,big,technique=false){
+  issue5(s,a);
   const len=hero.cd,side=hero.combo===1?-1:1,half=1.275,face=hero.face;
   hero.cutRest=null;
   const finish=a+side*half,dx=cos(finish)*face,dy=sin(finish);
@@ -21291,6 +21494,7 @@ const battleMotion=(()=>{
   cameraOffset[0]=cos(k.a)*m;cameraOffset[1]=(sin(k.a)*Y+.49)*m;return cameraOffset
  }
  function slam(s,a){
+  issue5(s,a);
   realm.strike(31,a);
   const q=hero.supernova={age:0,a,face:cos(a)>=0?1:-1,source:s,focus:currentFocus(),mul:4*(1+.0025*lv(3))*(lv(9)>=99?2:1),released:true};
   hero.face=q.face;battleFace(1.35);
@@ -21298,7 +21502,7 @@ const battleMotion=(()=>{
   sound('nova');tone(174,42,.52,.56);tone(784,586,.13,.56,'sine',.035);tone(1175,880,.094,.67,'sine',.083);
   kick(q.a,4.6);
   if(q.source.tech)starTree.meleeQ(q);
-  else{effect('riftNova',p,.87,'#78f7ff',134*q.source.area,q.a);
+  else{effect('riftNova',p,.87,s.hue5?.[1]||'#78f7ff',134*q.source.area,q.a);
    nova(p,q.mul,134*q.source.area,'#a078ff')}
   if(q.source.has(6)){
    effect('echo',p,.52,'#d798ff',134);
@@ -21480,7 +21684,7 @@ const battleMotion=(()=>{
   if(fade<=.01)return;
   const start=decay*.64,span=end-start;
   if(span<=0)return;
-  const [shade,body,hot,white]=inks[v.combo],r=v.radius;
+  const [shade,body,hot,white]=v.source?.hue5||inks[v.combo],r=v.radius;
   const w=(v.heavy?15:12)*(v.big?1.12:1)*min(1,span*1.8)*(1-.72*decay);
   const steps=32,points=[];
   for(let j=0;j<=steps;j++){
@@ -21529,7 +21733,7 @@ const battleMotion=(()=>{
      if((sin(b)>0)!==front)continue;
      const f=1-n/14;
      let x1=cos(b)*r,y1=sin(b)*r*Y,x2=cos(b-.131)*r,y2=sin(b-.131)*r*Y;
-     line('#813aff77',f*9,x1,y1,x2,y2);line('#48bdff',f*4,x1,y1,x2,y2);line('#ddfffc',f*1.7,x1,y1,x2,y2)
+     line('#813aff77',f*9,x1,y1,x2,y2);line(hero.spinSource?.hue5?.[1]||'#48bdff',f*4,x1,y1,x2,y2);line('#ddfffc',f*1.7,x1,y1,x2,y2)
     }
     if((sin(a)>0)===front){
      const px=cos(a)*r,py=sin(a)*r*Y;
@@ -22462,7 +22666,7 @@ const heroArt=(()=>{
   const nock=h?.fired?6.3+twang:hypot(hand.x-fingers.x,hand.y-fingers.y);
   const reach=22-nock;
   return {lh:hand,rh:fingers,b,w,ux,uy,nock,draw:pulled?draw:0,
-   arrow:!!pulled||(!h||s.v>.83)&&carry(flAmmoId())>0,
+   arrow:!!pulled||(!h||s.v>.83),
    muzzle:{x:hand.x+ux*reach,y:hand.y+uy*reach}}
  }
  function sorcery(a,d,m,f,s){
@@ -25659,8 +25863,6 @@ function styleFailure(){
  if(!canSwitchTo(t.style))return 'Equip the matching weapon first · I';
  if(t.style!==1)return '';
  if(data.gear[0].s!==4)return 'Equip a bow first · B → Crafting → Fletching, I to equip';
- if(lv(11)<ammoLevel(t.ammo))return 'Select lower tier arrows in Combat · C';
- if(!carry(flAmmoId()))return 'Out of arrows · C to select or B → Crafting → Fletching';
  return ''
 }
 function focusPoint(){
@@ -25672,6 +25874,7 @@ function focusPoint(){
 }
 // Fire on the accepted input. A new attack can replace a recovery pose, never a projectile.
 function releaseCast(a,col,kind,first,rite=null){
+ issue5(rite?.source||bolts[first]?.source,a);
  const style=data.training.style,bow=style===1;
  realm.strike(rite?(bow?9:10+rite.index):bow?(kind==='fan'?7:6):8,a,rite?dist(hero,rite):boltRange,rite?.r||0);
  const len=rite?.24:min(cached.cd,bow?.176:.205);
@@ -25721,14 +25924,14 @@ function launchShot(fan=false,variant=0){
   if(!hero.cd){log(problem);hero.cd=.55}return
  }
  const first=bolts.length;
- const a=aim(),flight=bow?flRelease(a,s):null,col=ice?"#88f2ff":flight?.col||(bow?(metals[t.ammo-1]?.[5]||'#ffd48f'):'#8edaff');
- if(bow)adjust(flAmmoId(),-1);
+ const a=aim(),flight=bow?flRelease(a,s):null,col=ice?"#88f2ff":flight?.col||(bow?'#ffd48f':'#8edaff');
+ const mark5=bow?consumeArrow5():0;
  const primaryStart=bolts.length;
  for(let j=0;j<n;j++)spawnBolt(a+(j-(n-1)*.5)*(twin?.062:.142)*(s.tight29?.5:1),col,
   s.dmg*(fan?1.32:twin?.68:ice?.85:1)*(fork?.6:1),boltRange,currentFocus(),s,
   (flight?.v?.school===1?(flight.v.myth?3:2):0)+(fan?3:bow?1:ice?4:2)+(s.pierce29||0)+s.sky.pierce+(cached.prize(0)?2:0)+(!bow&&staff(data.gear[0])?(itemFinish(data.gear[0])?.pierce||0):0),bow,flight);
  if(s.wings29)for(let j=-1;j<=1;j+=2)spawnBolt(a+j*.24,col,s.dmg*(bow?.25:ice?.85*.36:.28),boltRange,currentFocus(),s,(bow?1:ice?4:2)+(s.pierce29||0)+s.sky.pierce,bow,flight);
- patternCombat.shotPowers(s,a,bow,primaryStart,bow?spendCharge(flAmmoId(),1):0);
+ patternCombat.shotPowers(s,a,bow,primaryStart,mark5);
  if(!bow&&!fan&&itemFinish(data.gear[0])?.mage){
   hero.combo=hero.chain>0?(hero.combo+1)%3:0;hero.chain=1.05;
   artSwing(cached,a,nearChain(hero,null))
@@ -25743,26 +25946,27 @@ function primaryAttack(code){
  if(data.training.style)launchShot(false,n);else cleave(n)
 }
 function invocation(ultimate,n=0){
- const t=data.training,bow=t.style===1,index=bow?-1:t.element,spell=spells[index],cost=bow?1:ultimate?3:1;
+ const t=data.training,bow=t.style===1,index=bow?-1:t.element,spell=spells[index],cost=!bow&&!ultimate&&n===0?1:0;
  if(hero.dash||hero.spin||!ultimate&&specialWait29(t.style,n))return;
  if(ultimate&&hero.mp<cached.cost){log('Build '+cached.cost+' fury with basic hits.');return}
  const fail=styleFailure();
  if(fail){log(fail);return}
  if(!bow&&lv(13)<spell[2]){log('Requires Magic '+spell[2]);return}
  const id=bow?flAmmoId():'cast'+index;
- if(carry(id)<cost){log('Need '+cost+' × '+goods[id][0]+' · B → Crafting');return}
+ if(cost&&carry(id)<cost){log('Need '+cost+' × '+goods[id][0]+' · B → Crafting');return}
  const p=focusPoint();if(!p){log('Aim at visible ground.');return}
- adjust(id,-cost);dirty=true;
  const first=bolts.length;
  const s=starTree.bind(cached,ultimate?3:1,n),flight=bow?flRelease(angle(hero,p),s):null,col=flight?.col||(bow?'#ffd488':spell[3]),r=(bow?102:spell[6])*(ultimate?1.22:1)*s.area;
+ if(bow)consumeArrow5();
+ else if(cost){adjust(id,-1);dirty=true}
  // Keep the airborne part of each spell, with no grounded casting time.
- const wind=(bow?.34:ultimate?.27:.19)*(s.wind29||1);
+ const wind=(bow?.34:ultimate?.27:.19)*(s.wind29||1)*(s.quickCast5?.5:1);
  const o=combatPools.spells.take();
  o.x=p.x;o.y=p.y;o.index=index;o.original=undefined;o.col=col;o.r=r;o.flight=flight;
- o.glyph22=bow?0:spendCharge(id,cost);o.focus=currentFocus();o.source=s;o.age=0;o.wind=wind;o.ultimate=ultimate;o.pulses=0;o.launch=null;
+ o.glyph22=cost?spendCharge(id,1):0;o.focus=currentFocus();o.source=s;o.age=0;o.wind=wind;o.ultimate=ultimate;o.pulses=0;o.launch=null;
  o.dmg=s.dmg*(bow?5:spell[7]*(cached.prize(2)?1.35:1)*(ultimate?1.85:1));
  rites[rites.length]=o;
- starTree.setupSpell(o);
+ starTree.setupSpell(o);if(s.hue5)o.col=s.hue5[1];
  releaseCast(angle(hero,p),o.col,bow?'rain':ultimate?'grand':'spell',first,o);
  if(ultimate){hero.mp-=cached.cost;if(s.signs)patternCombat.fury(s);if(!challenge)hero.inv=max(hero.inv,.38)}else startSpecial29(s,3.8);
  tone(150,930,.23,wind,'triangle');tone(470,1650,.15,wind)
@@ -25806,8 +26010,8 @@ function resolveSpell(o){
  for(const e of targets){
   if(run.won)break;if(!attackable(e))continue;
   const a=angle(o,e),mul=first?(e.hp<e.max*.5?(combo?.execute||((v===6||v===14)?2:1)):1):v>=8?.5:.31;
-  if(o.flight)flImpact(o.flight,e,o.dmg*mul,a,38);
-  else hit(e,o.dmg*mul,a,combo?.pull?-min(combo.pull,d2Combat(e,o)**.5*5):v===2||v===10?-min(570,d2Combat(e,o)**.5*5):v===6?-90:v===9?175:38,true,o.focus,o.source);
+  if(o.flight)flImpact(o.flight,e,o.dmg*mul,a,o.source.hail5?108:38);
+  else hit(e,o.dmg*mul,a,o.source.outer5&&d2Combat(o,e)>(o.r*.6)**2?-225:combo?.pull?-min(combo.pull,d2Combat(e,o)**.5*5):v===2||v===10?-min(570,d2Combat(e,o)**.5*5):v===6?-90:v===9?175:38,true,o.focus,o.source);
   if(e.type!==3){
    if(first&&combo){
     if(combo.frost)e.chill=max(e.chill||0,combo.frost);
@@ -25855,7 +26059,7 @@ function tickCasts(dt){
   if(moveBy<=0)continue;
   const n=Math.ceil(moveBy/6),step=moveBy/n,expires=moveBy===b.remaining;
   if(b.start)b.travel+=moveBy;
-  const vx=step*cos(b.a),vy=step*sin(b.a),width=b.moon?16:b.skyLance?12:6;
+  const vx=step*cos(b.a),vy=step*sin(b.a),width=b.moon?16:b.skyLance?12:b.source?.thick5?11:6;
   for(let j=0;j<n&&b.remaining>0&&!run.won;j++){
    b.x+=vx;b.y+=vy;b.remaining-=step;
    if(!projectileClear(b.x,b.y)){if(b.turn){b.x-=vx;b.y-=vy}b.remaining=0;burst(b.x,b.y,b.col,6);break}
@@ -26075,10 +26279,10 @@ function spawnShot(x,y,a,speed,t,damage,col,vortex){
 }
 function spawnBolt(a,col,dmg,remaining,focus,source,pierce,bow=false,flight=null,kind=0,push=0){
  const b=combatPools.bolts.take();
- b.x=hero.x;b.y=hero.y;b.a=a;b.col=col;b.dmg=dmg;b.remaining=(kind===2?remaining:boltRange)+(source?.range29||0);b.focus=focus;
+ b.x=hero.x;b.y=hero.y;b.a=a;b.col=source?.boltHue5||col;b.dmg=dmg;b.remaining=(kind===2?remaining:boltRange)+(source?.range29||0);b.focus=focus;
  b.source=source;b.pierce=pierce;b.flight=flight;b.bow=bow;b.push=push;
  b.sig=b.home=false;b.turn=b.orbit=b.orbitAngle=b.orbitR=0;
- b.hitCount=0;b.start=null;b.travel=0;b.speed=kind===3?735:bow?535:419;
+ b.hitCount=0;b.start=null;b.travel=0;b.speed=(kind===3?735:bow?535:419)*(source?.haste5||1);
  b.moon=kind===1;b.thorn=kind===2;b.skyLance=kind===3;b.echoShaft=kind===4;
  bolts[bolts.length]=b;if(realm.sharing27)realm.queueBolt27(b);return b
 }
@@ -26200,6 +26404,7 @@ function hurt(n,pen=false){
  if(challenge&&s.sky.brace&&!braced)hero.bracedUntil=time+.7;
  hero.hp=max(0,hero.hp-loss);if(!challenge)hero.inv=.52;
  incomingFeedback(loss);
+ if(loss>0&&hero.hp>0&&auraOn29())respond5(s,'H',hero,hero.a);
  if(hero.hp<=0){finish();return}
  if(s.jewels[4]&&time>=(hero.iceAt||0)){
   hero.iceAt=time+6;lapStrike(4,s.jewels[4],hero,s,currentFocus())
@@ -26239,6 +26444,7 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
  floating(e,n,critical?'#ffdd61':'#fff3d9',critical);
  if(!secondary&&(source.signs||source.bow22))patternCombat.direct(source,e,critical,e.hp<=0);
  if(!secondary&&source.inscription29)contact29(source,e,source.inscription29);
+ if(!secondary&&auraOn29())respond5(source,'C',e,angle(hero,e));
  if(!secondary&&source.links)starTree.impact(source,e,n,critical,focus,dmg);
  if(e.hp<=0&&source.sky?.drain&&hero.hp>0)heal(source.hp*source.sky.drain/100);
  if(e.hp<=0&&partyDefeat(e,source,focus,critical,secondary))return true;
@@ -26383,27 +26589,11 @@ const facets29={
 };
 // The base skill, each individual rune and each socket have independent gates.
 const socketLevels29=[1,10,25,50,75],runeOffsets29=[0,2,9,19,31,47,4,6,12,15,23,27,36,41,54,61];
-const assault29=[
- ['Keen edge','Deal 10% more direct damage.'],['Giantbane','Deal 18% more damage to elites and bosses.'],
- ['Ambush','Deal 22% more damage to targets above 80% life.'],['Lifeline','First contact heals 2% of maximum life, up to once every 4 seconds.'],
- ['Flow','First contact removes 0.35 seconds from Dash recovery.'],['Shatter','Deal 18% more damage to chilled enemies.'],
- ['Harvest','Killing a target with this skill grants 6 fury.'],['Wind trail','First contact grants 12% movement speed for 2 seconds.'],
- ['Predator','Deal 16% more damage to targets below half life.'],['Last stand','Deal 26% more damage while below 35% life.']
-];
-const blessings29=[
- ['Mantle','Take 5% less damage while active.'],['Lightfoot','Move 6% faster while active.'],
- ['Fervor','Deal 6% more direct damage while active.'],['Defiance of kings','Deal 12% more direct damage to elites and bosses.'],
- ['Pursuit','Deal 12% more direct damage to enemies below half life.'],['First light','Deal 12% more direct damage to enemies above 80% life.'],
- ['Cold steel','Deal 15% more direct damage to chilled enemies.'],['Sanctuary','Take 12% less damage below 35% life.'],
- ['Swift passage','Dash recovers 8% sooner.'],['Rhythm','Shorten primary attack intervals by 7%.']
-];
 const runeOrder29=[1,6,7,2,8,9,3,10,11,4,12,13,5,14,15];
-for(const id of Object.keys(facets29))facets29[id].push(...(+id===8||+id>=12?blessings29:assault29));
-// Define the five signature runes once per weapon technique. The ten common
-// combat runes remain in positions 6–15, so saved socket numbers stay stable.
+// The original five retain their indices. All fifteen entries are per skill.
 const signature29=(()=>{
  const book=Array(24);
- const set=(ix,...rows)=>{book[ix]=rows.concat(assault29)};
+ const set=(ix,...rows)=>{book[ix]=rows};
  const mod=(name,description,key,value=1)=>[name,description,key,value];
  const arc=(name,n)=>mod(name,'The first hit arcs to '+n+' more targets for 38% weapon damage each.','arc29',n);
  const ring=(name,n)=>mod(name,'First impact erupts after 0.3s for '+n+'% weapon damage in a radius of 90.','ring29',n/100);
@@ -26426,7 +26616,7 @@ const signature29=(()=>{
  set(4,reach('Long hook',24),storm('Winter harvest',3),mod('Lodestone','Pull enemies 50% harder.','force29',1.5),fury('Blood tithe',22),mod('Second reaping','Double the heal on a successful pull to 12%.','harvest29'));
  set(6,mod('Seventh sun','Add two sweeps to the five-ring halo.','extra29',2),reach('Great orbit',22),surge('Revolution',2),mod('Whirligig','Shorten the wait between sweeps to 0.21s.','tempo29',.21),mend('Golden hour',6));
  set(7,mod('Full sundering','Turn the cone into a full circle.','circle29'),mod('Hammerfall','Stun ordinary targets for 2.2s instead of 1.5s.','hammer29'),ring('Molten core',160),fury('Tectonic',26),last('Extinction',42));
- set(8,pierce('Bodkin',3),fury('Quiver song',5),fast('Quick nock',13),echo('Ghost shaft',42),mod('Wing shot','Fire two flanking arrows at 25% damage. Spend one arrow total.','wings29'));
+ set(8,pierce('Bodkin',3),fury('Quiver song',5),fast('Quick nock',13),echo('Ghost shaft',42),mod('Wing shot','Fire two flanking arrows at 25% damage. Uses a single shot.','wings29'));
  set(9,mod('Third fang','Fire a third arrow in the spread.','extra29'),mod('Snakebite','Narrow the spread for single targets.','tight29'),pierce('Viper',2),stride('Sidewinder',.45),arc('Nest of sparks',3));
  set(10,mod('Broadside','Fire seven arrows instead of five.','extra29',2),mod('Choke','Narrow the fan by half.','tight29'),storm('Snowblind',4),ready('Fast draw',20),ring('Shrapnel',78));
  set(11,mod('Siege point','Send two additional shafts down the flanks at 40% power each.','wings29'),pierce('Needle eye',4),mod('Pile driver','Double the shaft’s knockback.','force29',2),echo('Splinter',39),last('Heartseeker',36));
@@ -26444,6 +26634,124 @@ const signature29=(()=>{
  set(23,mod('Singularity','Double the force of the initial pull.','force29',2),mod('Fast collapse','Detonate after 0.32s instead of 0.57s.','tempo29',.32),mod('Supergiant','Expand only the final blast to 165% radius.','giant29'),mod('Black sun','Raise detonation power from 225% to 320%.','collapse29'),last('Eventide',45));
  return book
 })();
+const patterns5=[
+ 'hB Red scythe|bP Shoulder check|kE Headsman|uT Dancer’s step|cI Winter guard|pG Blade trap|eC First blood|mF Forge sweep|lH Crimson thread|aS Pommel',
+ 'gI Sleet vanes|oP Gust line|sG Cyclone eye|wV Bitter breeze|jB Tail cutter|qR Sky tax|xF Fire kite|pS Thunderclasp|rT Wayward wind|zE Last breath',
+ 'dG Spiral maw|fB Saw teeth|iF Ember wheel|aI Cold axle|cP Spinning gate|hH Dervish|lV Miasma|sT Axle grease|vS Storm drum|yR Dust devil',
+ 'bS Tremor|mG Closing seam|oF Lava vein|rP Ridgeback|pB Razor shale|zI Permafissure|tH Bloodstone|kR Deep vein|nE Buried alive|uV Sulphur spring',
+ 'aG Iron snare|iH Green sickle|kB Red furrow|xI Winter sowing|wS Anvil jaws|nF Slash and burn|rR Pull cord|pV Blight seed|tE Chaff|hT Dancing hook',
+ 'cF Crown fire|aP Sunburst|fI Polar night|dR Helios|zG Dark matter|tS White dwarf|qH Dawn chorus|wB Solar flense|kV Corona|xE Sunset',
+ 'fG Orbital drag|dI Lunar blades|iB Ring of razors|hF Brass sun|uH Guiding star|nP Broken circle|wE Closing hour|lR Gilded tether|vT Pendulum|gS Shield twins',
+ 'bG Continental drift|oS Seismic train|mB Continental shelf|aF Magma chamber|qI Calving ice|kP Epicenter|rH Iron mantle|sE Sink or swim|vV Caustic rain|pR Ley fracture',
+ 'oB Broadhead|lN Adder barb|kI Glass pin|tP Draw weight|rF Tracer|mC Feather split|bT Quick escape|nS Snare wire|qE Raven’s pick|uR Bowstring',
+ 'pI Winter bite|xV Venom glands|wG Jaw lock|eB Double nick|oH Bloodsucker|vF Fire spit|lS Paralyzing fang|zR Coiled strength|qT Quick molt|gE Scissor tails',
+ 'gP Wing wall|sI Snow flurry|mL Fire curtain|jV Spore fan|oC Leading flight|tB Sawgrass|uS Net caster|kT Lithe draw|zH Field dressing|yE Falcon dive',
+ 'oG Tunnel draft|bB Gouge|rS Pile shock|lE Hunter’s nail|qF Blast cap|nI Frost bore|tR Tension spring|pP Exit wound|vH Red rain|xC Crack shot',
+ 'qP Trick cushion|uI Ice rail|xB Razor bank|sF Match strike|wH Second chance|lG Catch cord|kC Break shot|nT Spring board|yV Dartboard|vE Corner pocket',
+ 'vB Blood shower|tI Shivering ground|yG Netfall|pF Meteor fletch|zS Thunder rain|qV Plague flight|uP Kill lane|mH Angel wings|sR Storm cellar|xT Silver lining',
+ 'tV Nettle bed|zB Thorn maze|kG Taproot|nH Seed of life|sP Bramble hedge|vI Rime buds|xS Tripvine|uF Firebreak|wR Wild sap|lT Grapnel',
+ 'oE Zenith|rG Gravity shaft|bF Sunstroke|pH Winged mercy|kS Pinion|mI Cloud shears|nB Barbed tail|xP Pressure wave|qC Cloudpiercer|vR Sun harvest',
+ 'qS Short circuit|uG Magnet wire|mR Split charge|tF Plasma pool|kH Healing spark|lI Polar coil|oT Lightning stride|sC Live field|xD Fuse breaker|wP Static wall',
+ 'oI Glacier trail|nG Ice lock|vP Falling berg|mS Twin peaks|tT Frozen road|zV Black ice|pE Brittle points|uB Shaving sleet|kF Thermal shock|qO Aurora chain',
+ 'xG Seal of binding|sV Witch’s mark|lF Kindled page|rI Cold reading|aR Inner script|wT Rushing glyph|qB Blood pact|nA Rejection|pC Opening rite|yH Lifeword',
+ 'qG Magnetic storm|lP Repelling current|wI Negative pole|uE Ground fault|xR Alternator|kJ Breaker box|vC First lightning|rB Razor wire|tN Acid cell|pT Flash step',
+ 'tG Tidal lock|iI Ice drift|nM Glass prison|sH Spring water|zF Geyser|vD Avalanche|aT Skate|xA Thaw blast|uC Flash flood|pO Glacier heart',
+ 'sS Grand seal|zD Final verdict|fH Celestial court|yF Phoenix rite|nR Legacy|mV Dark scripture|qA Shouting stars|tC First edict|rW Circle of return|uK Winter solstice',
+ 'dH Healing refrain|aJ Opening bell|fF Burning hymn|iR Hymn of valor|cG Call to worship|hP Trumpet|gB Dissonance|yI Midnight mass|vW Dancing lights|sD Final chord',
+ 'zP Big bang|tD Point of no return|wN Dark energy|sU Accretion|xK Cosmic frost|yB Meteor swarm|pJ Pulsar|nC Primordial spark|lY Light well|qL Stellar chain',
+ 'iL Scorch track|aU False image|gK Winter wings|jS Heel strike|bA Battering stride|fV Smoke screen|eR Head start|dB Knife dance|cH Safe crossing|hE Ghost blade',
+ 'qK Cold conductor|xL Fork lightning|lB Wire saw|wW Spark gap|pU Ion cage|mP Thunder wings|tY Heart starter|nV Storm toxin|uO Power line|kD Dead circuit',
+ 'aB Razor frost|cS Ice rampart|fP Pack ice|bI Frost road|dV Cold snap|kW Skater|gR Ice drums|iG Winter vortex|eH Snow angel|xQ Ice mirror',
+ 'aKA First dawn|lQC Radiant mark|cRC Sun dial|iYA Pilgrim|qJC Refraction|fSA Solar prison|uAC Blinding path|bGD Searing embrace|dCC Daybreak|zLC Setting sun',
+ 'mN Wasp nest|pM Hooked thorn|eI Frost pods|gG Root net|bH Willow branch|xJ Sleep dart|wF Brushfire|oR Canebrake|tA Thorn wall|kZ Black rose',
+ 'sX Accumulator|zJ Time stop|rV Toxic vacuum|tK Frozen mass|vL Redshift|wM Spaghettify|yP Ejection|xW Time dilation|qY Life orbit|kO Pressure core',
+ 'hL Dragon’s breath|bE Ash road|eP Backdraft|aC First spark|iT Hot heels|oV Choking smoke|gH Kindred flame|mO Fire tongs|dS Flashpoint|jG Smoke hook',
+ 'aSH Shield gong|cBH Iron thorns|hPH Shield bash|fGH Portcullis|wKC Cold iron|oLC Forge hammer|lDC Iron will|gTD Flying shield|mEC Guillotine|eVH Rust storm',
+ 'iID Slip ice|dPD Cross draft|gFD Rushing fire|bVD Plague wind|qWC Lightning rush|jRD Second wind|eGD Wind tunnel|cED Wind blade|hBC Feather knife|ySC Thunder wake',
+ 'cAA Battle horns|aHA Battle hymn|bJA Stomping march|hCC Opening roar|dFA Dance of flames|fRC War drums|wUC Challenge|gVA Sour note|mTC Double time|vZC Blood anthem'
+];
+// Path, payload and trigger describe a single inscription. Resolve the tables once,
+// outside the simulation. A cast only reads its own technique and its active mask.
+const forms5={
+ a:['close nova',1,87],b:['three advancing shocks',3,44],c:['hollow guard ring',1,127],
+ d:['three clockwise cuts',3,52],e:['forward cleft',1,114],f:['two circling moons',2,63],
+ g:['twin flanks',2,58],h:['wide scythe sweep',1,98],i:['three footsteps following you',3,58],
+ j:['rear counter',1,88],k:['mark the ground for 0.35s',1,54],l:['two bursts tracking the foe',2,43],
+ m:['two wings beyond impact',2,48],n:['blast after 0.8s',1,109],o:['two shocks through the pack',2,50],
+ p:['closing pincers',2,59],q:['arc to a new foe',1,53],r:['returning trail',3,49],
+ s:['inward spiral',3,60],t:['three lingering pulses',3,71],u:['bridge back to you',2,56],
+ v:['three falling stars',3,48],w:['wall across impact',3,50],x:['fork into two foes',2,36],
+ y:['outward triangle',3,49],z:['wide then narrow pulses',2,115]
+};
+const infusions5={
+ I:['#82e9ff','chill 2s'],F:['#ff692c','burn the first foe twice'],V:['#95ed70','poison the first foe for 2.4s'],
+ S:['#ffce82','stun 0.45s'],P:['#ffb271','blast foes back'],G:['#ba9dff','pull to the center'],
+ H:['#80edb6','heal 1% on contact'],R:['#ff9956','gain 3 fury on contact'],T:['#5ce3ff','recover 0.24s of Dash on contact'],
+ B:['#f37287','first foe bleeds after 0.7s'],E:['#ff4b25','double below 35% enemy life'],C:['#fce372','double above 80% enemy life'],
+ N:['#6be897','chill, then poison the first foe'],L:['#ff7955','delayed detonation for 60% extra'],
+ D:['#ff799e','double vs stunned or chilled foes'],O:['#ffc461','return 0.3s to specials on contact'],
+ A:['#dea6ff','bat foes sideways'],J:['#95d8ff','interrupt and chill 1.5s'],M:['#eb8892','pull, then bleed the first foe'],
+ K:['#a6f7ff','double vs chilled foes, then chill'],W:['#5cf9e1','gain 12% speed for 2s on hit'],
+ Y:['#cbff9e','heal 3% on contact below half life'],U:['#c780ff','draw foes toward you'],Q:['#fdf2c2','bounce to one more foe at half power'],
+ X:['#a698ff','spin foes sideways and inward'],Z:['#d1ee77','siphon 1% life and poison the first foe']
+};
+const sigils5=Object.keys(infusions5),inks5=sigils5.map(k=>[infusions5[k][0]+'77',infusions5[k][0],'#fffbdd','#ffffff']),
+ boltHues5=['#88f2ff','#ff9b68','#92f7ad','#ffefa6','#d99558','#c996ff','#75fbcc','#ffb23b','#89edff','#dcb1a3','#ff9b68','#ffefa6','#72d1a5','#ffb23b','#c996ff','#ffefa6','#c996ff','#62bcff','#dcb1a3','#8edaff','#75fbcc','#92f7ad','#c996ff','#ffefa6','#80e2ff','#92f7ad'],books5=signature29.concat([2,6,7,8,9,10,11,12,13,14].map(i=>facets29[i]));
+// Frost, fire, lightning and support tones are chosen for each original signature.
+const tones5=['IRTFQ','WTCIQ','TIGLH','TABSF','BIGRH','RLOIE','CSOTH','PSLRE',
+ 'BRTQW','BVTWS','CPITL','EPADC','TCSFL','WIGRL','VGIKO','QDSCE',
+ 'SRTWQ','IKWLD','TQCRG','QLITF','IKGJH','WQGDO','QFCHR','GTPLD',
+ 'TWIQE','QSICF','KIPJS','CRQHG','BVGTE','GUKPL','BFETL','PHTRB','WTISE','CRWPL'];
+const runeTriggers5={A:'When cast',C:'First hit',D:'On Dash',H:'When hurt'};
+for(let i=0;i<books5.length;i++){
+ const book=books5[i],power=i<24?[24,24,41,41,41,68,68,68][i%8]:i===24?28:i===27||i>=31?30:42;
+ for(let j=0;j<5;j++){
+  const row=book[j];
+  row.ink5=sigils5.indexOf(tones5[i][j]);row.form5=(i+j*4)%15
+ }
+ for(const line of patterns5[i].split('|')){
+  const gap=line.indexOf(' '),path=line[0],kind=line[1],when=gap===3?line[2]:path<'k'?'A':'C';
+  const [title,count,size]=forms5[path],pct=Math.round(power/(count===1?1:count===2?1.55:2.1));
+  const aura=gap===3,delay=aura&&(when==='H'||when==='C');
+  const trigger=aura&&when==='C'?'On hit':runeTriggers5[when];
+  const label=trigger+(delay?' (2s recovery)':'')+' · '+title+' · '+pct+'% weapon damage'+(count>1?' each':'')+' · '+infusions5[kind][1]+'.';
+  const row=[line.slice(gap+1),label];row.path5=path;row.kind5=kind;row.when5=when;row.count5=count;row.rad5=size;row.scale5=pct/100;
+  row.ink5=sigils5.indexOf(kind);row.form5=(path.charCodeAt(0)-97)%15;
+  // Keep all 15 crests different, even if two runes share a color family.
+  while(book.some(other=>other.form5===row.form5))row.form5=(row.form5+1)%15;
+  book.push(row)
+ }
+}
+// Give formerly matching starter runes an additional technique-specific property.
+// These keep the original slot IDs and effects when an existing save is opened.
+const signatureExtras5=[
+ [8,1,' Accelerate the straight shot by 35%.'],[16,4,' The current also widens the bolt.'],
+[19,4,' The relay reaches two more targets.'],
+ [4,1,' Add 25% pull strength.'],[14,2,' The thicket pulses 0.08s sooner.'],
+ [17,2,' Enemies already chilled take 15% extra lance damage.'],[13,2,' Hail knocks foes 70 units/s harder.'],
+ [19,3,' Freeze the initial target for 0.6s.'],[18,1,' Halve the initial casting delay.'],
+ [21,2,' The outer edge also draws enemies in.']
+];
+for(const [i,j,text] of signatureExtras5)books5[i][j-1][1]+=text;
+books5[16][0][1]='Fork to three more enemies on impact for 38% weapon damage each.';
+function customize5(s,i,r){
+ s.book5=i;
+ const lead=books5[i][31-Math.clz32(r&-r)].ink5;
+ s.hue5=inks5[lead];s.boltHue5=boltHues5[lead];
+ if(i===8&&hasRune29(r,1))s.haste5=1.35;
+ if(i===16){
+  if(hasRune29(r,4))s.thick5=true;
+  if(hasRune29(r,1))s.thirdArc5=true
+ }
+ if(i===19&&hasRune29(r,4))s.moreJumps5=true;
+ if(i===4&&hasRune29(r,1))s.hook5=true;
+ if(i===14&&hasRune29(r,2))s.tempo29=.25;
+ if(i===17&&hasRune29(r,2))s.frigid5=true;
+ if(i===13&&hasRune29(r,2))s.hail5=true;
+ if(i===19&&hasRune29(r,3))s.frostLock5=true;
+ if(i===18&&hasRune29(r,1))s.quickCast5=true;
+ if(i===21&&hasRune29(r,2))s.outer5=true
+}
 function setSignature29(out,id,n,mask){
  const rows=signature29[runeIndex29(id,n,out.discipline)];
  if(rows===facets29[id])return;
@@ -26497,9 +26805,10 @@ function runeHint29(id){
  const names=runeList29(skillBase29(id),rune29(skillBase29(id),method29(id)),method29(id));
  return names?' · '+names:''
 }
-function glyph29(n){
+function glyph29(n,row){
+ const color=infusions5[sigils5[row.ink5]][0];n=row.form5+1;
  const path=['M5 10h10','M4 6l6 9 6-9M10 3v14','M4 13l6-9 6 9H4M10 9v8','M5 4l10 12M15 4L5 16M3 10h14','M8 3l5 5-6 4 5 5M4 8h9M7 12h9','M10 3l5 7-5 7-5-7zM2 10h16'][(n-1)%5+1];
- return '<svg aria-hidden="true" class="glyph29 g'+n+'" viewBox="0 0 24 24"><path d="M12 1L22 8V16L12 23L2 16V8Z" fill="#0c1724" stroke="currentColor"/><path d="'+path+'" transform="translate(2 2) rotate('+(n>10?90:n>5?45:0)+' 10 10)" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+ return '<svg aria-hidden="true" class="glyph29 g'+n+'" style="color:'+color+'" viewBox="0 0 24 24"><path d="M12 1L22 8V16L12 23L2 16V8Z" fill="#0c1724" stroke="currentColor"/><path d="'+path+'" transform="translate(2 2) rotate('+(n>10?90:n>5?45:0)+' 10 10)" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 }
 function openRunes29(m,q){
  m.runeSkill=q;
@@ -26507,12 +26816,12 @@ function openRunes29(m,q){
  m.slots=Array.from({length:5},(_,i)=>(code>>>(4*i))&15);
  m.socket=max(0,m.slots.slice(0,openSockets29()).indexOf(0));m.preview=-1;
  const pic=weaponFamily29(id)?skillTile(id,n):artIcon29(id);
- const desc=weaponFamily29(id)?starTree.techniques[m.style][id===3?2:id][n][1]+' '+starTree.costText(m.style,id,stats())+'.':desc29(id);
+ const desc=weaponFamily29(id)?starTree.techniques[m.style][id===3?2:id][n][1]+' '+starTree.costText(m.style,id,stats(),n)+'.':desc29(id);
  const key=id===2?'Space':cap29(controls.bar29.keys[m.targetSlot]);
  const duplicate=id!==2&&!q.worn&&q.other>=0;
- el.innerHTML='<section class="inscribe29" role="dialog" aria-label="'+title+' runes"><header><span class="pic29">'+pic+'</span><div><h3>'+title+'</h3><small>'+schoolName29()+' '+combatLevel29()+' · '+openSockets29()+' of 5 slots open</small></div><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close rune menu">×</button></header>'+
+ el.innerHTML='<section class="inscribe29" role="dialog" aria-label="'+title+' runes"><header><span class="pic29">'+pic+'</span><div><h3>'+title+'</h3><small>'+schoolName29()+' '+combatLevel29()+' · '+(id===2?'Space':key)+' · '+openSockets29()+' of 5 slots open</small></div><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close rune menu">×</button></header>'+
  '<div class="base29">'+desc+'</div><div class="sockets29"></div><div class="runeRows29"></div><div class="preview29" id="runeInfo29" aria-live="polite"></div>'+
- '<div class="end29">'+(id===2?'':'<button type="button" data-do="ctx-skills">‹ Skills</button>')+'<button type="button" data-do="ctx-clear29">Clear slot</button>'+(duplicate?'<button type="button" class="also29" data-do="ctx-copy29" title="Use both keys for the same skill, runes and cooldown">Bind both</button>':'')+'<button type="button" class="saveRune29" data-do="ctx-commit29">'+(id===2?'Apply to Space':duplicate?'Swap to '+key:'Equip on '+key)+'</button></div></section>';
+ '<div class="end29">'+(id===2&&!m.hub5?'':'<button type="button" data-do="ctx-skills">‹ Skills</button>')+'<button type="button" data-do="ctx-clear29">Clear slot</button>'+(duplicate?'<button type="button" class="also29" data-do="ctx-copy29" title="Use both keys for the same skill, runes and cooldown">Bind both</button>':'')+'<button type="button" class="saveRune29" data-do="ctx-commit29">'+(id===2?'Apply to Space':duplicate?'Swap to '+key:'Equip on '+key)+'</button></div></section>';
  el.scrollTop=0;paintRunes29(m);
  el.querySelector('.saveRune29').focus({preventScroll:true})
 }
@@ -26525,7 +26834,7 @@ function paintRunes29(m){
  }).join('');
  tray.innerHTML=runeOrder29.map(r=>{
   const need=runeLevel29(id,n,r),ix=m.slots.indexOf(r),locked=combatLevel29()<need||ix>=count;
-  return '<button type="button" class="runeRow29" data-do="ctx-rune-'+r+'" data-rune29="'+r+'" aria-pressed="'+(ix>=0&&!locked)+'" aria-disabled="'+locked+'">'+glyph29(r)+'<span><b>'+runesFor29(id,n)[r-1][0]+'</b><small>'+(ix>=count?schoolName29()+' '+socketLevels29[ix]:(locked?'Locked · ':ix<0?'':'Slot '+(ix+1)+' · ')+schoolName29()+' '+need)+'</small></span></button>'
+  return '<button type="button" class="runeRow29" data-do="ctx-rune-'+r+'" data-rune29="'+r+'" aria-pressed="'+(ix>=0&&!locked)+'" aria-disabled="'+locked+'">'+glyph29(r,runesFor29(id,n)[r-1])+'<span><b>'+runesFor29(id,n)[r-1][0]+'</b><small>'+(ix>=count?schoolName29()+' '+socketLevels29[ix]:(locked?'Locked · ':ix<0?'':'Slot '+(ix+1)+' · ')+schoolName29()+' '+need)+'</small></span></button>'
  }).join('');
  tray.scrollTop=pos;
  el.querySelector('[data-do=ctx-clear29]').disabled=!m.slots[m.socket];
@@ -26541,7 +26850,7 @@ function previewRune29(m,r){
 function runeAction29(m,k){
  const {id,n,title}=m.runeSkill;
  if(mode||run.complete||run.nursery||m.style!==data.training.style||m.spec29!==data.sky.active){closeChoices();return}
- if(k==='skills'){openSkills29(m.targetSlot);return}
+ if(k==='skills'){openSkills29(m.targetSlot<0?0:m.targetSlot,m.hub5);return}
  const count=openSockets29();
  if(k==='commit29'||k==='copy29'){
   let code=0,seen=0;
@@ -26561,7 +26870,7 @@ function runeAction29(m,k){
   picks[ix]=code;(data.prefs28??={}).runes29=picks;
   if(id===2){save();finishBar29()}
   else if(!barSwap29('skills',m.targetSlot,id,n,k==='copy29')){data.prefs28.runes29=before;return}
-  closeChoices();notice(title+' · '+(id===2?'Space':cap29(controls.bar29.keys[m.targetSlot])));return
+  closeChoices();if(m.hub5)menu5(id===2?0:m.targetSlot);notice(title+' · '+(id===2?'Space':cap29(controls.bar29.keys[m.targetSlot])));return
  }
  if(k==='clear29')m.slots[m.socket]=0;
  else if(/^socket-[0-4]$/.test(k)){
@@ -26585,11 +26894,12 @@ function runeAction29(m,k){
  }else return;
  paintRunes29(m)
 }
-function openDash29(){
+function openDash29(hub5=false){
  if(mode||run.complete||run.nursery||tailorDraft)return;
  closeChoices();keys={};$('tip').hidden=true;
- itemMenu={skillPicker:true,spec29:data.sky.active,targetSlot:-1,style:data.training.style};
+ itemMenu={hub5,skillPicker:true,spec29:data.sky.active,targetSlot:-1,style:data.training.style};
  const el=$('choices');el.className='picker29';el.style.left=el.style.top='';el.hidden=false;
+ if(hub5)$('abilities5').setAttribute('aria-expanded','true');
  $('dash29').setAttribute('aria-expanded','true');
  openRunes29(itemMenu,{id:2,n:0,title:'Dash',worn:true})
 }
@@ -26602,15 +26912,10 @@ function oathIcon29(id){
 }
 // These masks are copied onto the hero when the button is pressed. A cast
 // cannot be improved retroactively by changing the bar or editing a rune.
-function auraCount29(r){
- return (hero.oath29&&hasRune29(hero.oathRune29,r)?1:0)+
-  (hero.sunward29>run.elapsed&&hasRune29(hero.wardRune29,r)?1:0)+
-  (hero.cryUntil29>run.elapsed&&hasRune29(hero.cryRune29,r)?1:0)
-}
 function auraOn29(){return hero.oath29||hero.sunward29>run.elapsed||hero.cryUntil29>run.elapsed}
 function oathSpeed29(){
  const o=hero.oath29,r=hero.oathRune29;
- let v=1+.06*auraCount29(7);
+ let v=1;
  if(o===13)v+=.12+(hasRune29(r,1)?.06:0)+(hasRune29(r,5)?.10:0);
  if(o===12)v+=(hasRune29(r,3)?.07:0)-(hasRune29(r,5)?.10:0);
  if(hero.cryUntil29>run.elapsed&&hasRune29(hero.cryRune29,3))v+=.2;
@@ -26619,44 +26924,46 @@ function oathSpeed29(){
 function guardFactor29(){
  if(!auraOn29())return 1;
  const o=hero.oath29,r=hero.oathRune29;
- let a=1-.05*auraCount29(6);
- if(hero.hp<cached.hp*.35)a*=1-.12*auraCount29(13);
+ let a=1;
  if(o===12)a*=.88-(hasRune29(r,1)?.04:0)-(hasRune29(r,2)&&hero.hp<cached.hp*.5?.13:0)-(hasRune29(r,5)?.12:0);
  if(o===13)a*=1-(hasRune29(r,3)?.06:0)+(hasRune29(r,5)?.10:0);
  if(hero.sunward29>run.elapsed)a*=hasRune29(hero.wardRune29,5)?.2:.45;
  if(hero.cryUntil29>run.elapsed&&hasRune29(hero.cryRune29,4))a*=.85;
  return a
 }
+function stamp5(row,o,a,d,r){
+ return effect('seal5',o,d,infusions5[sigils5[row.ink5]][0],r,a,row.ink5*15+row.form5)
+}
+function issue5(s,a){
+ if(s?.inscription29)starTree.event5(s,s.book5,s.inscription29,'A',hero,a)
+}
+function respond5(s,event,at,a){
+ if(!auraOn29()||run.home||run.inside||hero.room||run.complete||run.won)return;
+ if(event==='C'){
+  if((hero.echoNext5||0)>run.elapsed)return;
+  hero.echoNext5=run.elapsed+2
+ }else if(event==='H'){
+  if((hero.guardNext5||0)>run.elapsed)return;
+  hero.guardNext5=run.elapsed+2
+ }
+ if(hero.oath29)starTree.event5(s,19+hero.oath29,hero.oathRune29,event,at,a);
+ if(hero.sunward29>run.elapsed)starTree.event5(s,27,hero.wardRune29,event,at,a);
+ if(hero.cryUntil29>run.elapsed)starTree.event5(s,33,hero.cryRune29,event,at,a)
+}
 function auraPower29(e){
- let add=.06*auraCount29(8);
- if(e.type===3||e.rank||e.sovereign!=null||e.king!=null)add+=.12*auraCount29(9);
- if(e.hp<e.max*.5)add+=.12*auraCount29(10);
- if(e.hp>e.max*.8)add+=.12*auraCount29(11);
- if(e.chill>0)add+=.15*auraCount29(12);
- return (1+add)*(hero.cryUntil29>run.elapsed?(hasRune29(hero.cryRune29,5)?1.35:1.15):1)
+ return hero.cryUntil29>run.elapsed?(hasRune29(hero.cryRune29,5)?1.35:1.15):1
 }
 function directPower29(s,e,r){
- let v=1;
- if(hasRune29(r,6))v+=.10;
- if(hasRune29(r,7)&&(e.type===3||e.rank||e.sovereign!=null||e.king!=null))v+=.18;
- if(hasRune29(r,8)&&e.hp>e.max*.8)v+=.22;
- if(hasRune29(r,11)&&e.chill>0)v+=.18;
- if(hasRune29(r,14)&&e.hp<e.max*.5)v+=.16;
- if(hasRune29(r,15)&&hero.hp<s.hp*.35)v+=.26;
+ let v=s.frigid5&&e.chill>0?1.15:1;
  if(s.brittle29&&e.chill>0)v*=1.27;
  if(s.finish29&&e.hp<e.max*.35)v*=s.finish29;
  if(!s.shaped29&&hasRune29(r,5)&&s.slot===3&&e.hp<e.max*.35)v*=1.4;
  return v
 }
 function contact29(s,e,r){
- if(e.hp<=0&&hasRune29(r,12))hero.mp=min(100,hero.mp+6);
  if(s.contact29)return;
  s.contact29=true;
- if(hasRune29(r,9)&&hero.hp>0&&run.elapsed>=(hero.lifeline29||0)){
-  hero.lifeline29=run.elapsed+4;hero.hp=min(s.hp,hero.hp+s.hp*.02)
- }
- if(hasRune29(r,10))hero.dashCd=max(0,hero.dashCd-.35);
- if(hasRune29(r,13))hero.trail29=run.elapsed+2
+ if((r>>5)&&s.book5!=null)starTree.event5(s,s.book5,r,'C',e,angle(hero,e))
 }
 function holdBuffs29(skills){
  if(!hero)return;
@@ -26678,6 +26985,7 @@ function callBuff29(id,s,r,delay,col,name){
   hero.cryUntil29=run.elapsed+8+(hasRune29(r,1)?4:0)-(hasRune29(r,5)?3:0);hero.cryRune29=r;
   if(hasRune29(r,2))hero.mp=min(100,hero.mp+35)
  }
+ if(r)starTree.event5(s,id+19,r,'A',hero,hero.a);
  effect('wave',hero,.42,col,88);burst(hero.x,hero.y,col,12,65);floating(hero,name,col,true);hud()
 }
 function addSkillBuff29(add,id,r,until){
@@ -26796,12 +27104,16 @@ function castArt29(id,s){
  }
  if(hero.mp<price){notice('Need '+price+' fury');return}
  const focus=currentFocus(),a=aim();
- if(rune&&id!==8)s={...s,inscription29:rune};
+ if(rune&&id!==8){
+  const ink=books5[id+19][31-Math.clz32(rune&-rune)].ink5;
+  s={...s,book5:id+19,inscription29:rune,boltHue5:boltHues5[ink]}
+ }
  if(!combatGrid.valid)groupByPosition(enemies);else combatGrid.moved();
  if(id===6&&!chain29(s,focus,k,rune)){notice('Storm Relay · No enemy within reach');return}
  const clocks=hero.artClocks29??=new Float64Array(15);
  clocks[id]=run.elapsed+delay*s.rcd*((id===8&&hasRune29(rune,3)||id===11&&hasRune29(rune,4))?.75:1);hero.mp-=price;
  hero.face=cos(a)<0?-1:1;hero.a=a;battleFace(.8);
+ if(rune)starTree.event5(s,id+19,rune,'A',hero,a);
  if(id===8){
   hero.sunward29=run.elapsed+3+(hasRune29(rune,1)?1.5:0)-(hasRune29(rune,5)?1:0);hero.wardRune29=rune;
   if(hasRune29(rune,2))hero.mp=min(100,hero.mp+20);
@@ -26867,14 +27179,14 @@ function cast(code){
  battleMotion.cancel();const spin=starTree.bind(s,1,n);
  if(spin.tech){hero.spin=0;hero.spinSource=null;starTree.meleeR(spin);return}
  realm.strike(30,hero.a);
- hero.spinSource=spin;hero.spin=s.has(5)?2.25:1.125;hero.spinLife=hero.spin;battleFace(hero.spin+.9);startSpecial29(spin,4.5);sound('dash');tone(820,160,.19,.58,'triangle');spinHit()
+ issue5(spin,hero.a);hero.spinSource=spin;hero.spin=s.has(5)?2.25:1.125;hero.spinLife=hero.spin;battleFace(hero.spin+.9);startSpecial29(spin,4.5);sound('dash');tone(820,160,.19,.58,'triangle');spinHit()
  }
  if(i===2&&hero.dashCd<=0){
  let [x,y]=direction(),a=x||y?atan2(y,x):mouse.active?angle(hero,cursorPoint()):hero.a;
  battleMotion.cancel();hero.dodgeTrail=[];flDash();lapDash(s,a);hero.da=a;hero.dash=.18;
  const rune=hero.dashRune29=rune29(2);
- hero.dashCd=(s.has(5)?1.12:1.72)*s.rollCD*(hasRune29(rune,1)?.8:1)*(hero.oath29===13&&hasRune29(hero.oathRune29,2)?.85:1);if(auraOn29())hero.dashCd*=1-.08*auraCount29(14);hero.dashTotal29=hero.dashCd;hero.skyDash=time+2;hero.inv=max(hero.inv,.32+s.sky.fleet+(hasRune29(rune,4)?.18:0));hero.face=cos(a)>0?1:-1;
- hero.dashSource=rune?{...s,inscription29:rune}:s;hero.dashFocus=currentFocus();hero.dashId=++dashSerial;hero.dashStep=false;
+ hero.dashCd=(s.has(5)?1.12:1.72)*s.rollCD*(hasRune29(rune,1)?.8:1)*(hero.oath29===13&&hasRune29(hero.oathRune29,2)?.85:1);hero.dashTotal29=hero.dashCd;hero.skyDash=time+2;hero.inv=max(hero.inv,.32+s.sky.fleet+(hasRune29(rune,4)?.18:0));hero.face=cos(a)>0?1:-1;
+ hero.dashSource=rune?{...s,book5:24,inscription29:rune}:s;issue5(hero.dashSource,a);respond5(s,'D',hero,a);hero.dashFocus=currentFocus();hero.dashId=++dashSerial;hero.dashStep=false;
  if(s.signs&&!run.home)patternCombat.dash(s,a);
  if(s.has(4))effect('star',hero,.43,'#ffb781',75);
  burst(hero.x,hero.y,'#61d9ff',9);sound('dash');dashHud29()
@@ -38812,7 +39124,7 @@ function arenaLand(){
 const benchIndex={4:0,5:0,6:0,7:0,8:0,9:0};
 function styleSummary(){
  const t=data.training;
- return [meleeFocus[t.stance]+' · '+lv(8+t.stance),(data.fletch.slot>=0?flSchools[flSelection().i][4]:goods['arr'+t.ammo][0].split(' ')[0])+' × '+fmt(carry(flAmmoId())),spells[t.element][1]+' × '+fmt(t.runes[t.element])][t.style]
+ return [meleeFocus[t.stance]+' · '+lv(8+t.stance),loaded5()?(data.fletch.slot>=0?flSchools[flSelection().i][4]:metals[t.ammo-1][0])+' × '+fmt(carry(flAmmoId())):'Wooden ∞',spells[t.element][1]+' × '+fmt(t.runes[t.element])][t.style]
 }
 function stowShield(d){
  const shield=d.gear[OFFHAND_SLOT];
@@ -38879,7 +39191,7 @@ function cycleStyle(change){
  }
  if(t.style===0){chooseStyle(0,(t.stance+1)%3);return}
  if(t.style===1){
-  const options=Array.from({length:104},(_,i)=>i).filter(i=>lv(11)>=ammoLevel(i%8)&&(i<8?t.arrows[i]:data.fletch.stack[i-8]));
+  const options=Array.from({length:104},(_,i)=>i).filter(i=>!i||lv(11)>=ammoLevel(i%8)&&(i<8?t.arrows[i]:data.fletch.stack[i-8]));
   if(options.length){
    const j=options[(options.indexOf(data.fletch.slot===-1?t.ammo:8+data.fletch.slot)+1)%options.length];
    chooseStyle(1,j%8,j<8?-1:j-8);return
@@ -38888,7 +39200,7 @@ function cycleStyle(change){
   const i=(t.element+j)%spells.length;
   if(lv(13)>=spells[i][2]&&t.runes[i]){chooseStyle(2,i);return}
  }
- log('No usable '+(t.style===1?'arrows':'spells')+' · B → Crafting')
+ log('No prepared spell to cycle · B → Crafting')
 }
 function skillMeter(id){
  const s=data.skills[id];
@@ -38904,18 +39216,18 @@ function skillTile(i,variant){
  if(i===4)return itemArt('food13');
  if(i!==2&&(variant??starTree.row(t.style,i)[0]))return starTree.art(t.style,i,variant);
  if(!t.style||i===2)return icon(i);
- if(t.style===1)return icon(['shot','fan','','rain'][i],t.ammo);
+ if(t.style===1)return icon(['shot','fan','','rain'][i],loaded5()?t.ammo:0);
  return i===0?icon('arc'):icon(i===1?'spell':'grand',t.element)
 }
 function styleTip(key){
  const t=data.training,sp=spells[t.element];
  if(key==='Combat')return 'C opens Combat. O opens the Skill Tree. Shift + 1–6 changes spec. Z opens your equipped gear. Your weapon sets your style. Y changes focus, arrows or spell.';
  for(const i of [0,1,3])if(key===starTree.label(t.style,i)&&starTree.row(t.style,i).some((n,j)=>j?n>=0:n>0))return starTree.tip(t.style,i);
- if(key==='Loose arrow')return 'Fire one '+goods[flAmmoId()][0].toLowerCase().slice(0,-1)+' at your target.';
- if(key==='Fan shot')return 'R · Spend 1 arrow on a piercing spread.';
- if(key==='Arrowfall')return 'Q · Spend 1 arrow and '+stats().cost+' fury to stun a pack.';
+ if(key==='Loose arrow')return 'Fire one '+goods[loaded5()?flAmmoId():'arr0'][0].toLowerCase().slice(0,-1)+' at your target.';
+ if(key==='Fan shot')return 'Piercing spread · '+shotCost5()+'';
+ if(key==='Arrowfall')return ''+shotCost5()+' and '+stats().cost+' fury to stun a pack.';
  if(key==='Arc Bolt')return 'Free · Pierces '+(2+stats().sky.pierce)+' targets. Grows stronger with Magic.';
- if(key===sp[1]||key==='Grand '+sp[1])return (key===sp[1]?'R · 1 '+sp[1]+' spell. ':'Q · 3 '+sp[1]+' spells and '+stats().cost+' fury. Larger area and 85% more damage. ')+sp[8];
+ if(key===sp[1]||key==='Grand '+sp[1])return (key===sp[1]?'R · 1 '+sp[1]+' spell. ':'No spell cost · '+stats().cost+' fury. Larger area and 85% more damage. ')+sp[8];
  return ''
 }
 function combatView(){
@@ -38927,15 +39239,15 @@ function combatView(){
   const l=v===1?ammoLevel(i):v===2?row[2]:1;
   const art=v?itemArt(id):icon(['Blade','Hands','Chest'][i],1);
   const name=v===0?row+' · '+lv(8+i):v===1?goods[id][0]:row[1];
-  const on=(v!==1||data.fletch.slot===-1)&&i===[t.stance,t.ammo,t.element][v],lock=lv(skill)<l;
-  const desc=v===0?['Unlock blades and rune slots','Hit harder with melee attacks','Wear armor and resist damage'][i]:v===1?'Ranged '+l+' · +'+row+' damage':(i>=8?'Fusion · ':'')+row[0]+' · Magic '+l;
-  return '<button class="entry '+(on?'chosen':'')+'" data-do="focus'+i+'" '+(lock?'disabled':'')+'>'+art+'<span class="flex"><b>'+name+'</b><small>'+desc+'</small>'+(v?chargeText(id):'')+'</span><small class="end">'+(lock?'Locked':v?fmt(carry(id))+' left':on?'Active':'')+'</small></button>'
+  const on=v===1?(loaded5()?data.fletch.slot===-1&&i===t.ammo:i===0):i===(v?t.element:t.stance),lock=lv(skill)<l||v===1&&i>0&&!carry(id);
+  const desc=v===0?['Unlock blades and rune slots','Hit harder with melee attacks','Wear armor and resist damage'][i]:v===1?'Ranged '+l+' · +'+row+' damage · '+heads5[i]:(i>=8?'Fusion · ':'')+row[0]+' · Magic '+l;
+  return '<button class="entry '+(on?'chosen':'')+'" data-do="focus'+i+'" '+(lock?'disabled':'')+'>'+art+'<span class="flex"><b>'+name+'</b><small>'+desc+'</small>'+(v?chargeText(id):'')+'</span><small class="end">'+(lock?(lv(skill)<l?'Locked':'Empty'):v===1&&!i?'∞':v?fmt(carry(id))+' left':on?'Active':'')+'</small></button>'
  }).join('');
  let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Switch with Y to work toward a different upgrade.</p><p class="subtle">Greatswords have +22 reach and take 45% longer to swing. Both hands are required. Strength adds 3.25% melee damage per level. Defense unlocks armor and shields.</p>':
- v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p>'+flCombatInfo():
- '<p style="color:'+sp[3]+'">'+sp[1]+' · '+sp[0]+'</p><p>'+sp[8]+'</p><p class="subtle">Arc Bolt is free. Make '+sp[1]+' in Spellcraft'+(t.element>=8?' → Fuse with':'')+'. A staff must be equipped.</p>';
+ v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p><p>Head effects trigger on the first hit per shot. Percentages use weapon damage.</p>'+flCombatInfo():
+ '<p style="color:'+sp[3]+'">'+sp[1]+' · '+sp[0]+'</p><p>'+sp[8]+'</p><p class="subtle">Only a direct cast consumes one copy. All other abilities work with zero copies. Make '+sp[1]+' in Spellcraft'+(t.element>=8?' → Fuse with':'')+'. A staff must be equipped.</p>';
  const keyRows='<p><b>'+schoolName29(v)+' '+combatLevel29(v)+'</b> · '+openSockets29()+' of 5 rune slots per skill</p>'+controls.bar29.skills.map((code,i)=>'<div class="tech">'+artIcon29(code)+'<span><b>'+name29(code)+'</b><small>'+skillAccess29(code)+'</small></span><kbd>'+cap29(controls.bar29.keys[i])+'</kbd></div>').join('');
- return '<div class="entry58"><span>◆ '+starTree.spec().name+' · '+starTree.remaining()+'</span>'+action('editBar29','Action bar')+action('sky','Skill Tree & skill links · O',true,true)+'</div>'+('<p><b>'+styles[v]+' · '+(data.gear[0].empty?'Unarmed':nameOf(data.gear[0]))+'</b> &nbsp; Equip a weapon in your pack (I) to change style.</p>')+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+(v===1?flAmmoChoices():'')+choices+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
+ return '<div class="entry58"><span>◆ '+starTree.spec().name+' · '+starTree.remaining()+'</span>'+action('abilities5','Combat Abilities')+action('editBar29','Key bindings')+action('sky','Skill Tree & skill links · O',true,true)+'</div>'+('<p><b>'+styles[v]+' · '+(data.gear[0].empty?'Unarmed':nameOf(data.gear[0]))+'</b> &nbsp; Equip a weapon in your pack (I) to change style.</p>')+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+choices+(v===1?flAmmoChoices():'')+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
  (styleFailure()?'<div class="negative">'+styleFailure()+'</div>':'')+'<div class="actions compact">'+action('bench'+(4+v),['Smith gear','Fletch','Craft spells'][v])+(v===1?action('bench8','Leatherworking'):v===2?action('bench9','Staves & robes'):'')+action('gear','Equipment')+'</div></section></div><p class="hint">Z · Equipped gear &nbsp; ◆ &nbsp; Y · Cycle focus, arrows or spell</p>'
 }
 function benchView(){
@@ -39451,7 +39763,7 @@ function barHud29(s,emptyBow,noSpecial,noUltimate){
  for(let i=0;i<8;i++){
   const id=i<6?controls.bar29.skills[i]:i-2;
   const group=skillBase29(id);
-  let value=group===1?specialWait29(data.training.style,method29(id))||cd[1]:group<6?cd[group]:artWait29(id)||(hero.mp<arts29[id-6][2]?-1:0);
+  let value=group===1?specialWait29(data.training.style,method29(id))||(id===1||emptyBow?cd[1]:0):group<6?cd[group]:artWait29(id)||(hero.mp<arts29[id-6][2]?-1:0);
   const toggled=(id===12||id===13)&&hero.oath29===id;
   const end=id===8?hero.sunward29:id===14?hero.cryUntil29:0;
   const guarding=toggled||end>run.elapsed;
@@ -39486,7 +39798,7 @@ function skillAccess29(code){
 function refreshPicker29(){
  const m=itemMenu;
  if(!m?.skillPicker)return;
- if(!m.runeSkill){openSkills29(m.targetSlot);return}
+ if(!m.runeSkill){openSkills29(m.targetSlot<0?0:m.targetSlot,m.hub5);return}
  const slots=m.slots;
  openRunes29(m,m.runeSkill);m.slots=slots;
  m.socket=max(0,m.slots.slice(0,openSockets29()).indexOf(0));paintRunes29(m)
@@ -39529,7 +39841,23 @@ function barSwap29(field,i,value,n,copy=false){
  }else if(field!=='keys'||!validKey29(value)||copy)return false;
  switchOnBar29(field,i,value,copy);save();finishBar29();return true
 }
-function openSkills29(slot){
+function barStrip5(slot){
+ const a=controls.bar29;
+ let html='<nav class="barStrip5" aria-label="Choose action slot">';
+ for(let i=0;i<7;i++){
+  const dash=i===6,code=dash?2:a.skills[i],key=dash?'Space':cap29(a.keys[i]),title=name29(code);
+  const mask=rune29(skillBase29(code),method29(code));
+  let dots='',count=0;
+  for(let n=mask;n;n&=n-1)count++;
+  for(let j=0;j<5;j++)dots+='<i class="'+(j<count?'filled5':j<openSockets29()?'free5':'')+'"></i>';
+  html+='<button type="button" data-do="ctx-bar5-'+i+'" title="'+key+' · '+title+(dash?' · Fixed':'')+'" aria-label="'+key+' · '+title+' · '+count+' runes" aria-pressed="'+(i===slot)+'"><b>'+key+'</b><span class="pic29">'+artIcon29(code)+'</span><span class="dots5">'+dots+'</span></button>'
+ }
+ return html+'</nav>'
+}
+function menu5(i=0){
+ if(i===6)openDash29(true);else openSkills29(i,true)
+}
+function openSkills29(slot,hub5=false){
  if(mode||run.complete||run.nursery||tailorDraft||!Number.isInteger(slot)||slot<0||slot>=6)return;
  closeChoices();
  const a=controls.bar29,key=cap29(a.keys[slot]),current=a.skills[slot],v=data.training.style,L=combatLevel29(v);
@@ -39547,15 +39875,16 @@ function openSkills29(slot){
  const rows=row('Primary',card(0)+card(0,1))+row('Special',card(1)+card(1,1)+card(1,2))+
   row('Finisher',card(3)+card(3,1)+card(3,2))+row('Shared',[8,6,7,9,10,11].map(i=>card(i)).join(''))+row('Buffs',[12,13,14].map(i=>card(i)).join(''));
  const el=$('choices');
- itemMenu={skillPicker:true,spec29:data.sky.active,targetSlot:slot,style:v,list,preview:-1};
+ itemMenu={hub5,skillPicker:true,spec29:data.sky.active,targetSlot:slot,style:v,list,preview:-1};
  keys={};$('tip').hidden=true;hideGearPeek();hideBuffInfo();hideDropHint();
  const target=$('a'+slot);
  target.setAttribute('aria-expanded','true');
  el.className='picker29';
  el.style.left=el.style.top='';
- el.innerHTML='<section role="dialog" aria-label="Choose a skill for '+key+'">'+
-  '<header><kbd>'+key+'</kbd><div><h3>Choose a skill</h3><small>'+styles[v]+' · '+schoolName29(v)+' '+L+' · Mix any skills on your bar</small></div><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close skill menu">×</button></header>'+
-  '<div class="rows29">'+rows+'</div><footer><div id="effect29"></div><div id="swap29"></div></footer></section>';
+ if(hub5)$('abilities5').setAttribute('aria-expanded','true');
+ el.innerHTML='<section role="dialog" aria-label="'+(hub5?'Combat Abilities':'Choose a skill for '+key)+'">'+
+  '<header><kbd>'+key+'</kbd><div><h3>'+(hub5?'Combat Abilities':'Choose a skill')+'</h3><small>'+styles[v]+' · '+schoolName29(v)+' '+L+(hub5?' · Choose a key, then a skill to edit its runes.':' · Mix any skills on your bar')+'</small></div><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close skill menu">×</button></header>'+
+  (hub5?barStrip5(slot):'')+'<div class="rows29">'+rows+'</div><footer><div id="effect29"></div><div id="swap29"></div></footer></section>';
  el.hidden=false;el.scrollTop=0;
  const start=list.findIndex(q=>barCode29(q.id,q.n)===current);
  const b=el.querySelector('[data-choice29="'+start+'"]');
@@ -39567,7 +39896,7 @@ function previewSkill29(index){
  const menu=itemMenu,q=menu?.list?.[index];if(!menu?.skillPicker||!q||menu.preview===index)return;
  menu.preview=index;
  const {id,n,title,need,worn,other}=q,v=menu.style,bar=controls.bar29,i=menu.targetSlot,old=name29(bar.skills[i]),dest=cap29(bar.keys[i]);
- const desc=weaponFamily29(id)?starTree.techniques[v][id===3?2:id][n][1]+' '+starTree.costText(v,id,stats())+'.':desc29(id);
+ const desc=weaponFamily29(id)?starTree.techniques[v][id===3?2:id][n][1]+' '+starTree.costText(v,id,stats(),n)+'.':desc29(id);
  $('effect29').innerHTML='<b>'+title+'</b> &nbsp;'+desc;
  $('swap29').textContent=combatLevel29(v)<need?'Requires '+schoolName29(v)+' '+need:worn?'Equipped on '+dest+' · Select to edit runes.':
   other>=0&&other!==i?'Equip on '+dest+' · Move '+old+' to '+cap29(bar.keys[other])+' or bind both':
@@ -39585,6 +39914,7 @@ $('choices').addEventListener('focusin',focusPick29);
 function equipPick29(k){
  const m=itemMenu;
  if(k==='cancel'){closeChoices();return}
+ if(m.hub5&&/^bar5-[0-6]$/.test(k)&&!m.runeSkill){menu5(+k[5]);return}
  if(m.runeSkill)return runeAction29(m,k);
  if(!/^skill-\d+$/.test(k))return;
  const q=m.list[Number(k.slice(6))];
@@ -39599,7 +39929,7 @@ function bindings29(){
   const level=skillLevel29(id),locked=combatLevel29()<level;
   return '<button data-do="bar29-pick-'+id+'" aria-pressed="'+(skill===id)+'" '+(locked?'disabled ':'')+'title="'+skillAccess29(id)+'">'+artIcon29(id)+'<span>'+name29(id)+'</span><small>Lv '+level+(!locked&&a.skills.includes(id)?' · '+labelKey29(id):'')+'</small></button>'
  }).join('');
- return '<section class="bindings29"><div class="row"><h3>Action bar</h3>'+action('bar29-reset','Reset defaults')+'</div>'+
+ return '<section class="bindings29"><div class="row"><h3>Action bar</h3>'+action('abilities5','Combat Abilities')+action('bar29-reset','Reset defaults')+'</div>'+
  '<p id="bindHint29" role="status">'+(listen29<0?'Choose any skill for any slot. Right-click the bar in play to fit runes. Click a key to rebind it.':'Press a key or mouse button for '+name29(a.skills[listen29])+'. Esc cancels.')+'</p>'+
  '<div class="pair29"><div>'+rows+'</div><div class="book29">'+library+'<div class="fixedDash29">'+skillTile(2)+'<span>Dash</span><small>Lv 1 · Space · Fixed</small></div></div></div>'+
  '<div class="info"><b>'+name29(skill)+' · '+labelKey29(skill)+' · '+skillAccess29(skill)+'</b><p>'+desc29(skill)+'</p></div>'+
@@ -39728,7 +40058,7 @@ function hudPass(force){
  const t=data.training,runesLeft=t.runes[t.element];
  const emptyBow=t.style===1&&!!styleFailure();
  const noSpecial=t.style===1?emptyBow:t.style===2&&runesLeft<1;
- const noUltimate=t.style===1?emptyBow:t.style===2&&runesLeft<3;
+ const noUltimate=emptyBow;
  barHud29(s,emptyBow,noSpecial,noUltimate);
  if(!balmNode?.isConnected)balmNode=$('a7').querySelector('.count');
  const stock=String(carry('balm'));if(balmNode.textContent!==stock)balmNode.textContent=stock;
@@ -40253,9 +40583,9 @@ function guideText(d){
   8:'Choose Melee and select Attack in Combat (C). Landing hits unlocks stronger blades, melee techniques and runes. A greatsword has longer reach and uses both hands.',
   9:'Choose Melee and select Strength in Combat. Each level adds 3.25% melee damage. Train Attack to equip stronger blades.',
   10:'Choose Melee and select Defense in Combat. Each level reduces incoming damage. Defense lets you wear plate, leather and robes, or equip a shield.',
-  11:'Equip a bow and select arrows in Combat. Land hits to learn ranged techniques and runes, and gain 3.2% bow damage per level. Bows use both hands. Leather armor requires Defense.',
+  11:'Bows supply unlimited wooden shots. Equip stronger arrows in Combat. The first hit triggers the head effect. Land hits to learn ranged techniques and runes, and gain 3.2% bow damage per level. Bows use both hands. Leather armor requires Defense.',
   12:'Bind higher bows with a matching string material. Cut logs into bows or wooden arrows. Smith metal heads at an anvil, then fit them to wooden arrows. Try Fletching Experiment or arrow range for special designs.',
-  13:'Choose Magic in Combat. Arc Bolt is free and trains Magic to unlock skills and runes. Prepare spells in Arcanism. Each invocation uses one spell, or three for a Grand cast.',
+  13:'Choose Magic in Combat. Arc Bolt is free and trains Magic to unlock skills and runes. Prepare spells in Arcanism. Only casting the named spell directly consumes one copy. Grand casts use fury.',
   14:'Pair cut gems with a bar. Steel and higher settings use an inlay. Cast rings in Embercross’s Crafting Hall or at a furnace, or set pendants and earrings by hand. Crafting also lets you wear jewelry.',
   15:'Combine herbs and other ingredients in your pack. Different potion effects stack. Drinking the same potion again refreshes its timer.',
   16:'Talk to a skull-marked master for a hunt. Report to any master for the original rate. Every 10th task pays 5× marks and every 100th pays 25× instead. Canceling resets your streak. Spend marks at an anvil to reroll traits.',
@@ -40357,7 +40687,7 @@ function guideChapters(d){
  }
  if(d===11){
   add('Bows',gearRows(5,()=>true),combat+btn('bench5','Fletching'));
-  add('Arrows',arrowBonus.map((n,i)=>row(ammoLevel(i),goods['arr'+i][0],'+'+n+' bow damage · Fletching '+ammoLevel(i),itemArt('arr'+i),bench(5,Math.max(0,i-1),i?2:1))),combat);
+  add('Arrows',arrowBonus.map((n,i)=>row(ammoLevel(i),goods['arr'+i][0],'+'+n+' bow damage · '+heads5[i]+' · Fletching '+ammoLevel(i),itemArt('arr'+i),bench(5,Math.max(0,i-1),i?2:1))),combat);
   add('Armor',gearRows(8,armor),btn('disc10','Defense guide'),'The levels below are Defense requirements. Leather has no ranged attack penalty.')
  }
  if(d===12){
@@ -40472,8 +40802,8 @@ function guide25(){
   cover='Build your fighting style';intro='Your equipped weapon sets your style. Change weapons in Inventory, then open Combat to choose your focus. You can dodge during the warning before a hit lands.';
   cta=action('combat','C · Combat',true,true)+action('gear','U · Equipment');
   content=card('combat','Blade and shield','Hold your basic attack to chain swings. Strike a group with the third swing or spend your special on a spin. A two-handed blade trades the shield for reach.',action('bench4','Smith gear'))+
-   card('gear','Bows and arrows','Equip a bow and carry arrows. Choose your ammunition in Combat. Keep moving between shots and switch focus with Y when a stack runs low.',action('work-open-5','Fletching'))+
-   card('sky','Staves and spells','Equip a staff. Arc Bolt is free. Your special spends one prepared spell and the grand cast spends three. Combine two elements in Spellcraft to learn a fusion.',action('work-open-9','Staves & robes')+action('work-open-6','Spellcraft'))+
+   card('gear','Bows and arrows','Fire wooden arrows for free or equip a stack in Combat. Each volley uses one. Y cycles ammo. Empty stacks revert to wood.',action('work-open-5','Fletching'))+
+   card('sky','Staves and spells','Equip a staff. Arc Bolt is free. Only a direct cast of the named spell uses a copy. Grand casts use fury. Combine two elements in Spellcraft to learn a fusion.',action('work-open-9','Staves & robes')+action('work-open-6','Spellcraft'))+
    card('skill','Skill Tree · O','You have '+points+' unspent '+(points===1?'point':'points')+'. Open the passive tree to follow a branch, link skills and save different builds. Shift + 1–6 changes your active build.',action('sky','Open Skill Tree',true,true)+action('skill','Skill manuals'))
  }else if(guideTab25===2){
   cover='From raw materials to rare patterns';intro='Pick a recipe to see the ingredients. Use / to look up a material and its sources. Quick craft skips the pattern board. Experiment lets you combine moves before you spend materials.';
@@ -41716,6 +42046,7 @@ function queueUpgrade(k){
 let itemMenu=null,bankNotes=false;
 function closeChoices(){
  if(itemMenu?.skillPicker){
+  if(itemMenu.hub5)$('abilities5').setAttribute('aria-expanded','false');
   $(itemMenu.targetSlot===-1?'dash29':'a'+itemMenu.targetSlot)?.setAttribute('aria-expanded','false');
   $('choices').className='';
  }
@@ -44954,12 +45285,12 @@ function flAmmoChoices(){
   if(!n)return '';
   const a=flAmmo(j),l=ammoLevel(a.tier);
   return '<button class="entry '+(j===data.fletch.slot?'chosen':'')+'" data-do="fl-choose-'+j+'" '+(lv(11)<l?'disabled':'')+'>'+itemArt(a.id)+
-   '<span class="flex"><b style="color:'+a.col+'">'+a.name+'</b><small>Ranged '+l+' · +'+arrowBonus[a.tier]+' damage · '+a.text+'</small></span><small class="end">'+fmt(n)+' left</small></button>'
+   '<span class="flex"><b style="color:'+a.col+'">'+a.name+'</b><small>Ranged '+l+' · +'+arrowBonus[a.tier]+' damage · '+(a.tier?heads5[a.tier]+' · ':'')+a.text+'</small></span><small class="end">'+fmt(n)+' left</small></button>'
  }).join('')
 }
 function flCombatInfo(){
  const v=flItem(data.gear[0]),a=flSelection();
- if(!v&&!a)return '<p class="subtle">Fletch two logs into a bow. Make wooden arrows from another log or add metal heads. Try Fletching Experiment and arrow range for special effects.</p>';
+ if(!v&&!a)return '<p class="subtle">Wooden shots are free. Equip special arrows for more damage and a first-hit effect. Each volley spends one and falls back to wood when empty.</p>';
  return (v?'<p style="color:'+v.col+'">'+v.power+' · '+v.desc+'</p>':'')+
   (a?'<p style="color:'+a.col+'">'+a.name+' · '+a.text+'</p>':'')+
   (flPaired(v,a)?'<b class="positive">Matched set · +5% shot damage</b>':'<small>Match '+flSchools[v?.school??a.i][0]+' with '+flSchools[v?.school??a.i][4]+' for +5% damage.</small>')
@@ -45395,13 +45726,12 @@ const combatMusicLevel=(()=>{
 // The independent random stream cannot change loot, attack rolls or spawns.
 const journeyScore=(()=>{
  const WILD=1,THEME=2,BOSS=3,RIFT=4;
- const themes=['exploringWild','epicExploration','herosBeginning','explorationNewMelody'];
+ const themes=['exploringWild','epicExploration','herosBeginning','explorationNewMelody','wildAdventure'];
  const random=seeded(Date.now()),failed=new Set(),bag=[];
  let lastWild='',lastBoss='',remaining=35+random()*40,previous=null;
  let state=0,scene=null,voice=null,tail=null,pending=null,wanted='',resume=null;
- // The new MP3s are streamed only during their encounter. Never decode a full
- // multi-minute track into a permanent AudioBuffer, or send it over the game socket.
- const tracks34={riftOrchestra:'./cw-rift-orchestral.mp3',boss8bit:'./cw-boss-8bit.mp3'};
+ // Stream external MP3s only when selected. They never enter the save or game socket.
+ const tracks34={riftOrchestra:'./cw-rift-orchestral.mp3',boss8bit:'./cw-boss-8bit.mp3',wildAdventure:'./cw-wild-adventure.mp3'};
  function pickEncounter(next){
   if(next===BOSS)return failed.has('boss8bit')?pickBoss():'boss8bit';
   if(next===RIFT&&!failed.has('riftOrchestra'))return 'riftOrchestra';
@@ -45409,25 +45739,48 @@ const journeyScore=(()=>{
  }
  function releaseStream(v){
   clearTimeout(v.stopTimer);clearInterval(v.volumeTimer);
-  v.media.onerror=null;
+  v.media.onerror=v.media.onended=v.media.ontimeupdate=null;
   v.media.pause();
   v.source?.disconnect();v.gain?.disconnect();
   v.media.removeAttribute('src');v.media.load();
   if(v===tail)tail=null;
   if(v===voice)voice=null
  }
- function streamEncounter(id){
-  const media=new Audio(),now=audio.currentTime;
+ function markWild(id){
+  lastWild=id;resume=null;
+  const index=bag.indexOf(id);if(index>=0)bag.splice(index,1)
+ }
+ function restWild(){
+  wanted='';previous=null;remaining=90+random()*90
+ }
+ function streamTrack(id,offset){
+  const wild=state===WILD,media=new Audio(),now=audio.currentTime;
   const v={id,media,source:null,gain:null,level:0,from:0,since:now,until:now,stopTimer:0,volumeTimer:0};
   voice=v;
   function unavailable(){
    if(voice!==v)return;
    releaseStream(v);
    failed.add(id);wanted=pickEncounter(state);
-   console.warn('Using alternate encounter music',id)
+   if(wild){resume=null;remaining=15;previous=null}
+   console.warn('Music unavailable',id)
   }
   try{
-   media.loop=true;
+   media.loop=!wild;
+   if(wild){
+    markWild(id);
+    media.onended=()=>{
+     if(voice!==v)return;
+     releaseStream(v);restWild()
+    };
+    // Match the buffered songs' end fade without polling the player in each draw.
+    media.ontimeupdate=()=>{
+     if(voice!==v||v.ending)return;
+     const left=media.duration-media.currentTime;
+     if(left>0&&left<=7){
+      v.ending=true;fadeMusicVoice(v,0,left)
+     }
+    }
+   }
    // Local files can have opaque origins. Direct playback avoids a silent
    // cross-origin MediaElementAudioSource when the downloaded game is opened.
    if(location.protocol==='file:')media.volume=0;
@@ -45437,7 +45790,8 @@ const journeyScore=(()=>{
    }
    media.onerror=unavailable;
    media.src=tracks34[id];
-   fadeMusicVoice(v,controls.music/100,1.15);
+   if(offset>0)media.currentTime=offset;
+   fadeMusicVoice(v,controls.music/100,wild?(offset?2.5:7):1.15);
    media.play().catch(unavailable)
   }catch{unavailable()}
  }
@@ -45462,7 +45816,7 @@ const journeyScore=(()=>{
   v.source.disconnect();v.envelope.disconnect();v.gain.disconnect();
   if(v===tail)tail=null;
   if(v===voice){
-   voice=null;wanted='';previous=null;remaining=90+random()*90
+   voice=null;restWild()
   }
  }
  function retire(seconds){
@@ -45489,14 +45843,11 @@ const journeyScore=(()=>{
   source.onended=()=>free(v);
   source.start(now,offset);voice=v;
   if(state===BOSS)lastBoss=id;
-  if(state===WILD){
-   lastWild=id;resume=null;
-   const index=bag.indexOf(id);if(index>=0)bag.splice(index,1)
-  }
+  if(state===WILD)markWild(id);
   fadeMusicVoice(v,controls.music/100,loop?1.15:offset?2.5:7)
  }
  async function cue(id,offset){
-  if(tracks34[id]){streamEncounter(id);return}
+  if(tracks34[id]){streamTrack(id,offset);return}
   const request=pending={id};
   try{
    const buffer=await decodeMusic(id);
@@ -45520,8 +45871,9 @@ const journeyScore=(()=>{
   scene=run;
   if(!wild||moved)resume=null;
   if(state===WILD&&voice&&next===BOSS&&wild&&!moved&&voice.id!=='revelation'){
-   const offset=voice.offset+now-voice.started;
-   if(offset<voice.source.buffer.duration-12)resume={id:voice.id,offset}
+   const offset=voice.media?voice.media.currentTime:voice.offset+now-voice.started;
+   const duration=voice.media?voice.media.duration:voice.source.buffer.duration;
+   if(!Number.isFinite(duration)||offset<duration-12)resume={id:voice.id,offset}
   }
   const target=pickEncounter(next);
   pending=null;previous=null;
@@ -45545,7 +45897,7 @@ const journeyScore=(()=>{
   if(!wild)resume=null;
   const audible=!muted&&audio.state==='running';
   if(voice){
-   const level=audible?volume:0;
+   const level=audible&&!voice.ending?volume:0;
    if(voice.level!==level||muted&&voice.until>now+.12)
     fadeMusicVoice(voice,level,muted?.12:voice.level?.2:1.1);
   }else if(!audible||!state){
@@ -48922,6 +49274,11 @@ document.addEventListener('click',e=>{
   return
  }
  if(k.startsWith('dock-')){fromSlot(+el.dataset.packSlot,()=>useDock(k.slice(5)));return}
+ if(k==='abilities5'){
+  if(mode&&mode!=='combat'&&mode!=='pause')return;
+  if(mode)closeMenu();
+  menu5();return
+ }
  if(k==='dash29'){cast(2);return}
  if(k.length===2&&k[0]==='a'){const i=Number(k[1]);cast(i<6?controls.bar29.skills[i]:i-2);return}
  if(k.startsWith('bar29-')||k==='editBar29'){barAction29(k);return}
@@ -49022,7 +49379,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r4  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r6  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -49505,7 +49862,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r4',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r6',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
