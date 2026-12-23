@@ -2616,74 +2616,6 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #panel :is(.lairSizes29,.lairTiers29) button:hover:enabled{color:#fff7c5;border-color:#eac274;background-color:#264849}
 #panel .lairTiers29 button:disabled{opacity:.52;cursor:default}
 #panel .lairSizes29 button[aria-pressed=true]{color:white;background:#14545a;border-color:#ffd378}
-</style><style>#game #skills button[data-locked33]{position:relative}
-#game #skills button[data-locked33]>:first-child{filter:grayscale(.9) brightness(.4)}
-#game #skills button[data-locked33]::after{content:attr(data-locked33);position:absolute;inset:30% 0 auto;font:bold 11px/1.65 system-ui;text-align:center;color:#f6d3a3;background:#100e12d9;z-index:2;pointer-events:none}
-#game #panel.skills33{padding:18px 24px;width:min(940px,96vw);max-height:95vh;background:radial-gradient(ellipse at 50% -40%,#54382477,transparent 71%),linear-gradient(155deg,#171a22,#0d111b 64%,#171719);border:1px solid #b68c52;box-shadow:inset 0 0 0 4px #15161b,inset 0 0 0 5px #59462f,0 20px 90px #000b}
-#panel .book33{font:14px/1.32 system-ui;color:#dedad2}
-#panel .book33 header,#panel .book33 footer{display:flex;align-items:center;gap:12px}
-#panel .book33 header{justify-content:space-between}
-#panel .book33 header small,#panel .rule33{color:#e7bc7c;letter-spacing:.13em;text-transform:uppercase;font-size:11px;font-weight:650}
-#panel .book33 h2{font:normal 28px/1.1 Georgia,serif;letter-spacing:.02em;margin:.12em 0 0;color:#fff0d1;text-align:left}
-#panel .top33{color:#9cdccf;font:16px Georgia,serif}
-#panel .rule33{display:flex;align-items:center;gap:12px;margin:12px 0 8px}
-#panel .rule33:after{content:"";background:linear-gradient(90deg,#886c43,transparent);height:1px;flex:1}
-#panel .list33,#panel .slots33{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#panel .book33 :is(.art33,.dest33,.hotkey33){appearance:none;cursor:pointer;color:#eee5d6;border:1px solid #4e4c49;background:linear-gradient(135deg,#252b34,#181e26);border-radius:4px;min-width:0;position:relative;transition:background .12s,border-color .12s;padding:6px}
-#panel .book33 .art33,#panel .info33{display:flex;text-align:left;gap:10px;align-items:center}
-#panel .gem33,#panel .gem33>*{display:block;width:34px;height:34px;flex:0 0 auto;pointer-events:none}
-#panel .gem33{border-radius:3px;box-shadow:0 0 0 1px #b89862,0 1px 6px #0008;overflow:hidden}
-#panel .book33 .locked33{background:#141923;color:#bdc1c9;border-color:#333841}
-#panel .locked33 .gem33{filter:grayscale(.68) brightness(.66)}
-#panel .book33 b{display:block;font:normal 15px/1.15 Georgia,serif}
-#panel .book33 button small{display:block;font:11px/1.25 system-ui;color:#abb5c3;margin-top:2px}
-#panel .art33 em{margin-left:auto;font:600 11px system-ui;color:#9ce4d4;background:#132c30;border:1px solid #416964;border-radius:3px;padding:3px 6px}
-#panel .lock33{margin:5px 6px 0 auto;width:10px;height:8px;background:#9e8d74;border-radius:1px;position:relative;flex:none}
-#panel .lock33:before{content:"";border:1.5px solid #9e8d74;border-bottom:0;position:absolute;left:1px;top:-6px;width:8px;height:7px;border-radius:6px 6px 0 0;box-sizing:border-box}
-#panel .book33 .art33[aria-pressed=true],#panel .book33 .worn33{background:linear-gradient(135deg,#38312a,#222327);border-color:#ecc17c;box-shadow:inset 0 0 0 2px #161716,inset 0 0 20px #e6ab4225;color:#ffe2ae}
-#panel .book33 :is(.art33,.hotkey33,.dest33):is(:hover,:focus-visible):not(:disabled){border-color:#ffd692;background:#333745;color:#ffedc8}
-#panel .info33{border-left:2px solid #d1a96e;background:linear-gradient(90deg,#74543036,#a4763711);padding:10px 13px;margin-top:10px;font-size:13px;min-height:61px}
-#panel .info33 strong{color:#f4d59d;font-size:14px}
-#panel .book33 #bindHint29{font-size:13px;color:#a4dfd4;min-height:1.3em;margin:-1px 0 8px}
-#panel .slots33{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-#panel .socket33{display:flex;flex-direction:column;min-width:0;gap:4px}
-#panel .book33 .dest33{display:flex;flex:1;flex-direction:column;align-items:center;gap:5px;justify-content:flex-start;padding:8px 2px}
-#panel .book33 .dest33 b{font-size:13px}
-#panel .book33 .dest33 small{position:absolute;top:21px;background:#111d;padding:1px 5px;color:#ffe0a3;border-radius:2px}
-#panel .book33 .dest33:disabled{opacity:.59;cursor:default}
-#panel .book33 .hotkey33{background:#10151d;color:#d5b47d;font:600 12px/1.25 system-ui;padding:4px}
-#panel .book33 footer{margin-top:13px;color:#abb5c4;font-size:12px}
-#panel .book33 footer span{margin-right:auto}
-#panel .book33 footer button{flex:none;font-size:13px}
-@media(max-height:750px) and (min-width:761px){
- #game #panel.skills33{padding:13px 20px}
- #panel .book33 h2{font-size:23px}
- #panel .book33 .art33{padding:4px 6px}
- #panel .book33 .art33 .gem33,#panel .book33 .art33 .gem33>*{width:30px;height:30px}
- #panel .rule33{margin:7px 0 5px}
- #panel .info33{padding:6px 12px;margin-top:7px;min-height:48px}
- #panel .book33 footer{margin-top:8px}
-}
-@media(max-width:760px){
- #game #panel.skills33{padding:15px}
- #panel .list33{grid-template-columns:repeat(2,minmax(0,1fr))}
- #panel .slots33{grid-template-columns:repeat(3,minmax(0,1fr))}
- #panel .book33 footer{flex-wrap:wrap}
- #panel .book33 footer span{flex-basis:100%}
- #panel .book33 .art33{gap:6px;padding:5px}
- #panel .book33 h2{font-size:22px}
- #panel .book33 b{font-size:13px}
- #panel .book33 .top33{font-size:13px}
- #panel .book33 .art33 .gem33,#panel .book33 .art33 .gem33>*{width:25px;height:25px}
- #panel .art33 em{position:absolute;top:-3px;left:-3px;padding:0 3px;font-size:9px}
- #panel .book33 .lock33{display:none}
-}
-</style><style>
-#cwLogin .soloLinks{display:flex;align-items:center;gap:9px;border-top:1px solid #354657;padding-top:12px}
-#cwLogin .soloLinks button{font-size:14px;color:#dfebed;background:#142639;border-color:#4c677b}
-#cwLogin .soloInfo{font-size:12px;margin:7px 0 0;color:#b3c9d7}
-#boot.signing{overflow:auto}#boot.signing .wake-copy{margin-block:auto}
-@media(max-height:810px){#boot.signing .wake-sigil{display:none}#boot.signing .wake-copy{padding-top:14px;padding-bottom:36px}#cwLogin{margin-top:15px;padding-block:15px}}
 </style></head>
 <body><div id="boot" role="status" aria-live="polite">
 <svg class="wake-scene" aria-hidden="true" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
@@ -2728,15 +2660,12 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 <p id="accountHint">Your character and bank follow you across devices.</p>
 <button id="enterRealm" class="mainGate" type="submit">Log in &amp; play</button>
 <div class="gateLinks"><button id="switchAccount" type="button">Create account</button></div>
-<div class="soloLinks"><button type="button" id="playSolo">Play solo</button><button type="button" id="importSolo">Import solo save</button></div>
-<input id="fileSolo" type="file" accept=".json,application/json" hidden>
-<p class="soloInfo">Solo progress stays on this device.</p>
-<p id="loginNote"  role="status" aria-live="polite"></p>
+<p id="loginNote" role="status" aria-live="polite"></p>
 </form>
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.33</small></div>
+</div><small>v0.80.29-r1</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -2804,8 +2733,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 <script src="./cw-music-bd95e097.js"></script>
 <script src="./cw-music-ce044e8a.js"></script>
 
-<script>
-(()=>{'use strict';
+<script>'use strict';
 // Catalogue construction runs once, after the world registers its regional species.
 // Tables, rolls and the field guide all use the same keys. No draws poll this index.
 // Donor, cut, Cooking requirement. Wilderness IDs are permanent save IDs,
@@ -8176,7 +8104,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.33</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r1</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -13170,23 +13098,11 @@ const starTree=(()=>{
    [['Fan shot','Five piercing arrows in a fan.'],['Bore shot','Drive one heavy shaft through eight foes for 390% damage and knockback.'],['Bank shot','A 245% shot rebounds to four nearby foes for 155% each.']],
    [['Arrowfall','Rain arrows on a circle and stun the pack.'],['Briar field','Pin a pack in a thicket. Four volleys deal 165% each and slow lesser enemies.'],['Sky lance','A narrow, piercing shot deals 820% damage to up to twelve foes.']]],
   [[['Arc Bolt','Free projectile. Pierces two targets.'],['Ice lance','A free bolt pierces four targets for 85% damage and chills lesser foes.']],
-   [['Invocation','Cast your selected spell with its native effect.'],['Spell Relay','A lightning strike arcs to five more enemies. Each hit deals 90% of spell damage.'],['Glacial well','Three pulses pull and chill enemies, each for 43% of spell damage.']],
+   [['Invocation','Cast your selected spell with its native effect.'],['Storm relay','A lightning strike arcs to five more enemies. Each hit deals 90% of spell damage.'],['Glacial well','Three pulses pull and chill enemies, each for 43% of spell damage.']],
    [['Grand invocation','Empower your selected spell with increased damage and area.'],['Sun choir','Three radiant blasts follow you. Each deals 80% of spell damage.'],['Star collapse','Drag foes into a dying star, then detonate for 225% of spell damage.']]]
  ];
  const slotIx=i=>i===3?2:i;
- function row(v,i){
-  const k=spec().kit[v*3+slotIx(i)];
-  // A legacy spec keeps its stored technique. Use its base until the unlock.
-  return k[0]&&lv(0)<unlock33(i,k[0])?[0,k[1],k[2]]:k
- }
- function tech33(v,i,n){
-  if(!Number.isInteger(v)||v<0||v>2||!weapon33(i)||!Number.isInteger(n)||!techniques[v][slotIx(i)][n]||lv(0)<unlock33(i,n))return false;
-  if(spec().kit[v*3+slotIx(i)][0]!==n){
-   edit(b=>b.kit[v*3+slotIx(i)][0]=n);
-   syncTechnique33(v,i,n);
-  }
-  return true
- }
+ const row=(v,i)=>spec().kit[v*3+slotIx(i)];
  function label(v,i,n=row(v,i)[0]){
   if(!n&&v===2&&i)return (i===3?'Grand ':'')+spells[data.training.element][1];
   return techniques[v][slotIx(i)][n][0]
@@ -13634,7 +13550,7 @@ const starTree=(()=>{
   }
   const sky=data.sky;sky.specs[sky.active]=copy;
   if(!valid(data)){sky.specs[sky.active]=prev;routeNote='Check your remaining points.';refresh();return}
-  submitSky33('path',{ids:copy.ids,sockets:copy.sockets});drafts.delete(prev);routeNote='Changes accepted';pending='';hover=-1;
+  drafts.delete(prev);routeNote='Changes accepted';pending='';hover=-1;
   update();sound('level')
  }
  function undo(){
@@ -13731,7 +13647,7 @@ const starTree=(()=>{
   const [op,n,v]=k.split('-'),j=+n;
   alert='';if(op!=='clone'&&k!=='refund'&&k!=='reset')pending='';
   if(op==='page'){page=j;hover=-1;anchor=null;render();return}
-  if(op==='swap'){equip(j);submitSky33('switch',{},j);return}
+  if(op==='swap'){equip(j);return}
   if(op==='path'){unlockPath(sel);return}
   if(op==='pick'){unlockPath(sel,j);return}
   if(op==='refund'){refund();return}
@@ -13744,26 +13660,26 @@ const starTree=(()=>{
   if(op==='style'){style=j;key=0;socket=1;render();return}
   if(op==='key'){key=j;socket=1;render();return}
   const pos=style*3+slotIx(key);
-  if(op==='tech'){tech33(style,key,j);return}
+  if(op==='tech'){edit(b=>b.kit[pos][0]=j);return}
   if(op==='link'){socket=j;render();return}
-  if(op==='unlink'){edit(b=>b.kit[pos][socket]=-1);const k=spec().kit[pos];submitSky33('link',{row:pos,first:k[1],second:k[2]});return}
+  if(op==='unlink'){edit(b=>b.kit[pos][socket]=-1);return}
   if(op==='support'){
    edit(b=>{
     const pair=b.kit[pos],other=3-socket;
     if(pair[other]===j)pair[other]=pair[socket];
     pair[socket]=pair[socket]===j?-1:j;
     if(pair[socket]!==-1&&pair[other]===-1)socket=other
-   });const k=spec().kit[pos];submitSky33('link',{row:pos,first:k[1],second:k[2]});return
+   });return
   }
   if(op==='name'){
    const name=$('skyName').value.replace(/[<>&"\x00-\x1f]/g,'').trim().slice(0,20);
-   if(name){edit(b=>b.name=name);submitSky33('name',{label:name})}return
+   if(name)edit(b=>b.name=name);return
   }
   if(op==='clone'){
    if(currentDraft()||drafts.has(data.sky.specs[j])){alert='Accept or discard the draft before copying.';render();return}
    if(j===data.sky.active)return;
    if(pending!=='copy'+j){pending='copy'+j;render();return}
-   pending='';const b=JSON.parse(JSON.stringify(spec()));b.name=data.sky.specs[j].name;data.sky.specs[j]=b;submitSky33('copy',{},j);alert='Copied to '+b.name;update();return
+   pending='';const b=JSON.parse(JSON.stringify(spec()));b.name=data.sky.specs[j].name;data.sky.specs[j]=b;alert='Copied to '+b.name;update();return
   }
   if(op==='cancel'){pending='';render();return}
  }
@@ -13893,7 +13809,7 @@ const starTree=(()=>{
  function kitView(){
   const v=style,r=row(v,key),s=v===data.training.style?stats():loadoutStats(data.gear,{...data.training,style:v});
   const keys=slots58.map(i=>btn('key-'+i,'<small>'+badge(i)+'</small><b>'+label(v,i)+'</b>',key===i)).join('');
-  const opts=techniques[v][slotIx(key)].map(([title,text],j)=>btn('tech-'+j,art(v,key,j)+'<b>'+label(v,key,j)+' · Lv '+unlock33(key,j)+'</b><small>'+text+'</small>',j===r[0]&&lv(0)>=unlock33(key,j),lv(0)<unlock33(key,j))).join('');
+  const opts=techniques[v][slotIx(key)].map(([title,text],j)=>btn('tech-'+j,art(v,key,j)+'<b>'+label(v,key,j)+'</b><small>'+text+'</small>',j===r[0])).join('');
   const links=[1,2].map(j=>btn('link-'+j,'<small>Link '+j+'</small><b style="color:'+(supports[r[j]]?.[2]||'#e5c79a')+'">'+(supports[r[j]]?.[0]||'+ Empty')+'</b>',socket===j)).join('');
   const items=supports.map(([n,t,c],j)=>btn('support-'+j,'<b style="color:'+c+'">'+runeArt(j)+n+(r.slice(1).includes(j)?' · '+(r[1]===j?1:2):'')+'</b><small>'+t+'</small>',j===r[socket])).join('');
   return '<div class="link58"><div class="skill58"><div class="switch58">'+styles.map((x,i)=>btn('style-'+i,x,i===v)).join('')+'</div>'+
@@ -14241,7 +14157,7 @@ const starTree=(()=>{
  window.addEventListener('resize',resizeMap);
 
 
- return {tech33,plan,choose,alternate,migrateSky,buffs,remaining,spec,freshSky,valid,budget,paths,graph,stranded,apply,bind,scale,impact,blade,meleeR,meleeHit,meleeQ,retaliate,rangedTechnique,setupSpell,spell,pulse,label,tip,costText,row,supports,techniques,ledger,art,open,refresh,cmd,equip,render}
+ return {plan,choose,alternate,migrateSky,buffs,remaining,spec,freshSky,valid,budget,paths,graph,stranded,apply,bind,scale,impact,blade,meleeR,meleeHit,meleeQ,retaliate,rangedTechnique,setupSpell,spell,pulse,label,tip,costText,row,supports,techniques,ledger,art,open,refresh,cmd,equip,render}
 })();
 
 function migrate(d){
@@ -18071,441 +17987,123 @@ function validate(d){
  &&(g.prize===undefined||nonnegative(g.prize)&&g.prize<3&&packPrizes[g.prize][1]===g.s)
  &&(i>=slots.length||d.skills[gate(g)[0]].l>=gate(g)[1])&&g.q>=0&&g.q<=3&&g.il>=1&&g.il<=105&&g.r>=0&&g.r<=110&&g.p>=-1&&g.p<8&&(g.trophy===undefined||nonnegative(g.trophy)&&g.trophy<=2)&&(g.affix===undefined||Number.isInteger(g.affix)&&g.affix>=-1&&g.affix<affixes.length)&&typeof g.name==='string'&&/^[a-zA-Z '’-]{1,38}$/.test(g.name));
 }
-// Offline slots belong to this browser. The game never submits them to multiplayer.
-const solo30=(()=>{
- const encoder=new TextEncoder(),encode=s=>encoder.encode(s);
- const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
- const bytes=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
- const pub={"kty":"EC","x":"HEIlYHBcqSM57mr0pyW9RHyNLO3IIgpYSsjT6fo1UyA","y":"VF8RvRHxoOu2g3re0dHLKYvg8DPeF9aTS5JAzcuBDjU","crv":"P-256"};
- let db,device,version=0,chain=Promise.resolve(),active=false,problem='',origin='solo',last='',prior='';
- const req=r=>new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error)});
- async function connect(){
-  if(device)return;
-  if(!window.crypto?.subtle||!window.indexedDB)throw Error('Solo requires local storage and a secure browser.');
-  let open=indexedDB.open('cw.profiles.30',1);open.onupgradeneeded=()=>open.result.createObjectStore('vault');
-  db=await req(open);
-  let key=await req(db.transaction('vault').objectStore('vault').get('device'));
-  if(!key){
-   const candidate=await crypto.subtle.generateKey({name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
-   const tx=db.transaction('vault','readwrite'),store=tx.objectStore('vault');
-   key=await req(store.get('device'));if(!key){await req(store.add(candidate,'device'));key=candidate}
-  }
-  device=key
- }
- async function read(){await connect();return req(db.transaction('vault').objectStore('vault').get('head'))}
- const signing=o=>encode('solo30:'+o.n+':'+o.origin+':'+o.payload);
- function parse(raw){
-  if(typeof raw!=='string'||raw.length>8000000)throw Error('Save too large.');
-  return JSON.parse(raw,(k,v)=>{if(k==='__proto__'||k==='constructor'||k==='prototype'||typeof v==='number'&&!Number.isFinite(v))throw Error('Invalid save.');return v})
- }
- async function unpack(o){
-  let d;
-  if(o?.kind==='online'&&o.v===30){
-   const key=await crypto.subtle.importKey('jwk',pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
-   if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,bytes(o.sig),encode('character30:'+o.payload)))throw Error('Online backup signature failed. Your solo save is unchanged.');
-   d=parse(o.payload)
-  }else if(o?.kind==='solo'&&o.v===30){
-   if(!await crypto.subtle.verify('HMAC',device,bytes(o.sig),signing(o)))throw Error('This solo save was changed or belongs to a different browser.');
-   d=parse(o.payload)
-  }else if(o?.v===1&&!o.kind&&!o.payload)d=o;
-  else throw Error('Not a Cinderwake character.');
-  if(!d||!Array.isArray(d.skills))throw Error('Character data missing.');
-  d=migrate(d);
-  if(!validate(d))throw Error('Character data failed validation.');
-  d.look.created=true;return d
- }
- async function write(payload){
-  if(payload===last)return;
-  const o={kind:'solo',v:30,n:version+1,origin,payload};
-  o.sig=b64(await crypto.subtle.sign('HMAC',device,signing(o)));
-  await new Promise((yes,no)=>{
-   const tx=db.transaction('vault','readwrite'),s=tx.objectStore('vault'),r=s.get('head'),seq=s.get('sequence');
-   tx.onabort=()=>no(Error('Solo save changed in another tab or storage is unavailable.'));
-   tx.oncomplete=yes;
-   seq.onsuccess=()=>{
-    if(JSON.stringify(r.result||null)!==prior||(seq.result??0)!==version||(r.result?.n??0)!==version){tx.abort();return}
-    if(r.result)s.put(r.result,'previous');s.put(o,'head');s.put(o.n,'sequence')
-   }
-  });version=o.n;last=payload;prior=JSON.stringify(o)
- }
- async function open(backup=null,copy=false){
-  const existing=await read(),seq=await req(db.transaction('vault').objectStore('vault').get('sequence'));
-  if((seq??0)!==(existing?.n??0))throw Error('Solo save mismatch. Original data left untouched.');
-  version=seq||0;prior=JSON.stringify(existing||null);
-  if(!backup&&!existing){
-   let legacy;try{legacy=localStorage.getItem(saveKey)}catch{}
-   if(legacy&&confirm('Import the older character found in this browser for solo play only?'))backup=parse(legacy)
-  }
-  if(backup&&existing&&!confirm('Replace the current solo character with this copy? Your online character stays separate.'))return;
-  if(backup?.v===1&&!confirm('This older save has no signature. Load it for solo play only?'))return;
-  const record=backup||existing;
-  const d=record?await unpack(record):fresh();
-  if(backup?.kind==='solo'&&backup.n<version)throw Error('An older solo save cannot replace newer progress.');
-  origin=record?.kind==='online'?'online copy':record?.origin==='online copy'?'online copy':record?.v===1?'legacy':'solo';
-  last=backup?'':existing?.payload||'';
-  if(backup)await write(JSON.stringify(d));
-  active=!copy;return d
- }
- function queue(raw){
-  if(!active||problem)return;
-  chain=chain.then(()=>write(raw)).catch(e=>{problem=e.message||'Solo save failed.';saveOK=false;accounts.stop(problem)})
- }
- async function flush(){await chain;if(problem)throw Error(problem)}
- async function transfer(backup,copy){
-  try{
-   if(copy){if(await open(backup,true))notice('Solo copy updated on this device.');return}
-   if(!backup){save();await flush();backup=await read();if(!backup)return}
-   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));a.download='Cinderwake-'+backup.kind+'-0.80.32.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-  }catch(e){notice(e.message||'Could not save the copy.')}
- }
- return {open,queue,flush,parse,transfer}
-})();
-
-// Multiplayer transmits controls. The server owns every character mutation.
-const remote30=(()=>{
- const host='https://cinderwake-combat-30.onrender.com';
- let tag='',socket,alive=false,playing=false,heartbeat,quitResolve,level=1,previous='',scene=0,aimAt=0,latest=0,serverMode='',target=null;
- const listeners=(type,f)=>window.addEventListener(type,f,true);
- const talking=e=>e.composedPath().some(n=>n?.id==='cwOnline'||n?.id==='creator'||n?.tagName==='INPUT'||n?.tagName==='TEXTAREA'||n?.tagName==='SELECT');
- let latency33=66,faults33=0,lastProblem33=0,version33='',jobFrame33=0,age33=0,lastGoal33=null;
- function recover33(error,broken=false){
-  const now=performance.now();
-  console.error('Cinderwake online view',error);
-  faults33=now-lastProblem33<1500?faults33+1:1;lastProblem33=now;
-  priorCam=null;poseCount=0;gameClock.reset();
-  if(broken||faults33>=3){
-   playing=false;send({t:'reset'});send({t:'flush'});socket?.close();
-   accounts.stop('The game view stopped updating. Reconnect to load your saved character.');
-   return false
-  }
-  return true
- }
- function send(m){if(socket?.readyState===1)socket.send(JSON.stringify(m))}
- async function open(api,username,note){
-  note.textContent='Connecting to the combat server… The first connection may take a minute.';
-  try{await fetch(host+'/health',{cache:'no-store',signal:AbortSignal.timeout(70000)})}catch{}
-  const token=(await api.auth.getSession()).data.session?.access_token;
-  if(!token)throw Error('login');
-  return new Promise((resolve,reject)=>{
-   socket?.close();const ws=socket=new WebSocket('wss'+host.slice(5)+'/play');let joined=false,fail='connection';const unpack=decoder31();
-   const timer=setTimeout(()=>ws.close(),90000);
-   ws.onopen=()=>{send({t:'auth',token,codec:31,client:33});note.textContent='Loading the server world…'};
-   ws.onmessage=e=>{
-    if(socket!==ws)return;
-    const m=JSON.parse(e.data);
-    if(m.t==='stop'){fail=m.reason;return}
-    if(m.t==='open'&&m.name===username&&['0.80.30','0.80.31','0.80.32','0.80.33'].includes(m.version)){
-     clearTimeout(timer);tag=m.tag;joined=alive=true;previous='';scene=0;serverMode='';latest=0;
-     version33=m.version;clearInterval(heartbeat);
-     const ping=()=>send({t:'ping',stamp:Math.round(performance.now())});
-     ping();heartbeat=setInterval(ping,5000);
-     api.auth.onAuthStateChange((event,s)=>{if(event==='TOKEN_REFRESHED'&&s&&socket===ws)send({t:'renew',token:s.access_token})});
-     resolve(m);return
-    }
-    if(!joined)return;
-    if(m.t==='quota'){note.textContent='Free online capacity is used up. Solo play is still available.';return}
-    if(m.t==='party'&&realm.live){realm.partyMessage30(m.packet);return}
-    if(m.t==='pong'&&Number.isSafeInteger(m.echo)){
-     const ms=performance.now()-m.echo;
-     if(ms>=0&&ms<750)latency33=latency33*.65+ms*.35;return
-    }
-    if(m.t==='frame'&&playing&&accounts.online&&!accounts.exiting){
-     let f;try{f=unpack(m)}catch(err){recover33(err,true);return}
-     try{apply(f)}catch(err){recover33(err)}
-    }
-    else if(m.t==='copy'||m.t==='export'){accounts.update('',m.committed);solo30.transfer(m.backup,m.t==='copy')}
-    else if(m.t==='wait')notice('Saving is busy. Try again in a moment.');
-    else if(m.t==='bye'){quitResolve?.();quitResolve=null}
-    else if(m.t==='saved')accounts.update('',m.committed);
-    else if(m.t==='saving')accounts.update('Retrying autosave…')
-   };
-   ws.onclose=()=>{
-    if(socket!==ws)return;
-    clearTimeout(timer);clearInterval(heartbeat);alive=playing=false;
-    if(!joined){reject(Error(fail));return}
-    if(!accounts.exiting||quitResolve)accounts.stop(fail==='save'?'Could not confirm your latest autosave. Reconnect to check your character.':fail==='quota'?'Free server traffic limit reached. Return to the title screen to play solo.':fail==='session'?'Your account is open on another device. Sign in again to resume.':'Combat server disconnected. Sign in again to resume from your last confirmed save.')
-   }
-  })
- }
- function start(){
-  if(!alive||playing||!data.look.created)return;
-  playing=true;send({t:'start'});prefs()
- }
- function prefs(){
-  if(!alive)return;
-  const p={loot:controls.loot,bar29:controls.bar29,movement:controls.movement,crosshair:controls.crosshair};
-  const sig=JSON.stringify(p);if(sig!==previous){previous=sig;send({t:'prefs',p})}
- }
- function quit(){return new Promise((resolve,reject)=>{quitResolve=resolve;send({t:'quit'});setTimeout(()=>{if(quitResolve)reject(Error('timeout'))},25000)})}
- // Reliable ordered WebSocket frames. The cache lives for one connection.
- function decoder31(){
- function drift31(p,n){
-  const dt=1/60;
-  for(let i=0;i<n;i++){
-   p[9]-=dt;p[2]+=p[6]*dt;p[3]+=p[7]*dt;p[4]+=p[8]*dt;p[8]-=212*dt;
-   if(p[4]<0){p[4]=0;p[8]*=-.35}
-  }
-  return p
- }
-  let rows=new Map(),order=[],last=new Map(),base={};
-  return m=>{
-   if(!m.diff31)return m;
-   for(const [id,patch] of m.diff31){
-    if(id<0)rows.set(-id,patch);
-    else Object.assign(rows.get(id),patch)
-   }
-   if(m.order31){
-    order=m.order31;
-    const next=new Map();
-    for(const id of order)next.set(id,rows.get(id));
-    rows=next
-   }
-   // Interpolation edits positions. Keep its objects separate from the wire state.
-   const actor=id=>({...rows.get(id),gridStamp:m.stamp31??rows.get(id).gridStamp});
-   m.enemies=order.map(actor);
-   m.active=m.active.map(v=>typeof v==='number'?actor(v):v);
-   const sparks=new Map();
-   m.fx=m.fx.map(raw=>{
-    const p=typeof raw==='number'?drift31(last.get(raw),m.steps31):raw;
-    const [active,generation,x,y,z,k,dx,dy,dz,t,s,deferred,net30]=p;
-    sparks.set(net30,p);return {active,generation,x,y,z,k,dx,dy,dz,t,s,deferred,net30}
-   });
-   last=sparks;
-   for(const k of ['hero','run']){
-    const [remove,patch]=m[k],v=base[k]=remove===null?{}:base[k];
-    if(remove)for(const key of remove)delete v[key];
-    Object.assign(v,patch);m[k]={...v}
-   }
-   return m
-  }
- }
- function mapActor(a,b){
-  if(!a||Math.abs(a.x-b.x)>82||Math.abs(a.y-b.y)>82)return b;
-  b.tx30=b.x;b.ty30=b.y;b.x=a.x;b.y=a.y;return b
- }
- function track(before,items){
-  if(!items?.length)return [];
-  const lookup=new Map(before?.map(o=>[o.net30,o]));return items.map(o=>mapActor(lookup.get(o.net30),o))
- }
- function apply(m){
-  latest=performance.now();
-  const r=m.run,changed=scene&&m.seq!==scene;
-  const previousLevel=lv(0),previousStyle=data.training.style,oldSpec=data.sky;
-  const elapsed33=Math.min(.2,Math.max(.016,m.time-(lastGoal33?.t??m.time-.08)));
-  if(m.delta){
-   const keep=data.look;Object.assign(data,m.delta);if(tailorDraft)data.look=keep;
-   if(m.delta.bag||m.delta.packOrder){packLayouts.delete(data);packLayout(data)}
-   if(m.delta.skills)menuSkillsChanged=true;
-   if(m.delta.stores)menuStockChanged=true
-  }
-  if(changed||r.world!==run.world||r.home!==run.home||r.lair!==run.lair||!r.world&&r.seed!==run.seed){
-   const shared=!r.world&&m.zone===null&&Number.isInteger(r.seed)?{gen:1,seed:r.seed,tier:r.tier,id:null}:null;
-   begin(r.tier,r.world,m.zone,false,shared,r.trial29);gameClock.reset()
-  }
-  scene=m.seq;
-  const {engaged,inside,closing,shrine,mine,vortex,boss,station, ...others}=r;
-  Object.assign(run,others);run.engaged=new Set(engaged||[]);
-  if(vortex&&run.vortex)Object.assign(run.vortex,vortex);
-  if(shrine)run.shrine=Object.assign(nodes.find(n=>n.kind==='shrine'&&n.x===shrine.x&&n.y===shrine.y)||{},shrine);
-  if(station)run.station=nodes.find(n=>n.kind===station.kind&&n.x===station.x&&n.y===station.y)||run.station||station;
-  const hx=m.hero.x,hy=m.hero.y;
-  const warp=changed||!lastGoal33||Math.hypot(hx-hero.x,hy-hero.y)>90;
-  const a=warp?m.hero:mapActor(hero,m.hero);
-  if(!warp){a.stride=hero.stride;a.gait=hero.gait;a.moveAngle=hero.moveAngle}
-  else{a.stride=null;a.gait=0;priorCam=null}
-  if(a.dash>0&&!hero.dodgeTrail)a.dodgeTrail=[];
-  if(a.cutRest){a.cutRest.weapon=data.gear[0];if(!a.cutRest.end)a.cutRest=null}
-  age33=0;
-  const vx=warp?0:(hx-lastGoal33.x)/elapsed33,vy=warp?0:(hy-lastGoal33.y)/elapsed33;
-  lastGoal33={x:hx,y:hy,t:m.time,vx,vy};
-  if(a.room)a.room=run.structures?.find(b=>b.x===a.room.x&&b.y===a.room.y)||hero.room||null;
-  // Attach the local render-only weapon to server attack poses. Combat stays on the server.
-  if(a.cut){
-   const v=a.cut,finish=v.a+v.side*v.half,dx=cos(finish)*v.face,dy=sin(finish);
-   v.end=[.45,.035,3*abs(cos(v.a))+8*dx,-14+dy*5,atan2(dx,-dy*Y),8*dy+4*sin(v.a),0,0];
-   v.weapon=data.gear[0];
-   if(!hero.cut||hero.cut.combo!==a.cut.combo||hero.cut.age>a.cut.age+.08)realm.strike(a.cut.combo||0,a.cut.a)
-  }
-  if(a.releasePose){
-   a.releasePose.weapon=data.gear[0];
-   if(!hero.releasePose)realm.strike(a.releasePose.style===1?6:9,a.releasePose.a)
-  }
-  if(realm.sharing27){
-   const prevBolts=new Set(bolts.map(o=>o.net30)),prevEffects=new Set(effects.map(o=>o.net30));
-   for(const o of m.bolts||[])if(!prevBolts.has(o.net30)&&o.speed>0)realm.queueBolt27(o);
-   for(const o of m.effects||[])if(!prevEffects.has(o.net30))realm.queueEffect27(o)
-  }
-  Object.assign(hero,a);target=lastGoal33;
-  if(changed||Math.abs(cam.x-a.x)>550||Math.abs(cam.y-a.y)>550){cam.x=a.x;cam.y=a.y}
-  if(run.reach)cwStream();
-  enemies=track(enemies,m.enemies);shots=track(shots,m.shots);bolts=track(bolts,m.bolts);
-  for(const o of enemies){o.waves29??=[];if(o.king!=null)o.queued??=[];if(o.recoilPose)o.recoilPose.when+=time-m.time;if(o.sovereign!=null||o.boss)run.enemy=o}
-  fx=m.fx||[];effects=m.effects||[];hazards=m.hazards||[];numbers=m.numbers||[];drops=m.drops||[];
-  if(m.rites)rites=m.rites;if(m.active)active=m.active;
-  started=m.started;shake=m.shake;flash=m.flash;chosen=m.chosen;
-  if(m.nodes?.length){
-   const refs=new Map(nodes.map(n=>[n.x+','+n.y,n]));
-   for(const [id,x,y,spent,left,ready] of m.nodes){const n=refs.get(x+','+y);if(n&&n.id===id){n.spent=spent;if(left!=null)n.remaining=left;if(ready!=null)n.readyAt=ready}}
-  }
-  // Older servers omitted several visual fields. Skip no combat state if an effect lacks its detail.
-  for(const o of effects){
-   if(o.kind==='contact'&&!o.extra)o.extra={critical:false,cut:null,z:19};
-   if(o.kind==='zap'&&!o.extra)o.extra={x:o.x,y:o.y}
-  }
-  job=m.job;jobFrame33=job?.t||0;
-  if(job?.kind==='wood'&&!job.grain)job.grain=[];
-  if(job?.kind==='fish')job.pool=[{level:job.fishLevel33||1}];
-  if(job&&job.kind!=='fish'&&!collecting(job)&&!job.task&&job.n?.kind==='kit')job.task={label:'Crafting',done:0,count:1};
-  if(job)meter33(0);
-  if(lv(0)>previousLevel)levelNotice33(previousLevel);
-  else if(previousLevel!==lv(0)||previousStyle!==data.training.style||oldSpec!==data.sky||m.delta?.training)combatButtons();
-  if(job?.n){
-   const n=nodes.find(n=>n.id===job.n.id&&n.x===job.n.x&&n.y===job.n.y);
-   if(n)job.n=Object.assign(n,job.n)
-  }
-  combatGrid.expire();cached=liveStats();
-  if(serverMode!==m.mode||changed){
-   serverMode=m.mode;
-   if(mode!==m.mode){
-    if(!m.mode)closeMenu();
-    else if(!['skill','workshop','experiment','gemwork','bowyer'].includes(m.mode)){
-     if(run.world&&!station){const n=nearby();if(n)run.station=n}
-     menu(m.mode)
-    }
-   }
-  }
-  if(mode&&m.delta&&(m.delta.bag||m.delta.stores)&&['vault','gear','store','market','pack'].includes(mode)&&!$('panel').contains(document.activeElement)){
-   const y=$('panel').scrollTop;renderMenu();$('panel').scrollTop=y
-  }
-  for(const event of m.events){
-   const [kind,x,y]=event;
-   if(kind==='sound')sound(x);
-   else if(kind==='tone')tone(...event.slice(1));
-   else if(kind==='note')notice(x);else if(kind==='log')log(x,y);else if(kind==='xp')addXpDrop(x,y)}
- }
- // Display the server swing at expected input arrival. Only its simulation can score.
- function meter33(dt){
-  const j=job;
-  if(!j?.duration||!j.n)return;
-  const lead=Math.min(.16,latency33*.001)+Math.min(.125,age33);
-  if(j.kind==='ore'||j.kind==='wood'){
-   const rate=j.kind==='ore'&&rushing()?(j.n.remaining!=null?2:1.5):1;
-   const u=Math.min(1,(jobFrame33+lead*rate)/j.duration);
-   j.phase=u;
-   if(j.kind==='ore')gatherMeter('--tippos',Math.min(100,100*u/.76)+'%');
-   else gatherMeter('--catchProgress',Math.max(0,100-100*u/.76)+'%');
-  }else if(j.kind==='fish'&&j.pull!=null){
-   const width=j.band+(fieldPower('fish')?.04:0);
-   const center=.5+.19*Math.sin(j.swim+lead*(2.1+(j.fishLevel33||1)/100));
-   const pull=clamp(j.pull+lead*(keys.KeyZ?1.02:-.78),.01,.99);
-   gatherMeter('--bandStart',(center-width)*100+'%');gatherMeter('--bandSize',width*200+'%');
-   gatherMeter('--hook',pull*100+'%');gatherMeter('--lineColor',Math.abs(pull-center)<=width?'#97ffdb':'#fff1ca');
-   gatherMeter('--catchProgress',Math.min(100,(j.t+lead)*100/j.duration)+'%')
-  }
- }
- function animate(dt){
-  if(!playing||!latest)return;
-  age33+=dt;
-  const mix=1-Math.exp(-dt*32),px=hero.x,py=hero.y;
-  if(target){
-   // A bounded display prediction follows input between validated snapshots.
-   // Never transport client coordinates, hit results, drops or XP to the engine.
-   let dx=0,dy=0;
-   if(age33<.18&&!mode&&!job&&!run.complete&&!hero.dash&&!run.inside&&!run.nursery&&!mouseMoves()){
-    dx=+!!(keys.KeyD||keys.ArrowRight)-+!!(keys.KeyA||keys.ArrowLeft);
-    dy=+!!(keys.KeyS||keys.ArrowDown)-+!!(keys.KeyW||keys.ArrowUp)
-   }
-   const steer=dx||dy;
-   const speed=steer?cached.speed*((keys.ShiftLeft||keys.ShiftRight)?.25:cwPace())*(hero.frost?.62:1)*(hero.spin>0?1.21:1)/Math.hypot(dx,dy):0;
-   const vx=steer?dx*speed:target.vx,vy=steer?dy*speed:target.vy;
-   const ahead=steer?Math.min(.15,age33+latency33*.001):hero.walk||hero.dash?Math.min(.065,age33):0;
-   const back=steer?1-Math.exp(-dt*15):mix;
-   const tx=target.x+vx*ahead,ty=target.y+vy*ahead;
-   let mx=(tx-px)*back,my=(ty-py)*back;
-   if(steer&&Math.hypot(px-target.x,py-target.y)<32){
-    mx+=vx*dt*(1-back);my+=vy*dt*(1-back);
-    terrainMove(hero,mx,my)
-   }else{hero.x+=mx;hero.y+=my}
-   heroArt.advance(dt,hero.dash?0:hero.x-px,hero.dash?0:hero.y-py)
-  }
-  if(job)meter33(dt);
-  if(hero.releasePose)tickRelease(dt);
-  if(hero.spin>0)hero.spin=Math.max(0,hero.spin-dt);
-  if(hero.swing>0)hero.swing=Math.max(0,hero.swing-dt);
-  if(hero.dash>0)hero.dash=Math.max(0,hero.dash-dt);
-  for(const group of [enemies,shots,bolts])for(const o of group)if(o.tx30!=null){o.x+=(o.tx30-o.x)*mix;o.y+=(o.ty30-o.y)*mix}
-  const factor=1-Math.exp(-dt*10);
-  cam.x+=(hero.x-cam.x)*factor;cam.y+=(hero.y-cam.y)*factor;
-  if(run.world&&!run.home&&!run.nursery){tickCitizens(dt);if(!run.inside)updateDoors(dt)}
-  if(!run.world&&!run.father&&!run.race)reveal();
-  if(realm.art27.length)realm.advanceArt27(dt);
-  battleMotion.tick(dt);advanceSun(dt);combatGrid.expire()
- }
- function available(){return playing&&accounts.online&&!accounts.exiting&&realm.live&&!tailorDraft}
- function point(e){return {x:e.clientX/innerWidth*W-W/2,y:e.clientY/innerHeight*H-H*.535,b:e.button,shift:e.shiftKey,alt:e.altKey}}
- listeners('keydown',e=>{if(available()&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!talking(e)&&listen29<0)send({t:'down',k:e.code,shift:e.shiftKey,alt:e.altKey})});
- listeners('keyup',e=>{if(available())send({t:'up',k:e.code})});
- listeners('mousemove',e=>{if(available()&&e.target===canvas&&performance.now()-aimAt>55){aimAt=performance.now();send({t:'aim',...point(e)})}});
- for(const [kind,t] of [['mousedown','press'],['mouseup','release'],['pointerdown','press'],['pointerup','release']])listeners(kind,e=>{
-  if(available()&&(kind.startsWith('mouse')||e.pointerType!=='mouse')&&(t==='release'||e.target===canvas))send({t,...point(e)})
- });
- listeners('click',e=>{
-  const b=e.target.closest?.('[data-do]');if(!b||b.disabled||!available()||talking(e))return;
-  const k=b.dataset.do;
-  if(/^bar29-(view|slot|bind|reset)/.test(k))return;
-  if(k.startsWith('loot-row-')){
-   const o=run.lootRows?.find(l=>l.token===k.slice(9))?.objects[0];
-   if(o?.net30)send({t:'pickup',id:o.net30});return
-  }
-  if(k==='export'||k==='copySolo30'||k==='signout27')return;
-  send({t:'click',k,shift:e.shiftKey,alt:e.altKey,amount:k==='ctx-amount'?Number($('amount')?.value):undefined,title:k.startsWith('vb-save-')?$('vbName')?.value:undefined})
- });
- listeners('contextmenu',e=>{
-  if(!available()||talking(e)||e.target===canvas)return;
-  const k=e.target.closest?.('[data-do]')?.dataset.do;if(k)send({t:'context',k})
- });
- listeners('change',e=>{if(available()&&e.target.id==='makeQuantity')send({t:'batch',n:Number(e.target.value)})});
- listeners('blur',()=>{if(playing)send({t:'reset'})});
- return {open,start,send,prefs,animate,quit,recover33,get engineVersion(){return version33},get tag(){return tag},get live(){return playing},get last(){return latest}}
-})();
-
+// Only verified profiles can enter the live world. No local character source.
 const accounts=(()=>{
  const enabled=typeof previewStore==='undefined'&&$('cwLogin')?.tagName==='SECTION';
  const [url,key]=["https://awyjfairascpithlgueo.supabase.co","sb_publishable_L0UBzoGrfh_SRc2QVAeccw_fnsjXKsz"];
  let client,ready=!enabled,exiting=false,locked=false,player='',revision='',last='',timer=0,flight=null,retry=null,pending=null,failures=0,issue='',pulse=0;
  const events=[];
  const online=()=>!!player&&ready&&!locked;
- let savedAt32='';
- function status(){return issue||(online()?(savedAt32?'Last saved at '+savedAt32:'Autosave on'):'Solo · saved on this device')}
- function update(message='',committed=false){
-  if(committed===true)savedAt32=new Date().toLocaleTimeString();
-  if(issue===message&&!committed)return;
-  issue=message;
-  const badge=$('saveStatus32');
+ // Save only through the original online validator. Keep the session token in memory.
+ let confirmed='',lastSent=-Infinity,checkpoint=0,sessionToken='',covered=false;
+ function status(){
+  return issue||(pending||retry||flight?'Saving character…':confirmed?'Last saved at '+confirmed:'Autosave on')
+ }
+ function paintSave(){
+  const badge=$('cwSaveStatus');
   if(badge)badge.textContent=status();
+  realm.cloudStatus()
+ }
+ function update(message=''){
+  issue=message;
   const alert=$('cwCloudIssue');
   if(alert){alert.hidden=!message;alert.textContent=message}
-  realm.cloudStatus()
+  paintSave()
+ }
+ function capture(){
+  clearTimeout(checkpoint);checkpoint=0;
+  if(online()&&!exiting&&data.look.created&&(dirty||events.length>(pending?.count||0)))save()
+ }
+ function delay(){
+  return !last?0:Math.max(220,1500-(performance.now()-lastSent))
  }
  function stop(reason){
   if(locked)return;
-  locked=true;ready=false;saveOK=false;clearInterval(pulse);clearTimeout(timer);
+  locked=true;ready=false;saveOK=false;sessionToken='';clearInterval(pulse);clearTimeout(timer);clearTimeout(checkpoint);
   keys={};mouse.active=false;$('game').inert=true;client?.removeAllChannels().catch(()=>{});
   const panel=document.createElement('dialog');panel.id='realmStop28';
   panel.innerHTML='<h2>Session paused</h2><p></p><button type="button">Return to login</button>';
   panel.querySelector('p').textContent=reason;
   panel.querySelector('button').onclick=()=>location.reload();document.body.append(panel);panel.showModal()
  }
- function record(){}
- function queue(raw){if(!player&&ready&&enabled)solo30.queue(raw)}
- async function signout(){
-  if(!ready||exiting)return;
-  save();exiting=true;$('game').inert=true;clearInterval(pulse);
+ async function endpoint(body){
+  const token=sessionToken||(await client.auth.getSession()).data.session?.access_token;
+  if(!token)return {err:'session'};
+  const json=JSON.stringify(body);
+  const keep=body.action==='save'&&json.length<60000&&new Blob([json]).size<=60000;
+  if(body.action==='save')covered=keep;
+  const response=await fetch(url+'/functions/v1/cw-progress-28',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+token},body:json,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000),keepalive:keep});
+  const result=await response.json();
+  if(!response.ok&&!result.err)throw Error('retry');
+  return result
+ }
+ function record(...fields){
+  if(!online()||exiting)return;
+  events.push(fields);
+  if(!checkpoint)checkpoint=setTimeout(capture,650)
+ }
+ function queue(raw){
+  if(!online()||exiting)return;
+  clearTimeout(checkpoint);checkpoint=0;
+  if(raw===last&&!flight&&!retry&&!events.length){
+   if(pending){pending=null;paintSave()}
+   return
+  }
+  const first=!pending;
+  pending={raw,count:events.length};
+  if(first)paintSave();
+  // A continuing stream of changes cannot postpone a scheduled write.
+  if(!timer&&!flight)schedule(delay())
+ }
+ function schedule(ms){clearTimeout(timer);timer=setTimeout(()=>{timer=0;flush()},ms)}
+ async function send(){
+  if(!retry){
+   capture();
+   if(!pending)return true;
+   const {raw,count}=pending;
+   retry={action:'save',base:revision,rev:crypto.randomUUID(),state:JSON.parse(raw),actions:events.slice(0,count)};
+  }
+  const batch=retry;
+  covered=false;lastSent=performance.now();paintSave();
   try{
-   if(player){await remote30.quit();try{await client.rpc('cw28_logout');await client.auth.signOut({scope:'local'})}catch{}}
-   else await solo30.flush()
-  }catch{stop('Save confirmation failed. Log in again to check your last saved character.');return}
-  ready=false;location.reload()
+   const result=await endpoint(batch);
+   if(result.err==='session'||result.err==='changed'){
+    stop('This account was opened elsewhere or the session expired. Sign in again to load the latest server save.');return false
+   }
+   if(result.err==='rejected'||result.err==='large'||result.err==='invalid'){
+    stop('The server declined this update. Your last confirmed character is intact. Reference · '+(result.reason||result.err));return false
+   }
+   if(result.rev!==batch.rev)throw Error('retry');
+   revision=result.rev;last=JSON.stringify(batch.state);events.splice(0,batch.actions.length);
+   if(pending){
+    pending.count-=batch.actions.length;
+    if(pending.raw===last&&!pending.count)pending=null
+   }
+   confirmed=new Date().toLocaleTimeString();
+   retry=null;failures=0;saveOK=true;update();return true
+  }catch{
+   if(++failures>=1){saveOK=false;update('Connection interrupted. Keep this tab open while your save retries.')}
+   return false
+  }
+ }
+ async function flush(){
+  clearTimeout(timer);timer=0;
+  if(!online())return false;
+  if(flight){if(!await flight)return false;return pending?flush():true}
+  if(!pending&&!retry)return true;
+  flight=send();const ok=await flight;flight=null;covered=false;paintSave();
+  if(online()&&(pending||retry))schedule(ok?(document.hidden?0:delay()):min(18000,650*2**min(failures,5)));
+  return ok
+ }
+ async function signout(){
+  if(!online()||exiting)return;
+  save();exiting=true;$('game').inert=true;
+  while(pending||retry||flight){
+   if(!await flush()){exiting=false;$('game').inert=locked;return}
+  }
+  clearInterval(pulse);clearTimeout(timer);ready=false;
+  try{await client.rpc('cw28_logout');await client.auth.signOut({scope:'local'})}catch{}
+  location.reload()
  }
  function connection(){
   if(!client)client=window.supabase.createClient(url,key,{
@@ -18531,7 +18129,7 @@ const accounts=(()=>{
    creating=create;pw.value=again.value=note.textContent='';
    $('loginHeading').textContent=create?'Create your account':'Enter Embercross';
    $('confirmField').hidden=!create;again.required=create;pw.autocomplete=create?'new-password':'current-password';
-   $('accountHint').textContent=create?'Use 3–20 letters, digits or underscores. Start with a letter or digit. Choose a unique password of 12–128 characters and save it. There is no email reset.':'Your character and bank follow you across devices.';
+   $('accountHint').textContent=create?'Use 3–20 letters, digits or underscores. Start with a letter or digit. Choose a unique password of 12–128 characters and save it. There is no email reset.':'Your character and bank save automatically while you play.';
    submit.textContent=create?'Create account & play':'Log in & play';
    alt.textContent=create?'Back to login':'Create account'
   }
@@ -18539,22 +18137,6 @@ const accounts=(()=>{
   alt.onclick=()=>{view(!creating);name.focus()};
   view(false);
   return new Promise(resolve=>{
-   async function solo(file){
-    if(busy)return;lock(true);note.textContent='Opening solo character…';
-    try{
-     if(file?.size>8500000)throw Error('Save too large.');
-     const d=await solo30.open(file?solo30.parse(await file.text()):null);
-     if(!d){note.textContent='';return}
-     data=d;player='';chosen=min(100,data.high);packLayout(d);
-     if(d.prefs28){controls.loot=readLootPrefs(d.prefs28.loot);controls.bar29=readBar29(d.prefs28.bar29);controls.movement=d.prefs28.movement==='mouse'?'mouse':'wasd';if(d.prefs28.crosshair){controls.crosshair=readSight(d.prefs28.crosshair);applySight()}}
-     ready=true;saveOK=true;syncChronicle();syncLapHistory();flSyncLore();
-     box.remove();boot.classList.remove('signing');boot.setAttribute('role','status');
-     resolve(prepareWorld(boot))
-    }catch(err){note.textContent=err.name==='Error'?err.message:'Could not open this solo character. Check the file and browser storage.'}finally{lock(false)}
-   }
-   $('playSolo').onclick=()=>solo();
-   $('importSolo').onclick=()=>{$('fileSolo').value='';$('fileSolo').click()};
-   $('fileSolo').onchange=e=>{if(e.target.files[0])solo(e.target.files[0])};
    form.onsubmit=async e=>{
     e.preventDefault();if(busy)return;
     const uname=name.value.trim(),passphrase=pw.value;
@@ -18569,6 +18151,11 @@ const accounts=(()=>{
      if(!(await api.auth.getSession()).data.session){
       const t=await api.auth.signInAnonymously();if(t.error)throw t.error
      }
+     sessionToken=(await api.auth.getSession()).data.session?.access_token||'';
+     if(!api.__cwRefresh){
+      api.__cwRefresh=true;
+      api.auth.onAuthStateChange?.((_,s)=>{sessionToken=s?.access_token||''})
+     }
      const response=await api.rpc('cw28_login',{uname,passphrase,registering:creating});
      pw.value=again.value='';
      if(response.error)throw response.error;
@@ -18577,7 +18164,7 @@ const accounts=(()=>{
       note.textContent=({credentials:'Incorrect username or password.',rate:'Too many attempts. Try again in 10 minutes.',unavailable:'That username is taken. Choose another or log in.',fields:'Check your username and password.'})[r.err]||'Please reload and sign in again.';return
      }
      established=true;view(false);note.textContent='Loading your character…';
-     const row=await remote30.open(api,r.name,note);
+     const row=r.state?r:await endpoint({action:'open'});
      if(!row.state||row.name!==r.name||!row.rev)throw Error('load');
      const d=migrate(row.state);
      if(!validate(d)||d.look.name!==r.name)throw Error('invalid');
@@ -18589,24 +18176,36 @@ const accounts=(()=>{
      resolve(prepareWorld(boot))
     }catch(err){
      pw.value=again.value='';
-     note.textContent=err.message==='quota'?'Free server traffic limit reached. You can still play solo.':err.message==='busy'?'The combat server is full. Please retry or play solo.':err.status===429?'Connection limit reached. Please wait before retrying.':established?'Your account is safe. The character could not be loaded. Please log in again.':'Could not connect. Check your connection and try again.'
+     note.textContent=err.status===429?'Connection limit reached. Please wait before retrying.':established?'Your account is safe. The character could not be loaded. Please log in again.':'Could not connect. Check your connection and try again.'
     }finally{lock(false)}
    }
   })
  }
  if(enabled){
   for(const kind of ['keydown','keyup','wheel','pointerdown','pointerup','pointermove','mousemove','contextmenu','click'])window.addEventListener(kind,e=>{if(!ready||document.getElementById('roomGate28'))e.stopImmediatePropagation()},false);
-  const finish=()=>{if(ready&&!exiting&&data.look.created){save();if(online()){remote30.send({t:'reset'});remote30.send({t:'flush'})}}};
+  const finish=()=>{
+   if(online()&&!exiting&&data.look.created){
+    save();
+    if(!flight)void flush()
+   }
+  };
+  window.addEventListener('online',()=>{capture();if(online())void flush()});
   document.addEventListener('visibilitychange',()=>document.hidden?finish():heartbeat());
   window.addEventListener('pagehide',finish);
-  document.addEventListener('freeze',finish);
   window.addEventListener('pageshow',e=>{if(e.persisted&&player)location.reload()});
+  window.addEventListener('beforeunload',e=>{
+   if(!online()||exiting||!data.look.created)return;
+   finish();
+   // Warn only if a newer change cannot travel with the request already sent.
+   if((pending||flight||retry||events.length)&&(!covered||issue||!retry||pending?.count!==retry.actions.length||pending?.raw!==JSON.stringify(retry.state))){
+    e.preventDefault();e.returnValue=''
+   }
+  })
  }
- return {enabled,login,queue,stop,update,record,signout,status,get client(){return client},get online(){return online()},get player(){return player},get ready(){return ready},get exiting(){return exiting}}
+ return {enabled,login,queue,record,signout,status,get client(){return client},get online(){return online()},get player(){return player},get ready(){return ready},get exiting(){return exiting}}
 })();
 function save(){
- if(!accounts.ready||accounts.exiting||!data.look.created)return;
- if(accounts.online){dirty=false;remote30.prefs();return}
+ if(!accounts.online||accounts.exiting||!data.look.created)return;
  sanctuaryWilds.beforeSave();dirty=false;
  data.prefs28={bar29:controls.bar29,loot:controls.loot,movement:controls.movement,crosshair:controls.crosshair};
  try{accounts.queue(JSON.stringify(lootSnapshot()))}catch{saveOK=false}
@@ -20644,7 +20243,6 @@ function xpHud(at=performance.now()){
 }
 function boost28(i){const t=giftSkills.indexOf(i);return t>0?giftStacks(t):0}
 function xp(i,n,covered=false){
- if(accounts.online)return false;
  if(!covered&&n>0&&lv(i)<99)accounts.record('study',i,n,boost28(i));
  if(mode==='skill')menuSkillsChanged=true;
  if(mode==='pack'||mode==='forge'||mode==='cook'||mode==='gear')menuStockChanged=true;
@@ -20660,7 +20258,6 @@ function xp(i,n,covered=false){
   const gained=starTree.budget(data)-priorSky;
   if(gained>0){notice('Skill Tree · +'+gained+(gained===1?' point':' points')+' · O');if(mode==='sky')starTree.refresh()}
  }
- if(!i&&s.l>before)levelNotice33(before);
  if(s.l>before){if(hero)hero.proudUntil=time+1.15;if(xpEvents.has(i))xpEvents.get(i).level=s.l;sound('level')}
 }
 function makeItem(s,q,il,p=-1){
@@ -25501,7 +25098,6 @@ function tickDrops(dt){
 }
 function groundName(o){return o.item?nameOf(o.item):o.name}
 function takeGround(items){
- if(accounts.online)return false;
  if(run.complete||hero.hp<=0)return;
  let total=0;
  for(const o of items){
@@ -25530,7 +25126,7 @@ function takeGround(items){
 
 let lootSerial=0;
 const lootIdentity=new WeakMap();
-function lootToken(o){if(accounts.online&&o.net30)return o.net30;if(!lootIdentity.has(o))lootIdentity.set(o,++lootSerial);return lootIdentity.get(o)}
+function lootToken(o){if(!lootIdentity.has(o))lootIdentity.set(o,++lootSerial);return lootIdentity.get(o)}
 // The inventory panel and tab strip share one left and bottom edge.
 // On narrow displays lift the loot grid above the ability keys.
 function positionLoot(el){
@@ -26315,7 +25911,6 @@ function incomingFeedback(loss){
  }
 }
 function hurt(n,pen=false){
- if(accounts.online)return false;
  if(hero.respawnWard||hero.inv>0||hero.hp<=0||run.won||run.world&&!run.home&&!pen&&protectedFromWildlife())return;
  let s=stats();
  if(s.evade&&Math.random()*100<s.evade){if(s.signs)patternCombat.dodge(s);if(!challenge)hero.inv=.18;return}
@@ -26349,7 +25944,6 @@ function hurt(n,pen=false){
  if(s.has(2))nova(hero,1.8,88,'#ff7955',false)
 }
 function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,secondary=false){
- if(accounts.online)return false;
  if(e.southMob&&southProtected(e))return false;
  if(!attackable(e)||e.worm&&run.elapsed<e.landAt||e.vortex&&e.king!=null&&run.elapsed-e.emerged<.56)return false;
  if(!secondary&&data.kennel.active>=0){petBody.focusRun=run;petBody.focus=e;petBody.foeId=e.id;petBody.pursuit=6}
@@ -26382,7 +25976,6 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
  return true
 }
 function partyDefeat(e,source,focus,critical,secondary,shared28=false){
- if(accounts.online)return false;
  if(shared28)accounts.record('party');
  if(e.guarded){watchDefeat(e);return true}
  if(!e.minion){rollPetEgg(e);loreDrop25(e)}
@@ -26620,8 +26213,6 @@ function castArt29(id,s){
 
 
 function cast(i){
- if(accounts.online)return;
- if(choices29.includes(i)&&lv(0)<unlock33(i))return;
  if(run.inside||run.nursery)return;
  if(mode||run.complete||run.home&&i!==2)return;
  stopReading();
@@ -37188,7 +36779,7 @@ function worldCommand(k){
   return true
  }
  if(k==='launch'){
-  if(!accounts.online&&mode==='portal'&&nearStation()?.kind==='portal'&&!realm.launch()){save();begin(chosen);sound('boss')}
+  if(mode==='portal'&&nearStation()?.kind==='portal'&&!realm.launch()){save();begin(chosen);sound('boss')}
   return true
  }
  if(!atCounter()||workingShop()?.index!==2)return false;
@@ -38669,7 +38260,7 @@ function skillTile(i){
 }
 function styleTip(key){
  const t=data.training,sp=spells[t.element];
- if(key==='Combat')return 'Shift+C assigns skills. C opens Combat. O opens the Skill Tree. Shift + 1–6 changes spec. Z opens your equipped gear. Your weapon sets your style. Y changes focus, arrows or spell.';
+ if(key==='Combat')return 'C opens Combat. O opens the Skill Tree. Shift + 1–6 changes spec. Z opens your equipped gear. Your weapon sets your style. Y changes focus, arrows or spell.';
  for(const i of [0,1,3])if(key===starTree.label(t.style,i)&&starTree.row(t.style,i).some((n,j)=>j?n>=0:n>0))return starTree.tip(t.style,i);
  if(key==='Loose arrow')return 'Fire one '+goods[flAmmoId()][0].toLowerCase().slice(0,-1)+' at your target.';
  if(key==='Fan shot')return 'R · Spend 1 arrow on a piercing spread.';
@@ -38695,7 +38286,7 @@ function combatView(){
  v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p>'+flCombatInfo():
  '<p style="color:'+sp[3]+'">'+sp[1]+' · '+sp[0]+'</p><p>'+sp[8]+'</p><p class="subtle">Arc Bolt is free. Make '+sp[1]+' in Spellcraft'+(t.element>=8?' → Fuse with':'')+'. A staff must be equipped.</p>';
  const keyRows=[0,1,3].map(i=>'<div class="tech">'+skillTile(i)+'<span><b>'+starTree.label(v,i)+'</b><small>'+starTree.costText(v,i,s)+'</small></span><kbd>'+labelKey29(i)+'</kbd></div>').join('');
- return '<div class="entry58"><span>◆ '+starTree.spec().name+' · '+starTree.remaining()+'</span>'+action('editBar29','Assign skills · Shift+C',true,true)+action('sky','Skill Tree & skill links · O',true,true)+'</div>'+('<p><b>'+styles[v]+' · '+(data.gear[0].empty?'Unarmed':nameOf(data.gear[0]))+'</b> &nbsp; Equip a weapon in your pack (I) to change style.</p>')+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+(v===1?flAmmoChoices():'')+choices+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
+ return '<div class="entry58"><span>◆ '+starTree.spec().name+' · '+starTree.remaining()+'</span>'+action('editBar29','Action bar')+action('sky','Skill Tree & skill links · O',true,true)+'</div>'+('<p><b>'+styles[v]+' · '+(data.gear[0].empty?'Unarmed':nameOf(data.gear[0]))+'</b> &nbsp; Equip a weapon in your pack (I) to change style.</p>')+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+(v===1?flAmmoChoices():'')+choices+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
  (styleFailure()?'<div class="negative">'+styleFailure()+'</div>':'')+'<div class="actions compact">'+action('bench'+(4+v),['Smith gear','Fletch','Craft spells'][v])+(v===1?action('bench8','Leatherworking'):v===2?action('bench9','Staves & robes'):'')+action('gear','Equipment')+'</div></section></div><p class="hint">Z · Equipped gear &nbsp; ◆ &nbsp; Y · Cycle focus, arrows or spell</p>'
 }
 function benchView(){
@@ -39127,8 +38718,7 @@ function combatButtons(){
  for(let slot=0;slot<8;slot++){
   const id=slot<6?a.skills[slot]:slot-2,k=slot<6?cap29(a.keys[slot]):buttons[id],label=name29(id);
   const disabled=run.home&&id!==2;
-  const need33=unlock33(id,variant33(id)),locked=slot<6&&lv(0)<need33;
-  html+='<button '+(disabled?'disabled ':'')+(locked?'aria-disabled="true" data-locked33="Lv '+need33+'" ':'')+'id="a'+slot+'" class="hbtn '+(slot>=6?'item29':slot===2?'sep29':'')+'" aria-label="'+label+' · '+k+'" data-tip="'+label+'" data-do="a'+slot+'">'+artIcon29(id)+'<span class="cd" hidden></span><span class="key">'+k+'</span>'+(slot>=6?'<b class="count"></b>':'')+'</button>'
+  html+='<button '+(disabled?'disabled ':'')+'id="a'+slot+'" class="hbtn '+(slot>=6?'item29':slot===2?'sep29':'')+'" aria-label="'+label+' · '+k+'" data-tip="'+label+'" data-do="a'+slot+'">'+artIcon29(id)+'<span class="cd" hidden></span><span class="key">'+k+'</span>'+(slot>=6?'<b class="count"></b>':'')+'</button>'
  }
  dom('skills',html)
 }
@@ -39166,96 +38756,33 @@ function barSwap29(field,i,value){
  const a=controls.bar29[field],other=a.indexOf(value);
  if(other!==-1)a[other]=a[i];
  a[i]=value;selected29=i;listen29=-1;
- keys={};storeControls();save();combatButtons();hud(true);renderMenu()
-}
-// Hotbar bindings reference a family, keeping its cooldown, resource and support links.
-// Each style uses its own technique for the three weapon families.
-const artsLevel33=[1,1,1,3,0,0,5,8,18,12,24,36],variants33=[[1,2],[1,4,10],null,[3,15,30]];
-const unlock33=(id,n=0)=>variants33[id]?.[n]??artsLevel33[id];
-const weapon33=id=>id===0||id===1||id===3;
-const variant33=id=>weapon33(id)?starTree.row(data.training.style,id)[0]:0;
-const entries33=choices29.flatMap(id=>(variants33[id]||[0]).map((_,n)=>({id,n,lv:unlock33(id,n)}))).sort((a,b)=>a.lv-b.lv);
-let pick33=0,confirmation33='';
-function title33(id,n){return weapon33(id)?starTree.label(data.training.style,id,n):name29(id)}
-function badge33(id,n){
- if(!weapon33(id))return artIcon29(id);
- if(n)return starTree.art(data.training.style,id,n);
- const t=data.training;
- if(!t.style)return icon(id);
- if(t.style===1)return icon(['shot','fan','','rain'][id],t.ammo);
- return id===0?icon('arc'):icon(id===1?'spell':'grand',t.element)
-}
-function hint33(id,n){
- if(!weapon33(id))return desc29(id);
- const v=data.training.style;
- return starTree.techniques[v][id===3?2:id][n][1]+' '+starTree.costText(v,id,stats())+'.'
-}
-function openBook33(){
- listen29=-1;confirmation33='';
- const id=controls.bar29.skills.find(i=>lv(0)>=unlock33(i))??0;
- pick33=Math.max(0,entries33.findIndex(a=>a.id===id&&a.n===variant33(id)));
- if(mode!=='pause')menu('pause');
- tab29=5;renderMenu()
+ keys={};storeControls();combatButtons();hud(true);renderMenu()
 }
 function bindings29(){
- const a=controls.bar29,L=lv(0),v=data.training.style,c=entries33[pick33],title=title33(c.id,c.n),locked=c.lv>L;
- const pieces=entries33.map(({id,n,lv:level},i)=>{
-  const on=a.skills.includes(id)&&variant33(id)===n&&L>=level,kind=['Primary','Special','Movement','Finisher'][id]||'Shared';
-  return '<button class="art33'+(level>L?' locked33':'')+'" data-do="bar29-view-'+i+'" aria-pressed="'+(i===pick33)+'"><span class="gem33">'+badge33(id,n)+'</span><span><b>'+title33(id,n)+'</b><small>'+kind+' · Lv '+level+'</small></span>'+(on?'<em>'+labelKey29(id)+'</em>':level>L?'<i class="lock33" aria-label="Locked"></i>':'')+'</button>'
- }).join('');
- const current=a.skills.indexOf(c.id),same=current>=0&&variant33(c.id)===c.n;
- const hotbar=a.skills.map((id,i)=>{
-  const name=name29(id),key=cap29(a.keys[i]),q=unlock33(id,variant33(id));
-  const verb=current===i?(same?'Equipped':'Replace '+name):current<0?'Replace '+name:'Move '+name+' to '+cap29(a.keys[current]);
-  return '<div class="socket33"><button class="dest33'+(current===i?' worn33':'')+'" data-do="bar29-slot-'+i+'" '+(locked?'disabled ':'')+'aria-label="Assign '+title+' to '+key+'" title="'+verb+'"><span class="gem33">'+artIcon29(id)+'</span><b>'+name+'</b>'+(L<q?'<small>Lv '+q+'</small>':'')+'</button><button class="hotkey33" data-do="bar29-bind-'+i+'" aria-label="Rebind '+key+'">'+(listen29===i?'Press key…':key)+'</button></div>'
- }).join('');
- const msg=listen29>=0?'Press a new key or mouse button. Esc cancels.':locked?'Unlocks at Hitpoints level '+c.lv:confirmation33||'Choose a slot for '+title+(current>=0&&!same?' · Replaces '+name29(c.id):'');
- return '<div class="book33"><header><div><small>'+styles[v]+' &nbsp; / &nbsp; Hitpoints level '+L+'</small><h2>Combat skills</h2></div><div class="top33">'+entries33.filter(x=>x.lv<=L).length+' / '+entries33.length+' unlocked</div></header>'+
- '<div class="rule33">1 &nbsp; Choose a skill</div><div class="list33">'+pieces+'</div>'+
- '<div class="info33" aria-live="polite"><span class="gem33">'+badge33(c.id,c.n)+'</span><div><strong>'+title+' &nbsp; · &nbsp; Lv '+c.lv+'</strong><div>'+hint33(c.id,c.n)+'</div></div></div>'+
- '<div class="rule33">2 &nbsp; Assign to your bar</div><div id="bindHint29" role="status">'+msg+'</div><div class="slots33">'+hotbar+'</div>'+
- '<footer><span>Click a key to rebind. Equipped skills swap slots.<br>Choose one primary, special and finisher per weapon style.</span>'+action('bar29-reset','Reset bar')+action('back','Done',true,true)+'</footer></div>'
-}
-function assign33(i){
- const c=entries33[pick33];
- if(!c||lv(0)<c.lv||!Number.isInteger(i)||i<0||i>=6)return;
- if(weapon33(c.id)&&variant33(c.id)!==c.n&&!starTree.tech33(data.training.style,c.id,c.n))return;
- confirmation33=title33(c.id,c.n)+' equipped on '+cap29(controls.bar29.keys[i]);
- barSwap29('skills',i,c.id)
-}
-function levelNotice33(before){
- if(lv(0)<=before)return;
- for(const x of entries33)if(x.lv>before&&x.lv<=lv(0)){
-  const text=title33(x.id,x.n)+' unlocked · Shift+C to equip';
-  notice(text);log(text,'#a1f0d3')
- }
- combatButtons();
- if(mode==='pause'&&tab29===5)renderMenu()
-}
-
-function submitSky33(kind,values={},spec=data.sky.active){
- if(accounts.online)remote30.send({t:'sky33',kind,spec,...values})
-}
-function syncTechnique33(v,i,n){
- if(accounts.online)remote30.send({t:'tech33',v,i,n,spec:data.sky.active})
+ const a=controls.bar29,skill=a.skills[selected29];
+ const rows=a.skills.map((id,i)=>'<div class="slotRow29 '+(i===selected29?'focus29':'')+'"><button data-do="bar29-slot-'+i+'" aria-pressed="'+(i===selected29)+'">'+artIcon29(id)+'<b>'+name29(id)+'</b></button><button data-do="bar29-bind-'+i+'" aria-label="Rebind '+name29(id)+'" class="bind29">'+(listen29===i?'…':cap29(a.keys[i]))+'</button></div>').join('');
+ const library=choices29.map(id=>'<button data-do="bar29-pick-'+id+'" aria-pressed="'+(skill===id)+'">'+artIcon29(id)+'<span>'+name29(id)+'</span><small>'+(a.skills.includes(id)?labelKey29(id):'')+'</small></button>').join('');
+ return '<section class="bindings29"><div class="row"><h3>Action bar</h3>'+action('bar29-reset','Reset defaults')+'</div>'+
+ '<p id="bindHint29" role="status">'+(listen29<0?'Select a skill to change it. Click its key to rebind. A key or skill already in use swaps places.':'Press a key or mouse button for '+name29(a.skills[listen29])+'. Esc cancels.')+'</p>'+
+ '<div class="pair29"><div>'+rows+'</div><div class="book29">'+library+'</div></div>'+
+ '<div class="info"><b>'+name29(skill)+' · '+labelKey29(skill)+'</b><p>'+desc29(skill)+'</p></div>'+
+ '<p class="hint">Use 1–9, the number pad, Q, R, J, Space, punctuation or a mouse button. F eats food and G uses Bloodroot. Alt + 1–5 marks resources. Shift + 1–6 changes your build.</p></section>'
 }
 function tabTitle29(){
  return '<div class="nav29">'+['Game','Controls','Graphics','Audio','Interface'].map((s,i)=>'<button data-do="bar29-tab-'+i+'" aria-pressed="'+(tab29===i)+'">'+s+'</button>').join('')+'</div>'
 }
 function barAction29(k){
- if(k==='editBar29'){openBook33();return}
+ if(k==='editBar29'){menu('pause');tab29=1;renderMenu();return}
  if(mode!=='pause')return;
  const [,action,id]=k.split('-'),n=Number(id);listen29=-1;
  if(action==='tab'&&nonnegative(n)&&n<=4)tab29=n;
- if(tab29===5&&action==='bind'&&Number.isInteger(n)&&n>=0&&n<6){selected29=n;listen29=n}
- if(tab29===5&&action==='view'&&Number.isInteger(n)&&entries33[n]){pick33=n;confirmation33=''}
- if(tab29===5&&action==='slot')return assign33(n);
- 
- if(action==='reset'){controls.bar29=readBar29(null);selected29=2;confirmation33='Default positions and keys restored';storeControls();save();combatButtons();hud(true)}
+ if((action==='bind'||action==='slot')&&n>=0&&n<6){selected29=n;if(action==='bind')listen29=n}
+ if(action==='pick'&&choices29.includes(n))return barSwap29('skills',selected29,n);
+ if(action==='reset'){controls.bar29=readBar29(null);selected29=2;storeControls();combatButtons();hud(true)}
  renderMenu()
 }
 function listenBar29(e){
- if(mode!=='pause'||tab29!==5||listen29<0)return;
+ if(mode!=='pause'||tab29!==1||listen29<0)return;
  const code=e.type==='mousedown'?'Mouse'+e.button:e.code;
  e.preventDefault();e.stopImmediatePropagation();
  if(code==='Escape'){listen29=-1;renderMenu();return}
@@ -39421,7 +38948,7 @@ function showTip(e){
  const k=e.target?.closest?.('[data-tip]')?.dataset?.tip,el=$('tip');
  if(!k||mode){el.hidden=true;return}
  const button=e.target?.closest?.('#skills [data-do]'),slot=button?Number(button.dataset.do[1]):-1;
- el.hidden=false;el.innerHTML='<strong>'+(k==='Knight'&&data.look.name?data.look.name:k)+'</strong>'+(slot>=0&&slot<6?'Level '+unlock33(controls.bar29.skills[slot],variant33(controls.bar29.skills[slot]))+' · '+desc29(controls.bar29.skills[slot])+' · Shift+C to assign':tooltip(k));
+ el.hidden=false;el.innerHTML='<strong>'+(k==='Knight'&&data.look.name?data.look.name:k)+'</strong>'+(slot>=0&&slot<6?desc29(controls.bar29.skills[slot])+' · Esc → Controls':tooltip(k));
  el.style.left=clamp(e.clientX-115,9,innerWidth-el.offsetWidth-10)+'px';
  el.style.top=(e.clientY>innerHeight*.5?e.clientY-el.offsetHeight-25:e.clientY+26)+'px'
 }
@@ -39527,9 +39054,6 @@ function renderMenu(){
  if(mode==='sky'){starTree.render();return}
  if(mode==='skill')return renderSkills($('panel'));
  if(atCounter())return renderCounter($('panel'));
- if(mode==='pause'&&tab29===5){
-  const p=$('panel');p.className='skills33';const scroll=p.scrollTop;p.innerHTML=bindings29();p.scrollTop=scroll;return
- }
  let panel=$('panel'),wide=['routing28','rack28','relic28','guide25','catalog22','records22','traceBook','trainer','splice','capital','workshop','fieldbook','guild','guildBook','guildLesson','bowyer','flJournal','flLore','gemwork','gemnotes','gemlore','experiment','library','notebook','market','toolbelt','freight','waters','slayer','resources','atlas','voyage','dens','combat','pack','vault','build','journal','store'].includes(mode)||mode==='gear'||mode==='skill'||mode==='forge'||(mode==='map'&&(run.world||!!run.family));
  panel.className=mode==='pause'&&tab29!==0?'prefs29':mode==='fieldbook'?'fieldPanel':mode==='mineDesk'||mode==='mouth'?'minePanel':mode==='fishing'?'fishingPanel':mode==='map'&&run.world&&!run.home?'surveyPanel':wide?'':'narrow';
  let close=mode==='results'?'':`<button data-do="back" aria-label="Close" class="close">×</button>`;
@@ -40224,9 +39748,8 @@ function resultsView(){
  <div class="actions">${action('home',returnLabel(),true,true)+action('gear','Review gear')}</div>`
 }
 function saves(){
- if(!accounts.online)return `<p class="hint">Solo · saved in this browser. Solo progress stays offline. Solo backups require this browser’s device key.</p><div class="actions compact">${action('signout27','Save & return to login',true,true)+action('export','Download solo backup')+action('calm',data.calm?'Enable shake':'Disable shake')}</div>`;
- return `<p class="hint">Signed in as <b>${accounts.player}</b> · <span id="saveStatus32">${accounts.status()}</span><br>Online progress saves automatically. You can close the game without signing out.</p>
- <div class="actions compact">${action('signout27','Sign out',true,true)+action('copySolo30','Update solo copy')+action('export','Export for solo')+action('calm',data.calm?'Enable shake':'Disable shake')}</div>`
+ return `<p class="hint">Signed in as <b>${accounts.player}</b> · <span id="cwSaveStatus" role="status">${accounts.status()}</span>. Reloading returns you to town.</p>
+ <div class="actions compact">${action('signout27','Sign out',true,true)+action('export','Download backup')+action('calm',data.calm?'Enable shake':'Disable shake')}</div>`
 }
 // Store only exceptions. Existing saves and newly introduced drops default to enabled.
 const lootRanks=dropNames.map((_,i)=>'q:'+i);
@@ -40416,7 +39939,6 @@ function toggleLightingPreview(){
 }
 
 function pauseView(){
- if(tab29===5)return bindings29();
  let common=`<h2>${run.home?'Willowgate':run.world?'Overworld':run.father?'Grand Henhouse':run.race?'The Millrace':run.mine?holeName(run.mine):run.instance?'Hunt':'Rift'} · Settings</h2>`+tabTitle29();
  if(tab29===1)return common+`<div class="preferences">
   <div class="row" role="group" aria-label="Movement mode">
@@ -40424,7 +39946,7 @@ function pauseView(){
    <button data-do="wasd" class="tab ${mouseMoves()?'':'on'}" aria-pressed="${!mouseMoves()}">WASD</button>
    <button data-do="mouse" class="tab ${mouseMoves()?'on':''}" aria-pressed="${mouseMoves()}">Mouse</button>
   </div>
-  </div><div class="info"><h3>Combat skills</h3><p>Choose a skill, assign its slot and rebind your controls.</p>${action('editBar29','Assign skills · Shift+C',true,true)}<p class="hint">F eats food. G uses Bloodroot. Shift + 1–6 changes your build.</p></div>`;
+  </div>`+bindings29();
  if(tab29===2)return common+`<div class="preferences">  <div class="row" role="group" aria-label="Camera zoom">
    <span class="label">Zoom</span>
    ${action('zoomOut','<span class="zoomMinus" role="img" aria-label="Zoom out"></span>',controls.zoom>zoomMin)+action('zoomReset',controls.zoom+'%')+action('zoomIn','+',controls.zoom<zoomMax)}
@@ -40432,7 +39954,7 @@ function pauseView(){
  </div>
 `+graphicsSettings()+lightingSettings();
  if(tab29===3)return common+`<div class="preferences">  <div class="row cityVolumeGroup">
-   <label class="label" for="cityVolume" title="Town, exploration, combat and boss music">Music</label>
+   <label class="label" for="cityVolume" title="Town, exploration, rift, combat and boss music">Music</label>
    <input id="cityVolume" type="range" min="0" max="100" step="1" value="${controls.music}">
    <output id="cityVolumeValue" for="cityVolume">${controls.music}%</output>
   </div>
@@ -40551,10 +40073,10 @@ function act(k){
  if(takeMail25(k)||actGuide25(k)||guideCommand(k))return;
  if(k==='back'){back();return}
  if(k.startsWith('hearthWait')){waitAtInn(k);return}
- if(k==='export'||k==='copySolo30'){
-  if(accounts.online)remote30.send({t:k==='export'?'export':'copy'});else solo30.transfer(null,false);
-  return
+ if(k==='export'){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lootSnapshot())],{type:'application/json'}));a.download='Cinderwake-character.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return
  }
+
  if(codexCommand(k)||logCommand22(k)||traceCommand(k)||courtCommand(k)||capitalCommand(k)||workCommand(k)||guildCommand(k)||flCommand(k)||lapCommand(k)||artCommand(k)||surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
  if(k==='down'||k==='up'){chosen=clamp(chosen+(k==='down'?-1:1),1,data.high)}
  let held=data.bag[selection],n=Number(k.match(/\d+$/)?.[0]);
@@ -44935,6 +44457,19 @@ function finishCityVoice(v){
 }
 function fadeMusicVoice(v,level,duration){
  const t=audio.currentTime;
+ // The local-file path needs a brief volume ramp only when its target changes.
+ if(v.media&&!v.gain){
+  clearInterval(v.volumeTimer);
+  const begin=performance.now(),initial=v.media.volume;
+  v.level=level;v.since=t;v.until=t+duration;v.from=initial;
+  if(!level&&duration<=.12){v.media.volume=0;return}
+  v.volumeTimer=setInterval(()=>{
+   const f=Math.min(1,(performance.now()-begin)/(duration*1000));
+   v.media.volume=clamp(initial+(level-initial)*f,0,1);
+   if(f===1)clearInterval(v.volumeTimer)
+  },25);
+  return
+ }
  // Read the interrupted ramp analytically for browsers without cancelAndHoldAtTime.
  const from=v.until<=t?v.level:v.from+(v.level-v.from)*clamp((t-v.since)/(v.until-v.since),0,1);
  const param=v.gain.gain;
@@ -44962,12 +44497,12 @@ const combatMusicLevel=(()=>{
    scene=null;return clear()
   }
   // A portal creates a rift before the first movement input. Play its theme
-  // on arrival and through quiet rooms. Actual bosses keep their own rotation.
+  // on arrival and through quiet rooms. A spawned boss takes priority over this cue.
   if(inRift()&&!run.summoned){
-   if(scene!==run||level!==2){scene=run;clear();next=0;level=2}
+   if(scene!==run||level!==4){scene=run;clear();next=0;level=4}
    return level
   }
-  if(!started){scene=null;return clear()}
+  if(!started&&!(!run.world&&run.summoned)){scene=null;return clear()}
   const t=run.elapsed;
   if(scene!==run){scene=run;next=0;clear()}
   // Rifts, sovereign arenas, the Grand Henhouse and sinkholes set summoned
@@ -45002,11 +44537,53 @@ const combatMusicLevel=(()=>{
 // One foreground song. A short outgoing fade can overlap the next cue.
 // The independent random stream cannot change loot, attack rolls or spawns.
 const journeyScore=(()=>{
- const WILD=1,THEME=2,BOSS=3;
+ const WILD=1,THEME=2,BOSS=3,RIFT=4;
  const themes=['exploringWild','epicExploration','herosBeginning','explorationNewMelody'];
  const random=seeded(Date.now()),failed=new Set(),bag=[];
  let lastWild='',lastBoss='',remaining=35+random()*40,previous=null;
  let state=0,scene=null,voice=null,tail=null,pending=null,wanted='',resume=null;
+ // The new MP3s are streamed only during their encounter. Never decode a full
+ // multi-minute track into a permanent AudioBuffer, or send it over the game socket.
+ const tracks34={riftOrchestra:'./cw-rift-orchestral.mp3',boss8bit:'./cw-boss-8bit.mp3'};
+ function pickEncounter(next){
+  if(next===BOSS)return failed.has('boss8bit')?pickBoss():'boss8bit';
+  if(next===RIFT&&!failed.has('riftOrchestra'))return 'riftOrchestra';
+  return (next===THEME||next===RIFT)&&!failed.has('revelation')?'revelation':''
+ }
+ function releaseStream(v){
+  clearTimeout(v.stopTimer);clearInterval(v.volumeTimer);
+  v.media.onerror=null;
+  v.media.pause();
+  v.source?.disconnect();v.gain?.disconnect();
+  v.media.removeAttribute('src');v.media.load();
+  if(v===tail)tail=null;
+  if(v===voice)voice=null
+ }
+ function streamEncounter(id){
+  const media=new Audio(),now=audio.currentTime;
+  const v={id,media,source:null,gain:null,level:0,from:0,since:now,until:now,stopTimer:0,volumeTimer:0};
+  voice=v;
+  function unavailable(){
+   if(voice!==v)return;
+   releaseStream(v);
+   failed.add(id);wanted=pickEncounter(state);
+   console.warn('Using alternate encounter music',id)
+  }
+  try{
+   media.loop=true;
+   // Local files can have opaque origins. Direct playback avoids a silent
+   // cross-origin MediaElementAudioSource when the downloaded game is opened.
+   if(location.protocol==='file:')media.volume=0;
+   else{
+    v.source=audio.createMediaElementSource(media);v.gain=audio.createGain();
+    v.gain.gain.value=0;v.source.connect(v.gain);v.gain.connect(audio.destination)
+   }
+   media.onerror=unavailable;
+   media.src=tracks34[id];
+   fadeMusicVoice(v,controls.music/100,1.15);
+   media.play().catch(unavailable)
+  }catch{unavailable()}
+ }
  function pickWild(){
   if(lastWild!=='revelation'&&!failed.has('revelation')&&random()<.03)return 'revelation';
   if(!bag.length){
@@ -45033,10 +44610,11 @@ const journeyScore=(()=>{
  }
  function retire(seconds){
   if(!voice)return;
-  if(tail){tail.source.stop();free(tail)}
+  if(tail?.media)releaseStream(tail);else if(tail){tail.source.stop();free(tail)}
   const v=tail=voice;voice=null;
   fadeMusicVoice(v,0,seconds);
-  v.source.stop(audio.currentTime+seconds+.03)
+  if(v.media)v.stopTimer=setTimeout(()=>releaseStream(v),seconds*1000+35);
+  else v.source.stop(audio.currentTime+seconds+.03)
  }
  function start(id,buffer,offset){
   const now=audio.currentTime,source=audio.createBufferSource(),envelope=audio.createGain(),gain=audio.createGain();
@@ -45061,6 +44639,7 @@ const journeyScore=(()=>{
   fadeMusicVoice(v,controls.music/100,loop?1.15:offset?2.5:7)
  }
  async function cue(id,offset){
+  if(tracks34[id]){streamEncounter(id);return}
   const request=pending={id};
   try{
    const buffer=await decodeMusic(id);
@@ -45070,7 +44649,7 @@ const journeyScore=(()=>{
   }catch(error){
    if(request!==pending)return;
    failed.add(id);
-   wanted=state===BOSS?pickBoss():'';
+   wanted=pickEncounter(state);
    if(state===WILD){remaining=15;resume=null}
    console.warn('Music unavailable',id,error)
   }finally{if(pending===request)pending=null}
@@ -45087,13 +44666,13 @@ const journeyScore=(()=>{
    const offset=voice.offset+now-voice.started;
    if(offset<voice.source.buffer.duration-12)resume={id:voice.id,offset}
   }
-  const target=next===BOSS?pickBoss():next===THEME&&!failed.has('revelation')?'revelation':'';
+  const target=pickEncounter(next);
   pending=null;previous=null;
   if(voice&&target===voice.id){
    // Keep the current playhead when the rift and boss choose the same song.
-   voice.source.loop=true;voice.envelope.gain.cancelScheduledValues(now);
-   voice.envelope.gain.setTargetAtTime(1,now,.15);
-   if(next===BOSS)lastBoss=target
+   if(!voice.media){voice.source.loop=true;voice.envelope.gain.cancelScheduledValues(now);
+   voice.envelope.gain.setTargetAtTime(1,now,.15)}
+   if(next===BOSS&&!voice.media)lastBoss=target
   }else if(voice){
    retire(muted?.12:next>=THEME?1.1:state>=THEME?1.65:2.5);
    if(state===WILD)remaining=90+random()*90
@@ -47999,7 +47578,7 @@ applySight();
 const mouseMoves=()=>controls.movement==='mouse';
 const movementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']);
 function storeControls(){
- if(accounts.ready){dirty=true;if(accounts.online)remote30.prefs()}
+ if(accounts.online)dirty=true;
  try{const saved=controls.graphics.renderer==='webgl'?{...controls,graphics:{...controls.graphics,renderer:'auto'}}:controls;
  localStorage.setItem(controlKey,JSON.stringify(saved))}catch{}
 }
@@ -48153,11 +47732,6 @@ function endPackDrag(e,commit=false){
  const target=commit&&d.view===mode&&d.page===pocket&&d.grid.isConnected&&dragTarget(d,e.clientX,e.clientY);
  blockPackClick=true;
  d.ghost.remove();d.target?.classList.remove('packOver');d.source.classList.remove('packLift');
- if(target&&accounts.online){
-  const vault=mode==='vault'&&(d.bank||target.classList.contains('stashGrid'));
-  if(vault&&!d.bank)remote30.send({t:'click',k:d.source.dataset.do});
-  else if(!target.dataset.companionSlot)remote30.send({t:'drag',bank:d.bank,from:d.from,to:+target.dataset.packSlot})
- }
  if(target?.dataset.companionSlot){
   const [b,c]=target.dataset.companionSlot.split('-').map(Number);chosenBag28=null;
   refreshBags28(storePet28(d.from,b,c,d.key));return
@@ -48368,14 +47942,6 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();travelKey();return
  }
  if(lootKey(k,e))return;
- if(accounts.online&&!itemMenu&&!mode&&job){
-  const g=job.kind;
-  if(g==='fish'&&k==='KeyZ'){keys.KeyZ=true;e.preventDefault();return}
-  if((g==='wood'&&(k==='KeyX'||k==='KeyZ'))||(g==='ore'&&k==='Space')||
-     (g==='ore'||g==='wood'||g==='fish')&&(k==='KeyR'||k==='KeyE')){
-   e.preventDefault();return
-  }
- }
  if(!mode&&!itemMenu&&fieldInput(k)){e.preventDefault();return}
  if(!itemMenu&&!mode&&job?.kind==='ore'&&(k==='Space'||k==='KeyR'&&rushBonus())){
   e.preventDefault();miningInput(k);return
@@ -48400,7 +47966,6 @@ window.addEventListener('keydown',e=>{
   const id=input29(k);
   if(id>=0){e.preventDefault();fire29(id,k);return}
  }
- if(k==='KeyC'&&e.shiftKey&&!run.complete&&(!mode||mode==='combat'||mode==='pause')){e.preventDefault();if(mode==='pause'&&tab29===5)back();else openBook33();return}
  if(!mode&&dockBindings[k]){toggleDock(dockBindings[k]);return}
  if(k==='Escape'){if(!mode)menu('pause');else back();return}
  if(k==='Backspace'&&run.homeReading){e.preventDefault();stopReading();return}
@@ -48596,7 +48161,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.33  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r1  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -49079,7 +48644,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.33',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r1',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -49280,7 +48845,7 @@ function stepClock(dt,finalStep){
  if(frameLog.active)frameLog.step();
  if(finalStep&&!run.nursery)takePoses();
  const scene=run;
- simulationTime+=dt;time=simulationTime;if(accounts.online)remote30.animate(dt);else tick(dt);
+ simulationTime+=dt;time=simulationTime;tick(dt);
  return scene===run&&!run.complete
 }
 function smoothScene(a){
@@ -49317,10 +48882,6 @@ function paintDue(now){
 }
 document.addEventListener('visibilitychange',()=>{lastCap=-1;gameClock.reset();priorCam=null;poseCount=0});
 function frame(now){
- if(!accounts.online)return drawFrame33(now);
- try{drawFrame33(now)}catch(err){if(remote30.recover33(err))requestAnimationFrame(frame)}
-}
-function drawFrame33(now){
  if(!accounts.ready||accounts.exiting||accounts.online&&data.look.created&&!realm.live){if(accounts.ready)requestAnimationFrame(frame);return}
  if(rendererTrial.active)rendererTrial.sample(performance.now());
  const profile=frameProbe.active,beginFrame=profile?performance.now():0;
@@ -49355,7 +48916,7 @@ function drawFrame33(now){
  }
  if(dirty&&now>stamp){
   const t=frameLog.active?performance.now():0;
-  save();stamp=now+1500;
+  save();stamp=now+850;
   if(t)frameLog.save(performance.now()-t)
  }
  if(profile&&!run.complete)frameProbe.record(now,beginFrame,simEnd,drawEnd,uiEnd,gameClock.queued);
@@ -56979,7 +56540,7 @@ const characterStudio=(()=>{
    swatches('skin','Skin tone')+'<div class="cutChoices"><div><div class="makerLabel">Hairstyle</div><div class="cycle"><button data-style="-1" aria-label="Previous hairstyle">‹</button><span id="makerStyle" aria-live="polite"></span><button data-style="1" aria-label="Next hairstyle">›</button></div></div></div>'+
    swatches('hair','Hair color')+swatches('eye','Eye color')+swatches('scarf','Scarf color')+'</div></div>'+
    '<div class="makerActions"><span>Change your look anytime in Settings.</span><button id="makerRoll">Randomize</button>'+(first?'':'<button id="makerCancel">Cancel</button>')+'<button class="confirm" id="makerDone">'+(first?'Enter Embercross':'Save changes')+'</button></div></div>';
-  $('travelerName').value=data.look.name;$('travelerName').readOnly=accounts.online;
+  $('travelerName').value=data.look.name;$('travelerName').readOnly=true;
   $('hideHelmet').checked=data.look.hide;
   $('hideHelmet').onchange=e=>{tailorDraft.hide=e.target.checked;update()};
   ui.oncancel=e=>{e.preventDefault();if(!first)dismiss()};
@@ -56997,9 +56558,9 @@ const characterStudio=(()=>{
    }
    else if(b.id==='makerCancel'){dismiss();return}
    else if(b.id==='makerDone'){
-    a.name=accounts.online?accounts.player:$('travelerName').value.trim().slice(0,20)||'Traveler';
+    a.name=accounts.player;
     a.created=true;if(!validLook(a))return;
-    data.look={...a};if(accounts.online)remote30.send({t:'look',look:data.look});save();dismiss();setupHud();realm.mount();unlock();sound('level');return
+    data.look={...a};save();dismiss();setupHud();realm.mount();unlock();sound('level');return
    }
    update()
   };
@@ -57260,10 +56821,9 @@ const realm=(()=>{
  }
 
  function mount(){
-  if(!accounts.online)return;
   if(root||typeof previewStore!=='undefined'||!window.HTMLElement||typeof document.body?.attachShadow!=='function'||!data.look.created)return;
   const host=document.createElement('div');host.id='cwOnline';root=host.attachShadow({mode:'open'});
-  root.innerHTML="<style>\n:host{position:absolute;inset:0;display:block;z-index:3;pointer-events:none;font:14px/1.4 system-ui,sans-serif;color:#e9e8df;--gold:#f8d18c;--mint:#84e7d2;--line:#705839}\n*{box-sizing:border-box}button,input{font:inherit;pointer-events:auto;min-height:32px;border:1px solid var(--line);color:#ffe4b5;background:linear-gradient(#263247,#111824);border-radius:4px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff17,0 2px 4px #0004}\nbutton:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.17)}button:disabled{cursor:default;opacity:.56}\ninput{border-color:#4e5d6b;background:#080f18;color:#ffefcf;min-width:0;width:100%;cursor:text;user-select:text}\ninput:focus,button:focus-visible{outline:2px solid #89e1cb;outline-offset:1px}\nbutton[aria-pressed=true],#join,#send{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n[hidden]{display:none!important}\n#panel{position:absolute;left:clamp(9px,2vw,28px);bottom:clamp(16px,13vh,118px);width:min(352px,95vw);max-height:min(590px,84vh);background:radial-gradient(ellipse at 12% 0,#29374b,transparent 62%),#0d1521fa;border:1px solid #ad8a54;border-radius:7px;box-shadow:0 10px 38px #040509b3,inset 0 0 0 3px #080f19,inset 0 0 0 4px #514331;pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:17px;scrollbar-color:#8f7552 #0b101a;scrollbar-width:thin}\nheader,nav,form,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}nav{margin:11px 0 8px}nav button{flex:1;padding:5px 3px}\nh2,h3{margin:0;color:var(--gold);font:24px Georgia,serif}h3{font-size:18px}small,#status,#hint{font-size:12px;color:#b7c5cd}#status{margin:5px 0}#status.ok,b{color:var(--mint)}\nheader small{letter-spacing:2.2px;text-transform:uppercase;font:11px Georgia,serif;color:#eac993;display:block;margin-bottom:3px}\n#intro p{margin:.7em 0}#intro small{display:block;line-height:1.5;margin:10px 0 0}label{display:block;font-size:12px;color:var(--gold);margin:10px 0 4px}\n#join{white-space:nowrap}#log,#list,#details{max-height:min(31vh,235px);min-height:95px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:6px 8px;background:#050a128c;border:1px solid #374357;border-radius:4px;user-select:text}\n#details{max-height:43vh}#log p{margin:4px 0}#log .news{color:#ffe0a0}#compose{margin:7px 0}\n#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;text-align:left}#list span{color:#b4d8d6;font-size:12px}\n#details p{margin:4px 0;font-size:13px;border-bottom:1px solid #ffffff10;padding:2px}#details .line{margin-bottom:9px}\n#details strong{display:block}footer{border-top:1px solid #aa87594d;margin-top:11px;padding-top:9px}\nfooter button{font-size:13px}#leave{color:#ebbea9}#hint{display:block;margin:4px 0}\n.tag{position:absolute;top:0;left:0;pointer-events:auto;min-height:0;border:0;background:#071623c7;border-bottom:1px solid #80cbb588;color:#a2ffdf;box-shadow:0 2px 3px #09051240;text-shadow:0 1px 2px #000;padding:2px 6px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}\n@media(max-height:525px),(max-width:650px){#panel{bottom:6px;max-height:calc(100% - 12px);left:6px;padding:13px}#log,#list,#details{min-height:64px;max-height:29vh}h2{font-size:20px}.tag{font-size:10px}}\n\n#invitation{pointer-events:auto;position:absolute;top:clamp(40px,14vh,140px);left:50%;transform:translateX(-50%);width:min(308px,90vw);padding:14px;text-align:center;background:linear-gradient(#203447,#0d1523);border:1px solid #e5b969;box-shadow:0 6px 26px #030712b5,inset 0 0 0 3px #0b111c;border-radius:7px}\n#invitation small{display:block;margin:4px auto 9px}\n#invitation button{min-width:97px;margin:3px}\n.add,#accept{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n.add{width:100%;margin:7px 0}\n#team small{display:block;margin-top:3px}\n#partyNote{color:#ffdb99;font-size:12px;margin-top:5px}\n.crew{padding:7px 2px;border-bottom:1px solid #ffffff16}\n#team button{font-size:13px}\n.tag.ally{border:1px solid #81ff96;color:#acff9b;background:#0e271fe6}\nnav button{font-size:13px}\n#team{max-height:41vh;overflow:auto;overscroll-behavior:contain}\n</style>\n<div id=\"labels\"></div>\n<section id=\"panel\" hidden aria-label=\"Embercross multiplayer\">\n<header><div><small>Shared world</small><h2>Embercross</h2></div><button id=\"close\" aria-label=\"Close multiplayer\">\u00d7</button></header>\n<div id=\"status\" role=\"status\"></div>\n<div id=\"intro\">\n<p>Meet other adventurers in town and in the wild. Discover a 20-move pattern first to put your name in World Research.</p>\n<label for=\"alias\">Display name</label>\n<form id=\"start\"><input id=\"alias\" autocomplete=\"off\" maxlength=\"20\" spellcheck=\"false\" required pattern=\"[A-Za-z0-9][A-Za-z0-9 _\\-]{0,19}\" title=\"Start with a letter or number. Spaces, underscores and dashes are allowed.\"><button id=\"join\">Join world</button></form>\n<small>Players share their display name, location, activity, appearance, worn gear and companion with this room. First discoveries keep your display name. Your party can see your health and resource bars. Choose a nickname.</small>\n<small>Disconnecting from the room keeps your character signed in. Progress saves automatically. Sign out to switch accounts.</small>\n</div>\n<div id=\"accountBar\" hidden style=\"display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0 10px\"><small id=\"cloudState\" role=\"status\"></small><button id=\"logout\">Sign out</button></div><div id=\"room\" hidden>\n<nav><button id=\"world\">World</button><button id=\"near\">Nearby</button><button id=\"players\">Players</button><button id=\"partyTab\">Party</button></nav><div id=\"team\" hidden></div>\n<button id=\"squad\" hidden style=\"width:100%;margin:0 0 7px;color:#80ffbe\">Party chat</button><div id=\"chat\">\n<div id=\"log\" role=\"log\" aria-live=\"polite\"></div>\n<form id=\"compose\"><input id=\"say\" aria-label=\"Chat message\" placeholder=\"Talk to the world\u2026\" autocomplete=\"off\" maxlength=\"180\"><button id=\"send\">Send</button></form>\n</div>\n<div id=\"list\" hidden></div><div id=\"details\" hidden></div>\n<div id=\"partyNote\" role=\"status\"></div><small id=\"hint\"></small></div>\n<footer id=\"foot\" class=\"line\" hidden><button id=\"research\">World Research</button><button id=\"leave\">Leave world</button></footer>\n</section>\n\n<aside id=\"invitation\" role=\"status\" hidden><b id=\"inviteName\"></b><small>Share wilderness fights and rifts \u00b7 30 seconds</small><button id=\"accept\">Accept</button><button id=\"decline\">Decline</button></aside>\n";
+  root.innerHTML="<style>\n:host{position:absolute;inset:0;display:block;z-index:3;pointer-events:none;font:14px/1.4 system-ui,sans-serif;color:#e9e8df;--gold:#f8d18c;--mint:#84e7d2;--line:#705839}\n*{box-sizing:border-box}button,input{font:inherit;pointer-events:auto;min-height:32px;border:1px solid var(--line);color:#ffe4b5;background:linear-gradient(#263247,#111824);border-radius:4px;padding:5px 10px;cursor:pointer;box-shadow:inset 0 1px #ffffff17,0 2px 4px #0004}\nbutton:hover,button:focus-visible{border-color:var(--gold);filter:brightness(1.17)}button:disabled{cursor:default;opacity:.56}\ninput{border-color:#4e5d6b;background:#080f18;color:#ffefcf;min-width:0;width:100%;cursor:text;user-select:text}\ninput:focus,button:focus-visible{outline:2px solid #89e1cb;outline-offset:1px}\nbutton[aria-pressed=true],#join,#send{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n[hidden]{display:none!important}\n#panel{position:absolute;left:clamp(9px,2vw,28px);bottom:clamp(16px,13vh,118px);width:min(352px,95vw);max-height:min(590px,84vh);background:radial-gradient(ellipse at 12% 0,#29374b,transparent 62%),#0d1521fa;border:1px solid #ad8a54;border-radius:7px;box-shadow:0 10px 38px #040509b3,inset 0 0 0 3px #080f19,inset 0 0 0 4px #514331;pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding:17px;scrollbar-color:#8f7552 #0b101a;scrollbar-width:thin}\nheader,nav,form,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}nav{margin:11px 0 8px}nav button{flex:1;padding:5px 3px}\nh2,h3{margin:0;color:var(--gold);font:24px Georgia,serif}h3{font-size:18px}small,#status,#hint{font-size:12px;color:#b7c5cd}#status{margin:5px 0}#status.ok,b{color:var(--mint)}\nheader small{letter-spacing:2.2px;text-transform:uppercase;font:11px Georgia,serif;color:#eac993;display:block;margin-bottom:3px}\n#intro p{margin:.7em 0}#intro small{display:block;line-height:1.5;margin:10px 0 0}label{display:block;font-size:12px;color:var(--gold);margin:10px 0 4px}\n#join{white-space:nowrap}#log,#list,#details{max-height:min(31vh,235px);min-height:95px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;padding:6px 8px;background:#050a128c;border:1px solid #374357;border-radius:4px;user-select:text}\n#details{max-height:43vh}#log p{margin:4px 0}#log .news{color:#ffe0a0}#compose{margin:7px 0}\n#list button{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0;text-align:left}#list span{color:#b4d8d6;font-size:12px}\n#details p{margin:4px 0;font-size:13px;border-bottom:1px solid #ffffff10;padding:2px}#details .line{margin-bottom:9px}\n#details strong{display:block}footer{border-top:1px solid #aa87594d;margin-top:11px;padding-top:9px}\nfooter button{font-size:13px}#leave{color:#ebbea9}#hint{display:block;margin:4px 0}\n.tag{position:absolute;top:0;left:0;pointer-events:auto;min-height:0;border:0;background:#071623c7;border-bottom:1px solid #80cbb588;color:#a2ffdf;box-shadow:0 2px 3px #09051240;text-shadow:0 1px 2px #000;padding:2px 6px;font:600 12px/1.35 system-ui,sans-serif;white-space:nowrap}\n@media(max-height:525px),(max-width:650px){#panel{bottom:6px;max-height:calc(100% - 12px);left:6px;padding:13px}#log,#list,#details{min-height:64px;max-height:29vh}h2{font-size:20px}.tag{font-size:10px}}\n\n#invitation{pointer-events:auto;position:absolute;top:clamp(40px,14vh,140px);left:50%;transform:translateX(-50%);width:min(308px,90vw);padding:14px;text-align:center;background:linear-gradient(#203447,#0d1523);border:1px solid #e5b969;box-shadow:0 6px 26px #030712b5,inset 0 0 0 3px #0b111c;border-radius:7px}\n#invitation small{display:block;margin:4px auto 9px}\n#invitation button{min-width:97px;margin:3px}\n.add,#accept{background:linear-gradient(#24625f,#103b40);color:#d1fff2;border-color:#569c8e}\n.add{width:100%;margin:7px 0}\n#team small{display:block;margin-top:3px}\n#partyNote{color:#ffdb99;font-size:12px;margin-top:5px}\n.crew{padding:7px 2px;border-bottom:1px solid #ffffff16}\n#team button{font-size:13px}\n.tag.ally{border:1px solid #81ff96;color:#acff9b;background:#0e271fe6}\nnav button{font-size:13px}\n#team{max-height:41vh;overflow:auto;overscroll-behavior:contain}\n</style>\n<div id=\"labels\"></div>\n<section id=\"panel\" hidden aria-label=\"Embercross multiplayer\">\n<header><div><small>Shared world</small><h2>Embercross</h2></div><button id=\"close\" aria-label=\"Close multiplayer\">\u00d7</button></header>\n<div id=\"status\" role=\"status\"></div>\n<div id=\"intro\">\n<p>Meet other adventurers in town and in the wild. Discover a 20-move pattern first to put your name in World Research.</p>\n<label for=\"alias\">Display name</label>\n<form id=\"start\"><input id=\"alias\" autocomplete=\"off\" maxlength=\"20\" spellcheck=\"false\" required pattern=\"[A-Za-z0-9][A-Za-z0-9 _\\-]{0,19}\" title=\"Start with a letter or number. Spaces, underscores and dashes are allowed.\"><button id=\"join\">Join world</button></form>\n<small>Players share their display name, location, activity, appearance, worn gear and companion with this room. First discoveries keep your display name. Your party can see your health and resource bars. Choose a nickname.</small>\n<small>Disconnecting from the room keeps your character signed in. Save and sign out to switch accounts.</small>\n</div>\n<div id=\"accountBar\" hidden style=\"display:flex;align-items:center;gap:8px;justify-content:space-between;margin:6px 0 10px\"><small id=\"cloudState\" role=\"status\"></small><button id=\"logout\">Sign out</button></div><div id=\"room\" hidden>\n<nav><button id=\"world\">World</button><button id=\"near\">Nearby</button><button id=\"players\">Players</button><button id=\"partyTab\">Party</button></nav><div id=\"team\" hidden></div>\n<button id=\"squad\" hidden style=\"width:100%;margin:0 0 7px;color:#80ffbe\">Party chat</button><div id=\"chat\">\n<div id=\"log\" role=\"log\" aria-live=\"polite\"></div>\n<form id=\"compose\"><input id=\"say\" aria-label=\"Chat message\" placeholder=\"Talk to the world\u2026\" autocomplete=\"off\" maxlength=\"180\"><button id=\"send\">Send</button></form>\n</div>\n<div id=\"list\" hidden></div><div id=\"details\" hidden></div>\n<div id=\"partyNote\" role=\"status\"></div><small id=\"hint\"></small></div>\n<footer id=\"foot\" class=\"line\" hidden><button id=\"research\">World Research</button><button id=\"leave\">Leave world</button></footer>\n</section>\n\n<aside id=\"invitation\" role=\"status\" hidden><b id=\"inviteName\"></b><small>Share wilderness fights and rifts \u00b7 30 seconds</small><button id=\"accept\">Accept</button><button id=\"decline\">Decline</button></aside>\n";
   $('game').append(host);buildChat28();
   get('logout').onclick=accounts.signout;
   get('alias').value=accounts.player;get('alias').readOnly=true;
@@ -57464,7 +57024,7 @@ const realm=(()=>{
   if(old&&api)api.removeChannel(old).catch(()=>{})
  }
  function syncVisuals27(){
-  const name=party&&roster.length>=2?'cw:28:vfx:'+party+':'+roster.map(m=>m.handle.padEnd(36,'0')).join(':'):'';
+  const name=party&&roster.length>=2?'cw:28:vfx:'+party+':'+roster.map(m=>m.handle).join(':'):'';
   if(name===visualName27)return;
   clearVisuals27();if(!name||!api)return;
   visualName27=name;
@@ -57700,7 +57260,7 @@ const realm=(()=>{
   bootTimer=setTimeout(()=>{if(sid===session)stop('Joining took too long. Please reconnect.')},30000);
   let reason='Could not reach the realm. Check your connection and try again.';
   try{
-   who=remote30.tag;
+   who=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');
    api=accounts.client;
    const current=await api.auth.getSession();
    if(sid!==session)return;
@@ -57724,7 +57284,7 @@ const realm=(()=>{
       if(r!=='ok'||!Array.isArray(board.rows)||!Number.isFinite(Date.parse(board.clock)))throw Error();
       server(board.clock);for(const row of board.rows)remember(row,false);
       lastRead=lastTrack=lastCheck=clock();lastLook=JSON.stringify(snap);sync(c);
-      clearTimeout(bootTimer);busy=false;live=true;remote30.start();roomGate28();caption();choose('world');dockChat28();updateBook();openSocket();if(!get('panel').hidden)get('say').focus();
+      clearTimeout(bootTimer);busy=false;live=true;roomGate28();caption();choose('world');dockChat28();updateBook();openSocket();if(!get('panel').hidden)get('say').focus();
       tickId=setInterval(tick,75);tick();notice('Joined Embercross · '+alias)
      }catch{if(sid===session)stop('Could not sync with Embercross. Try joining again.')}
     })
@@ -57738,9 +57298,8 @@ const realm=(()=>{
  const mate=id=>roster.find(q=>q.tag===id),leader=()=>roster[0]?.handle===self;
  function announce(s){text(get('partyNote'),s);post(s);notice(s)}
  function send(obj){
-  if(!remote30.live)return false;
-  if(['profile','invite','answer','party.leave','party.remove','party.chat','rift.close'].includes(obj.type))remote30.send({t:'social',packet:obj});
-  return true
+  if(socket?.readyState!==1||socket.bufferedAmount>131072)return false;
+  socket.send(JSON.stringify(obj));return true
  }
  function dismissInvite(){pending=null;clearTimeout(inviteTimer);get('invitation').hidden=true}
  function answer(accept){
@@ -57897,8 +57456,26 @@ const realm=(()=>{
   }
  }
  function openSocket(){
-  if(!live||!remote30.live)return;
-  self=remote30.tag;linkText='';send({type:'profile'})
+  if(!live||socket)return;
+  const sid=session;
+  linkText='Waking party server…';
+  const ws=socket=new WebSocket('wss://cinderwake-server.onrender.com/game');
+  ws.onopen=async()=>{
+   try{
+    const s=await api.auth.getSession();if(socket!==ws||session!==sid)return;
+    const token=s.data?.session?.access_token;if(!token){ws.close();return}
+    send({type:'auth',token})
+   }catch{ws.close()}
+  };
+  ws.onmessage=e=>{if(socket!==ws)return;const packet=JSON.parse(e.data);receiveParty(packet)};
+  ws.onerror=()=>{};
+  ws.onclose=e=>{
+   if(socket!==ws)return;
+   socket=null;connected=false;clearVisuals27();clearField();dismissInvite();clearTimeout(launching);launching=0;
+   linkText=e.code===4009?'Session already active':'Reconnecting…';
+   if(party){paintFrames();notice('Party link lost · Reconnecting…')}
+   if(live){refresh();retry=setTimeout(openSocket,min(30000,1500*2**min(5,retries++)))}
+  }
  }
  function launch(){
   if(!party)return false;
@@ -57932,7 +57509,6 @@ const realm=(()=>{
   return true
  }
  function sendField(at){
- if(accounts.online)return false;
   if(!connected||!party)return;
   const z=fieldZone();
   if(at-lastPulse>245){
@@ -57975,7 +57551,6 @@ const realm=(()=>{
  }
  let fieldScan=0,lastSentZone='';
  function applyField(m){
- if(accounts.online)return false;
   const z=fieldZone();if(!z||m.zone!==z||m.party&&m.party!==party)return;
   const dungeon=!run.world;
   if(m.type==='history'){
@@ -58048,7 +57623,7 @@ const realm=(()=>{
   }
  }
 
- return {partyMessage30:receiveParty,strike,fxList,stepFX,get sharing27(){return visualLive27},queueBolt27,queueArt27,queueEffect27,art27,advanceArt27,mount,caption,cloudStatus,showPanel(){mount();if(root){activate();toggle(get('panel').hidden)}},place,hide,claim,now,book,markers,launch,shareDamage,shadowMob,get rev(){return rev},get party(){return party},get gate(){return gate},get live(){return live}}
+ return {strike,fxList,stepFX,get sharing27(){return visualLive27},queueBolt27,queueArt27,queueEffect27,art27,advanceArt27,mount,caption,cloudStatus,showPanel(){mount();if(root){activate();toggle(get('panel').hidden)}},place,hide,claim,now,book,markers,launch,shareDamage,shadowMob,get rev(){return rev},get party(){return party},get gate(){return gate},get live(){return live}}
 })();
 
 if($('boot')?.tagName==='DIV'){
@@ -58072,8 +57647,6 @@ document.addEventListener('focusin',e=>{
 document.addEventListener('focusout',()=>{$('tip').hidden=true});
 
 
-
-})();
 </script><!--Supabase JavaScript client v2.121.0
 
 auth-js
