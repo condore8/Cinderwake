@@ -2674,7 +2674,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.30</small></div>
+</div><small>v0.80.31</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -8114,7 +8114,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.30</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.31</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -18081,7 +18081,7 @@ const solo30=(()=>{
   try{
    if(copy){if(await open(backup,true))notice('Solo copy updated on this device.');return}
    if(!backup){save();await flush();backup=await read();if(!backup)return}
-   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));a.download='Cinderwake-'+backup.kind+'-0.80.30.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));a.download='Cinderwake-'+backup.kind+'-0.80.31.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }catch(e){notice(e.message||'Could not save the copy.')}
  }
  return {open,queue,flush,parse,transfer}
@@ -18100,22 +18100,23 @@ const remote30=(()=>{
   const token=(await api.auth.getSession()).data.session?.access_token;
   if(!token)throw Error('login');
   return new Promise((resolve,reject)=>{
-   socket?.close();const ws=socket=new WebSocket('wss'+host.slice(5)+'/play');let joined=false,fail='connection';
+   socket?.close();const ws=socket=new WebSocket('wss'+host.slice(5)+'/play');let joined=false,fail='connection';const unpack=decoder31();
    const timer=setTimeout(()=>ws.close(),90000);
-   ws.onopen=()=>{send({t:'auth',token});note.textContent='Loading the server world…'};
+   ws.onopen=()=>{send({t:'auth',token,codec:31});note.textContent='Loading the server world…'};
    ws.onmessage=e=>{
     if(socket!==ws)return;
     const m=JSON.parse(e.data);
     if(m.t==='stop'){fail=m.reason;return}
-    if(m.t==='open'&&m.name===username&&m.version==='0.80.30'){
+    if(m.t==='open'&&m.name===username&&['0.80.30','0.80.31'].includes(m.version)){
      clearTimeout(timer);tag=m.tag;joined=alive=true;previous='';scene=0;serverMode='';latest=0;
      clearInterval(heartbeat);heartbeat=setInterval(()=>send({t:'ping'}),18000);
      api.auth.onAuthStateChange((event,s)=>{if(event==='TOKEN_REFRESHED'&&s&&socket===ws)send({t:'renew',token:s.access_token})});
      resolve(m);return
     }
     if(!joined)return;
+    if(m.t==='quota'){note.textContent='Free online capacity is used up. Solo play is still available.';return}
     if(m.t==='party'&&realm.live){realm.partyMessage30(m.packet);return}
-    if(m.t==='frame'&&playing&&accounts.online&&!accounts.exiting)apply(m);
+    if(m.t==='frame'&&playing&&accounts.online&&!accounts.exiting)apply(unpack(m));
     else if(m.t==='copy'||m.t==='export')solo30.transfer(m.backup,m.t==='copy');
     else if(m.t==='wait')notice('Saving is busy. Try again in a moment.');
     else if(m.t==='bye'){quitResolve?.();quitResolve=null}
@@ -18125,7 +18126,7 @@ const remote30=(()=>{
     if(socket!==ws)return;
     clearTimeout(timer);clearInterval(heartbeat);alive=playing=false;
     if(!joined){reject(Error(fail));return}
-    if(!accounts.exiting||quitResolve)accounts.stop(fail==='session'?'Your account is open on another device. Sign in again to resume.':'Combat server disconnected. Sign in again to resume from your last confirmed save.')
+    if(!accounts.exiting||quitResolve)accounts.stop(fail==='quota'?'Free server traffic limit reached. Return to the title screen to play solo.':fail==='session'?'Your account is open on another device. Sign in again to resume.':'Combat server disconnected. Sign in again to resume from your last confirmed save.')
    }
   })
  }
@@ -18139,6 +18140,48 @@ const remote30=(()=>{
   const sig=JSON.stringify(p);if(sig!==previous){previous=sig;send({t:'prefs',p})}
  }
  function quit(){return new Promise((resolve,reject)=>{quitResolve=resolve;send({t:'quit'});setTimeout(()=>{if(quitResolve)reject(Error('timeout'))},25000)})}
+ // Reliable ordered WebSocket frames. The cache lives for one connection.
+ function decoder31(){
+ function drift31(p,n){
+  const dt=1/60;
+  for(let i=0;i<n;i++){
+   p[9]-=dt;p[2]+=p[6]*dt;p[3]+=p[7]*dt;p[4]+=p[8]*dt;p[8]-=212*dt;
+   if(p[4]<0){p[4]=0;p[8]*=-.35}
+  }
+  return p
+ }
+  let rows=new Map(),order=[],last=new Map(),base={};
+  return m=>{
+   if(!m.diff31)return m;
+   for(const [id,patch] of m.diff31){
+    if(id<0)rows.set(-id,patch);
+    else Object.assign(rows.get(id),patch)
+   }
+   if(m.order31){
+    order=m.order31;
+    const next=new Map();
+    for(const id of order)next.set(id,rows.get(id));
+    rows=next
+   }
+   // Interpolation edits positions. Keep its objects separate from the wire state.
+   const actor=id=>({...rows.get(id),gridStamp:m.stamp31??rows.get(id).gridStamp});
+   m.enemies=order.map(actor);
+   m.active=m.active.map(v=>typeof v==='number'?actor(v):v);
+   const sparks=new Map();
+   m.fx=m.fx.map(raw=>{
+    const p=typeof raw==='number'?drift31(last.get(raw),m.steps31):raw;
+    const [active,generation,x,y,z,k,dx,dy,dz,t,s,deferred,net30]=p;
+    sparks.set(net30,p);return {active,generation,x,y,z,k,dx,dy,dz,t,s,deferred,net30}
+   });
+   last=sparks;
+   for(const k of ['hero','run']){
+    const [remove,patch]=m[k],v=base[k]=remove===null?{}:base[k];
+    if(remove)for(const key of remove)delete v[key];
+    Object.assign(v,patch);m[k]={...v}
+   }
+   return m
+  }
+ }
  function mapActor(a,b){
   if(!a||Math.abs(a.x-b.x)>82||Math.abs(a.y-b.y)>82)return b;
   b.tx30=b.x;b.ty30=b.y;b.x=a.x;b.y=a.y;return b
@@ -18368,7 +18411,7 @@ const accounts=(()=>{
      resolve(prepareWorld(boot))
     }catch(err){
      pw.value=again.value='';
-     note.textContent=err.message==='busy'?'The combat server is full. Please retry or play solo.':err.status===429?'Connection limit reached. Please wait before retrying.':established?'Your account is safe. The character could not be loaded. Please log in again.':'Could not connect. Check your connection and try again.'
+     note.textContent=err.message==='quota'?'Free server traffic limit reached. You can still play solo.':err.message==='busy'?'The combat server is full. Please retry or play solo.':err.status===429?'Connection limit reached. Please wait before retrying.':established?'Your account is safe. The character could not be loaded. Please log in again.':'Could not connect. Check your connection and try again.'
     }finally{lock(false)}
    }
   })
@@ -48295,7 +48338,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.30  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.31  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -48778,7 +48821,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.30',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.31',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
