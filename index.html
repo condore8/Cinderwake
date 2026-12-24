@@ -2951,7 +2951,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r10</small></div>
+</div><small>v0.80.29-r11</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -3018,6 +3018,682 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 <script src="./cw-music-ce044e8a.js"></script>
 
 <script>'use strict';
+// Cinderwake • the Royal Armoury. Shapes are painted once at a fixed texel density.
+// The inventory, equipment joints, field drops and folio share the same masters.
+const regalia11=(()=>{
+ const steel=[
+ ['c6824b','efb957','68beb4','73392c'],['95a5b3','b98c58','f59452','483543'],['bad5e1','deb576','418ddb','304363'],
+ ['3f95ea','c9eeff','6bfffa','244c9a'],['36ad86','ffcb6e','b4ff5d','115466'],['a367de','ff9871','ff6ad8','4c266a'],['7b9be6','ffbc46','24f9ff','243079']];
+ const hide=[
+ ['ac6944','dfaa64','83bf84','613225'],['8a5042','d1965f','9fc05d','482336'],['637b71','ebb46c','f99a3c','383534'],
+ ['378570','dfbd68','b2ff71','233e38'],['b24d38','ffbf4b','ff6b24','53213d'],['6770b0','8effdc','61effb','293466'],['267b8c','ffcb56','9bff9c','13355b']];
+ const silk=[
+ ['dcb98c','c08b52','7bc2bb','7c3d37'],['719680','efcd8b','b4ef70','2a5050'],['487aaa','e9b65d','68f0ff','323463'],
+ ['904db8','d6bdf9','ff71d7','411958'],['4377cb','bfeaff','68f8ff','2c3373'],['b43b4d','ffd849','ff9643','651838'],['7952cc','ffd074','72f8ff','3a2373']];
+ // Each region has its own metal, binding and emissive stone.
+ const houses=['7b9944 e9b85a d6f979','994022 ffa150 ff6842','7c64b4 dfd5fb 97ffeb','c87422 ffda67 ffff86','7f92bb f7cf69 f27b45','bc542c ffb445 ff581c','3e76b1 eecc66 54fcff','b63350 fda858 ff4c79','ca5579 ffe2a0 ffafef','217649 e1ba57 89ff85','4c6570 cebe7e 55f2cd','875653 e9bb75 ff815e','5473a6 f5e0bd 90ceff','3688c9 d1ecff 82fffe','4e6abd f5b5ff 6fffc9','913145 fbb555 ff6022','4768ae ffc069 73f4ff','b58735 ffda62 72f7ed','417e91 ffb454 97ebff','17835d d1d762 71ffd4','376ea5 faac69 67ffe8','3493af ffd59b 62f6fc','894b93 e493cf ff9bd6','592db3 f6cc82 bb8bff'];
+ const sigils={
+ 'Sunfang':'c53817 ffbb31 ff7022 0 sun','Winterheart':'4888c9 dcedff 7dfbff 1 ice','Starless Eye':'6b39ac e29cff ff46c4 2 eye',
+ 'Tidebreaker':'2388ab f3ca69 53fff1 3 wave','Greenheart':'299355 efbf63 bcff51 4 root','Dune Dancers':'bc703c fcdc70 52f1d7 5 sun','Permafrost':'6285cb baeaff 45fbff 1 ice','Eventide':'663091 eb92ca 9d75ff 6 moon',
+ 'Stormfang':'3858bb a2f4ff 66eaff 7 bolt','Bloodsong':'ab1d49 f4b45c ff314c 8 blood','Briarplate':'3b7146 d3984e 9eff59 4 root','Dawnwall':'ce8022 ffe593 fff5a5 0 sun','Starstep':'5146ae a3daff 88fbff 5 star','Windwalk':'138477 c3f1d9 66ffbb 3 wing','Echo of Dusk':'6e3ec3 f4a6df bc66ff 2 moon','Pyre Heart':'9b2a22 ffa632 ff4520 0 fire',
+ 'Ashen Covenant':'943f3b ffba52 ff6e32 0 fire','Glasswinter':'3d79bf b0dfff 75ffff 3 ice','Tempest Lens':'6751c3 fcc96b 71fff8 1 bolt',
+ 'Redtooth':'8f3a39 f0c49a ff502f 4 fang','Hollow Lantern':'258383 f5bd71 65ffe3 2 lamp','Rampart of Glass':'4962bc c3eaff 54faff 1 ice','Silken Reprisal':'5d467c f3e6ff bb81ff 8 web','Crown of Roots':'497638 d6a45e a1ff45 4 root','Honeythorn':'aa5c26 ffb932 fffc67 7 hive','Coil of the Asp':'35845c f0c75c b9ff4f 3 fang','Brineheart':'2586a1 ffbb86 6ffff4 5 wave','Embercleft':'a53524 f99445 ff461c 9 fire','Winterstride':'557bc6 e5eaff 7bf1ff 1 ice','Nightweaver':'563092 d59dfa fd4ccd 5 web','Kingsfall':'843130 f8be68 ff6e3c 8 sun','The Last Arrow':'287989 d6eff5 7bffeb 6 wing','Toll of Ash':'843848 f7ac78 ff684f 8 bell','Starless Mantle':'413381 b5a8ff c874ff 6 moon','The Gullet':'923241 f2bd88 ff4751 9 fang',
+ 'Orchard Ward':'597535 deb87b 9aff75 4 root','Widowmaker':'5c384c d0b6ff f55fa5 8 web','Rootsplitter':'3b8261 c1914e b2ff66 4 root','Hivebound':'d27829 efd884 ffda29 7 hive','Fjord Bulwark':'386282 f2e1b2 77f9ff 5 fang','Eclipse Crook':'6f3abc f1c475 a545ff 6 moon',
+ 'Tuskguard Mail':'88432e f4d391 ff9e48 4 fang','Reedglass Signet':'2a7772 f1ce81 72ffde 4 ring','Ashrunner Boots':'734155 eeb869 ff6339 0 fire','Chitin Blade':'403aae 9bc6ee 5cffff 6 fang','Tidebinder Relic':'236d98 ffcd77 62fbff 3 wave','Gloamstride Boots':'652e88 e3b0eb eb60ef 2 moon','Glacial Mail':'267ebf dbf9ff 44e8ff 3 ice','Glassfire Blade':'d54932 ffe18b ff4a24 1 fire','Astral Crown':'7440ad eec25a d58cff 5 crown',
+ 'Shellwake Helm':'1b8091 ffd58a 68ffe9 3 wave','Finstrider Boots':'2679a8 efc777 51feff 5 wave','Bellglass Sigil':'3993ab ffcc69 6dffef 8 bell','Spiral Gauntlets':'2a6390 d9ffff 55feec 2 wave','Breakwater Plate':'14667c ffb966 55ffdf 6 wave','Thornweave Cowl':'438952 c68544 8aff85 4 root','Emerald Edge':'1b955c ffcc76 85ff98 4 root','Bogscar Treads':'5a753c d8a767 a4ff48 6 root','Bloom of Dusk':'674a84 f6b8ba ff61c9 2 bloom','Heartwood Mail':'426445 b97844 70ffc8 4 root','Carapace Wraps':'923750 ebb86b fca26b 7 hive','Gilded Sting':'da8b27 ffe17c 65fbea 7 hive','Venomstep Boots':'48743d f6b667 c7ff40 8 fang','Crest of Noon':'bc7620 ffdf6c ffff90 0 sun','Sandstorm Plate':'a4542c fedd84 66ffe2 7 sun','Winter Hood':'557ab3 cceeff 78fff4 2 ice','Frostbite Edge':'4874bc 9dedff 6affff 5 ice','Sapphire Lens':'334fbd f4e7ff 51c3ff 5 eye','Icebound Greaves':'417ace e4f8ff 7ffbff 3 ice','Glacier Guard':'35648e c0deff 59eeff 5 ice','Dusk Mantle':'443279 f1a1cb 996aff 8 moon','Veil Ripper':'8139b5 f1749a dc44ff 2 moon','Choir Bell':'814fad f3bc64 cc79ff 6 bell','Blackfeather Crown':'453675 eeb565 ce6aff 6 wing','Nightfall Plate':'553484 cf8dee ed5fff 2 moon','Gristle Girdle':'863344 f8daa6 fe6045 4 fang','Banquet Cleaver':'923145 e8bc89 fc3541 9 fang'
+ };
+ const themes=['root','fire','moon','hive','fang','fire','bolt','blood','bloom','root','wave','root','fang','ice','star','fire','bolt','sun','ice','root','wave','wave','web','moon'];
+ const ordinary=['66439a f8a2cf b17aff','43516d ecbb6b 45dcf2','6d84a0 edd5a4 ff9c4a','5d378b efafed ce56ff','5692ad d2f8fe 6bffed','60577a f7d0a5 8cfe88','bb4528 ffad42 ff6528','ba8321 ffdf70 ffffbe','495cb3 bde5f8 7deaff','339784 e4ffb5 70ffd7'];
+ function hash(text){let v=2166136261;for(let j=0;j<text.length;j++)v=Math.imul(v^text.charCodeAt(j),16777619);return v>>>0}
+ function mix(x,y,n){
+  let a=parseInt(x.slice(1),16),b=parseInt(y.slice(1),16);
+  return '#'+[16,8,0].map(k=>Math.round((a>>k&255)*(1-n)+(b>>k&255)*n).toString(16).padStart(2,'0')).join('')
+ }
+ const black='#090c1c',white='#fffbe4';
+ function model(opt){
+  const {name,slot:s,kind,kit=0,tier:t,province,variant=0,finish='',accent='',rank=0}=opt;
+  const seed=hash(name+'|'+kind+'|'+finish+'|'+variant),fixed=(!opt.rolled&&Object.hasOwn(sigils,name))?sigils[name]:null,rolled=opt.roll||0;
+  let l=t,style=t,theme=t===6?'star':t===5?'moon':t===4?'root':t===3?'ice':'iron';
+  let parts=(kit===1?hide:kit===2?silk:steel)[Math.max(0,t)]||steel[0];
+  if(opt.starter){l=-1;parts=['b37b48','d6a268','e8b456','804628']}
+  else if(fixed){
+   const p=fixed.split(' ');parts=p.slice(0,3);l=7;style=+p[3];theme=p[4]
+  }else if(province!=null){
+   const p=province%24;parts=houses[p].split(' ');l=7;style=(p*7+Math.floor(p/10)+s)%10;theme=themes[p]
+  }else if(t<0){
+   const prefix=opt.prefix??seed%10;
+   parts=ordinary[prefix].split(' ');l=4+Math.min(3,rank);style=(seed+rolled)%10;
+   theme=['moon','eye','wing','web','ice','fang','fire','sun','star','wave'][prefix]
+  }
+  if(finish){
+   l=Math.min(7,l+1+(opt.ascended?2:0));style=opt.formIndex??seed%10;
+   theme=opt.emblem||['sun','bolt','moon','star','ice','root','fire','wing','eye','web'][style]
+  }
+  let [base,gold,gem,cloth]=parts.map(c=>'#'+c);
+  if(t<0&&!fixed&&province==null){
+   base=mix(base,gem,(rolled%7)*.034);gold=mix(gold,base,(rolled%5)*.07)
+  }
+  if(accent&&/^#[0-9a-f]{6}$/i.test(accent)){gem=accent;base=mix(base,gem,opt.gem?.17:.32)}
+  if(province!=null&&!fixed)base=mix(base,gem,(seed%6)*.055);
+  if(finish){
+   // The workshop's dye and its engraved setting are visible even on early blanks.
+   const inlay=['#afffc7','#ffc37d','#acbdff','#ffa1f5','#92f4fa','#fff2b6'][seed%6];
+   base=mix(base,inlay,.07+((seed>>>11)%5)*.023);
+   gold=mix(gold,gem,.13+((seed>>>6)%6)*.044);
+   gem=mix(gem,inlay,.16+((seed>>>18)%4)*.08)
+  }
+  if(opt.gem)l=Math.max(2,l);
+  const mark=l>=4,depth=cloth||mix(black,base,.43),G=mix(gold,white,.65),A=mix(gold,'#5b1929',.50);
+  return {s,kind,kit,l,style,theme,seed,base,gold,gem,cloth:depth,mark,G,A,
+   shadow:mix(base,black,.66),mid:mix(base,black,.3),shine:mix(base,'#fffefa',.59),light:mix(base,'#fafaff',.91),pale:mix(gem,white,.71),dark:mix(gem,'#171037',.66),starter:opt.starter,
+   prime:l>=6,rare:t<0&&!opt.starter||!!fixed,finish,name,roll:rolled}
+ }
+ function paint(d,part='icon'){
+  const {s,kind,l,kit,theme,style:sig,base:B,gold:T,G,A,mid:M,shadow:S,shine:H,light:L,cloth:C,gem:J,pale:W,dark:D,mark,prime,rare,seed}=d;
+  const K=black,Y=l>=2?T:H,F=l>=2?G:L,U=l>=2?A:M;
+  const cv=document.createElement('canvas'),sz=part==='icon'?96:part==='crest'?32:part==='paw'?40:part==='shoulder'?52:88;
+  cv.width=cv.height=sz;const q=cv.getContext('2d');
+  q.translate(sz/2,sz/2);q.scale(sz/96,sz/96);q.lineJoin='round';q.lineCap='round';
+  function tr(x,y,r,f,a=1,b=a){q.save();q.translate(x,y);if(r)q.rotate(r);q.scale(a,b);f();q.restore()}
+  function both(f){f(1);tr(0,0,0,()=>f(-1),-1,1)}
+  function path(v){q.beginPath();q.moveTo(v[0],v[1]);for(let i=2;i<v.length;i+=2)q.lineTo(v[i],v[i+1])}
+  function p(c,...v){path(v);q.closePath();q.fillStyle=c;q.fill()}
+  function edge(c,...v){path(v);q.closePath();q.strokeStyle=K;q.lineWidth=3.6;q.stroke();q.fillStyle=c;q.fill()}
+  function ln(c,w,...v){path(v);q.strokeStyle=c;q.lineWidth=w;q.stroke()}
+  function arc(x,y,rx,ry,c,w=0,a=0,b=6.284){q.beginPath();q.ellipse(x,y,rx,ry,0,a,b);if(w){q.strokeStyle=c;q.lineWidth=w;q.stroke()}else{q.fillStyle=c;q.fill()}}
+  function dot(x,y,c,w=2){q.fillStyle=c;q.fillRect(Math.round(x-w*.5),Math.round(y-w*.5),w,w)}
+  function glow(x,y,r,k,n=.38){
+   const g=q.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,k);g.addColorStop(.46,k+'65');g.addColorStop(1,k+'00');
+   q.save();q.globalAlpha=n;q.fillStyle=g;q.fillRect(x-r,y-r,2*r,2*r);q.restore()
+  }
+  function spark(x,y,r,k=W){glow(x,y,r*2.5,J,.35);p(k,x-r,y,x-.9,y-1,x,y-1.45*r,x+.9,y-1,x+r,y,x+1,y+.8,x,y+1.45*r,x-.9,y+.8);dot(x,y,'#ffffff')}
+  function stud(x,y,r=2){arc(x,y,r+.8,r+.8,S);arc(x,y,r,r,T);dot(x-.3*r,y-.3*r,F,Math.max(1,r*.9))}
+  function stone(x,y,r,k=J){
+   tr(x,y,0,()=>{
+    p(U,0,-1.45,1.13,-.08,.82,.65,0,1.47,-1.06,.08,-.97,-.53);
+    p(F,0,-1.45,.97,-.2,0,.2,-1.03,.06);
+    p(K,0,-1.12,.84,-.07,0,1.18,-.84,0);
+    p(D,0,-.94,.71,-.04,0,1,-.71,0);
+    p(k,0,-.94,.71,-.04,0,.51,-.71,0);
+    p(W,-.71,0,0,-.94,.14,-.1,0,.51);p(white,-.64,-.04,0,-.94,-.14,-.24);
+    p(k,.63,.02,.09,.46,0,1)
+   },r);
+   if(mark){glow(x,y,r*2.1,k,.29);dot(x-r*.22,y-r*.35,'#fff',Math.max(1.5,r*.27))}
+  }
+  // Gem outlines scale independently of jewel facets.
+  function facet(x,y,dx,dy,w,a=Y,b=U,hi=F){
+   const h=Math.hypot(dx,dy);
+   tr(x,y,Math.atan2(dy,dx),()=>{
+    edge(b,0,0,h*.26,-w,h,0,h*.37,w);
+    p(a,0,0,h*.26,-w,h,0,h*.4,.6);p(hi,h*.23,-w,h,0,h*.27,-w*.4);ln(hi,.85,h*.26,-w,0,0)
+   })
+  }
+  function emblem(x,y,r,what=theme){
+   tr(x,y,0,()=>{
+    if(what==='eye'){
+     for(let i=0;i<8;i++)tr(0,0,i*.7854,()=>facet(9,0,7+(i%2)*4,0,2,B,S,H));
+     edge(D,-17,0,-8,-7,0,-10,9,-7,17,0,6,7,0,8,-7,7);
+     p(J,-14,0,0,-6,14,0,0,6);arc(0,0,6,7,D);p(K,0,-7,2,0,0,7,-2,0);dot(-2,-3,white,3);ln(F,1.5,-16,-1,-7,-8,0,-10,9,-7,16,-1);
+     return
+    }
+    if(what==='moon'){arc(0,0,12,12,U,5,.26,4.38);arc(-1,-1,12,12,F,2,.6,4.32);spark(7,-8,4)}
+    else if(what==='fang'||what==='blood'){
+     both(()=>{edge(G,6,-6,15,-11,14,1,8,12,10,1);p(A,6,-6,10,1,8,12,13,0,14,-8)})
+    }else if(what==='root'||what==='wing'||what==='bloom'){
+     both(()=>{for(let i=0;i<3;i++)facet(3+i,6-i*4,10+i,-3-i*5,2.8,i%2?B:T,i%2?S:A,i%2?H:G)})
+    }else if(what==='bolt'||what==='fire'){
+     both(()=>{edge(T,2,-5,12,-17,10,-7,16,-10,6,6,9,-4);p(W,6,-5,12,-17,9,-6,16,-10,7,-2)})
+    }else{
+     const n=what==='ice'||what==='hive'?6:what==='sun'?12:8;
+     if(what==='sun'||what==='web'||what==='hive')arc(0,0,11,11,T,2);
+     for(let i=0;i<n;i++)tr(0,0,i*6.283/n,()=>facet(3,0,i%2?8:14,0,what==='web'?1:3.1,what==='ice'?J:T,what==='ice'?B:A,what==='ice'?W:G));
+    }
+    stone(0,0,7.2)
+   },r/16)
+  }
+  // Side crests have different profiles for each family.
+  function wing(x,y,r,z=1,what=theme){
+   tr(x,y,r,()=>{
+    if(what==='root'){
+     ln(K,7,0,0,9,-9,9,-17,15,-24);ln(Y,4,0,0,9,-9,9,-17,15,-24);
+     for(let i=0;i<3;i++){facet(4+i*3,-4-i*6,10-i*2,-2-i,3,B,S,H);facet(6+i*2,-6-i*5,-3-i,-8,2.6,J,D,W)}
+    }else if(what==='fang'||what==='blood'){
+     edge(A,-2,3,3,-6,10,-8,16,-15,17,-24,21,-14,17,-6,8,1,3,3);
+     p(G,1,-1,3,-6,12,-9,16,-15,17,-24,18,-12,13,-6);
+     ln(white,1.5,4,-5,11,-8,16,-15);ln(U,2,10,-9,14,-4);
+     facet(3,2,15,-3,2.7)
+    }else if(what==='fire'||what==='bolt'||what==='wave'){
+     edge(A,-3,3,1,-9,7,-6,16,-25,15,-13,22,-18,14,-3,20,-6,11,2);
+     p(T,0,1,1,-9,7,-6,16,-25,13,-8,22,-18,11,-1);
+     p(J,2,0,8,-6,15,-20,10,-5,18,-11,10,0);ln(F,1.4,1,-6,5,-3,10,-10)
+    }else if(what==='ice'||what==='hive'||what==='web'){
+     for(let i=0;i<3;i++)facet(i*4,0,i*6+4,-24+i*10,4.5,i===1?T:B,i===1?A:S,i===1?G:W);
+     ln(G,2,-1,-5,6,-1,13,-4)
+    }else{
+     const n=what==='star'?5:4;
+     for(let j=n-1;j>=0;j--){
+      const h=26-j*5,w=20-j*1.7;
+      edge(A,j*1.3,3,3,-6+j*1.3,w-5,-h+7,w,-h,w-1,-h+8,w-6,-h+13);
+      p(T,0,1,3,-6+j*1.3,w-5,-h+7,w,-h,w-3,-h+10);
+      ln(G,1.65,2,-2+j,w-7,-h+8,w,-h)
+     }
+    }
+    if(prime)stone(2,0,2.8)
+   },z)
+  }
+  function strap(x,y,w,h){
+   tr(x,y,0,()=>{
+    edge('#5a302c',-w,0,w,0,w,h,-w,h);
+    for(let i=2;i<h;i+=4){ln('#ab6640',2,-w+1,i+1,w-1,i-1);dot(-w+1,i+1,'#ebb36e',1.5)}
+    ln(T,2,-w-1,0,w+1,0);ln(F,1.4,-w,h,w,h)
+   })
+  }
+  function sword(){
+   const heavy=kind==='greatsword',w=(heavy?10.5:6.5)+(l>=3?1:0)+(rare?(seed%5)*.58:0),top=-42,shape=mark?sig:l===2?6:l===3?3:0;
+   let sides=[
+    [0,top,1,-24,1,11,.66,17],
+    [0,top,1,-26,1.05,-15,1.48,-19,1,0,1.36,-5,.85,14,.6,18],
+    [1.34,top,1,-25,.4,-13,.3,1,.82,16],
+    [0,top,1,-32,1,-2,1.55,0,1.58,10,1,13,.74,18],
+    [0,top,.38,-28,1.5,-34,.84,-20,1.42,-24,.79,-9,1.42,-13,.86,8,.68,16],
+    [0,top,1.68,-21,1.09,-22,.71,-10,1.04,-6,.6,16],
+    [0,top,.81,-30,.81,0,1.03,7,.65,17],
+    [0,top,.74,-18,1.48,-23,.87,-6,.87,12,.6,17],
+    [0,top,1.34,-24,.76,-11,1.46,3,.7,16],
+    [-1,top,1.46,-34,1.4,-12,1.02,-9,1.34,-6,1.24,14,.67,17]
+   ];
+   const edgeA=sides[shape],edgeB=shape===2?[1.34,top,.17,-37,1.05,-24,1.32,-7,.9,11,.48,17]:shape===9?[-1,top,1.38,-35,1,-5,.76,16]:edgeA;
+   function half(seq,side,scale=1){return seq.map((v,i)=>i%2?v:v*w*side*scale)}
+   const outline=half(edgeB,-1).concat(half(edgeA,1).reduce((a,v,i,r)=>i%2?a:[v,r[i+1],...a],[]));
+   edge(S,...outline);
+   for(const [path,side] of [[edgeB,-1],[edgeA,1]]){
+    p(side<0?L:M,...half(path,side),0,16);p(side<0?B:S,...half(path,side,.69),0,16);
+    p(side<0?H:B,edgeA[0]*w,top,side*w*.47,-18,0,13);
+    ln(side<0?white:H,1.25,...half(path,side))
+   }
+   if(l>=1){
+    p(S,0,-29,2.1,-15,1.6,13,-1.6,13,-2.1,-15);
+    ln(mark?J:H,mark?2:1,0,-21,0,11);
+    if(mark){glow(0,-3,13,J,.32);for(let j=0;j<(prime?3:1);j++)stone(0,7-j*8,j===0?3:1.9)}
+   }else if(l<0)ln(M,1.8,0,-24,-1,-9,1,6);
+   if(mark){
+    both(()=>facet(2,17,6,-13-(sig%3)*3,2.6,T,A,G));
+    if(rare&&[0,3,4,7,9].includes(sig))wing(-w,8,-1.67,.69)
+   }
+   strap(0,21,heavy?3.4:2.8,16);
+   const reach=l<1?14:17;
+   if(l>=3)both(()=>wing(8,18,.22+(sig%3)*.18,prime?.92:.63));
+   both(j=>{
+    edge(U,0,13,reach-5,17,reach+3,l>=2?12:16,reach,23,9,22,0,24);
+    p(Y,0,14,reach-5,17,reach+3,l>=2?12:16,reach-2,20,0,19);
+    ln(F,1.3,1,14,reach-5,17,reach+3,l>=2?12:16);
+    if(l>0)stud(10,19,1.25)
+   });
+   if(mark)emblem(0,18,prime?10:7);else if(l>=2)stone(0,18,5);else stud(0,18,3.6);
+   if(l>=2)stone(0,38,4);else stud(0,39,3.4);
+   if(theme==='sun'||theme==='fire'){
+    for(let i=0;i<12;i++)tr(0,18,i*.5236,()=>facet(8,0,i%2?4:8,0,1.22,T,A,W));
+    for(const side of [-1,1])tr(0,0,0,()=>{
+     edge(T,w-2,5,w+5,-6,w+4,-2,w+10,-21,w+10,-6,w+14,-10,w+8,4,w+2,9);
+     p(J,w,6,w+5,1,w+10,-16,w+8,-4,w+13,-9,w+8,2);ln(W,1,w+1,4,w+7,-3,w+9,-9)
+    },side,1)
+   }
+   if(d.name==='Sunfang'&&!d.roll&&sig===0&&l===7){
+    arc(0,-6,19,19,'#ff7c27',2);arc(0,-6,17,17,'#ffd453',1.2);
+    for(let j=0;j<10;j++)tr(0,-6,j*.62832,()=>facet(17,0,j%2?7:10,0,2.4,'#ffb036','#d0351d','#fff088'));
+    ln('#fff5af',2.2,0,-34,0,9);glow(0,-14,17,'#ffba24',.48)
+   }
+   if(d.name==='Tidebreaker'){
+    both(()=>{ln(J,3,11,7,17,-6,16,-18);facet(16,-10,1,-19,4,B,D,W);facet(16,-7,6,-12,2.5,B,S,H)});
+    stone(0,-5,4)
+   }
+   if(theme==='star'&&prime){
+    both(()=>{facet(1,16,4,-12,1.8);ln(G,1.25,5,6,4,-19,0,-34)});
+    spark(0,-27,4);stone(0,17,5)
+   }
+   if(theme==='wave'||theme==='moon'){
+    ln(J,1.8,-w,2,-w-4,-7,-w-3,-17,-w,-24);facet(-w-4,-6,-3,-10,1.8,J,D,W)
+   }
+   if(rare&&theme==='bolt'){ln(J,2,-8,-32,-16,-21,-10,-23,-15,-10);ln(W,1,11,-23,18,-14,11,-16,15,-6)}
+   if(heavy){both(()=>facet(5,14,5,-17,3,B,S,H));ln(F,1.45,-4,28,4,28)}
+   if(prime){spark(-w,-21,3.4);spark(13,15,2.5)}
+  }
+  function staff(){
+   strap(0,-5,2.85,40);
+   both(()=>{ln(M,2,2,28,2,-9,7,-14);ln(Y,1.4,1,21,1,-8,6,-13)});
+   facet(0,32,0,11,3.8);ln(F,2,-4,30,4,30);
+   if(l>0)for(let i=0;i<3;i++){ln(Y,2.5,-4,18+i*4,4,16+i*4);dot(-3,18+i*4,G)}
+   if(l>=2){arc(0,-21,14,14,S,5);arc(0,-21,14,14,Y,2.7);arc(0,-21,14,14,F,1.4,3,5.6)}
+   both(()=>{
+    if(mark)wing(9,-18,.22,prime?.91:.72);
+    facet(0,0,11,-21,3.4,B,S,H);facet(8,-8,4,-21,3,Y,U,F);
+    if(l>1)stud(13,-24,2)
+   });
+   if(l>0)facet(0,-26,0,-16,4.5);
+   if(l>=2)emblem(0,-22,prime?18:14);else stone(0,-22,8);
+   if(l>=1)stone(0,-5,4);
+   if(prime){spark(13,-32,3);spark(-13,-12,3.1)}
+  }
+  function bow(){
+   if(part==='icon'){
+    ln(K,2.8,-12,-40,-24,0,-12,40);
+    ln(F,1.2,-12,-40,-24,0,-12,40);
+    ln(K,4,-27,0,29,0);ln(G,2,-27,0,29,0);
+    edge(B,36,0,21,-6,23,0,21,6);p(W,36,0,21,-6,23,0);
+    for(let i=0;i<3;i++)both(()=>facet(-23+i*3,0,-5,-4,1.5))
+   }
+   for(const j of [-1,1])tr(0,0,0,()=>{
+    const flare=mark?6+sig%4:4;
+    edge(S,-1,0,-3,-11,-13,-27,-12,-40,-7,-33,1,-24,flare,-14,3,0);
+    p(B,-1,0,-1,-13,-10,-27,-11,-37,-5,-30,1,-22,flare,-14,2,0);
+    ln(H,2,2,-3,flare-1,-15,-1,-24,-10,-34);
+    ln(Y,2.5,0,-5,-1,-12,-10,-27,-12,-39);ln(F,1.4,-9,-28,-12,-40);
+    if(l>=2){facet(-6,-23,3,-12,2.75);stone(1,-15,3.6)}
+    if(rare)facet(4,-15,9,-10-sig,3,J,D,W);
+    if(mark){wing(2,-11,.5,prime?.87:.67);facet(3,-10,4,-12,2,B,S,H)}
+    if(prime)stone(-11,-36,3.2)
+   },1,j);
+   strap(0,-6,3,12);
+   if(mark)emblem(4,0,7);
+  }
+  function mantle(x,y,scale=1){
+   tr(x,y,0,()=>{
+    const index=sig%5;
+    if(index===0)for(let i=-1;i<2;i++)facet(i*7,0,i*4,-11+(Math.abs(i)-1)*7,4,i?B:T,i?S:A,i?H:G);
+    if(index===1)both(()=>{facet(3,1,9,-16,4,B,S,H);facet(3,0,15,-8,3)});
+    if(index===2){arc(0,-5,12,10,U,4);arc(0,-5,12,10,G,1.6);facet(0,-4,0,-14,4,J,D,W)}
+    if(index===3){both(()=>{facet(6,-1,6,-11,3);facet(11,2,9,-7,2.5)});stone(0,-8,6.2)}
+    if(index===4){edge(B,-13,-3,-19,-14,-6,-8,0,-16,7,-8,18,-14,12,0,0,4);ln(G,2,-16,-11,-6,-4,0,-13,7,-5,16,-11);stone(0,-3,5)}
+   },scale)
+  }
+  function helm(view){
+   const rear=view==='back',side=view==='side',dx=side?13:view==='turn'?7:0;
+   if(kit){
+    const peak=kit===1?-27:-35;
+    edge(S,-27,23,-28,-4,-20,-23,-1,peak,16,-24,27,-9,30,22,18,26,0,21,-19,28);
+    p(B,-26,21,-26,-6,-17,-23,-1,peak,14,-23,23,-11,15,-9,-13,5);
+    p(M,-25,21,-14,-12,0,peak,13,-14,19,3,28,21,2,15);
+    ln(H,2,-25,5,-23,-10,-14,-23,-2,peak+1,10,-25);
+    if(rear){ln(Y,2,-24,17,0,24,25,17);emblem(0,2,mark?14:6)}
+    else tr(dx*.64,0,0,()=>{
+     p(K,-21,20,-17,-4,1,-18,16,-9,22,17,10,22,-12,21);
+     ln(Y,4,-23,17,-17,-6,1,-18,17,-9,22,19);ln(F,1.4,-22,6,-17,-7,1,-19,17,-10);
+     if(kit===1){p(C,-16,8,0,13,18,6,13,19,0,24,-14,17);ln(T,1.5,-16,8,0,13,17,6)}
+     else{p(S,-16,5,0,17,16,4,14,18,0,26,-14,19);ln(M,3,-13,9,0,22,12,10)}
+     for(let i of (side?[-1]:[-1,1])){let x=i*8+(side?12:dx*.3);if(part.endsWith('Blink')){ln(D,1.45,x-4*i,3,x+4*i,0);continue}if(mark)glow(x,1,10,J,.6);ln(l>=3?J:G,3.3,x-4*i,3,x+4*i,0);dot(x,1,white,2)}
+    },side?.77:1,1)
+   }else{
+    edge(S,-25,12,-26,-10,-20,-21,-10,-26,6,-28,20,-22,26,-9,25,13,17,22,0,30,-18,22);
+    p(B,-25,-2,-24,-10,-19,-21,-9,-25,6,-27,20,-21,25,-10,24,-3,4,7);
+    p(H,-23,-10,-17,-21,-7,-25,6,-27,12,-24,-1,-20,-8,-10);
+    p(M,8,-26,20,-21,25,-10,24,-3,13,-3);ln(L,1.6,-23,-11,-19,-20,-7,-25,3,-26);
+    if(rear){
+     for(let i=0;i<3;i++){p(M,-25,-7+i*8,0,-1+i*8,25,-7+i*8,20,3+i*8,1,12+i*8,-23,4+i*8);ln(i===0?Y:H,2,-24,-6+i*8,0,i*8,24,-6+i*8)}
+     facet(0,-25,0,39,3)
+    }else{
+     const x=dx*1.16;
+     p(K,-24,-9,x,-3,25,-9,26,6,x,14,-23,5);
+     p(B,-23,2,x,10,25,2,23,15,x,28,-21,17);
+     p(M,x,10,25,2,23,15,x,28);
+     p(H,-21,3,x,10,x,25,-12,16);ln(L,2,-22,2,x,10,24,2);
+     for(let i=-3;i<=3;i++){
+      let u=x+i*(side?3.2:5),y=12-Math.abs(i)*1.4;
+      if(u>23||u< -21)continue;
+      ln(S,2.35,u,y,u,y+9-Math.abs(i)*1.3);ln(L,.78,u+1.55,y,u+1.55,y+7-Math.abs(i))
+     }
+     ln(Y,2.5,-22,16,x,28,23,15);
+     both(j=>{
+      const xj=x*j;
+      if(xj>13&&side)return;
+      if(l>=2){glow(xj+(21-xj)*.53,1,11,J,.6);ln(J,3.7,xj+3,4,20,-2)}
+      ln(l>=2?W:G,1.85,xj+4,4,20,-2)
+     });
+     ln(U,5,-24,-9,x,-4,25,-9);ln(Y,3,-25,-10,x,-5,25,-10);ln(F,1,-24,-11,x,-6,24,-11);
+     facet(x,-4,-dx*.6,-22,l>=2?4:3,Y,U,F)
+    }
+   }
+   if(l===1&&!kit)both(j=>{stud(j===1?14:12,-12,2);ln(U,3,15,-20,18,-9,19,12);ln(Y,1.5,14,-20,17,-9,18,12)});
+   if(rare)mantle(dx*.27,-22,.99);
+   if(l===3||prime)facet(0,-19,0,-20,4,T,U,F);
+   if(l>=2)both(j=>{
+    if(j===1&&side)return;
+    if(mark)wing(21,-7,side?-.22:.03,prime?1.07:.81);
+    else facet(19,-6,12,-12,4,B,M,H);
+    if(!kit||l>=4){facet(21,-5,-2,20,4.2,B,S,H);stud(21,-5,3)}
+   });
+   if(!rear){
+    if(mark)emblem(dx,-13,prime?14:10);
+    else if(l>=2||kit===2)stone(dx,-13,5);else if(!kit)stud(dx,-8,2.5);
+    if(prime){spark(-24,-18,3.2);spark(12,-25,2.6)}
+   }
+  }
+  function shoulder(){
+   if(l===3){facet(0,-9,9,-13,4,B,S,L);facet(6,-5,11,-9,4,B,S,H)}
+   if(d.name==='Glasswinter'){facet(8,0,0,-25,5,B,D,W);facet(12,0,10,-24,4,H,S,L)}
+   else if(d.name==='Winterheart'){facet(9,2,11,-26,6,J,S,W);facet(6,2,1,-34,5,B,D,W)}
+   else if(mark)wing(4,1,.15,prime?1.15:.77);
+   edge(S,-17,6,-12,-6,-8,-12,4,-15,15,-8,22,6,16,4,14,14,4,11,-3,16,-7,8);
+   p(M,-15,5,-8,-10,5,-12,13,-7,19,5,9,4,3,10,-5,13);
+   p(B,-14,1,-7,-11,4,-13,13,-6,16,1,4,-2,-7,4);
+   p(H,-12,-2,-7,-11,5,-13,11,-9,1,-10,-5,-4);
+   ln(L,1.4,-9,-7,-6,-11,4,-13,10,-9);
+   ln(U,4,-14,4,0,1,8,-1,19,5);ln(Y,2,-14,3,1,-1,8,-2,20,4);
+   ln(F,1.2,-11,2,5,-2);ln(B,2,-4,10,6,6,13,9);
+   if(mark)emblem(3,-2,8);else stud(1,-1,2.5);
+  }
+  function body(part){
+   const coat=kit===2;
+   if(part==='icon')both(()=>tr(24,-16,0,shoulder,.87));
+   both(j=>{
+    edge(C,0,-20,11,-28,23,-18,15,4,19,22,coat?24:19,coat?35:24,11,32,0,24);
+    p(M,0,-20,11,-27,20,-15,11,4,15,21,4,27,0,22);
+    if(coat||kit===1){
+     p(B,2,-18,11,-26,16,-17,7,3,10,25,1,31);
+     p(H,11,-26,15,-23,8,-6,2,1);
+     p(S,15,6,coat?22:17,coat?32:23,8,23);
+     ln(Y,2,12,-25,0,-1,4,15,coat?12:9,27);ln(F,1,9,-21,1,-3);
+     if(mark){facet(9,15,7,10,2,Y,U,F);dot(15,30,J)}
+    }else{
+     for(let j=0;j<3;j++){
+      const y=17-j*7;
+      edge(M,0,y,16,y-6,18,y+1,0,y+9);p(B,0,y,14,y-5,11,y+2,0,y+6);ln(H,1,1,y+6,16,y)
+     }
+     p(j<0?B:M,0,-17,14,-25,19,-13,18,0,0,9);
+     p(j<0?H:B,0,-11,15,-21,18,-15,13,-5,0,1);
+     p(j<0?L:H,3,-11,14,-20,16,-20,10,-11,2,-6);
+     ln(Y,2.5,0,8,15,1,18,-7);ln(F,1,1,7,15,0)
+    }
+    if(l>=2){ln(T,2,0,-12,11,-22,13,-29);dot(9,-19,F)}
+    else{ln(S,4,0,-13,12,-25);ln(H,1.4,0,-13,12,-25)}
+   });
+   if(kit===2){both(()=>{ln(Y,2,9,-23,2,-6,5,16,13,30);ln(H,1,11,-21,5,-7);facet(9,7,8,18,2,T,A,G)})}
+   if(kit===1){ln('#442125',6,-14,-20,10,9);ln('#cb8653',3,-14,-22,11,8);stud(-10,-15)}
+   p(K,-13,-26,-6,-30,6,-30,13,-26,0,-15);ln(T,2,-11,-27,0,-18,11,-27);
+   if(part==='icon'){ln(K,8,-15,14,0,16,15,14);ln(A,5,-15,14,0,16,15,14);stud(0,16,3.4)}
+   if(d.name==='Winterheart'){
+    both(()=>{for(let j=0;j<3;j++)facet(16+5*j,-13+j*3,3+j*3,-24+j*4,4.5,B,S,W);facet(7,0,4,22,3.7,J,D,W)});
+    glow(0,-3,23,J,.54)
+   }
+   if(d.name==='Briarplate'){
+    both(()=>{for(let j=0;j<3;j++){facet(11,10-j*8,11+j,-13,3.4,'#ba4828','#602431','#ffcc62');facet(8,-12-j*4,7,-11-j*2,3,B,S,H)}});
+   }
+   if(d.name==='Greenheart'){
+    both(()=>{facet(0,-13,11,-22,5,'#81d94b',S,'#e6ff92');facet(4,-14,19,-17,5,B,S,H)});
+    edge('#22885c',-12,-7,-6,-14,0,-10,7,-14,12,-7,0,8);ln('#cfffa4',2,-9,-7,-6,-11,1,-7,7,-11);
+    stone(0,-3,6)
+   }else if(d.name==='Glasswinter'){
+    both(()=>facet(0,16,16,-34,4,'#bceaff','#3464a1',W));stone(0,1,8)
+   }else if(mark)emblem(0,-5,prime?16:11);else if(l>=2)stone(0,-6,5.2);else stud(0,-10,3.2)
+  }
+  function boot(hand=false){
+   if(rare)mantle(0,-19,.78);
+   if(d.name==='Dune Dancers'){facet(8,14,17,-11,4,T,A,G);stone(16,9,3.5)}
+   if(mark)wing(-9,-4,-1.27,prime?.92:.7);
+   if(!hand){
+    edge(S,-14,-17,10,-17,9,6,22,15,22,22,-13,22,-15,16,-11,4);
+    p(M,-12,-17,9,-16,6,7,-4,13,-12,7);
+    p(B,-7,-15,10,-15,6,7,13,11,0,14,-5,7);
+    p(H,2,-11,8,-12,5,6,2,9);
+    edge(M,-11,8,2,10,11,8,22,15,22,20,-11,20);
+    p(B,0,13,11,8,21,15,17,19,5,18);ln(H,2,2,13,11,9,19,14);
+    ln(Y,2.5,-12,18,18,19,22,17);
+    for(let i=0;i<2;i++)ln(Y,2,-11,4-i*6,0,7-i*6,8,3-i*6);
+    if(kit===1)ln(C,3.1,-10,7,6,14,11,8);if(kit===2)facet(-4,12,21,3,3.7);if(l>=2)facet(-2,7,7,-7,3,B,S,H)
+   }else{
+    edge(M,-14,-13,12,-13,11,3,16,7,15,15,8,16,5,21,-8,21,-16,13,-14,5);
+    p(B,-11,-8,9,-11,9,5,-9,9);ln(H,2,-7,-10,-8,4);
+    for(let i=0;i<4;i++){
+     const x=-12+i*6;edge(B,x-2,6,x+3,5,x+4,16,x+1,19,x-3,16);
+     ln(H,1.6,x-1,8,x,14);ln(U,1.7,x-2,12,x+2,11)
+    }
+    facet(8,3,6,10,4,B,S,H)
+   }
+   edge(S,-17,-24,0,-20,14,-24,12,-11,1,-6,-14,-11);
+   p(B,-15,-21,0,-18,13,-22,9,-13,0,-9,-12,-14);
+   ln(Y,3,-16,-23,0,-19,14,-23);ln(F,1.3,-16,-24,-3,-21);
+   ln(Y,1.9,-13,-12,0,-7,12,-12);
+   if(mark)emblem(0,-12,10);else if(l>=2)stone(0,-13,4);else stud(-8,-15)
+  }
+  function legs(){
+   both(()=>{
+    edge(S,0,-29,17,-30,23,-4,19,31,4,29,2,-4,-1,-6);
+    p(B,2,-26,15,-26,21,-6,15,20,6,27,4,-8);
+    p(M,10,2,22,-3,18,29,7,24);
+    p(H,6,9,12,10,7,25);ln(Y,2,5,26,18,30);
+    for(let i=0;i<3;i++){
+     let y=-27+i*7;
+     edge(M,2,y,18+i,y-4,22+i,y+6,10,y+12,2,y+9);
+     p(B,3,y,16,y-4,19,y+5,10,y+9,5,y+8);ln(i===2?Y:H,1.7,3,y+8,10,y+11,21+i,y+5)
+    }
+    if(mark)wing(17,4,.13,.86);
+    facet(10,13,2,-19,8,B,S,H);
+    if(mark)emblem(12,2,10);else stud(11,2,2.5)
+   });
+   ln(K,8,-19,-29,0,-25,19,-29);ln(Y,3,-19,-29,0,-25,19,-29);stone(0,-26,5)
+  }
+  function cloak(){
+   edge(C,-18,-25,-21,-12,-26,17,-34,31,-18,27,-22,34,0,29,19,36,28,25,36,26,24,2,20,-23,0,-33);
+   both(()=>{
+    p(M,1,-27,17,-23,21,-2,30,26,13,23,6,28,0,27);
+    p(B,4,-20,15,-13,11,0,20,26,10,23);
+    p(H,15,-13,12,-4,21,20,15,14);
+    ln(Y,2,20,-12,24,11,32,28,19,24,10,29,0,25);
+    ln(U,1.3,18,-13,20,11,26,22,17,19,8,24,0,21);
+    if(rare){facet(9,26,5,13,3,B,S,H);facet(21,21,8,15,4)}
+    if(mark){wing(16,-19,.29,.85);facet(15,3,6,14,2)}
+    facet(1,-28,22,11,7,B,S,H);stud(14,-20,3)
+   });
+   if(mark)emblem(0,1,17);else {ln(Y,2.25,-16,-18,-9,-9,1,-7,10,-10,17,-18);stud(0,-8,3)}
+   stone(0,-23,5)
+  }
+  function belt(){
+   arc(0,-5,33,15,K,10);arc(0,-5,33,15,M,6);arc(0,-5,33,15,H,1.8);
+   both(()=>{
+    edge(S,0,1,20,-1,36,-12,35,8,25,14,0,19);
+    p(B,0,1,20,1,35,-10,35,3,25,8,0,13);
+    ln(Y,2.7,0,1,21,-1,35,-12);ln(Y,2.2,1,18,22,13,35,6);
+    stud(27,3);
+    if(l>=2){facet(18,2,0,12,4,B,S,H);if(mark)wing(16,2,.2,.96);if(prime)facet(24,12,0,15,4)}
+   });
+   if(rare){mantle(0,-4,1);both(()=>{if(sig%2)facet(8,15,6,18,3.3);else{ln(Y,2,13,12,13,19,20,25);stone(20,26,3)}})}
+   edge(U,-13,-4,0,-9,14,-4,14,13,0,23,-14,14);
+   p(K,-10,-2,0,-6,11,-2,11,12,0,19,-11,12);
+   if(mark)emblem(0,5,16);else if(l>=2)stone(0,6,8);else {ln(Y,4,4,14,10,12,10,-1,-9,-1,-9,13,5,14);ln(F,2,2,6,11,6)}
+  }
+  function shield(){
+   if(l<=1){arc(0,0,32,32,K);arc(0,0,30,30,M);arc(0,0,28,28,B,4);arc(0,0,24,24,K,2);
+    for(let i=0;i<10;i++)tr(0,0,i*.6283,()=>stud(28,0,1.6));
+    for(let i=-2;i<3;i++){let h=Math.sqrt(22**2-(i*9)**2);ln(C,7,i*9,-h,i*9,h);ln(A,1.4,i*9-2,-h,i*9-2,h)}
+    arc(0,0,12,12,K);arc(0,0,10,10,B);arc(0,0,8,8,M);arc(-2,-2,6,6,H);return
+   }
+   both(j=>{
+    edge(S,0,-34,13,-25,30,-25,27,6,18,24,0,38);
+    p(j<0?B:M,0,-30,14,-22,27,-22,23,6,17,21,0,33);
+    p(j<0?H:B,0,-25,10,-19,24,-18,17,6,0,23);
+    p(S,0,-22,17,-12,14,7,0,19);
+    ln(T,3,0,-31,14,-22,28,-23,25,6,16,22,0,36);ln(G,1.5,0,-32,13,-24,29,-24,25,5);
+    if(mark)wing(19,-9,.11,prime?1:.73);
+    facet(3,27,17,-17,3);
+   });emblem(0,-3,mark?22:15);stone(0,22,4)
+  }
+  function relic(){
+   const ring=s===9||s===10||theme==='ring',ear=s===12,neck=s===11;
+   if(ring){
+    arc(0,7,21,22,K,12);arc(0,7,21,22,U,9);arc(0,6,22,21,Y,6);arc(0,6,23,22,F,2,1.95,4.3);
+    if(s===10)arc(0,7,15,17,B,3);
+    both(()=>{if(mark)wing(14,-11,.04,.8);facet(14,-19,5,20,5,B,S,H);stud(20,8,2)});
+    stone(0,-15,s===10?11:13);if(mark)spark(-6,-21,4);return
+   }
+   if(ear||neck){
+    if(ear){arc(0,-23,10,11,K,6);arc(0,-23,10,11,T,3,1.1,6);arc(-1,-24,9,10,G,1.5,2,5);stud(0,-12,4)}
+    else both(()=>{for(let i=0;i<9;i++){let x=i*3.5,y=-7-i*.9-i*i*.27;arc(x,y,2.9,3.2,K,3);arc(x,y,2.6,2.8,Y,1.8);dot(x-1,y-2,F,1)}});
+    if(mark)both(()=>wing(6,8,.07,ear?.75:1));
+    stone(0,10,ear?13:17);stud(0,ear?31:36,2.6);return
+   }
+   if(theme==='crown'){
+    both(()=>{edge(A,0,-20,13,-4,33,-25,23,17,0,23);p(T,0,-5,12,6,28,-15,22,12,0,18);ln(G,2,0,18,20,13,24,8);stone(18,4,4)});emblem(0,0,18);return
+   }
+   if(d.name==='Permafrost'){
+    for(let i=0;i<6;i++)tr(0,0,i*Math.PI/3,()=>{facet(6,0,34,0,5,B,D,W);for(let j of [-1,1])facet(20,0,8,j*9,2.5,J,D,W)});
+    stone(0,0,15);return
+   }
+   if(theme==='lamp'||theme==='bell'){
+    arc(0,-25,8,9,Y,3);stone(0,24,6);
+    both(()=>{edge(M,0,-21,15,-14,16,8,24,20,0,24);
+     p(B,0,-21,14,-12,12,5,19,16,0,20);ln(H,3,9,-12,9,7,13,16);
+     ln(T,3,0,-16,15,-12);ln(G,3,0,18,20,15);if(theme==='lamp'){p(J,0,-11,9,-9,10,11,0,15);wing(13,-7,.1,.85)}
+    });emblem(0,1,12);return
+   }
+   if(theme==='eye')for(let i=0;i<8;i++)tr(0,0,i*.785,()=>{ln(K,5,13,0,28,-6,37,6);ln(T,2.6,13,0,28,-6,37,6);dot(29,-6,W)});
+   else{
+    arc(0,0,24,24,K,7);arc(0,0,24,24,Y,3);arc(0,0,27,27,F,1);
+    both(()=>{wing(17,-2,.02,.96);facet(14,17,-2,18,4);facet(0,-15,0,-22,5)});
+    stone(0,29,6)
+   }
+   emblem(0,0,25)
+  }
+  const ui=part==='icon';
+  if(ui&&l>=3){glow(0,1,46,J,prime?.39:.24);glow(0,3,40,B,.24)}
+  if(part==='shoulder')tr(-1,5,0,shoulder,1.8);
+  else if(part==='crest')emblem(0,0,37);
+  else if(part==='paw')tr(0,0,0,()=>boot(s===7),1.51);
+  else if(s===0){
+   const wand=kind==='staff';
+   tr(0,0,ui?.764:0,wand?staff:sword,ui?(wand?.99:1.18):1)
+  }else if(s===4)tr(ui?5:0,ui?-4:0,ui?.65:0,bow,ui?1.07:1);
+  else if(s===5)helm(part.replace('Blink',''));
+  else if(s===1)tr(0,0,0,()=>body(part),ui?1:1.42);
+  else if(s===8)cloak();
+  else if(s===6)legs();
+  else if(s===13)belt();
+  else if(s===14)shield();
+  else if(s===2||s===7){tr(-12,-5,0,()=>boot(s===7),rare?.97:1.06);tr(10,8,0,()=>boot(s===7),1.21)}
+  else relic();
+  if(part==='reverse'){
+   arc(0,0,16,16,K);arc(0,0,14,14,'#60392a');
+   ln('#271729',10,1,-13,1,11);ln('#bb8353',6,0,-11,0,10);
+   stud(-1,11,3);stud(-1,-11,3);
+   if(mark)both(()=>{ln(Y,1.65,4,-9,11,-6,12,3,5,9);stone(11,0,2.8)})
+  }
+  if(ui&&(l>=2||d.finish)){
+   if(d.finish||rare){
+    // Engraving varies across individual finishes and creature families.
+    const pin=s===0?[-13,13]:s===4?[6,-3]:s===5?[0,-14]:s===1?[0,-6]:s===2||s===7?[10,-6]:s===13?[0,6]:s===8?[0,0]:s===6?[12,0]:s===14?[0,-3]:s<11?[0,-15]:[0,10];
+    if(d.finish||(!sigils[d.name]&&s!==3))tr(pin[0],pin[1],0,()=>{
+     const r=seed%3+6;
+     if(l<3)q.scale(.65,.65);
+     for(let j=0;j<4;j++)tr(0,0,j*1.5708+(seed%4)*.3927,()=>{if((seed>>j)&1)facet(r,0,4+(seed>>4+j&3),0,1.6);else stud(r,0,1.65)});
+     stone(0,0,4,J)
+    })
+   }
+   if(prime){glow(-10,-5,14,H,.15);spark(18,8,2.2)}
+  }
+  if(ui&&mark){
+   let v=seed;
+   for(let j=0;j<(prime?17:8);j++){
+    v=(Math.imul(v,1664525)+1013904223)>>>0;
+    const a=(v%6283)/1000,r=30+(v>>17)%13,x=r*Math.cos(a),y=r*Math.sin(a);
+    if(j<(prime?3:1))spark(x,y,1.8+v%3*.64,j%2?G:W);
+    else dot(x,y,(j%2?J:T)+'c9',1+((v>>20)%2))
+   }
+  }
+  return cv
+ }
+ return {paint,model,hash,sigils,mix}
+})();
+// Derive visuals from the original gear record. No new save or network fields.
+const raiment11=(()=>{
+ const used=new Set(),objects=new WeakMap(),masters=new Map(),catalog=new Map(),oNames=new Map();
+ const prefixes=['Dusk','Onyx','Iron','Gloom','Mist','Grave','Ember','Sun','Moon','Gale'];
+ const first=[0,7,6,3,3,23,13,15,23,20,20,20,20,20,9,9,9,9,9,17,17,17,17,17,13,13,13,13,13,23,23,23,23,23,3,3];
+ let indexed=false;
+ function index(){
+  if(indexed)return;
+  for(let i=0;i<species.length;i++)oNames.set(species[i][9],i<36?first[i]:Math.floor((i-36)/5));
+  cwFavors.forEach((v,i)=>{if(v)oNames.set(v[3],i-1)});
+  for(const n of Object.keys(regalia11.sigils))catalog.set(n,true);
+  for(const n of oNames.keys())catalog.set(n,true);
+  for(let i=0;i<7;i++){
+   for(const s of [0,4,...armorSlots])for(let k=0;k<3;k++)catalog.set(tierGear(s,i,k,true).name,i);
+   for(const w of ['greatsword','staff'])catalog.set(tierGear(0,i,0,true,w).name,i);
+   for(const j of [9,10,11,12])catalog.set(jewel(j,i,true).name,i)
+  }
+  indexed=true
+ }
+ function spec(g){
+  if(!indexed)index();
+  const slot=g.trophy!=null?bosses[g.trophy].slot:g.s;
+  let name=g.trophy!=null?bosses[g.trophy].prize:g.name||g.title||'';
+  let tier=g.material??g.gem??-1;
+  const kind=staff(g)?'staff':greatsword(g)?'greatsword':slot===0?'blade':slot===4?'bow':'';
+  let kit=slot===14?0:slot===0?(kind==='staff'?2:0):slot===4?1:g.kit??0;
+  let f=itemFinish(g),form=f?.form;
+  if(g.realmTint){
+   name=name.replace(/ \+\d+$/,'').split(' · ').at(-1).replace(/^(?:Vanguard|Wayfarer|Arcanist|Universal) /,'');
+   const v=catalog.get(name);if(typeof v==='number')tier=v;
+   if(g.title&&g.title.includes(' · ')){
+    form=Object.keys(formHues).find(n=>g.title.includes(n+' '));
+    if(form)tier=metals.findIndex(m=>m[0]===name);
+    f={title:g.title.split(' · ')[0],col:g.realmTint}
+   }
+  }
+  let province=oNames.get(name);
+  const rolled=(name==='Sunfang'&&g.trophy==null&&!(g.realmTint&&g.q===3))||
+   (name==='Dusk Mantle'&&g.il!==species[29][4])||((name==='Sun Mantle'||name==='Mist Mantle')&&slot===8);
+  if(rolled)province=undefined;
+  if(province!=null&&[1,2,5,7,8,13].includes(slot)){
+   kit=/(Hood|Veil|Nightfall|Dusk|Mist |Wick |Spore |Silk |Moonwing|Aurora|Stormcaller)/.test(name)?2:/(Cowl|Canopy|Reed|Pine|Root|Cap |Bearskin|Carapace|Wolf|Orchard|Thorn|Briar|Moss|Vine)/.test(name)?1:0
+  }
+  if(g.trophy!=null||g.prize!=null||['Greenheart','Briarplate','Dawnwall','Winterheart','Glasswinter'].includes(name))kit=0;
+  if(g.realmTint&&tier>=0&&g.realmTint===colors[g.q]&&!g.title.includes(' · '))tier=-1;
+  const recipe=g.art!=null?artSpec(g.art):null;
+  const finish=[recipe?.name,f?.title,g.work&&!f?workTitle(g):null,g.motifs?g.motifs.ids.join('.'):null].filter(Boolean).join(' · ');
+  const formIndex=form?[9,2,7,3,6,4,0,5,3,7,6][Object.keys(formHues).indexOf(form)]:undefined;
+  const accent=(form&&formHues[form])||f?.col||f?.color||recipe?.color||(g.gem!=null?gems[g.gem][1]:'');
+  const prefix=prefixes.findIndex(x=>name.startsWith(x));
+  const generic=rolled||tier<0&&province==null&&!Object.hasOwn(regalia11.sigils,name)&&!g.starter;
+  const roll=generic?regalia11.hash(name+'|'+(g.il||1)+'|'+(g.q||0)+'|'+kit):0;
+  const variant=g.art!=null?g.art:g.guild||g.design||g.stave||roll;
+  return {name,slot,kind,tier,kit,province,rolled,starter:!!g.starter,gem:g.gem!=null,roll,rank:g.q||0,variant,
+   finish,accent,prefix:prefix<0?undefined:prefix,ascended:!!(form||f?.transformed||f?.rare||f?.myth||recipe?.rank>=4),formIndex}
+ }
+ function of(g){
+  const old=objects.get(g);
+  if(old&&old.weapon===g.weapon&&old.q===g.q&&old.kit===g.kit&&old.material===g.material&&old.name===g.name&&old.art===g.art&&old.pattern===g.pattern&&old.guild===g.guild&&old.stave===g.stave&&old.design===g.design&&old.motifs===g.motifs&&old.work===g.work)return old.m;
+  const a=spec(g),key=JSON.stringify(a);
+  let m=masters.get(key);
+  if(!m){
+   if(masters.size>=480){
+    const k=masters.keys().next().value,e=masters.get(k);
+    if(e.src&&artTiles.get(e.src)===e.icon){artTiles.delete(e.src);used.delete(e.src)}
+    masters.delete(k)
+   }
+   m=regalia11.model(a);masters.set(key,m)
+  }
+  objects.set(g,{weapon:g.weapon,q:g.q,kit:g.kit,material:g.material,name:g.name,art:g.art,pattern:g.pattern,guild:g.guild,stave:g.stave,design:g.design,motifs:g.motifs,work:g.work,m});
+  return m
+ }
+ function icon(g){
+  const m=of(g),t=m.icon??=regalia11.paint(m);
+  if(!m.src)m.src=t.toDataURL();
+  if(!artTiles.has(m.src)){
+   if(used.size>=480){const k=used.keys().next().value;used.delete(k);artTiles.delete(k)}
+   used.add(m.src);artTiles.set(m.src,t)
+  }
+  return m.html??='<img class="sprite" draggable="false" alt="" style="object-fit:contain" src="'+m.src+'">'
+ }
+ function draw(g,what,x,y,w,h){
+  const m=of(g),pic=m[what]??=regalia11.paint(m,what);
+  if(!nativeInk()?.imageAt(pic,x,y,1,0,w,h))c.drawImage(pic,x,y,w,h)
+ }
+ function blade(p,g,heavy){
+  const a=p.axial||0,h=abs(a),normal=p.projection??(heavy?1:clamp(1-.46*max(0,-cos(p.r))*(p.cut!=null?0:1),.72,1));
+  const depth=normal*(1-h)+(a>0?.95:.87)*h;
+  at(p.g,p.y,()=>{c.rotate(p.r);draw(g,'held',-22*(1-.20*h),-34.2*depth,44*(1-.20*h),48*depth)},heavy?1.37:1,heavy?1.37:1)
+ }
+ return {of,spec,draw,icon,blade}
+})();
+
 // Catalogue construction runs once, after the world registers its regional species.
 // Tables, rolls and the field guide all use the same keys. No draws poll this index.
 // Donor, cut, Cooking requirement. Wilderness IDs are permanent save IDs,
@@ -4299,6 +4975,7 @@ function itemOrigin(g){
  if(king>=0)return 'Exclusive · '+riftKings[king][0];
  if(g.trophy!=null)return 'Exclusive · '+bosses[g.trophy].name;
  if(g.prize!=null)return 'Exclusive · '+aspects[g.prize][0]+' captains';
+ if(g.name==='The Crown')return 'Exclusive · Provincial guardian';
  const j=species.findIndex(s=>s[9]===g.name);
  if(j!==-1)return 'Exclusive · '+species[j][0];
  if(g.material!=null)return staff(g)?'Arcanism':g.s===4?'Fletching':armorFamily(g)&&g.s!==SHIELD?['Smithing','Leatherworking','Arcanism'][g.kit]:'Smithing';
@@ -8430,7 +9107,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r10</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r11</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -21770,26 +22447,12 @@ const battleMotion=(()=>{
  }
 
  function grip(p,gear){
-  const g=gear[0],v=itemFinish(g),heavy=greatsword(g),scale=heavy?1.46:1;
-  const col=g.starter?'#bb753e':g.realmTint||(g.material!=null?equipmentTint(g):null);
+  const g=gear[0],heavy=greatsword(g),scale=heavy?1.46:1;
   const k=p.cut!=null?inks[p.cut]:p.arcane?astral:ember;
   if(g.empty){
    box(p.g-3,p.y-3,7,6,ink);box(p.g-2,p.y-2,5,4,'#f3b47a');return
   }
-  const axial=p.axial||0,weight=abs(axial);
-  if(weight&&!v?.form)axialBlade(p,g,heavy,col);
-  else{
-   // Forged blades retain their own silhouette, inlay and spell effects.
-   const normal=p.projection??(heavy?1:clamp(1-.46*max(0,-cos(p.r))*(p.cut!=null?0:1),.72,1));
-   const depth=normal*(1-weight)+(axial>0?.95:1)*weight;
-   const gripBase=depth<1||weight?c.getTransform():null;
-   if(gripBase){
-    c.translate(p.g,p.y);c.rotate(p.r);c.scale(1-.23*weight,depth);c.rotate(-p.r);c.translate(-p.g,-p.y)
-   }
-   if(v?.form)formedBlade(v,p.g,p.y,p.r,heavy?1.35:1);
-   else blade(p.g,p.y,p.r,g.q,scale,col);
-   if(gripBase)c.setTransform(gripBase)
-  }
+  raiment11.blade(p,g,heavy);
   if(p.w>.03)at(p.g,p.y,()=>{
    c.rotate(p.r);layer(p.w*(data.calm?.33:.8),()=>{
     lit(0,-21,13,k[0],.55,1.55);line(k[1],1.25,-2,-5,-2,-21,0,-28);
@@ -22351,8 +23014,10 @@ const heroArt=(()=>{
  function head(d,g,blink=false,portrait=false,mood='rest',m,a=(visitor?.look||wornLook())){
   at(0,0,()=>{
    if(g.empty||a.hide)bareHead(d,blink,portrait,mood,m,a);
-   else if(g.kit)hood(equipmentTint(g),g.kit,abs(d.x),d.y,blink);
-   else plate(equipmentTint(g),abs(d.x),d.y)
+   else{
+    const side=!d.y,w=side?29:32;
+    raiment11.draw(g,(d.y<0?'back':side?'side':d.x?'turn':'front')+(g.kit&&blink&&d.y>=0?'Blink':''),-w/2,-19.5,w,31)
+   }
   },d.side,1)
  }
 
@@ -22367,7 +23032,7 @@ const heroArt=(()=>{
   // Both centre lines consist of eight fixed lengths. Only the angle
   // changes with airflow. Projecting depth keeps a turn from adding fabric.
   function drape(ribbon){
-   const step=(ribbon?13:18.6)/n;
+   const step=(ribbon?13:cape.empty?18.6:23.6)/n;
    // The first fold curls over the shoulder. The remaining fabric rests
    // against the torso, or just outside the cape when one is equipped.
    const offset=ribbon?(cape.empty?4.05:4.42):2.38;
@@ -22377,7 +23042,7 @@ const heroArt=(()=>{
     const u=(j-.5)/n,wind=m.wind?.[j-1];
     const vx=wind?.x||0,vy=wind?.y||0,flow=min(1,hypot(vx,vy));
     const wave=sin(t*(ribbon?15:12)-5.4*u+(ribbon?.6:0));
-    const bend=ribbon?(j===1?.51:j===2?.22:j<6?-.07:.08):.145;
+    const bend=ribbon?(j===1?.51:j===2?.22:j<6?-.07:.08):cape.empty?.145:.43;
     const fall=-d.x*bend+(ribbon?d.y*(.19-.13*u):0);
     // Sample the delayed travel velocity at each link. No lift at rest.
     const gust=wave*flow*(ribbon?.14+.45*u:.09+.32*u);
@@ -22394,7 +23059,7 @@ const heroArt=(()=>{
   }
   const centre=drape(false);
   for(let j=0;j<=n;j++){
-   const u=j/n,{x,y}=centre[j],width=5.8+u*3.4;
+   const u=j/n,{x,y}=centre[j],width=5.8+u*(cape.empty?3.4:6.8);
    const side=d.x*(.88+.04*centre[j].flow);
    folds.push({x,y,wx:width*(1-.89*abs(side)),wy:side*width*(.32+.45*u)})
   }
@@ -22411,14 +23076,20 @@ const heroArt=(()=>{
    poly(clr,...xy)
   }
   if(!cape.empty){
-   const family=cape.kit||0,base=dye(['#a51d39','#188465','#60449d'][family],equipmentTint(cape),.27);
+   const family=cape.kit||0,cloth11=raiment11.of(cape),base=cloth11.cloth;
    const shade=dye(base,'#140f29',.48),lit=dye(base,'#fff49c',.19);
    strip(-1.07,1.07,'#180f24',0,n,true);
    strip(-.99,.99,shade,0,n,true);
    strip(-.91,.91,base,0,n-1);
    strip(-.66,-.44,shade,1,7);strip(.38,.51,shade,1,7);
    strip(-.32,-.18,lit,0,6);strip(.57,.66,lit,2,7);
-   const border=kitTints[family];
+   const border=cloth11.gold;
+   if(cloth11.mark){
+    for(const s of [-1,1]){
+     line(cloth11.mid,1.1,...pt(1,.72*s),...pt(4,.62*s),...pt(7,.65*s));
+     const a=pt(6,.64*s);diamond(a[0],a[1],1.1,cloth11.gem)
+    }
+   }
    for(const i of [-1,1]){
     const path=[];
     for(let j=1;j<=n-1;j++)path.push(...pt(j,.87*i));
@@ -22428,6 +23099,7 @@ const heroArt=(()=>{
    if(d.y<0){
     const a=pt(3,0);
     mount(...a,()=>{
+     if(cloth11.mark){raiment11.draw(cape,'crest',-7,-7,14,14);return}
      poly(shade,-5,-2,-2,-1,0,-4,2,-1,5,-2,2,1,0,5,-2,1);
      poly(border,-4,-2,-1,-.7,0,-3.3,1,-.7,4,-2,2,.5,0,4,-2,.5);
      diamond(0,0,1.75,shade);diamond(0,-.2,1,ivory)
@@ -22489,6 +23161,15 @@ const heroArt=(()=>{
  }
 
  function torso(d,g,kit,scarf,trim){
+  if(!g[1].empty){
+   const slim=(visitor?.look||wornLook()).gender,w=(slim?17.3:20.5)*(d.y?1:.78);
+   const cloth=raiment11.of(g[1]);
+   raiment11.draw(g[1],'tunic',-w*.5,-24,w,kit===2?24:21);
+   poly(scarf,-w*.38,-22,w*.38,-22,w*.32,-19,d.x*3,-18,-w*.32,-19);
+   line(cloth.gold,1,-w*.38,-22,d.x*3,-19,w*.38,-22);
+   if(!g[13].empty)raiment11.draw(g[13],'belt',-w*.48,-15,w*.96,12);
+   return
+  }
   if((visitor?.look||wornLook()).gender){fittedTunic(d,g,kit,scarf,trim);return}
   const w=!d.y?6.5:8,k=g[1].empty?'#885236':equipmentTint(g[1]);
   poly(ink,-w,-21,w,-21,w,-6,1,-4,-w,-6);
@@ -22510,6 +23191,7 @@ const heroArt=(()=>{
   poly(scarf,-9,-23,8,-23,7,-18,d.x*3,-17,-9,-20);line(trim,1.6,-8,-22,d.x*3,-19,7,-21)
  }
  function pauldron(g,kit,trim){
+  if(!g.empty){raiment11.draw(g,'shoulder',-9.65,-9.9,19.3,19.3);return}
   if(g.empty||kit){
    box(-4,-4,8,7,ink);box(-3,-3,6,5,g.empty?'#853e28':kit===1?'#945633':'#56347e');box(-3,-3,6,1,g.empty?'#d27b47':trim);return
   }
@@ -22603,9 +23285,11 @@ const heroArt=(()=>{
    line(ink,slim?5.7:6.7,hx,hy,kneeX,kneeY,x,y-3);
    line('#38405a',slim?3.7:4.6,hx,hy,kneeX,kneeY);
    line(metal,slim?3.5:4.2,kneeX,kneeY,x,y-3);
-   box(kneeX-2,kneeY-1,4,2,a?a.cuff:'#bac7cc');
+   if(!a&&!g[6].empty)raiment11.draw(g[6],'crest',kneeX-3.1,kneeY-3,6.2,6);
+   else box(kneeX-2,kneeY-1,4,2,a?a.cuff:'#bac7cc');
    at(x,y-2,()=>{
     c.rotate(pitch*abs(fx));
+    if(!a&&!g[2].empty){raiment11.draw(g[2],'paw',-5,-6,10,10);return}
     box(-3,-3,6,5,ink);box(-2,-3,4,3,'#4d5367');
     box(-3,-3,6,1,'#c98c52');box(-3,-1,d.x?8:6,3,ink);
     box(-2,-1,d.x?6:4,1.5,boot)
@@ -22617,14 +23301,18 @@ const heroArt=(()=>{
   const slim=(a||(visitor?.look||wornLook())).gender;
   const ex=s.elbowX??(s.x+h.x)*.5+side*1.4,ey=s.elbowY??(s.y+h.y)*.5+3.4;
   line(ink,slim?5.15:6.2,s.x,s.y,ex,ey,h.x,h.y);
-  line(a?(behind?a.lining:a.coat):behind?'#414962':'#6c788d',slim?3.1:4,s.x,s.y,ex,ey,h.x,h.y);
-  line(a?a.cuff:'#c1c9d2',1,ex,ey-1,h.x,h.y-1);
+  const sleeve11=!a&&(visitor?.gear||data.gear)[1];
+  const paint11=sleeve11&&!sleeve11.empty&&raiment11.of(sleeve11);
+  line(a?(behind?a.lining:a.coat):paint11?(behind?paint11.mid:paint11.base):behind?'#414962':'#6c788d',slim?3.1:4,s.x,s.y,ex,ey,h.x,h.y);
+  line(a?a.cuff:paint11?paint11.gold:'#c1c9d2',1,ex,ey-1,h.x,h.y-1);
   gloveArt(h,glove,a)
  }
  function gloveArt(h,k,a=null){
   mount(h.x,h.y,()=>{
    if((a||(visitor?.look||wornLook())).gender)c.scale(.88,.9);
    if(h.r)c.rotate(h.r);
+   const gauntlet11=!a&&(visitor?.gear||data.gear)[7];
+   if(gauntlet11&&!gauntlet11.empty){raiment11.draw(gauntlet11,'paw',-4.9,-4.9,9.8,9.8);return}
    const bare=a?a.skin!==1:(visitor?.gear||data.gear)[7].empty&&(visitor?.look||wornLook()).skin!==1;
    box(-3,-3,6,6,ink);box(-2,-2,4,4,k);box(-2,-2,4,1,bare?'#ffebc64f':'#ffe6bf');
    box(-2,1,4,1,'#35253583');box(1,-1,1,2,bare?'#ffd09242':'#ffd092')
@@ -22981,11 +23669,7 @@ const heroArt=(()=>{
    }
    if(showL&&shield){
     at(lh.x,lh.y,()=>{
-     if(d.y<0){
-      poly(ink,-10,-8,0,-11,10,-8,9,3,0,12,-9,3);
-      poly('#573924',-8,-7,0,-9,8,-7,7,2,0,10,-7,2);
-      line('#b88b58',1.6,-7,-5,6,-5,-1,7);box(-3,-4,6,9,'#291b20')
-     }else shieldArt(equipmentTint(g[OFFHAND_SLOT]))
+     raiment11.draw(g[OFFHAND_SLOT],d.y<0?'reverse':'shield',-15,-15,30,30)
     },!d.y?.43:.76,.82)
    }
   }
@@ -23001,7 +23685,9 @@ const heroArt=(()=>{
    mount(ox,q,()=>{
     c.translate(0,-10);c.rotate(lean+rest.shift*.052);
     c.scale(1+.041*rest.chest,1+.119*rest.chest);
-    c.translate(0,10);torso(d,g,kit,scarf,trim)
+    c.translate(0,10);torso(d,g,kit,scarf,trim);
+    if(g[1].empty&&!g[13].empty)raiment11.draw(g[13],'belt',-9,-16,18,12);
+    if(!g[3].empty&&d.y>=0)raiment11.draw(g[3],'crest',d.x*3-4,-22,8,8)
    });
    if(d.x>=0)shoulder(right,1);else shoulder(left,-1);
    if(!d.x)shoulder(left,-1);
@@ -25897,15 +26583,7 @@ function dropArt(o){
   }
   oval(0,-1,8,3,'#090d21b0');
   at(0,-lift-4,()=>{
-   if(o.item.weapon)at(-10,-17,()=>drawEquipmentIcon(itemKind(o.item),o.item.material+4),.53,.53);
-   else if(o.item.s===0)blade(0,0,.57,o.item.q,.71);
-   else if(o.item.s===1){
-    poly(ink,-10,-13,-5,-17,0,-13,5,-17,10,-13,7,-5,6,0,-6,0,-7,-5);
-    poly(k,-8,-12,-5,-15,0,-10,5,-15,8,-12,5,-4,5,-1,-5,-1,-5,-4);
-    diamond(0,-6,3,ivory)
-   }else if(o.item.s===2)for(const s of [-1,1])at(s*4,s*2,()=>{box(-2,-13,5,11,k);box(-2,-5,8,5,k);box(-2,-13,6,2,ivory);box(-2,-2,8,2,'#502934')});
-   else if(o.item.s>3)at(-10,-17,()=>drawEquipmentIcon(itemKind(o.item),o.item.q),.53,.53);
-   else{oval(0,-9,6,8,k,2);diamond(0,-8,5,k);diamond(0,-9,2,ivory)}
+   raiment11.draw(o.item,'icon',-13,-21,26,26)
   })
  })
 }
@@ -38269,6 +38947,7 @@ function inventoryCommand(k,quantity=bankAmount){
 
 // Relics retain their own silhouettes in the pack, comparison view, bank and journal.
 function gearArt(g){
+ if(!g.empty)return raiment11.icon(g);
  if(g.hunt!=null)return provisions.art(provisions.cards[g.hunt]);
  if(g.guild)return guildIcon(g);
  if(g.stave)return flBowIcon(g);
@@ -39116,7 +39795,7 @@ function journalView(){
   return '<button data-do="read'+recordId(j)+'" class="record '+(s===j?'selected':'')+'"><span style="color:'+m[7]+'">◆</span> '+m[0]+' <small style="color:'+(level>power+4?'#ff9479':'#a6e290')+'">Lv '+level+'</small></button>'
  }).join('');
  const crown=run.crown?.s===s?'<h3>'+riftKings[run.land-1][0]+'</h3><p>'+riftKings[run.land-1][4]+'</p><p class="hint">At the central camp · '+fmt(wildLife(s)*9)+' life · 1 in 160 for '+['','Tidebreaker','Greenheart','Dune Dancers','Permafrost','Eventide'][run.land]+'</p>':'';
- const details=s>=0?'<h3 style="color:'+r[7]+'">'+r[0]+'</h3><p>'+r[1]+' · Level '+huntLevel(r[4])+' · '+fmt(round(wildLife(s)*(cwHomes.get(s)?.first+4===s?2.3:1)))+' life</p><p>'+(s>=cwStart?tactics[riftBreeds[r[8]][7]]:speciesTips[r[8]]||tactics[enemies.find(e=>e.wild===s)?.tactic||'bite'])+'</p>'+(counterHint(s)?'<p class="hint">'+counterHint(s)+'</p>':'')+crown+'<div class="card">' +icon(slots[speciesSlots[s]],2)+'<div><b>'+r[9]+'</b><small>Tier '+r[4]+' rare · '+num(r[10]*100)+'% per kill</small></div></div>'+
+ const details=s>=0?'<h3 style="color:'+r[7]+'">'+r[0]+'</h3><p>'+r[1]+' · Level '+huntLevel(r[4])+' · '+fmt(round(wildLife(s)*(cwHomes.get(s)?.first+4===s?2.3:1)))+' life</p><p>'+(s>=cwStart?tactics[riftBreeds[r[8]][7]]:speciesTips[r[8]]||tactics[enemies.find(e=>e.wild===s)?.tactic||'bite'])+'</p>'+(counterHint(s)?'<p class="hint">'+counterHint(s)+'</p>':'')+crown+'<div class="card">' +gearArt({name:r[9],s:speciesSlots[s],il:r[4],q:2,p:-1})+'<div><b>'+r[9]+'</b><small>Tier '+r[4]+' rare · '+num(r[10]*100)+'% per kill</small></div></div>'+
  provisions.journal(provisions.fields[s])+gemRecord(r[4])+r[11].map(([k,p])=>'<div class="card">'+itemArt(k)+'<span class="flex">'+goods[k][0]+'</span>'+round(p*100)+'%</div>').join('')+'<p class="subtle">'+(r[4]+2+(s===feastLord?105:0))+' coins guaranteed. Each listed drop rolls separately.</p><p>Defeated · '+fmt(data.journey.records[i])+'</p>':bossPanel(i-9);
  const lairs=run.land?'':'<h3>Private lairs</h3>'+bosses.map((m,j)=>'<button data-do="read'+(9+j)+'" class="record '+(i===j+9?'selected':'')+'"><span style="color:'+m.tint+'">✦</span> '+m.place+'<small>Lv '+huntLevel(m.tier)+'</small></button>').join('');
  return assignmentCard()+'<div class="columns journal"><section><h3>'+(cwHomes.get(s)?.name||realms[run.land].name)+'</h3>'+action('atlas','Regional bestiary')+action('fb-show-chase0','Hunt essences')+action('fb-show-hide','Item guide')+'<p>Combat level '+power+'</p>'+sidebar+lairs+'<div class="actions">'+action('atlas','World atlas')+action('dens','Hunt map')+action('masterRoute','Find Mercenary Master')+'</div></section><section>'+huntPortrait(i)+details+'<div class="actions">'+action('routeHunt'+i,mouseMoves()?'Travel to '+(s>=0?'habitat':'lair'):'Mark on map',true,true)+'</div><p class="hint">Red levels mean tougher defenses. Train your active combat style and equip better gear. Press '+caps8.recall+' to recall.</p></section></div>'
@@ -39525,15 +40204,9 @@ function drawHeldBow(r,s,g=data.gear[0]){
  }
  line('#18101d',1.78,tip,-L,-r.nock,0,tip,L);
  line(design?.col||'#fff4c8',.85,tip,-L,-r.nock,0,tip,L);
- for(const side of [-1,1]){
-  const limb=[0,0,1.4,side*4,1,side*7,-1.3,side*9.2,tip,side*L];
-  line(ink,4,...limb);line('#9c572c',2.55,...limb);line(k,1.6,...limb);
-  line('#ffe4a9',.7,2,side*4,1.7,side*7,-1,side*9.5);
-  line(accent,1.5,tip-1,side*(L-.5),tip+.84,side*(L+.6));
-  if(design)diamond(-1,side*9.3,design.myth?2.42:1.7,accent);
-  if(bend)lit(0,side*8,8,col,bend*.33)
- }
- line('#492616',3.25,0,-2.5,0,2.5);line('#bb794b',1.8,0,-2,0,2);
+ const w11=-tip*8,h11=L*2.4;
+ raiment11.draw(g,'held',-w11*.5,-h11*.5,w11,h11);
+ if(bend>.1)lit(0,0,9,col,bend*.34);
  c.setTransform(bowMatrix);c.lineJoin=bowLineJoin;c.lineCap=bowLineCap
 }
 // The focus follows the gem through the whole cast, including diagonal aims.
@@ -39565,13 +40238,12 @@ function castLight(r,s,bow){
 
 function heldStaff(x,y,rot,t,charge,light,g=data.gear[0]){
   const v=itemFinish(g);
-  if(v?.form&&v.mage){formedBlade(v,x,y,rot,1);return}
   const col=light||spells[data.training.element][3];
-  if(staff(g)&&v?.transformed)at(x,y,()=>{
-   c.rotate(rot);
-   for(const h of [-1,1]){diamond(7*h,-20+sin(t*3)*2,2.7,v.col);lit(7*h,-20,9,v.col,.55)}
+  at(x,y,()=>{
+   c.rotate(rot);raiment11.draw(g,'held',-22,-31,44,44);
+   if(charge>.01)lit(0,-19,8+charge*7,col,.32+charge*.45);
+   if(v?.transformed)for(const h of [-1,1]){diamond(7*h,-20+sin(t*3)*2,2.7,v.col);lit(7*h,-20,9,v.col,.55)}
   });
-  at(x,y,()=>{c.rotate(rot);line(ink,4,0,14,0,-18);line(staff(g)?heartwood[g.material]:'#c78548',2,0,14,0,-18);if(staff(g))line(equipmentTint(g),2,-5,-19,-3,-14,0,-12,3,-14,5,-19);diamond(0,-14,4,'#f0c573');crystal(0,-18,.62,col,ivory,'#403255');lit(0,-22,14+charge*6,col,.62)})
 }
 
 function shieldArt(k){
@@ -49806,7 +50478,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r10  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r11  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -50289,7 +50961,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r10',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r11',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -52835,7 +53507,7 @@ for(const a of cwProvinces.slice(1)){
   const id=species.length,t=min(28,a.t+j),col=j===4&&key==='elder'?a.cl[3]:cwPaint[(a.i+j)%5];
   const breed=cwSkins[key]||key,ai=riftBreeds[breed][7],type=j===4||['slam','fissure'].includes(ai)?2:['dart','fan','web','orb','blaze','split','bind'].includes(ai)?1:0;
   const g=['hide','resin','bloom','spark','core'];
-  const prize=a.names[j].split(' ')[0]+' '+['Trackers','Mantle','Signet','Crest','Crown'][j];
+  const prize=(a.names[j].startsWith('The ')?a.names[j].slice(4):a.names[j].split(' ')[0])+' '+['Trackers','Mantle','Signet','Crest','Crown'][j];
   species.push([a.names[j],a.name+' · '+(j===4?a.den:j===3?a.site:'Open country'),a.x,a.y,t,type,round((44+29*t+t*t*.75)*[.91,1,.93,1.18,1.66][j]),col,breed,prize,.014+j*.001,
     [[g[(a.i+j)%5],.48],[j===4?'core':j===1?'cloth':'balm',.21]]]);
   speciesSlots.push([2,7,5,13,0][j]);cwHomes.set(id,a);
@@ -58570,7 +59242,7 @@ const realm=(()=>{
   const gear=a.gear.map((g,i)=>{
    if(!Array.isArray(g)||g.length!==8)return {empty:true,s:i,q:0};
    const q=int(g[1],0,3);
-   return {empty:false,title:clean(g[0],70),q,kit:int(g[2],0,2),il:int(g[3],0,1000),s:!i&&g[4]===4?4:i,
+   return {empty:false,title:clean(g[0],70),q,kit:int(g[2],0,2),il:int(g[3],0,1000),s:i===OFFHAND_SLOT?SHIELD:!i&&g[4]===4?4:i,
     weapon:!i?(g[5]===1?'staff':g[5]===2?'greatsword':''):'' ,realmTint:typeof g[6]==='string'&&color.test(g[6])?g[6]:colors[q],starter:g[7]===true}
   });
   return {coop:a.coop===24?24:a.coop===1?1:0,name:a.name,look:l,gear,lv:int(a.lv,1,150),style:weaponStyle(gear[0]),pet:int(a.pet,-1,23),nick:clean(a.nick,20)}
