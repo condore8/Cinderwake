@@ -3077,7 +3077,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r24</small></div>
+</div><small>v0.80.29-r25</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9451,7 +9451,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r24</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r25</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -12352,7 +12352,7 @@ const combatArt=(()=>{
   let pending=false;
   for(let i=0;i<shots.length;i++){
    const o=shots[i],x=o.x,y=o.y*Y-10;
-   if(!inView(x,y,100)||(run.riftEdge&&!inSight(o)))continue;
+   if(!inView(x,y,100))continue;
    if(o.arrow17&&shaft17){
     const a=atan2(o.dirY*Y,o.dirX),u=cos(a)*.92,v=sin(a)*.92;
     const px=x-45*u+7*v,py=y-45*v-7*u;
@@ -25374,7 +25374,7 @@ function floorTile(x,y,w,h,R,b){
  cut=1+floor(R()*4);
  poly(col(-12),x+1,y+cut,x+cut,y+1,x+w-3,y+1,x+w-1,y+3,x+w-1,y+h-3,x+w-4,y+h,x+3,y+h,x+1,y+h-2);
  poly(col(0),x+1,y+cut,x+cut,y+1,x+w-3,y+1,x+w-1,y+3,x+w-2,y+h-4,x+w-4,y+h-2,x+3,y+h-2,x+1,y+h-4);
- // A bevel and an undercut keep the slab readable in the rift fog.
+ // A bevel and an undercut keep the slab readable against the rift floor.
  line(col(20),1,x+1,y+cut+2,x+cut,y+1,x+w*.65,y+1);
  box(x+3,y+h-3,w-6,1,col(-9));box(x+2,y+cut+1,1,h-cut-6,col(9));
  if(((x*7+y*5)&15)<4)box(x+4,y+4,w*.31,1,'#a3d4c329');
@@ -26092,7 +26092,7 @@ function renderWorldFrame(){
  }
  if(gpuSky)frameScene.closePage();
  for(let n of numbers){
- if(!inView(n.x,n.y*Y-n.z,max(100,30+(n.txt.length||7)*9),100)||!inSight(n))continue;
+ if(!inView(n.x,n.y*Y-n.z,max(100,30+(n.txt.length||7)*9),100))continue;
  c.globalAlpha=clamp(n.t*4,0,1);c.fillStyle=n.col;c.font=n.big?'bold 14px Georgia,serif':'bold 10px Georgia,serif';c.textAlign='center';c.lineWidth=2;c.strokeStyle='#1c111d';
  let x=round(n.x+ox),y=round(n.y*Y+oy-n.z-(.74-n.t)*29);
  c.strokeText(n.txt,x,y);c.fillText(n.txt,x,y);c.globalAlpha=1
@@ -26109,7 +26109,7 @@ function drawWorldLayers(){
  if(run.father)drawAviary();else if(run.world)quarryView=worldLand(ox,oy);else if(run.race)southFloor();else if(run.instance)arenaLand();else drawLand();
  if(frameLog.active)frameLog.mark(1);
  const visible=drawEnemies,actors=drawActors;let seenCount=0;
- for(const e of enemies)if(e.hp>0&&inView(e.x,e.y*Y,max(100,e.radius*2||0),max(100,e.radius*3||0),max(100,e.radius*2||0))&&inSight(e)){
+ for(const e of enemies)if(e.hp>0&&inView(e.x,e.y*Y,max(100,e.radius*2||0),max(100,e.radius*3||0),max(100,e.radius*2||0))){
   visible[seenCount]=actors[seenCount]=e;seenCount++
  }
  visible.length=actors.length=seenCount;
@@ -26294,10 +26294,6 @@ function drawWorldLayers(){
  if(diagnostic)frameProbe.section(4);
  if(frameLog.active)frameLog.source("Effects and labels");
  if(frameScene)frameScene.resolveColour(sky);
- // Airborne magic can cross a wall in projection even though its target
- // is on this side. Composite the rift shroud under that foreground art.
- const riftShroud=run.riftEdge&&!run.summoned&&!run.won;
- if(riftShroud)drawMist(ox,oy);
  if(scene)scene.sheet();
  if(run.south||run.race)southSigns();
  if(h.frost>0)circleArt(x,y,20,'#84efff',.9,-time,Y);
@@ -26338,12 +26334,11 @@ function drawWorldLayers(){
   }
  }
  if(drops.length){
-  const underFog=scene&&!rendererTrial.classic&&!run.world&&!run.summoned&&!run.won;
-  if(underFog)scene.sheet();
-  lootLabels(underFog,riftShroud);
-  if(underFog)scene.closePage()
+  const useLabelAtlas=scene&&!rendererTrial.classic&&!run.world&&!run.summoned&&!run.won;
+  if(useLabelAtlas)scene.sheet();
+  lootLabels(useLabelAtlas);
+  if(useLabelAtlas)scene.closePage()
  }
- if(!riftShroud)drawMist(ox,oy);
  if(run.world&&!run.home){
   vortexConversation();
   if(!hero.room){
@@ -26369,14 +26364,14 @@ function dungeonRadarChanged(can,scale){
  let at=0,dirty=false;
  function put(x){if(last[at]!==x){dirty=true;last[at]=x}at++}
  function track(p){put(p);if(p){put(p.x);put(p.y)}}
- put(run);put(realm.rev);put(can.width);put(can.height);put(scale);put(run.fogRevision);
+ put(run);put(realm.rev);put(can.width);put(can.height);put(scale);
  put(run.summoned);put(run.won);track(hero);put(hero.a);
  track(run.returnGate);track(run.crew?.[0]);track(radarWalk?pathTarget:null);
- for(const n of nodes)if(!n.spent&&sees[cell(n.x,n.y)]&&mapInView(n,7)){
+ for(const n of nodes)if(!n.spent&&mapInView(n,7)){
   track(n);put(n.kind);put(n.grade);put(n.colossus);put(n.open);put(n.rank)
  }
  for(const d of drops)if(mapInView(d,7)){track(d);put(d.essence16?3:dropRank(d.item))}
- for(const e of enemies)if(mapInView(e,8)&&inSight(e)){track(e);put(e.type);put(e.rank);put(e.captain);put(e.element)}
+ for(const e of enemies)if(mapInView(e,8)&&e.hp>0){track(e);put(e.type);put(e.rank);put(e.captain);put(e.element)}
  if(last.length!==at){last.length=at;dirty=true}
  return dirty
  function mapInView(o,r){return abs(o.x-hero.x)*scale<=can.width*.5+r&&abs(o.y-hero.y)*scale<=can.height*.5+r}
@@ -26394,7 +26389,7 @@ function drawMap(canvas,full=false){
   const r=Math.ceil((limit+grid)*s)+2;
   if(!run.arenaRadar||run.arenaRadar.s!==s){
    const img=buffer(r*2,r*2,()=>at(r,r,()=>{
-    for(let i=0;i<sees.length;i++)if(sees[i]&&!solid[i]){
+    for(let i=0;i<solid.length;i++)if(!solid[i]){
      const {x,y}=spot(i);
      box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,dirs.slice(0,4).some(d=>solid[i+d])?'#4e6476':'#243545')
     }
@@ -26407,15 +26402,15 @@ function drawMap(canvas,full=false){
  const x0=full?0:max(0,center+floor((mid.x-w*.5/s)/grid)-1),x1=full?N-1:min(N-1,center+Math.ceil((mid.x+w*.5/s)/grid)+1);
  const y0=full?0:max(0,center+floor((mid.y-h*.5/s)/grid)-1),y1=full?N-1:min(N-1,center+Math.ceil((mid.y+h*.5/s)/grid)+1);
  for(let row=y0;row<=y1;row++)for(let i=row*N+x0;i<=row*N+x1;i++){
- if(!sees[i]||solid[i]&&!run.waterCells?.[i])continue;
+ if(solid[i]&&!run.waterCells?.[i])continue;
  const x=(i-row*N-center)*grid,y=(row-center)*grid;
- box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,run.waterCells?.[i]?'#216480':!run.won&&!run.summoned&&!run.sight?.[i]?'#172838':solid[i-1]||solid[i+1]||solid[i-N]||solid[i+N]?'#4e6476':'#243545')
+ box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,run.waterCells?.[i]?'#216480':solid[i-1]||solid[i+1]||solid[i-N]||solid[i+N]?'#4e6476':'#243545')
  }
  }
- for(let n of nodes)if(!n.spent&&inside(n)&&sees[cell(n.x,n.y)])diamond(n.x*s,n.y*s,full?4.5:3.6,run.mine?caveMark(n):n.kind==='ore'?'#47d9ff':'#ffcf74');
+ for(let n of nodes)if(!n.spent&&inside(n))diamond(n.x*s,n.y*s,full?4.5:3.6,run.mine?caveMark(n):n.kind==='ore'?'#47d9ff':'#ffcf74');
  if(!run.father&&!run.race&&!run.mine&&!run.won&&!run.instance)oval(0,-96*s,4,4,'#42d9df',1.5);
  for(const o of drops){
-  if(!inside(o)||!run.world&&!sees[cell(o.x,o.y)])continue;
+  if(!inside(o))continue;
   const x=o.x*s,y=o.y*s;diamond(x,y,6,'#151328');diamond(x,y,4.5,o.essence16?provisions.cards[o.essence16.hunt].tint:dropTints[dropRank(o.item)])
  }
  if(run.returnGate){
@@ -26425,9 +26420,9 @@ function drawMap(canvas,full=false){
   oval(x,y,8,8,'#103234');oval(x,y,7,7,'#52ffb0',2);diamond(x,y,3,ivory)
  }
  for(let e of enemies){
- if(inside(e)&&inSight(e))oval(e.x*s,e.y*s,e.type===3?6:2.2,e.type===3?6:2.2,e.type>=2?'#ff9755':'#ec574b')
+ if(inside(e)&&e.hp>0)oval(e.x*s,e.y*s,e.type===3?6:2.2,e.type===3?6:2.2,e.type>=2?'#ff9755':'#ec574b')
  }
- for(const e of enemies)if(e.captain&&inside(e)&&inSight(e)){
+ for(const e of enemies)if(e.captain&&inside(e)&&e.hp>0){
   const x=e.x*s,y=e.y*s;
   diamond(x,y,6,'#131024');diamond(x,y,5,e.rank===2?'#ffcf56':'#81aaff');diamond(x,y,3,aspects[e.element][1])
  }
@@ -26836,49 +26831,12 @@ function deathBurst(e){
  if(e.breed==='thornling')for(let j=0;j<4;j++)fire(e,PI/2*j+e.id,97,10*power)
 }
 
-// Exploration persists for a run. Water blocks movement, but only walls should stop sight.
+// Combat targeting still uses the original range and wall checks. Rendering and maps are unrestricted.
 const sightRadius=376;
-// Canvas gradients are evaluated in the transform of the fill. Reuse
-// the original falloff at any camera position and output resolution.
-const sightFade=ctx.createRadialGradient(0,0,148,0,0,sightRadius+9);
-sightFade.addColorStop(0,'#070b1600');sightFade.addColorStop(.67,'#070b162a');sightFade.addColorStop(1,'#070b1675');
-function clearMist(){
- sees.fill(1);run.fog=run.fogPixels=null;run.mistDirty=false;run.fogRevision=(run.fogRevision||0)+1
-}
 function inSight(p){return run.world||run.summoned||run.won||!!run.sight?.[cell(p.x,p.y)]}
 const sightRays=new Float64Array(768);
 for(let j=0;j<384;j++){
  const a=TAU*j/384;sightRays[j*2]=cos(a)*8;sightRays[j*2+1]=sin(a)*8
-}
-// Rifts have empty space past the lip of each passage. Only the paint
-// mask spills over that lip. Never add cells to sight, exploration or paths.
-// Use the same buffers for the life of this rift, including camera pans.
-const riftMistSteps=new Uint8Array(16);
-for(let ring=10;ring<16;ring++){
- const t=(ring-9)/7;
- riftMistSteps[ring]=round(255*t*t*(3-2*t))
-}
-function softenRiftEdge(edge,count){
- const shade=edge.shade,queue=edge.queue;
- // Alternate diagonal and cardinal steps for a rounded, connected fringe.
- // Stop at the next floor even when two corridors run beside each other.
- let start=0;
- for(let ring=1;ring<riftMistSteps.length&&start<count;ring++){
-  const end=count,steps=ring%2?8:4;
-  for(;start<end;start++){
-   const i=queue[start],x=i%N;
-   for(let j=0;j<steps;j++){
-    const k=i+dirs[j];
-    if(!solid[k]||shade[k]!==255||abs(k%N-x)>1)continue;
-    shade[k]=riftMistSteps[ring];queue[count++]=k
-   }
-  }
- }
-}
-function mistAlpha(i,sight,edge){
- if(sight[i]===2)return 0;
- if(edge&&solid[i])return edge.shade[i];
- return sight[i]?64:sees[i]?161:255
 }
 function reveal(){
  if(run.world||run.summoned||run.won)return;
@@ -26886,59 +26844,26 @@ function reveal(){
  if(run.lastSightX===x&&run.lastSightY===y)return;
  run.lastSightX=x;run.lastSightY=y;
  const visible=run.sight??=new Uint8Array(N*N);
- const edge=run.riftEdge;
- let count=0;
- if(edge)edge.shade.fill(255);
  visible.fill(0);
  for(let j=0;j<384;j++){
   const dx=sightRays[j*2],dy=sightRays[j*2+1];
   for(let i=0;i<=sightRadius/8;i++){
    const k=cell(hero.x+dx*i,hero.y+dy*i);
-   if(solid[k]&&!run.waterCells?.[k]){
-    if(edge&&!visible[k]){edge.shade[k]=0;edge.queue[count++]=k}
-    visible[k]=1;break
-   }
-   sees[k]=1;visible[k]=2
+   if(solid[k]&&!run.waterCells?.[k]){visible[k]=1;break}
+   visible[k]=2
   }
  }
- if(edge)softenRiftEdge(edge,count);
- run.mistDirty=true;run.fogRevision=(run.fogRevision||0)+1
-}
-function drawMist(ox,oy){
- if(run.world||run.summoned||run.won)return;
- if(frameScene){
-  // Finish any labels below the shroud. Direction arrows and damage numbers
-  // remain above it on the transparent HUD, exactly as in the Canvas view.
-  frameScene.plane();frameScene.excavationFog(ox,oy);return
- }
- if(!run.fog)run.fog=buffer(N,N,()=>{});
- if(run.mistDirty){
-  const f=run.fog.getContext('2d'),map=run.fogPixels??=f.createImageData(N,N);
-  for(let i=0;i<sees.length;i++){
-   const j=i*4;
-   map.data[j]=5;map.data[j+1]=9;map.data[j+2]=19;
-   map.data[j+3]=mistAlpha(i,run.sight,run.riftEdge)
-  }
-  f.putImageData(map,0,0);run.mistDirty=false
- }
- const fogImageSmoothingEnabled=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
- c.drawImage(run.fog,-limit-12,(-limit-12)*Y,N*grid,N*grid*Y);
- const m=c.getTransform(),ink=c.fillStyle;
- c.translate(round(hero.x),round(hero.y*Y));c.scale(1,Y);
- c.fillStyle=sightFade;c.fillRect(-W,-H,W*2,H*2);
- c.setTransform(m);c.fillStyle=ink;
- c.imageSmoothingEnabled=fogImageSmoothingEnabled
 }
 
 // One open world. A walkability grid models only terrain, never player progress.
 const names=['The Hollow Vale','Violet Wilds','Cinder March'];
 const wardens=['Mordren, the Bellkeeper','Vael, the Starved','Orrik, King of Cinders'];
 const grid=24;
-let N,center,limit,solid,flow,sees,trunkBins,groundMask;
+let N,center,limit,solid,flow,trunkBins,groundMask;
 function resizeGrid(side){
  trunkBins=null;groundMask=null;N=side;center=(N-1)/2;limit=center*grid;
  dirs=[1,-1,N,-N,N+1,N-1,-N+1,-N-1];
- solid=new Uint8Array(N*N);flow=new Int32Array(N*N);sees=new Uint8Array(N*N);flowStart=-1
+ solid=new Uint8Array(N*N);flow=new Int32Array(N*N);flowStart=-1
 }
 let hazards=[],terrainMap,tracking=null,pathTarget=null,interacting=null,flowStart=-1,waypoints=[],override=null;
 let dirs;
@@ -27037,17 +26962,17 @@ function attackLine(a,b,overWater=false){
 }
 // Only flood on a cell change. The same queue serves indoor and outdoor maps.
 let flowQueue=new Int32Array(0);
-function flood(start,explored=false,indoors=false){
+function flood(start,mapRoute=false,indoors=false){
  const mask=indoors?run.indoorGrid:solid;
- if(!indoors&&!explored&&flowStart===start)return;
+ if(!indoors&&!mapRoute&&flowStart===start)return;
  // A minimap route may only follow revealed ground. Force the next enemy
  // update to restore the unrestricted pursuit grid.
- flowStart=explored||indoors?-1:start;flow.fill(-1);
+ flowStart=mapRoute||indoors?-1:start;flow.fill(-1);
  if(flowQueue.length<flow.length)flowQueue=new Int32Array(flow.length);
  const list=flowQueue;let tail=1;list[0]=start;flow[start]=start;
  for(let i=0;i<tail;i++){
  let v=list[i];for(let d of dirs){let j=v+d;
- if(mask[j]||flow[j]!==-1||explored&&!sees[j])continue;
+ if(mask[j]||flow[j]!==-1)continue;
  if(abs(d)>1&&abs(d)!==N&&(mask[v+Math.sign(d)*N]||mask[j-Math.sign(d)*N]))continue;
  list[tail++]=j;flow[j]=v
  }}
@@ -27063,7 +26988,7 @@ function nextStep(e,blocked=false){
 }
 let radarWalk=false;
 function clearTarget(){radarWalk=false;tracking=null;pathTarget=null;interacting=null;waypoints=[]}
-function route(x,y,explored=false,room=hero.room&&inRoomBounds(hero.room,{x,y})?hero.room:null){
+function route(x,y,mapRoute=false,room=hero.room&&inRoomBounds(hero.room,{x,y})?hero.room:null){
  const here=hero.room||null;
  // Route through a real door, then recompute the remaining leg on the
  // destination floor. Cancelling movement also discards the queued leg.
@@ -27073,20 +26998,20 @@ function route(x,y,explored=false,room=hero.room&&inRoomBounds(hero.room,{x,y})?
   if(pathTarget)pathTarget.next={x,y,room};
   return
  }
- routeLeg(x,y,explored)
+ routeLeg(x,y,mapRoute)
 }
-function routeLeg(x,y,explored){
+function routeLeg(x,y,mapRoute){
  const indoors=!!hero.room,mask=indoors?run.indoorGrid:solid;
  // Local steering should not need a flood fill of the entire continent.
  if(run.world&&walkable(x,y,12,indoors)&&lineOpen(hero,{x,y})){pathTarget={x,y};waypoints=[];return}
  if(run.reach&&!indoors&&(cwOuter(hero.x,hero.y)||cwOuter(x,y))){cwRoute(x,y);return}
- const start=cell(hero.x,hero.y);flood(start,explored,indoors);let i=cell(x,y);
- if(!walkable(x,y,12,indoors)||flow[i]===-1||mask[i]||explored&&!sees[i]){
- let best=Infinity;for(let j=0;j<flow.length;j++){if(flow[j]===-1||explored&&!sees[j])continue;let q=spot(j),d=hypot(q.x-x,q.y-y);if(d<best){best=d;i=j}}
+ const start=cell(hero.x,hero.y);flood(start,mapRoute,indoors);let i=cell(x,y);
+ if(!walkable(x,y,12,indoors)||flow[i]===-1||mask[i]){
+ let best=Infinity;for(let j=0;j<flow.length;j++){if(flow[j]===-1)continue;let q=spot(j),d=hypot(q.x-x,q.y-y);if(d<best){best=d;i=j}}
  if(best===Infinity)return;({x,y}=spot(i))
  }
  pathTarget={x,y};waypoints=[];
- if(explored||!lineOpen(hero,pathTarget)){
+ if(mapRoute||!lineOpen(hero,pathTarget)){
  while(i!==start&&flow[i]>=0){waypoints.push(spot(i));i=flow[i]}
  }
 }
@@ -27182,7 +27107,6 @@ function riftPower(){
 }
 let previousLayout=-1;
 function generate(shared=null){
- run.riftEdge={shade:new Uint8Array(solid.length),queue:new Uint16Array(solid.length)};
  terrain=[];lamps=[];pits=[];nodes=[];terrainMap=null;
  if(shared)run.partyRift=shared.id;
  run.seed=shared?shared.seed:floor(Math.random()*4294967296);
@@ -27369,7 +27293,7 @@ function onKill(e){
  }
 }
 function summon(anchor=null){
- run.summoned=true;clearMist();let q;
+ run.summoned=true;let q;
  for(let i=0;i<40;i++){
  let a=Math.random()*TAU;q={x:hero.x+cos(a)*151,y:hero.y+sin(a)*151};
  if(walkable(q.x,q.y)&&lineOpen(q,hero))break;
@@ -27381,7 +27305,7 @@ function summon(anchor=null){
 function caveReach(n,normal=45){return n.colossus?76:normal}
 function mineTarget(p){
  // The diamond sits above the crystal, outside the small rock hitbox.
- const visible=n=>!n.spent&&(run.won||sees[cell(n.x,n.y)])&&caveHit(n,p);
+ const visible=n=>!n.spent&&caveHit(n,p);
  return nodes.find(n=>n.colossus&&visible(n))||nodes.find(visible)
 }
 function nearby(){
@@ -27821,7 +27745,6 @@ function clearHunt(p){
    nodes.push({x,y,kind:'ore',grade:[0,grade,1,max(2,grade-1)][j%4]});break
   }
  }
- sees.fill(1);
  if(inRift()){
   callMiners(run.returnGate);
   if(run.tier>=15&&riftStar28(run.tier,Math.random())){
@@ -27913,14 +27836,14 @@ function bakeLootLabel(tag,g){
  const w=Math.ceil(tag.w/2)+2,h=Math.ceil(tag.h/2)+2;
  return buffer(w*2,h*2,()=>{c.translate(w,h);paintLootLabel(tag,g)})
 }
-function lootLabels(underFog,riftShroud){
+function lootLabels(useLabelAtlas){
  const boss=run.crew?.[0],occupied=lootLayout;
  occupied.length=0;
  if(boss){bossLabelBounds.x=boss.x;bossLabelBounds.y=boss.y*Y-34;occupied[0]=bossLabelBounds}
  const align=c.textAlign,baseline=c.textBaseline,font=c.font,fill=c.fillStyle;
  for(const o of drops){
   o.label=null;
-  if(o.t<.32||!onDropFloor(o)||!onScreen(o.x,o.y,15)||(riftShroud&&!inSight(o))||(!o.essence16&&lootable(o)))continue;
+  if(o.t<.32||!onDropFloor(o)||!onScreen(o.x,o.y,15)||(!o.essence16&&lootable(o)))continue;
   const dx=o.x-hero.x,dy=o.y-hero.y,tag=lootTag(o,dx*dx+dy*dy<87*87);
   const px=o.x,py=o.y*Y,wide=tag.w,h=tag.h;
   let y=py-34-(tag.q>=3?12:0);
@@ -27937,7 +27860,7 @@ function lootLabels(underFog,riftShroud){
   }
   tag.x=px;tag.y=y;occupied[occupied.length]=o.label=tag;
   const x0=round(px),y0=round(y);
-  if(underFog){
+  if(useLabelAtlas){
    const tile=tag.tile??=bakeLootLabel(tag,o.item);
    if(frameScene.imageAt(tile,x0-tile.width/2,y0-tile.height/2))continue
   }
@@ -29397,7 +29320,7 @@ function clickWorld(gather=false){
   if(b){keys.Mouse0=false;route(b.x,b.y+17,false,b);return}
   route(p.x,p.y);return
  }
- interacting=nodes.find(n=>(sees[cell(n.x,n.y)]||run.won)&&(run.mine?run.won||gather:!collecting(n)||gather)&&!n.spent&&hypot(n.x-p.x,(n.y-p.y)*Y-(n.kind==='shrine'?26:9))<23);
+ interacting=nodes.find(n=>(run.mine?run.won||gather:!collecting(n)||gather)&&!n.spent&&hypot(n.x-p.x,(n.y-p.y)*Y-(n.kind==='shrine'?26:9))<23);
  if(interacting){
   p=interacting
  }
@@ -30599,7 +30522,7 @@ function bankTrip(){
   r.cave=null;innRecall();placeInnGate()
  }else{
   parked={name,run,hero,enemies,shots,hazards,effects,drops,nodes,terrain,lamps,pits,bolts,rites,
-   N,center,limit,dirs,solid,flow,sees,flowStart,terrainMap,arenaTexture,land:data.land};
+   N,center,limit,dirs,solid,flow,flowStart,terrainMap,arenaTexture,land:data.land};
   goHome(true)
  }
  notice(name+' · Portal outside '+innTitle(parked.inn));sound('loot');
@@ -30625,7 +30548,7 @@ function resumeTrip(){
   // Restore the same graph and navigable grid without running generation,
   // combat rewards, shrine rolls, or any of the character-loading code again.
   ({run,hero,enemies,shots,hazards,effects,drops,nodes,terrain,lamps,pits,bolts,rites,
-    N,center,limit,dirs,solid,flow,sees,flowStart,terrainMap,arenaTexture}=p);
+    N,center,limit,dirs,solid,flow,flowStart,terrainMap,arenaTexture}=p);
   data.land=p.land;groundMask=trunkBins=null;active=[];combatGrid.expire();
   fx=[];numbers=[];shake=flash=0;cam={x:hero.x,y:hero.y};
   hero.walk=false;hero.swing=hero.chain=hero.spin=hero.dash=hero.charge=0;
@@ -36839,7 +36762,7 @@ const groundGPU=(()=>{
   }
   // Cloud artwork is immutable. Keep it on the device, then draw moving
   // banks as contiguous instance batches at the original quarter size.
-  // Separate targets preserve the ordering of terrain, people and fog.
+  // Separate targets preserve the ordering of terrain, people and weather.
   const mistTargets=[{},{}],mistStream=instances(5,1);
   const vapor=program(`
    uniform highp sampler2D ink;uniform vec4 wash;uniform vec2 bankSize;
@@ -37066,90 +36989,6 @@ const groundGPU=(()=>{
    used=0
   }
 
-  // Sight still comes from the original wall/water rays. Only the shading
-  // changes. Stream one vertex attribute per cell to a tiny GPU mask whenever
-  // sight changes. Panning and idle frames only update uniforms.
-  let caveFog=null;
-  function createCaveFog(){
-   const mask={},values=new Uint8Array(max(187*187,sees.length));
-   const points=program(`
-    in float strength;out vec4 result;
-    void main(){result=vec4(strength,0.,0.,1.);}`,`
-    layout(location=0) in float shade;
-    uniform int side;out float strength;
-    void main(){
-     vec2 px=vec2(gl_VertexID%side,gl_VertexID/side)+.5;
-     gl_Position=vec4(px*(2./float(side))-1.,0.,1.);
-     gl_PointSize=1.;strength=shade;
-    }`);
-   locations(points,'side');
-   const cover=program(`
-    in vec2 uv;uniform highp sampler2D cells;
-    uniform vec4 view;uniform vec4 gridBox;uniform vec4 eye;
-    out vec4 color;
-    void main(){
-     vec2 pos=vec2(uv.x,1.-uv.y)*view.xy-view.zw;
-     vec2 cell=(pos-gridBox.xy)*gridBox.zw;
-     vec2 clamped=clamp(cell,vec2(.5),vec2(eye.w-.5));
-     float mask=texture(cells,clamped/vec2(textureSize(cells,0))).r;
-     if(any(lessThan(cell,vec2(0.)))||any(greaterThanEqual(cell,vec2(eye.w))))mask=0.;
-     vec2 q=pos-eye.xy;q.y*=eye.z;
-     float d=clamp((length(q)-148.)/237.,0.,1.);
-     float v=(d<.67?42.*d/.67:42.+75.*(d-.67)/.33)/255.;
-     float a=mask*(1.-v);
-     color=vec4((vec3(5.,9.,19.)*a+vec3(7.,11.,22.)*v)/255.,a+v);
-    }`,finalVertex);
-   locations(cover,'view','gridBox','eye');
-   const lanes=[];
-   for(let j=0;j<3;j++){
-    const vao=keep('VertexArray',gl.createVertexArray()),buf=keep('Buffer',gl.createBuffer());
-    gl.bindVertexArray(vao);gl.bindBuffer(BUF,buf);gl.bufferData(BUF,values.byteLength,gl.STREAM_DRAW);
-    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,1,gl.UNSIGNED_BYTE,true,1,0);
-    lanes.push({vao,buf})
-   }
-   gl.bindVertexArray(null);
-   return {mask,points,cover,values,lanes,next:0,cells:null,revision:-1}
-  }
-  function excavationFog(ox,oy){
-   const f=caveFog??=createCaveFog(),mask=f.mask;
-   gl.activeTexture(gl.TEXTURE0);
-   if(f.cells!==sees||f.revision!==run.fogRevision){
-    const count=sees.length,sight=run.sight,v=f.values;
-    if(count>v.length){
-     f.values=new Uint8Array(count);
-     for(const lane of f.lanes){gl.bindBuffer(BUF,lane.buf);gl.bufferData(BUF,count,gl.STREAM_DRAW)}
-     return excavationFog(ox,oy)
-    }
-    // A different map always initializes the whole framebuffer. Revisions
-    // may jump by several steps or span a teleport. Compare the actual bytes
-    // so explored cells from both sides of a jump update in the same draw.
-    const fresh=f.cells!==sees;
-    let start=fresh?0:count,end=fresh?count:0;
-    for(let i=0;i<count;i++){
-     const alpha=mistAlpha(i,sight,run.riftEdge);
-     if(v[i]===alpha)continue;
-     v[i]=alpha;if(i<start)start=i;if(i>=end)end=i+1
-    }
-    if(end>start){
-     attachment(mask,N,N,true,true);gl.bindTexture(FLAT,null);
-     gl.bindFramebuffer(FB,mask.fb);gl.viewport(0,0,N,N);gl.disable(gl.BLEND);
-     const lane=f.lanes[f.next];f.next=(f.next+1)%3;
-     gl.bindVertexArray(lane.vao);gl.bindBuffer(BUF,lane.buf);
-     gl.bufferSubData(BUF,start,v,start,end-start);meter.meshBytes+=end-start;
-     gl.useProgram(f.points.p);gl.uniform1i(f.points.side,N);
-     drawBatch(gl.POINTS,start,end-start);batches++;
-     gl.bindFramebuffer(FB,worldTarget)
-    }
-    f.cells=sees;f.revision=run.fogRevision
-   }
-   const p=f.cover;
-   gl.bindTexture(FLAT,mask.tex);gl.bindVertexArray(emptyVAO);gl.viewport(0,0,viewPW,viewPH);
-   gl.useProgram(p.p);gl.uniform4f(p.view,W,H,ox,oy);
-   gl.uniform4f(p.gridBox,-limit-12,(-limit-12)*Y,1/grid,1/(grid*Y));
-   gl.uniform4f(p.eye,round(hero.x),round(hero.y*Y),1/Y,N);
-   blend('source-over');drawBatch(gl.TRIANGLE_STRIP,0,4);batches++;
-   gl.disable(gl.BLEND);gl.bindVertexArray(null)
-  }
   function makeCompositor(){
    const dim=maxSize>=5120?5120:maxSize>=4096?4096:maxSize>=3072?3072:2048;
    if(maxSize<dim)throw Error('Atlas too large');
@@ -38353,7 +38192,7 @@ const groundGPU=(()=>{
     return {begin,retain,draw,flush}
    }
    const shelter=makeShelterBatch();
-   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,excavationFog,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,roofOutline,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,spill,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
+   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,roofOutline,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,spill,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
   }
   function reserveLanes(layout,passes,bytes){
    for(const group of layout.lanes)for(let i=0;i<passes;i++){
@@ -41504,7 +41343,7 @@ function bossReward(i,roll=Math.random(),e=run.enemy){
 function makeArena(i,pick){
  const b=bosses[i],t=run.trial29=(pick?.i===i&&trial29(i,pick.rank,pick.count))||trial29(i);
  run.theme=i;run.summoned=true;run.surge=2.65;run.barrage=[];nodes=[];terrain=[];pits=[];lamps=[];terrainMap=null;
- for(let k=0;k<solid.length;k++){let {x,y}=spot(k);solid[k]=+(hypot(x,y)>386);sees[k]=0}
+ for(let k=0;k<solid.length;k++){let {x,y}=spot(k);solid[k]=+(hypot(x,y)>386)}
  hero.y=cam.y=126;hero.x=cam.x=0;
  for(let n=0;n<t.count;n++){
   const a=t.count===1?0:(n/(t.count-1)-.5)*4.23;
@@ -41512,7 +41351,7 @@ function makeArena(i,pick){
   Object.assign(e,{sovereign:i,cycle:1.48+n*.73,turn:n,hp:t.hp,max:t.hp,radius:36,speed:58+i*7,awake:true,delay:1.04+.13*n,fanAt:.34+.58*n,waves29:[],lane29:n});
   if(!n)run.enemy=e
  }
- run.bossName=b.name;buildArena(i);clearMist()
+ run.bossName=b.name;buildArena(i);
 }
 function spaceSovereigns29(e,dt){
  if(e.warn>0||e.flight)return;
@@ -42837,7 +42676,7 @@ function tooltip(key){
  if(key==='Supplies')return (run.world?'Gold · Shards · Raw ore · Logs · Fish · Grain':'Gold · Shards')+'. Open I for individual materials.';
 
  return styleTip(key)||({Knight:'Hitpoints '+lv(0)+' • '+data.skills[0].x+' / '+need(lv(0))+' XP. Kills grant 25% of the finishing skill’s XP. Each level adds 3 life.',
- 'Rift map':'Red marks enemies, blue marks ore, gold marks shrines. Click explored ground to walk. Scroll to zoom. '+caps8.map+' opens the map.',
+ 'Rift map':'Red marks enemies, blue marks ore, gold marks shrines. Click a passage to walk. Scroll to zoom. '+caps8.map+' opens the map.',
  Backpack:'Inspect supplies and gear, use remedies or craft field items. ['+caps8.pack+']',Masteries:'Track nineteen permanent skills and their next unlocks. ['+caps8.skill+']','Adventurer’s Guide':'Start a quest, find materials and learn to play. ['+caps8.guide25+']',Forge:'View recipes or find the furnace and anvil.',
  Map:'Show the explored world. ['+caps8.map+']',Settings:'Controls, town and save files. The game keeps running. ['+caps8.pause+']',Sound:'Turn sound '+(data.sound?'off':'on')+'.',Fullscreen:'Toggle fullscreen.',
 
@@ -47031,7 +46870,7 @@ function buildSinkhole(){
  run.goal=enemies.length;buildLandscape();reveal()
 }
 function awakenColossus(){
- run.summoned=true;clearMist();
+ run.summoned=true;
  const e=spawn(3,0,0);
  callKing(e,run.king);e.stone=true;
  e.hp=e.max=round(3650*pow(1+.225*(run.tier-1),2.10)*(run.mine.mega?1.70:1));
@@ -47096,7 +46935,7 @@ function fillSinkhole(gate){
   const spot=findSite(aim,125,gate)||findSite(aim,56,gate)||findSite(aim,38);
   if(spot)nodes.push({...spot,kind:'altar',choices:gifts,rerolls:shrineRolls(lv(1))})
  }
- clearMist();callMiners(gate);
+ callMiners(gate);
  log('Pink diamond · '+deposit.remaining+' '+minerals[h.grade][0]+' · Mine the Colossus for 3–6 ore per swing and a '+round(100*oreGemOdds(deposit))+'% gem chance per ore.','#ffb5ea')
 }
 function gatherCaveHerbs(n){
@@ -50169,10 +50008,10 @@ const weather=(()=>{
   wash(q,'#425576',q.cover*(.19+.17*q.storm)*(1-.6*q.night));
   if(q.cover>.02)clouds(q,'#171f42',q.cover*.21,1.31,0);
   if(q.wet>.025)clouds(q,'#9addf7',q.wet*.105,.52,1);
-  const mist=(q.fog*.47+q.snow*.19)*f;
+  const mist=min(.26,q.fog*.36+q.snow*.19)*f;
   if(mist>.01){
    clouds(q,'#c5dfdf',mist*(1-.62*q.night),1.1,1);
-   wash(q,'#c2dee6',mist*.43)
+   wash(q,'#c2dee6',mist*.28)
   }
   wash(q,'#e2f3fa',q.snow*f*.26);
   wash(q,'#c28243',q.dust*f*.26);
@@ -50187,7 +50026,7 @@ const weather=(()=>{
   if(leanVisuals()){
    // Preserve weather colors and full-resolution precipitation.
    wash(q,'#263955',q.cover*(.30+.12*q.storm));
-   wash(q,'#c5dfdf',q.fog*.22+q.snow*.14);
+   wash(q,'#c5dfdf',q.fog*.09+q.snow*.14);
    wash(q,'#c28243',q.dust*.14);wash(q,'#813732',q.ash*.09)
   }else{
    if(frameScene&&!q.room){frameScene.plane();frameScene.tint('#496895',q.wet*.37,'multiply')}else wash(q,'#496895',q.wet*.37,'multiply');
@@ -50274,28 +50113,15 @@ const weather=(()=>{
   }
   fork(x,y,min(11,floor(H*.022)),1);c.globalAlpha=priorGlobalAlpha
  }
- let veilInk=null,veilOffset,veilHeight,veilContext;
  function cloudVeil(q){
   const haze=q.power*(.48+.52*q.focus)*(1-.43*q.night);
-  const wet=q.fog+q.snow*.21;
-  if(wet>.005){
-   const cool='#c0e0ed';
-   clouds(q,cool,wet*.27*haze,1.38,2);
-   clouds(q,cool,wet*.17*haze,.86,3);
-   if(veilOffset!==q.oy||veilHeight!==H||veilContext!==c){
-    veilOffset=q.oy;veilHeight=H;veilContext=c;
-    const g=veilInk=c.createLinearGradient(0,-q.oy,0,H-q.oy);
-    g.addColorStop(0,'#d1e6f2');g.addColorStop(.5,'#c0d8e51f');g.addColorStop(1,'#abcdde80')
-   }
-   wash(q,veilInk,wet*haze*(.31-.13*q.night))
-  }
   if(q.dust>.01)clouds(q,'#f4b560',haze*q.dust*.45,.89,2);
   if(q.ash>.01)clouds(q,'#773c46',haze*q.ash*.35,.96,1);
  }
  function air(){
   const q=now;if(!q?.power)return;
   const weatherAlpha=c.globalAlpha,clip=q.room&&!q.gpuRoom;if(clip){c.save();mask(q)}
-  if(!leanVisuals()&&(q.fog+q.snow*.21>.005||q.dust>.01||q.ash>.01))
+  if(!leanVisuals()&&(q.dust>.01||q.ash>.01))
   {
    if(frameLog.active)frameLog.checkpoint();
    mistLayer(q,1,cloudVeil);
@@ -51983,7 +51809,7 @@ function radarMove(e){
  const scale=run.home?.104:(run.world?.17:.181)*radarScale();
  const x=(u-round(w/2-(run.home?0:hero.x)*scale))/scale;
  const y=(v-round(h/2-(run.home?0:hero.y)*scale))/scale;
- if(!run.world&&(!sees[cell(x,y)]||max(abs(x),abs(y))>=limit)){log('Explore that passage first.');return}
+ if(!run.world&&max(abs(x),abs(y))>=limit){log('Outside the map.');return}
  activate();clearTarget();keys.Mouse0=false;pin=null;
  if(job)cancelWork();
  route(x,y,!run.world,null);radarWalk=!!pathTarget
@@ -52519,7 +52345,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r24  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r25  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -53002,7 +52828,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r24',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r25',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -54289,7 +54115,7 @@ function makeAviary(){
  run.summoned=true;run.bossName='Father Turducken';run.goal=0;
  nodes=[];terrain=[];lamps=[];pits=[];terrainMap=null;
  for(let i=0;i<solid.length;i++){
-  const p=spot(i);sees[i]=1;solid[i]=+!roostInside(r,p.x,p.y)
+  const p=spot(i);solid[i]=+!roostInside(r,p.x,p.y)
  }
  if(!aviaryImage){aviaryImage=buffer(960,670,aviaryFloor);aviaryImage.cwStatic=true}
  hero.x=cam.x=0;hero.y=cam.y=103;hero.a=-PI/2;hero.inv=1.2;
@@ -55283,7 +55109,7 @@ function southSigns(){
 
  }else{
   for(const n of nodes){
-   if(!inSight(n)||n.spent||!onScreen(n.x,n.y))continue;
+   if(n.spent||!onScreen(n.x,n.y))continue;
    const y=n.y*Y-(n.rank?48:n.south==='tablet'?39:70);
    if(abs(hero.x-n.x)<55&&abs(hero.y*Y-18-y)<33)continue;
    southLabel(n.x,y,n.rank?n.label+' '+roman(n.rank):n.south==='tablet'?'Carving':n.south==='keeper'?'Tollkeeper':n.south==='out'?'To Honeyfields':run.race.claimed?'Old stair':'Lowbell',n.rank?'#acebe5':'#ffe19b')
