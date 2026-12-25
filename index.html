@@ -3077,7 +3077,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r23</small></div>
+</div><small>v0.80.29-r24</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9451,7 +9451,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r23</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r24</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -12352,7 +12352,7 @@ const combatArt=(()=>{
   let pending=false;
   for(let i=0;i<shots.length;i++){
    const o=shots[i],x=o.x,y=o.y*Y-10;
-   if(!inView(x,y,100))continue;
+   if(!inView(x,y,100)||(run.riftEdge&&!inSight(o)))continue;
    if(o.arrow17&&shaft17){
     const a=atan2(o.dirY*Y,o.dirX),u=cos(a)*.92,v=sin(a)*.92;
     const px=x-45*u+7*v,py=y-45*v-7*u;
@@ -26294,6 +26294,10 @@ function drawWorldLayers(){
  if(diagnostic)frameProbe.section(4);
  if(frameLog.active)frameLog.source("Effects and labels");
  if(frameScene)frameScene.resolveColour(sky);
+ // Airborne magic can cross a wall in projection even though its target
+ // is on this side. Composite the rift shroud under that foreground art.
+ const riftShroud=run.riftEdge&&!run.summoned&&!run.won;
+ if(riftShroud)drawMist(ox,oy);
  if(scene)scene.sheet();
  if(run.south||run.race)southSigns();
  if(h.frost>0)circleArt(x,y,20,'#84efff',.9,-time,Y);
@@ -26336,10 +26340,10 @@ function drawWorldLayers(){
  if(drops.length){
   const underFog=scene&&!rendererTrial.classic&&!run.world&&!run.summoned&&!run.won;
   if(underFog)scene.sheet();
-  lootLabels(underFog);
+  lootLabels(underFog,riftShroud);
   if(underFog)scene.closePage()
  }
- drawMist(ox,oy);
+ if(!riftShroud)drawMist(ox,oy);
  if(run.world&&!run.home){
   vortexConversation();
   if(!hero.room){
@@ -26846,21 +26850,58 @@ const sightRays=new Float64Array(768);
 for(let j=0;j<384;j++){
  const a=TAU*j/384;sightRays[j*2]=cos(a)*8;sightRays[j*2+1]=sin(a)*8
 }
+// Rifts have empty space past the lip of each passage. Only the paint
+// mask spills over that lip. Never add cells to sight, exploration or paths.
+// Use the same buffers for the life of this rift, including camera pans.
+const riftMistSteps=new Uint8Array(16);
+for(let ring=10;ring<16;ring++){
+ const t=(ring-9)/7;
+ riftMistSteps[ring]=round(255*t*t*(3-2*t))
+}
+function softenRiftEdge(edge,count){
+ const shade=edge.shade,queue=edge.queue;
+ // Alternate diagonal and cardinal steps for a rounded, connected fringe.
+ // Stop at the next floor even when two corridors run beside each other.
+ let start=0;
+ for(let ring=1;ring<riftMistSteps.length&&start<count;ring++){
+  const end=count,steps=ring%2?8:4;
+  for(;start<end;start++){
+   const i=queue[start],x=i%N;
+   for(let j=0;j<steps;j++){
+    const k=i+dirs[j];
+    if(!solid[k]||shade[k]!==255||abs(k%N-x)>1)continue;
+    shade[k]=riftMistSteps[ring];queue[count++]=k
+   }
+  }
+ }
+}
+function mistAlpha(i,sight,edge){
+ if(sight[i]===2)return 0;
+ if(edge&&solid[i])return edge.shade[i];
+ return sight[i]?64:sees[i]?161:255
+}
 function reveal(){
  if(run.world||run.summoned||run.won)return;
  const x=round(hero.x/5),y=round(hero.y/5);
  if(run.lastSightX===x&&run.lastSightY===y)return;
  run.lastSightX=x;run.lastSightY=y;
  const visible=run.sight??=new Uint8Array(N*N);
+ const edge=run.riftEdge;
+ let count=0;
+ if(edge)edge.shade.fill(255);
  visible.fill(0);
  for(let j=0;j<384;j++){
   const dx=sightRays[j*2],dy=sightRays[j*2+1];
   for(let i=0;i<=sightRadius/8;i++){
    const k=cell(hero.x+dx*i,hero.y+dy*i);
-   if(solid[k]&&!run.waterCells?.[k]){visible[k]=1;break}
+   if(solid[k]&&!run.waterCells?.[k]){
+    if(edge&&!visible[k]){edge.shade[k]=0;edge.queue[count++]=k}
+    visible[k]=1;break
+   }
    sees[k]=1;visible[k]=2
   }
  }
+ if(edge)softenRiftEdge(edge,count);
  run.mistDirty=true;run.fogRevision=(run.fogRevision||0)+1
 }
 function drawMist(ox,oy){
@@ -26876,7 +26917,7 @@ function drawMist(ox,oy){
   for(let i=0;i<sees.length;i++){
    const j=i*4;
    map.data[j]=5;map.data[j+1]=9;map.data[j+2]=19;
-   map.data[j+3]=run.sight[i]===2?0:run.sight[i]?64:sees[i]?161:255
+   map.data[j+3]=mistAlpha(i,run.sight,run.riftEdge)
   }
   f.putImageData(map,0,0);run.mistDirty=false
  }
@@ -27141,6 +27182,7 @@ function riftPower(){
 }
 let previousLayout=-1;
 function generate(shared=null){
+ run.riftEdge={shade:new Uint8Array(solid.length),queue:new Uint16Array(solid.length)};
  terrain=[];lamps=[];pits=[];nodes=[];terrainMap=null;
  if(shared)run.partyRift=shared.id;
  run.seed=shared?shared.seed:floor(Math.random()*4294967296);
@@ -27871,14 +27913,14 @@ function bakeLootLabel(tag,g){
  const w=Math.ceil(tag.w/2)+2,h=Math.ceil(tag.h/2)+2;
  return buffer(w*2,h*2,()=>{c.translate(w,h);paintLootLabel(tag,g)})
 }
-function lootLabels(underFog){
+function lootLabels(underFog,riftShroud){
  const boss=run.crew?.[0],occupied=lootLayout;
  occupied.length=0;
  if(boss){bossLabelBounds.x=boss.x;bossLabelBounds.y=boss.y*Y-34;occupied[0]=bossLabelBounds}
  const align=c.textAlign,baseline=c.textBaseline,font=c.font,fill=c.fillStyle;
  for(const o of drops){
   o.label=null;
-  if(o.t<.32||!onDropFloor(o)||!onScreen(o.x,o.y,15)||(!o.essence16&&lootable(o)))continue;
+  if(o.t<.32||!onDropFloor(o)||!onScreen(o.x,o.y,15)||(riftShroud&&!inSight(o))||(!o.essence16&&lootable(o)))continue;
   const dx=o.x-hero.x,dy=o.y-hero.y,tag=lootTag(o,dx*dx+dy*dy<87*87);
   const px=o.x,py=o.y*Y,wide=tag.w,h=tag.h;
   let y=py-34-(tag.q>=3?12:0);
@@ -37084,7 +37126,7 @@ const groundGPU=(()=>{
     const fresh=f.cells!==sees;
     let start=fresh?0:count,end=fresh?count:0;
     for(let i=0;i<count;i++){
-     const alpha=sight[i]===2?0:sight[i]?64:sees[i]?161:255;
+     const alpha=mistAlpha(i,sight,run.riftEdge);
      if(v[i]===alpha)continue;
      v[i]=alpha;if(i<start)start=i;if(i>=end)end=i+1
     }
@@ -52477,7 +52519,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r23  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r24  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -52960,7 +53002,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r23',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r24',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
