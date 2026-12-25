@@ -2465,6 +2465,45 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #cwLogin{position:relative;box-sizing:border-box;width:min(380px,92vw);margin:clamp(15px,3.4vh,36px) auto 0;padding:22px 27px 16px;background:linear-gradient(#152638fa,#0b1526fa);box-shadow:0 12px 45px #030913a6,0 0 0 3px #172134,inset 0 0 0 3px #071321, inset 0 0 0 4px #ae804450;border:1px solid #d3a864;border-radius:9px;color:#ffedc0;text-shadow:0 1px #030912;font:14px/1.38 system-ui,sans-serif}
 #cwLogin:before{content:"";background:#f8ad46;border:2px solid #60311d;box-shadow:0 0 0 1px #e3af61,0 0 10px #ffa62e75;width:9px;height:9px;position:absolute;left:50%;top:0;transform:translate(-50%,-50%) rotate(45deg)}
 #cwLogin [hidden],#cwLogin[hidden]{display:none!important}
+#cwLogin .gateLinks{flex-wrap:wrap}
+#cwLogin .gateLinks #import14{color:#98e8da}
+#cwLogin #arrival14,#cwLogin #review14{margin:0 0 10px}
+#cwLogin.importing14{width:min(414px,92vw)}
+#cwLogin.importing14 h1{margin-bottom:9px}
+#cwLogin.importing14 p{margin:8px 0}
+#cwLogin.importing14 .gateLinks{margin-top:5px}
+#cwLogin .arrivalTools{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0}
+#cwLogin .arrivalTools button,#cwLogin #backup14,#cwLogin #cancel14{flex:1 0 42%;font-size:13px;line-height:1.25;background:#0f2034;min-height:34px}
+#cwLogin .arrivalTools #choose14{color:#b5f6e5;border-color:#5d9d96;background:linear-gradient(#21404b,#112d38)}
+#cwLogin .arrivalTools #prior14{flex-basis:100%;min-height:26px;border:0;color:#edd2a3;background:transparent;padding:0}
+#cwLogin .arrivalCard{margin:8px 0 4px;border:1px solid #3c716f;border-radius:4px;background:linear-gradient(112deg,#143337,#0c1c2b);padding:10px 12px;overflow-wrap:anywhere;text-align:left;color:#daeaef;font-size:13px;line-height:1.55}
+#cwLogin .arrivalCard small{position:static;display:block;font:600 10px/1.4 system-ui;letter-spacing:1.35px;text-transform:uppercase;color:#89e2cc}
+#cwLogin .arrivalCard strong{font:normal 18px/1.55 Georgia,serif;color:#fff1c6}
+#cwLogin #old14{background:#171e2a;border-color:#625541}
+#cwLogin #old14 small,#cwLogin #warn14{color:#ffd193}
+#cwLogin #cancel14{margin-top:8px}
+#cwLogin #apply14{margin-top:4px}
+#cwLogin #apply14.replace14{border-color:#efaa73;background:linear-gradient(#8a482f,#582e22);font-size:17px}
+@media(max-height:760px){#boot.signing .wake-copy:has(#cwLogin.importing14){font-size:30px;padding-top:12px}#boot.signing .wake-copy:has(#cwLogin.importing14) .wake-sigil{display:none}#cwLogin.importing14{padding:15px 22px 11px;margin-top:13px}}
+@media(max-height:925px){
+ #boot.signing .wake-copy:has(#cwLogin.importing14){padding:14px 8px 19px;font-size:34px}
+ #boot.signing .wake-copy:has(#cwLogin.importing14) .wake-sigil{display:none}
+ #boot.signing .wake-copy:has(#cwLogin.importing14) .wake-sub{margin-top:6px}
+ #cwLogin.importing14{margin-top:15px;padding:15px 22px 12px}
+ #cwLogin.importing14 .arrivalCard{padding:7px 11px}
+}
+@media(max-height:790px){
+ #boot.signing .wake-copy:has(#cwLogin.importing14)>:is(b,.wake-sub){display:none}
+ #boot.signing .wake-copy:has(#cwLogin.importing14){padding-block:7px 14px}
+ #cwLogin.importing14{margin-top:7px;padding:14px 19px 8px}
+ #cwLogin.importing14 .realmEyebrow{display:none}
+ #cwLogin.importing14 label{margin-top:7px}
+ #cwLogin.importing14 .arrivalTools{margin-block:8px;gap:3px 6px}
+ #cwLogin.importing14 .arrivalCard{padding:6px 10px;line-height:1.43}
+ #cwLogin.importing14 h1{margin:4px 0 6px;font-size:24px}
+ #cwLogin.importing14 p{margin:6px 0}
+}
+@media(max-width:540px){#boot.signing:has(#cwLogin.importing14)>small{display:none}}
 #cwLogin .realmEyebrow{display:flex;gap:12px;align-items:center;justify-content:center;letter-spacing:2.2px;color:#efbd77;font-size:10.5px;font-weight:700}
 #cwLogin .realmEyebrow span{display:block;width:43px;height:1px;background:linear-gradient(90deg,transparent,#977040)}
 #cwLogin .realmEyebrow span:last-child{transform:rotate(180deg)}
@@ -2939,19 +2978,41 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 <section id="cwLogin" aria-labelledby="loginHeading" hidden>
 <div class="realmEyebrow"><span></span> MULTIPLAYER <span></span></div>
 <h1 id="loginHeading">Enter Embercross</h1>
+<div id="arrival14" hidden>
+ <p class="arrivalHelp">Choose a solo save from this browser or a Cinderwake character JSON file.</p>
+ <div class="arrivalTools">
+  <button type="button" id="choose14">Choose JSON file</button>
+  <button type="button" id="solo14">Use solo save</button>
+  <button type="button" id="prior14" hidden>Use previous solo save</button>
+ </div>
+ <input id="file14" type="file" accept=".json,application/json" hidden>
+ <div class="arrivalCard" id="card14" role="status" hidden></div>
+</div>
+<div id="review14" hidden>
+ <p id="to14"></p>
+ <div id="incoming14" class="arrivalCard"></div>
+ <div id="previous14" hidden>
+  <div id="old14" class="arrivalCard"></div>
+  <p id="warn14">This replaces your online character, including your bank and gear. The two saves won’t merge.</p>
+  <button type="button" id="backup14">Download current character</button>
+ </div>
+ <p id="summary14"></p>
+ <button id="apply14" class="mainGate" type="button"></button>
+ <button id="cancel14" type="button">Cancel</button>
+</div>
 <form id="realmLogin">
 <label>Username<input id="playerName" name="username" type="text" maxlength="20" required autocomplete="username" spellcheck="false" autocapitalize="none"></label>
 <label>Password<input id="playerPass" name="password" type="password" required autocomplete="current-password" maxlength="128"></label>
 <label id="confirmField" hidden>Confirm password<input id="playerAgain" name="confirm" type="password" autocomplete="new-password" maxlength="128"></label>
 <p id="accountHint">Your character and bank follow you across devices.</p>
 <button id="enterRealm" class="mainGate" type="submit">Log in &amp; play</button>
-<div class="gateLinks"><button id="switchAccount" type="button">Create account</button></div>
-<p id="loginNote" role="status" aria-live="polite"></p>
+<div class="gateLinks"><button id="switchAccount" type="button">Create account</button><button type="button" id="import14" aria-expanded="false" aria-controls="arrival14">Import character</button></div>
 </form>
+<p id="loginNote" role="status" aria-live="polite"></p>
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r11</small></div>
+</div><small>v0.80.29-r14</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -3188,6 +3249,25 @@ const regalia11=(()=>{
     ln(T,2,-w-1,0,w+1,0);ln(F,1.4,-w,h,w,h)
    })
   }
+  // A quarter roll presents the cutting edge, with the two quillons in
+  // line. Retain the grip, blade length and material of the equipped sword.
+  function edgeOn(){
+   const wide=kind==='greatsword',r=wide?2.65:2.1;
+   if(mark)glow(0,-12,13,J,.44);
+   edge(M,0,-42,r,-29,r,11,r+1,16,-r-1,16,-r,11,-r,-29);
+   p(H,0,-41,.55,-27,.5,13,-r,14,-r,-28);
+   ln(l>=3?J:L,1.65,.9,-30,1,9);
+   ln(white,1.18,0,-40,-.78,-26,-.76,8);
+   if(mark){
+    ln(W,1.05,0,-32,0,11);
+    spark(0,-21,2.1);glow(0,6,8,J,.4)
+   }
+   strap(0,21,wide?3.4:2.8,16);
+   edge(U,-3,12,0,9,3,12,5,19,2,23,-2,23,-5,19);
+   p(Y,-3,13,0,9,1,19,-4,19);ln(F,1.45,-3,14,-4,19,0,21);
+   if(l>1){stone(0,17,3.6);stone(0,38,3.5)}
+   else{stud(0,17,2.5);stud(0,39,3.1)}
+  }
   function sword(){
    const heavy=kind==='greatsword',w=(heavy?10.5:6.5)+(l>=3?1:0)+(rare?(seed%5)*.58:0),top=-42,shape=mark?sig:l===2?6:l===3?3:0;
    let sides=[
@@ -3221,8 +3301,10 @@ const regalia11=(()=>{
     if(rare&&[0,3,4,7,9].includes(sig))wing(-w,8,-1.67,.69)
    }
    strap(0,21,heavy?3.4:2.8,16);
-   const reach=l<1?14:17;
-   if(l>=3)both(()=>wing(8,18,.22+(sig%3)*.18,prime?.92:.63));
+   // The quillons on a held greatsword project in depth. The upturned
+   // feathers track the blade and leave the wearer's sightline open.
+   const carried=heavy&&part==='held',reach=carried?(l<1?10:12):l<1?14:17;
+   if(l>=3)both(()=>wing(8,18,carried?-.33:.22+(sig%3)*.18,carried?(prime?.6:.49):(prime?.92:.63)));
    both(j=>{
     edge(U,0,13,reach-5,17,reach+3,l>=2?12:16,reach,23,9,22,0,24);
     p(Y,0,14,reach-5,17,reach+3,l>=2?12:16,reach-2,20,0,19);
@@ -3306,8 +3388,132 @@ const regalia11=(()=>{
     if(index===4){edge(B,-13,-3,-19,-14,-6,-8,0,-16,7,-8,18,-14,12,0,0,4);ln(G,2,-16,-11,-6,-4,0,-13,7,-5,16,-11);stone(0,-3,5)}
    },scale)
   }
+  // Back three-quarter master in right-facing space. The far ornament
+  // recedes, the centre seam moves left and the visor wraps into view.
+  function rearTurn(){
+   if(l>=2){
+    if(mark)wing(16,-10,-.23,prime?.72:.55);
+    else facet(16,-8,11,-12,3,B,M,H)
+   }
+   if(kit){
+    const peak=kit===1?-27:-35;
+    edge(S,-29,18,-27,-6,-18,-23,-6,peak,12,-25,25,-14,30,6,29,19,17,26,-8,22,-22,28);
+    p(B,-27,13,-26,-7,-17,-23,-6,peak,11,-25,21,-14,12,-7,7,12,-14,18);
+    p(M,-27,18,-20,-10,-6,peak,4,-13,-3,-7,1,11,11,19,-9,16,-22,25);
+    ln(H,2,-24,-4,-17,-21,-6,peak+1,11,-24,20,-14);
+    ln(S,3,-9,peak+5,-14,-12,-15,7,-10,18);
+    ln(H,1.7,-7,peak+4,-12,-11,-13,6,-9,18);
+    p(K,13,17,18,-5,24,-10,31,6,29,16,23,20);
+    p(C,15,11,24,14,30,9,28,19,20,23,13,19);
+    ln(Y,3,-26,18,-12,21,10,16,17,-6,24,-11,29,-1);
+    ln(F,1.6,-9,20,9,15,15,-7,22,-12);
+    ln(H,1.5,19,13,25,15,28,13);
+    if(mark)emblem(-10,3,10);else stud(-11,5,2.2)
+   }else{
+    edge(S,-27,10,-26,-8,-19,-21,-9,-26,7,-28,21,-21,27,-9,27,8,21,19,6,26,-10,29,-24,19);
+    p(B,-26,0,-25,-9,-18,-21,-8,-25,7,-27,20,-20,26,-9,19,-5,8,2,-9,7);
+    p(H,-23,-10,-16,-21,-6,-25,5,-26,15,-22,5,-19,-3,-11);
+    p(M,7,-27,20,-20,25,-11,17,-8,13,-14);
+    ln(L,1.65,-23,-10,-17,-20,-7,-25,6,-26,17,-21);
+    for(let i=0;i<3;i++){
+     const y=i*8;
+     p(M,-26,y-8,-12,y-2,10,y-6,7,y+3,-10,y+11,-23,y+4);
+     ln(i?H:Y,2,-25,y-7,-12,y-1,10,y-6)
+    }
+    facet(-9,-24,-3,39,3.15);
+    edge(B,7,-7,24,-11,30,-6,27,12,21,18,7,23,4,13);
+    p(K,9,-5,29,-6,28,0,11,6);
+    p(M,9,7,27,1,26,11,21,17,9,20);
+    ln(Y,2.9,7,-6,26,-11,30,-7);ln(F,1.4,8,-8,25,-12);
+    ln(H,1.9,10,6,27,1);ln(S,2.2,21,5,20,13,24,10,25,4);
+    ln(Y,2,9,20,20,16,26,11);
+    if(l>=2){glow(23,-2,7,J,.37);ln(J,2.15,19,0,27,-3)}
+    ln(L,1.2,23,-2,27,-3);
+    ln(U,5,3,-24,10,-11,7,10);ln(Y,2.6,2,-24,8,-10,6,11);
+    if(l>=2)facet(7,-6,3,23,4.8,B,S,H);
+    stud(7,-6,3)
+   }
+   if(rare)mantle(3,-22,.96);
+   if(l===3||prime)facet(13,-21,1,-17,3.8,T,U,F);
+   if(l>=2){
+    if(mark)tr(kit?8:6,-6,0,()=>wing(0,0,-.17,prime?1.09:.86),-1,1);
+    else facet(8,-6,-15,-12,4,B,M,H);
+    stud(7,-6,3.3)
+   }
+  }
+  // True side elevation. The hinge sits over the ear. Only the leading
+  // edge of the face opening is visible. The other side uses d.side.
+  function profile(){
+   if(kit){
+    const peak=kit===1?-26:-35;
+    edge(S,-33,23,-27,4,-28,-12,-18,peak,-3,peak+1,14,-24,30,-12,34,-6,29,-4,28,13,22,23,9,25,-6,21,-22,28);
+    p(M,-30,22,-25,1,-25,-12,-17,peak+1,-2,peak+3,14,-23,25,-13,11,-10,0,12,-20,23);
+    p(B,-26,6,-22,-11,-15,peak+2,-3,peak+3,12,-23,27,-12,12,-9,2,0,-12,12,-10,2);
+    p(H,-21,-14,-16,peak+3,-3,peak+3,10,-22,-6,-22,-14,-18);
+    ln(L,1.5,-19,peak+9,-16,peak+2,-1,peak+4,13,-22,24,-15);
+    p(K,10,13,15,-6,29,-8,29,-2,32,1,28,2,27,13,20,18);
+    if(part.endsWith('Blink'))ln(D,1.8,21,0,27,-1);
+    else{
+     if(mark)glow(24,-2,9,J,.64);
+     ln(l>=3?J:G,3,21,-3,26,-1,28,-2);dot(25,-1,white,2)
+    }
+    edge(kit===1?C:M,11,4,22,8,30,5,29,14,24,21,14,22,5,17);
+    ln(T,2,12,5,23,9,29,6);
+    p(S,-28,18,-7,8,1,-3,9,-8,4,11,-6,18,-20,24);
+    ln(Y,3.5,-29,20,-9,15,5,7,13,-9,23,-12,33,-7);
+    ln(F,1.6,-26,18,-7,12,3,6,12,-10,22,-13,31,-9);
+    ln(H,1.5,-22,6,-12,-4,-2,-9);
+    if(kit===2)facet(16,-14,13,2,3,Y,U,F);
+   }else{
+    // Rounded skull, articulated nape and a projecting, downturned visor.
+    edge(S,-30,5,-29,-10,-22,-21,-11,-27,4,-28,17,-24,26,-16,29,-6,23,7,15,17,-9,19,-23,15);
+    p(B,-29,-1,-27,-12,-20,-21,-11,-26,5,-27,17,-23,24,-16,26,-10,9,-5,0,9,-21,11);
+    p(M,-29,4,-27,-10,-22,-16,-19,-7,-11,-4,3,-3,10,12,-10,17,-24,12);
+    p(H,-24,-13,-20,-20,-10,-26,5,-26,17,-22,21,-16,10,-19,-8,-18);
+    ln(L,1.9,-25,-13,-20,-20,-10,-25,4,-26,16,-22);
+    for(let i=0;i<3;i++){
+     const y=i*6;
+     edge(M,-28,y-4,-4,y+1,-6,y+9,-19,y+8,-31,y+5);
+     ln(i===0?Y:H,1.7,-27,y-3,-16,y,-5,y+2)
+    }
+    edge(B,-12,-9,9,-11,18,-4,13,14,4,24,-8,20,-12,7);
+    p(M,-10,-6,2,-5,7,16,4,22,-7,19);
+    p(H,0,-7,9,-9,13,-4,8,14,5,16);
+    ln(Y,2,-9,9,-6,18,4,22,9,16);
+    p(K,6,-9,29,-10,31,-6,28,0,31,5,12,9,6,2);
+    edge(U,-5,-10,17,-14,26,-14,35,-7,28,-6,17,-7,4,-3);
+    p(Y,-4,-9,16,-13,26,-13,34,-8,25,-9,16,-9,3,-5);
+    ln(F,1.7,0,-10,17,-14,26,-14,33,-9);
+    if(l>=2){glow(23,-3,9,J,.51);ln(J,3,15,-3,26,-5)}
+    ln(l>=2?W:G,1.65,15,-2,27,-5);
+    edge(B,8,4,26,-1,34,4,30,10,27,18,18,24,7,23,4,16);
+    p(M,5,14,10,7,31,4,26,18,18,23,8,21);
+    p(H,8,5,25,0,32,4,20,5,6,10);
+    p(L,26,1,32,4,29,9);
+    ln(L,1.5,8,5,25,0,32,4);
+    for(let i=0;i<3;i++){const x=15+5*i;ln(S,2.3,x,9-i,x-2,17-i);ln(H,1,x+1.6,9-i,x,16-i)}
+    ln(Y,2.3,6,17,11,21,18,22,26,17);
+    ln(F,1.1,18,21,26,16,29,10);
+    if(l===1){ln(U,3,-14,-22,-11,-9,-10,9);stud(-11,5,2)}
+   }
+   if(l>=2){
+    if(!kit||l>=4)facet(-1,-4,-2,22,4,B,S,H);
+    if(mark)tr(0,-5,-.22,()=>wing(0,0,.06,prime?1.25:.98),-1,1);
+    else facet(-1,-6,-18,-11,4.5,B,M,H);
+    if(mark){arc(0,-5,7,7,K);arc(0,-5,5.7,5.7,T);stone(0,-5,4.7)}
+    else stud(0,-5,3.5)
+   }else stud(0,-5,kit?2:3);
+   if(rare)tr(4,-21,.1,()=>mantle(0,0,1),.9,1);
+   if(l===3||prime)facet(13,-18,-6,-18,3.6,T,U,F);
+   if(mark){
+    facet(20,-13,1,-13,4,T,U,F);
+    stone(22,-15,4.2);if(prime)spark(23,-19,2.6)
+   }
+  }
   function helm(view){
-   const rear=view==='back',side=view==='side',dx=side?13:view==='turn'?7:0;
+   if(view==='side'){profile();return}
+   if(view==='rearTurn'){rearTurn();return}
+   const rear=view==='back',dx=view==='turn'?7:0;
    if(kit){
     const peak=kit===1?-27:-35;
     edge(S,-27,23,-28,-4,-20,-23,-1,peak,16,-24,27,-9,30,22,18,26,0,21,-19,28);
@@ -3320,8 +3526,8 @@ const regalia11=(()=>{
      ln(Y,4,-23,17,-17,-6,1,-18,17,-9,22,19);ln(F,1.4,-22,6,-17,-7,1,-19,17,-10);
      if(kit===1){p(C,-16,8,0,13,18,6,13,19,0,24,-14,17);ln(T,1.5,-16,8,0,13,17,6)}
      else{p(S,-16,5,0,17,16,4,14,18,0,26,-14,19);ln(M,3,-13,9,0,22,12,10)}
-     for(let i of (side?[-1]:[-1,1])){let x=i*8+(side?12:dx*.3);if(part.endsWith('Blink')){ln(D,1.45,x-4*i,3,x+4*i,0);continue}if(mark)glow(x,1,10,J,.6);ln(l>=3?J:G,3.3,x-4*i,3,x+4*i,0);dot(x,1,white,2)}
-    },side?.77:1,1)
+     for(let i of [-1,1]){let x=i*8+dx*.3;if(part.endsWith('Blink')){ln(D,1.45,x-4*i,3,x+4*i,0);continue}if(mark)glow(x,1,10,J,.6);ln(l>=3?J:G,3.3,x-4*i,3,x+4*i,0);dot(x,1,white,2)}
+    })
    }else{
     edge(S,-25,12,-26,-10,-20,-21,-10,-26,6,-28,20,-22,26,-9,25,13,17,22,0,30,-18,22);
     p(B,-25,-2,-24,-10,-19,-21,-9,-25,6,-27,20,-21,25,-10,24,-3,4,7);
@@ -3337,14 +3543,13 @@ const regalia11=(()=>{
      p(M,x,10,25,2,23,15,x,28);
      p(H,-21,3,x,10,x,25,-12,16);ln(L,2,-22,2,x,10,24,2);
      for(let i=-3;i<=3;i++){
-      let u=x+i*(side?3.2:5),y=12-Math.abs(i)*1.4;
+      let u=x+i*5,y=12-Math.abs(i)*1.4;
       if(u>23||u< -21)continue;
       ln(S,2.35,u,y,u,y+9-Math.abs(i)*1.3);ln(L,.78,u+1.55,y,u+1.55,y+7-Math.abs(i))
      }
      ln(Y,2.5,-22,16,x,28,23,15);
      both(j=>{
       const xj=x*j;
-      if(xj>13&&side)return;
       if(l>=2){glow(xj+(21-xj)*.53,1,11,J,.6);ln(J,3.7,xj+3,4,20,-2)}
       ln(l>=2?W:G,1.85,xj+4,4,20,-2)
      });
@@ -3356,8 +3561,7 @@ const regalia11=(()=>{
    if(rare)mantle(dx*.27,-22,.99);
    if(l===3||prime)facet(0,-19,0,-20,4,T,U,F);
    if(l>=2)both(j=>{
-    if(j===1&&side)return;
-    if(mark)wing(21,-7,side?-.22:.03,prime?1.07:.81);
+    if(mark)wing(21,-7,.03,prime?1.07:.81);
     else facet(19,-6,12,-12,4,B,M,H);
     if(!kit||l>=4){facet(21,-5,-2,20,4.2,B,S,H);stud(21,-5,3)}
    });
@@ -3557,6 +3761,7 @@ const regalia11=(()=>{
   if(part==='shoulder')tr(-1,5,0,shoulder,1.8);
   else if(part==='crest')emblem(0,0,37);
   else if(part==='paw')tr(0,0,0,()=>boot(s===7),1.51);
+  else if(part==='edgeOn')edgeOn();
   else if(s===0){
    const wand=kind==='staff';
    tr(0,0,ui?.764:0,wand?staff:sword,ui?(wand?.99:1.18):1)
@@ -3688,8 +3893,10 @@ const raiment11=(()=>{
  }
  function blade(p,g,heavy){
   const a=p.axial||0,h=abs(a),normal=p.projection??(heavy?1:clamp(1-.46*max(0,-cos(p.r))*(p.cut!=null?0:1),.72,1));
-  const depth=normal*(1-h)+(a>0?.95:.87)*h;
-  at(p.g,p.y,()=>{c.rotate(p.r);draw(g,'held',-22*(1-.20*h),-34.2*depth,44*(1-.20*h),48*depth)},heavy?1.37:1,heavy?1.37:1)
+  const depth=normal*(1-h)+(heavy?1:a>0?.95:.87)*h;
+  // Roll back from the broadside swing as the wrist returns to guard.
+  const edge=h>=.83,w=edge?44:44*(1-.67*h*h);
+  at(p.g,p.y,()=>{c.rotate(p.r);draw(g,edge?'edgeOn':'held',-w*.5,-34.2*depth,w,48*depth)},heavy?1.37:1,heavy?1.37:1)
  }
  return {of,spec,draw,icon,blade}
 })();
@@ -9107,7 +9314,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r11</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r14</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -19240,7 +19447,38 @@ function validate(d){
  &&(g.prize===undefined||nonnegative(g.prize)&&g.prize<3&&packPrizes[g.prize][1]===g.s)
  &&(i>=slots.length||d.skills[gate(g)[0]].l>=gate(g)[1])&&g.q>=0&&g.q<=3&&g.il>=1&&g.il<=105&&g.r>=0&&g.r<=110&&g.p>=-1&&g.p<8&&(g.trophy===undefined||nonnegative(g.trophy)&&g.trophy<=2)&&(g.affix===undefined||Number.isInteger(g.affix)&&g.affix>=-1&&g.affix<affixes.length)&&typeof g.name==='string'&&/^[a-zA-Z '’-]{1,38}$/.test(g.name));
 }
-// Only verified profiles can enter the live world. No local character source.
+// The solo source remains read-only. Only an acknowledged server revision can
+// enter multiplayer. Run the existing migration on a separate parsed copy.
+function readSolo14(raw){
+ if(typeof raw!=='string'||!raw.length||raw.length>8000000||new Blob([raw]).size>8000000)throw Error('size');
+ const d=JSON.parse(raw.replace(/^\uFEFF/,''));
+ function inspect(v,n){
+  if(n>=48||typeof v==='number'&&!Number.isFinite(v)||typeof v==='string'&&/[<>\x00]/.test(v))throw Error('format');
+  if(v&&typeof v==='object')for(const k of Object.keys(v)){
+   if(k.length>=500||/^(?:__proto__|constructor|prototype)$|[<>\x00]/.test(k))throw Error('format');
+   inspect(v[k],n+1)
+  }
+ }
+ if(d?.v!==1||!Array.isArray(d.skills)||!Array.isArray(d.gear)||!Array.isArray(d.bag))throw Error('format');
+ inspect(d,0);
+ const state=migrate(d);
+ if(!validate(state)||!state.skills.every(s=>s.x<(s.l===99?1:need(s.l))))throw Error('format');
+ state.look.created=true;
+ return state
+}
+function downloadCharacter14(character,filename='Cinderwake-character.json'){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(character)],{type:'application/json'}));a.download=filename;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+function importCard14(card,label,state){
+ const title=document.createElement('small'),heroName=document.createElement('strong'),stats=document.createElement('div');
+ title.textContent=label;heroName.textContent=state.look.name||'Unnamed adventurer';
+ stats.textContent='Attack '+state.skills[8].l+'  ·  Ranged '+state.skills[11].l+'  ·  Magic '+state.skills[13].l;
+ card.replaceChildren(title,heroName,stats,document.createTextNode('Total level '+state.skills.reduce((n,s)=>n+s.l,0).toLocaleString()+'  ·  '+state.gold.toLocaleString()+' gold'));
+ card.hidden=false
+}
+// Only confirmed online profiles enter the live world.
 const accounts=(()=>{
  const enabled=typeof previewStore==='undefined'&&$('cwLogin')?.tagName==='SECTION';
  const [url,key]=["https://awyjfairascpithlgueo.supabase.co","sb_publishable_L0UBzoGrfh_SRc2QVAeccw_fnsjXKsz"];
@@ -19285,7 +19523,9 @@ const accounts=(()=>{
   const json=JSON.stringify(body);
   const keep=body.action==='save'&&json.length<60000&&new Blob([json]).size<=60000;
   if(body.action==='save')covered=keep;
-  const response=await fetch(url+'/functions/v1/cw-progress-28',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+token},body:json,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000),keepalive:keep});
+  const path=body.action==='import'?'/functions/v1/cw-import-28':'/functions/v1/cw-progress-28';
+  const response=await fetch(url+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+token},body:json,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000),keepalive:keep});
+  if(body.action==='import'&&response.status===404)return {err:'offline'};
   const result=await response.json();
   if(!response.ok&&!result.err)throw Error('retry');
   return result
@@ -19377,6 +19617,102 @@ const accounts=(()=>{
   if(!enabled)return prepareWorld($('boot'));
   const boot=$('boot'),box=$('cwLogin'),form=$('realmLogin'),name=$('playerName'),pw=$('playerPass'),again=$('playerAgain'),submit=$('enterRealm'),alt=$('switchAccount'),note=$('loginNote');
   let creating=false,busy=false;
+  const toggle=$('import14'),source=$('arrival14'),card=$('card14'),file=$('file14'),review=$('review14');
+  let importing=false,selection=null,readId=0;
+  function currentSource(){
+   if(importing){
+    $('loginHeading').textContent='Import character';
+    $('accountHint').textContent=creating?'Choose a new username and a password of 12–128 characters. Your account will be created before you confirm the import.':'Log in to review the import. Your multiplayer username stays the same.';
+    submit.textContent=creating?'Create account & review':'Log in & review';
+    alt.textContent=creating?'Use existing account':'Use new account';
+    toggle.textContent='Cancel import'
+   }else toggle.textContent='Import character';
+   box.classList.toggle('importing14',importing);
+   toggle.setAttribute('aria-expanded',String(importing));
+   source.hidden=!importing
+  }
+  function stored(key){try{return localStorage.getItem(key)}catch{return null}}
+  toggle.onclick=()=>{
+   if(busy)return;
+   importing=!importing;selection=null;readId++;card.hidden=true;card.replaceChildren();file.value='';
+   if(importing)$('prior14').hidden=!stored(saveKey+'.previous');
+   view(creating);
+   (importing?$('choose14'):name).focus()
+  };
+  async function selectSource(item,label){
+   if(!importing||busy)return;
+   const id=++readId;selection=null;card.hidden=true;
+   if(!item){note.textContent='No solo save found here. Open the original browser and game address or choose a downloaded JSON file.';return}
+   note.textContent='Checking character…';
+   try{
+    if(item.size>8000000)throw Error('size');
+    const raw=typeof item==='string'?item:await item.text();
+    if(id!==readId||!importing)return;
+    const candidate=readSolo14(raw);
+    importCard14(card,label,candidate);
+    selection=candidate;note.textContent=''
+   }catch(e){
+    if(id!==readId)return;
+    note.textContent=e.message==='size'?'Choose a nonempty save up to 8 MB.':'This file could not be read as a compatible Cinderwake character. Try another backup.'
+   }
+  }
+  $('choose14').onclick=()=>{file.value='';file.click()};
+  file.onchange=()=>{if(file.files[0])selectSource(file.files[0],'JSON backup')};
+  $('solo14').onclick=()=>selectSource(stored(saveKey),'Solo save');
+  $('prior14').onclick=()=>selectSource(stored(saveKey+'.previous'),'Previous solo save');
+  async function reviewImport(r){
+   const replace=!!r.state&&r.state.look?.created!==false;
+   const apply=$('apply14'),cancel=$('cancel14'),backup=$('backup14');
+   if(!r.rev||!r.name||!selection)throw Error('load');
+   form.hidden=source.hidden=true;review.hidden=false;note.textContent='';
+   $('loginHeading').textContent='Review import';
+   $('to14').textContent='Multiplayer account · '+r.name;
+   importCard14($('incoming14'),'Incoming character',selection);
+   $('previous14').hidden=!replace;
+   if(replace){
+    try{importCard14($('old14'),'Current multiplayer character',r.state)}
+    catch{$('old14').textContent='Existing save · '+r.name}
+    backup.onclick=()=>downloadCharacter14(r.state,'Cinderwake-'+r.name+'-before-import.json')
+   }
+   $('summary14').textContent='You’ll play as '+r.name+'. Your original solo save and file stay unchanged.';
+   apply.textContent=replace?'Replace online character':'Import & play';
+   apply.classList.toggle('replace14',replace);
+   cancel.focus({preventScroll:true});box.scrollIntoView({block:'nearest'});
+   const confirmed=await new Promise(done=>{
+    apply.onclick=()=>done(true);cancel.onclick=()=>done(false)
+   });
+   apply.onclick=cancel.onclick=backup.onclick=null;
+   apply.disabled=cancel.disabled=backup.disabled=true;
+   try{
+    if(!confirmed){
+     note.textContent='Import cancelled. Your online character is unchanged.';
+     try{await client.rpc('cw28_logout')}catch{}
+     return null
+    }
+    note.textContent='Importing character…';
+    const state=structuredClone(selection);
+    state.look.name=r.name;state.look.created=true;
+    const rev=crypto.randomUUID();
+    const request={action:'import',state,destination:r.name,base:r.rev,rev,confirm:true,replace};
+    let result;
+    try{result=await endpoint(request)}catch{}
+    // A lost acknowledgement must never result in a second replacement.
+    if(!result||result.err==='retry'){
+     note.textContent='Checking whether the import finished…';
+     try{result=await endpoint(request)}catch{}
+    }
+    if(result?.rev!==rev||result?.name!==r.name||!result?.state){
+     note.textContent=({invalid:'This backup is incompatible with multiplayer. Try another file.',large:'This character is too large for multiplayer.',changed:'The online save changed. Sign in again to review the latest character.',session:'Your login expired. Please sign in again.',occupied:'This account already has a character. Review the current save before replacing it.',offline:'Imports are unavailable on this server. You can still log in normally.'})[result?.err]||'Import could not be confirmed. Log in normally to check your character before trying again.';
+     return null
+    }
+    return result
+   }finally{
+    review.hidden=true;form.hidden=false;apply.disabled=cancel.disabled=backup.disabled=false;
+    $('old14').replaceChildren();$('incoming14').replaceChildren();
+    currentSource()
+   }
+  }
+
   $('game').inert=true;boot.classList.add('signing');boot.removeAttribute('role');boot.removeAttribute('aria-live');box.hidden=false;
   function view(create){
    creating=create;pw.value=again.value=note.textContent='';
@@ -19384,14 +19720,15 @@ const accounts=(()=>{
    $('confirmField').hidden=!create;again.required=create;pw.autocomplete=create?'new-password':'current-password';
    $('accountHint').textContent=create?'Use 3–20 letters, digits or underscores. Start with a letter or digit. Choose a unique password of 12–128 characters and save it. There is no email reset.':'Your character and bank save automatically while you play.';
    submit.textContent=create?'Create account & play':'Log in & play';
-   alt.textContent=create?'Back to login':'Create account'
+   alt.textContent=create?'Back to login':'Create account';currentSource()
   }
-  function lock(v){busy=v;for(const el of form.elements)el.disabled=v;form.setAttribute('aria-busy',String(v))}
+  function lock(v){busy=v;for(const el of source.querySelectorAll('button,input'))el.disabled=v;for(const el of form.elements)el.disabled=v;form.setAttribute('aria-busy',String(v))}
   alt.onclick=()=>{view(!creating);name.focus()};
   view(false);
   return new Promise(resolve=>{
    form.onsubmit=async e=>{
     e.preventDefault();if(busy)return;
+    if(importing&&!selection){note.textContent='Choose a character before continuing.';return}
     const uname=name.value.trim(),passphrase=pw.value;
     if(!/^[a-z0-9][a-z0-9_]{2,19}$/i.test(uname)){note.textContent='Use 3–20 letters, digits or underscores. Start with a letter or digit.';return}
     if(!passphrase.trim()||Array.from(passphrase).length<12){note.textContent='Use at least 12 characters for your password.';return}
@@ -19417,10 +19754,12 @@ const accounts=(()=>{
       note.textContent=({credentials:'Incorrect username or password.',rate:'Too many attempts. Try again in 10 minutes.',unavailable:'That username is taken. Choose another or log in.',fields:'Check your username and password.'})[r.err]||'Please reload and sign in again.';return
      }
      established=true;view(false);note.textContent='Loading your character…';
-     const row=r.state?r:await endpoint({action:'open'});
+     const row=importing?await reviewImport(r):r.state?r:await endpoint({action:'open'});
+     if(!row)return;
      if(!row.state||row.name!==r.name||!row.rev)throw Error('load');
      const d=migrate(row.state);
      if(!validate(d)||d.look.name!==r.name)throw Error('invalid');
+     selection=null;file.value='';
      player=r.name;revision=row.rev;data=d;chosen=min(100,d.high);packLayout(d);
      if(d.prefs28){controls.loot=readLootPrefs(d.prefs28.loot);if(d.prefs28.crosshair){controls.crosshair=readSight(d.prefs28.crosshair);applySight()}controls.movement=d.prefs28.movement==='mouse'?'mouse':'wasd'}
      ready=true;saveOK=true;syncChronicle();syncLapHistory();flSyncLore();
@@ -22956,8 +23295,16 @@ const heroArt=(()=>{
    }
   }
   if(rear&&angle){
-   box(7,-3,3,f?4:5,f||a.skin!==1?shade:'#d7804a');box(8,-2,2,2,f||a.skin!==1?skin:'#ffcd8d');
-   if(f)box(8,1,1,2,'#ffd16b')
+   // Only the temple, ear and far cheek show past the hairline.
+   poly(mouth,5,-4,9,-6,10,-3,11,-1,10,0,9,3,5,4);
+   poly(skin,6,-3,9,-5,9,-2,10,-1,9,0,8,2,6,2);
+   if(!bare){
+    poly(edge,2,-6,9,-8,10,-5,8,-6,6,-1,4,0,3,3,0,2);
+    poly(mid,1,-7,8,-8,6,-5,4,-2,4,-4,1,0);
+    line(bright,1,-2,-10,3,-10,7,-8)
+   }
+   box(4,-3,3,5,shade);box(5,-2,2,2,skin);
+   if(f)box(5,1,1,2,'#ffd16b')
   }
   if(s===8||s===11||s===6||long&&!rear){
    const locks=s===11?(rear?[-8,-4,0,4,8]:[-10.5,-8.25,8.25,10.5]):[-1,1];
@@ -23016,7 +23363,7 @@ const heroArt=(()=>{
    if(g.empty||a.hide)bareHead(d,blink,portrait,mood,m,a);
    else{
     const side=!d.y,w=side?29:32;
-    raiment11.draw(g,(d.y<0?'back':side?'side':d.x?'turn':'front')+(g.kit&&blink&&d.y>=0?'Blink':''),-w/2,-19.5,w,31)
+    raiment11.draw(g,(d.y<0?(d.x?'rearTurn':'back'):side?'side':d.x?'turn':'front')+(g.kit&&blink&&d.y>=0?'Blink':''),-w/2,-19.5,w,31)
    }
   },d.side,1)
  }
@@ -23351,13 +23698,13 @@ const heroArt=(()=>{
   // elbow. Its motion goes into depth, keeping the grip close to the torso.
   const upright=sword&&!d.x;
   const upper=upright?(d.y>0?.32:.58)+.06*pace+drive*.13:
-    sword?(cross?-.26:.17+.19*abs(d.x))-.13*pace+drive*mix(.15,.24,m.run)
+    sword?(cross?1.08:.17+.19*abs(d.x))-.13*pace+drive*mix(.15,.24,m.run)
          :-.06-.27*pace+drive*mix(.48,.86,m.run);
   const lower=upright?(d.y>0?1.03:1.24)+.17*pace+drive*.11+follow*.045:
     sword?1.05+.26*pace+drive*.14+follow*.07:
           .29+.74*pace+drive*mix(.45,.68,m.run)+follow*.12;
-  const flare=upright?.31:sword?(cross?.66:.4+.09*front):.33+.075*pace;
-  const angle=upright?(d.y>0?.11:.19):sword?(cross?.6:.14+.15*front):-.13;
+  const flare=upright?.42:sword?(cross?-.24:.4+.09*front):.33+.075*pace;
+  const angle=upright?(d.y>0?.20:.36):sword?(cross?-.32:.14+.15*front):-.13;
   function linkTo(p,t,out){
    const f=link*sin(t)*cos(out),side=link*sin(out),down=link*cos(t)*cos(out);
    const depth=d.y*f+lateral*side;
@@ -23400,10 +23747,10 @@ const heroArt=(()=>{
  // The guard follows the palm, with a small lag at the tip. Angles are
  // clockwise from vertical, starting at east. Oblique views are shorter
  // where the blade points partly toward or away from the camera.
- const carryAngle=[.72,-.65,0,-.76,-.80,.72,0,.79];
+ const carryAngle=[.72,1.01,0,-.76,-.80,-.94,0,.79];
  const twoHandRest=[
-  [5.7,4.25,-.71],[.35,4.6,-.84],[-2.5,4.05,-.74],[-2.5,4.45,-.72],
-  [-5.7,4.25,.71],[1,3.7,.84],[2.5,1.9,.73],[2.6,4.1,.72]
+  [7.5,4.75,.84],[1.7,4.15,1.02],[-2.5,4.05,-.74],[-2.5,4.45,-.72],
+  [-7.5,4.75,-.84],[-1.65,3.55,-.94],[2.5,1.9,.73],[2.6,4.1,.72]
  ];
  function guard(a,face,heavy,body=null,frame=null){
   const d=view(a),m=body||rhythm(),f=frame||frameFor(d,m);
@@ -23414,6 +23761,7 @@ const heroArt=(()=>{
     -.051*f.drive-.065*sway+.024*m.weight*sin(phase*2-.8);
   // The greatsword lies across the right pauldron and follows the
   // torso. A short blade stays upright in the palm in both end-on views.
+  // Stay forward of the jaw in profile, including the return from a cut.
   const shoulderCarry=heavy&&!d.x;
   const r=angle+Math.sign(angle)*(shoulderCarry?.024*sway:tilt+.017*sin(time*2.56)*(1-m.weight));
   const dx=sin(r),dy=-cos(r);
@@ -23428,18 +23776,18 @@ const heroArt=(()=>{
  }
 
  function guardWeight(){
-  const v=visitor?null:hero.cut;
+  const v=visitor?visitor.battle25?.cut:hero.cut;
   if(!v)return !visitor&&hero.cutRest?smoothReturn(hero.cutRest.age/.115):0;
   return v.big?smoothReturn(v.age/v.len*1.667-.667):0
  }
  function smoothReturn(n){n=clamp(n,0,1);return n*n*(3-2*n)}
  function poseOfBlade(p,a,heavy,dash,m,frame){
   const d=view(a),[,,g,y,r,z]=guard(a,1,heavy,m,frame);
-  const projection=heavy?1:[.95,.82,.88,.95,.95,.85,.94,.96][d.i];
-  const axial=d.x||heavy?0:d.y;
+  const projection=heavy?1:[.95,.92,.88,.95,.95,.89,.94,.96][d.i];
+  const axial=d.x?0:d.y;
   if(!p)return {g,y,r,z,w:0,projection,axial};
   if(dash)return {...p,g:11*d.x-4*d.y,y:-13+d.y*7,r:atan2(d.x,-d.y*Y),z:10*d.y+2*d.x};
-  if(hero.cut||hero.cutRest){
+  if(visitor?visitor.battle25?.cut:hero.cut||hero.cutRest){
    const ease=guardWeight();
    return {...p,g:p.g*p.face,r:p.r*p.face,projection:mix(1,projection,ease),axial:axial*ease}
   }
@@ -23597,7 +23945,12 @@ const heroArt=(()=>{
    const grip=n=>({x:item.g-sin(item.r)*n,y:item.y+cos(item.r)*n,r:item.r});
    if(!g[0].empty){
     rh=grip(heavy?2.35:2.8);rz=item.z;
-    if(heavy){lh=grip(8.85);lz=rz}
+    if(heavy){
+     lh=grip(8.85);lz=rz;
+     // The lower hand comes round the near side when facing left.
+     // Keep the grip and both wrists in front of the breastplate.
+     if(!d.y&&(free||guardWeight()>.5)){rz=lz=4}
+    }
     weapon=()=>battleMotion.grip(item,g)
    }
   }else if(bow){
@@ -23620,6 +23973,7 @@ const heroArt=(()=>{
   }
   if(shield){
    lh={x:ox+d.x*(d.y?8:12)+d.y*10+ax*m.arm*2.1,y:-12+q+3*d.y-2*d.x+ay*m.arm*1.6-m.arm};lz=d.y*7-d.x*7;
+   if(d.i===1&&melee&&!g[0].empty)lh.y+=2.4;
   }
   if(melee&&!g[0].empty&&(p||heavy)){
    // A follow-through rotates the shoulder girdle toward the cut.
@@ -23649,16 +24003,25 @@ const heroArt=(()=>{
   }
   if(shield)fitArm(left,lh,d,-1);
   if(work&&!mining)fitArm(right,rh,d,1);
+  // On the down-right diagonal the sword arm crosses in front of
+  // the buckler. Keep both hands on their own side of the shield.
+  const crossGuard=shield&&d.i===1&&melee&&!g[0].empty;
   const farBlade=bow?lz<0:rz<0;
-  // Keep the upright blade in front of the shoulder and the near edge
-  // of the cheek. The rear-facing hand is naturally hidden by the body.
-  const inFront=weapon&&(melee&&!heavy&&item.axial>0&&!farBlade||bow&&d.y>=0||mining&&d.y>0);
   const onShoulder=weapon&&melee&&heavy&&d.i===6&&(free||guardWeight()>.5&&sin(item.r)>.51&&cos(item.r)>.35);
+  // Keep the close blade and its hands together above the helmet. A
+  // backswing on the far side or a shoulder carry stays behind the head.
+  const inFront=weapon&&(melee&&!farBlade&&!onShoulder&&(heavy||item.axial>0||item.cut!=null)||bow&&d.y>=0||mining&&d.y>0);
+  function drawShield(){
+    at(lh.x,lh.y,()=>{
+     raiment11.draw(g[OFFHAND_SLOT],d.y<0?'reverse':'shield',-15,-15,30,30)
+    },!d.y?.43:crossGuard?.61:.76,.82)
+   }
   function equipment(far){
    const showR=(rz<0)===far,showL=(lz<0)===far;
    if(showL)arm(left,lh,d.y,glove,far);
    if(showR)arm(right,rh,-d.y,glove,far);
-   if(weapon&&!inFront&&!onShoulder&&farBlade===far&&!(free&&melee&&!heavy&&d.i===5)){
+   if(showL&&crossGuard)drawShield();
+   if(weapon&&!inFront&&!onShoulder&&farBlade===far){
     if(mining){
      weapon(pickRig,rh,lh);gloveArt(lh,glove);gloveArt(rh,glove)
     }else{
@@ -23667,11 +24030,7 @@ const heroArt=(()=>{
      else for(const h of heavy&&!work?[rh,lh]:[rh])gloveArt(h,glove)
     }
    }
-   if(showL&&shield){
-    at(lh.x,lh.y,()=>{
-     raiment11.draw(g[OFFHAND_SLOT],d.y<0?'reverse':'shield',-15,-15,30,30)
-    },!d.y?.43:.76,.82)
-   }
+   if(showL&&shield&&!crossGuard)drawShield();
   }
   const shoulder=(s,i)=>mount(s.x,s.y,()=>pauldron(g[1],kit,trim),i*(look.gender?.84:1),look.gender?.9:1);
   at(x,y-(p?.j||0),()=>{
@@ -23695,11 +24054,6 @@ const heroArt=(()=>{
    // crosses the pauldron under the collar and behind the helmet.
    if(onShoulder)shoulderBlade(item,weapon);
    if(d.y<0)cloth();
-   if(free&&melee&&!heavy&&!g[0].empty&&d.i===5){
-    // The cape covers the far elbow in the rear three-quarter view.
-    // The knuckles and guard still emerge along its edge.
-    weapon();gloveArt(rh,glove)
-   }
    equipment(false);
    mount(neck+lean*3+rest.shift+rest.look*.83+(book?.open||0)*sin(t*4)*.5,q-25+m.lift*.24+ay*drive*1.3-1.32*rest.chin+(book?.nod||0),()=>{
     if(!portrait)c.rotate(.056*rest.look-.022*rest.shoulders);
@@ -23710,7 +24064,7 @@ const heroArt=(()=>{
     weapon(pickRig,rh,lh);gloveArt(lh,glove);gloveArt(rh,glove)
    }else if(inFront){
     weapon();
-    if(bow)gloveArt(lh,glove);
+    if(bow||heavy)gloveArt(lh,glove);
     if(!bow||rz>=0)gloveArt(rh,glove)
    }
    if(rig&&shot)castLight(rig,shot,bow)
@@ -42191,7 +42545,7 @@ function act(k){
  if(k==='back'){back();return}
  if(k.startsWith('hearthWait')){waitAtInn(k);return}
  if(k==='export'){
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(lootSnapshot())],{type:'application/json'}));a.download='Cinderwake-character.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);return
+ downloadCharacter14(lootSnapshot());return
  }
 
  if(codexCommand(k)||logCommand22(k)||traceCommand(k)||courtCommand(k)||capitalCommand(k)||workCommand(k)||guildCommand(k)||flCommand(k)||lapCommand(k)||artCommand(k)||surveyCommand(k)||tradeCommand(k)||anglingCommand(k)||slayerCommand(k)||attuneCommand(k)||mapAction(k)||atlasCommand(k)||lifeCommand(k)||armoryCommand(k)||merchantCommand(k)||inventoryCommand(k)||estateCommand(k)||huntCommand(k)||worldCommand(k))return;
@@ -50478,7 +50832,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r11  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r14  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -50961,7 +51315,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r11',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r14',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
