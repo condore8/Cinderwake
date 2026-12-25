@@ -162,8 +162,8 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
 #panel .controls{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;font-size:.92em;margin:14px auto}
 #panel .preferences{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-block:1px solid #524630;padding:.75em 0;margin:.85em 0}
 #panel .preferences .row{gap:4px}
-:is(#cityVolume,#fxVolume){width:clamp(88px,10vw,132px);accent-color:#e7bd78;cursor:pointer}
-:is(#cityVolumeValue,#fxVolumeValue){min-width:3.4em;text-align:right;color:#f5d59d;font-size:13px;font-variant-numeric:tabular-nums}
+:is(#cityVolume,#fxVolume,#weatherVolume){width:clamp(88px,10vw,132px);accent-color:#e7bd78;cursor:pointer}
+:is(#cityVolumeValue,#fxVolumeValue,#weatherVolumeValue){min-width:3.4em;text-align:right;color:#f5d59d;font-size:13px;font-variant-numeric:tabular-nums}
 #panel .preferences .label{margin-right:6px}
 #panel .preferences button{padding:.44em .68em;flex:none}
 #panel kbd{font-size:.86em;display:inline-block;margin-right:.35em}
@@ -1246,7 +1246,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  #panel .preferences .label{grid-column:1/-1}
  #panel .preferences .row:last-child{grid-template-columns:1fr 1.8fr 1fr}
  #panel .preferences .cityVolumeGroup{grid-template-columns:1fr auto;align-items:center}
- #panel .preferences :is(#cityVolume,#fxVolume){width:100%;margin:0;min-width:0}
+ #panel .preferences :is(#cityVolume,#fxVolume,#weatherVolume){width:100%;margin:0;min-width:0}
  #panel .preferences button{padding:0 5px}
 }
 @media(max-width:600px){
@@ -1254,7 +1254,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  #panel .preferences .row{display:grid;grid-template-columns:1fr 70px 70px;gap:4px}
  #panel .preferences .row:last-child{grid-template-columns:1fr 36px 64px 36px}
  #panel .preferences .cityVolumeGroup{grid-template-columns:1fr 100px 44px}
- #panel .preferences :is(#cityVolume,#fxVolume){width:100%;margin:0}
+ #panel .preferences :is(#cityVolume,#fxVolume,#weatherVolume){width:100%;margin:0}
  #panel .preferences button{padding:.35em 0}
 }
 @media(max-width:370px){
@@ -3077,7 +3077,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r15</small></div>
+</div><small>v0.80.29-r16</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -4391,13 +4391,21 @@ const provisions=(()=>{
   if(rng()*odds>=1)return;
   const level=a.rift?riftLootLevel(run.tier,e.type===3?2:e.rank||0):e.stone?huntLevel(run.tier):e.eventTier!=null?huntLevel(e.eventTier):a.level;
   const hunt=a.prize,prey=a.id,qualityRoll=Math.floor(rng()*5);
-  let entry=data.essences.find(v=>v.hunt===hunt&&v.prey===prey&&v.preyLevel===level&&v.qualityRoll===qualityRoll);
+  const gem={hunt,prey,preyLevel:level,qualityRoll},card=cards[hunt];
+  const q=drops.some(o=>dist(o,e)<47)?dropSpot(e,2.67):e;
+  const id=['essence16',hunt,prey,level,qualityRoll].join('-');
+  drops.push(groundStamp({x:q.x,y:q.y,fromX:e.x,fromY:e.y,t:0,owner:data,room:e.room||null,
+    id,name:card.name,n:1,essence16:gem}));
+  // The roll is recorded with its kill. Only pickup or shipment grants ownership.
+  accounts.record('essenceDrop16',gem);dirty=true;
+  notice(card.name+' dropped · E to pick up');
+  log(card.name+' dropped · '+origin(gem)+' · '+bonusText(gem),card.tint)
+ }
+ function collect16({hunt,prey,preyLevel,qualityRoll}){
+  const entry=data.essences.find(v=>v.hunt===hunt&&v.prey===prey&&v.preyLevel===preyLevel&&v.qualityRoll===qualityRoll);
   if(entry)entry.n++;
-  else data.essences.push(entry={hunt,prey,preyLevel:level,qualityRoll,n:1});
-  dirty=true;
-  const card=cards[hunt];
-  notice(card.name+' · '+bonusText(entry)+' · Anvil');
-  log(card.name+' · '+origin(entry)+' · '+bonusText(entry),card.tint)
+  else data.essences.push({hunt,prey,preyLevel,qualityRoll,n:1});
+  dirty=true
  }
  // Inventory and journal icons use the same two bounded tile caches as equipment.
  function art(a){
@@ -4582,7 +4590,7 @@ const provisions=(()=>{
   if(a.id==='writ')s+='<p>Finish any standard Mercenary assignment. The last assigned enemy earns one warrant. A full pack sends it to the bank.</p>';
   if(a.id==='hide')s+='<p>Steers at Russet Pasture always drop a hide. Buy one at the ranged stall or the general store.</p>';
   if(a.group==='Chase'){
-   s+='<div class="fbNote">Rare drops go straight to your essence pouch. The monster’s level and a roll from 1 to 5 determine the bonus. At an anvil, choose Smithing → Essences to permanently bind up to two powers to a piece of gear. Bonuses apply while worn.</div>'
+   s+='<div class="fbNote">Monsters can drop glowing essence shards. Pick one up with E, V or Nearby loot to store it in your essence pouch. The monster’s level and a roll from 1 to 5 determine the bonus. At an anvil, choose Smithing → Essences to permanently bind up to two powers to a piece of gear. Bonuses apply while worn.</div>'
   }
   if(a.via.length)s+='<h4>Make it</h4>'+a.via.map(({r,where,name})=>'<div class="fbLine"><div><b>'+name+' · Makes '+r.n+'</b><small>'+price(r)+'</small></div>'+actionTo(where,'Recipe')+'</div>').join('');
   if(a.from.length)s+='<h4>Hunting grounds</h4>'+familyList(a);
@@ -4653,7 +4661,7 @@ const provisions=(()=>{
   return '<div class="info"><h3>Bind an essence</h3><p>Each piece holds two permanent powers. Only worn items grant bonuses. Binding consumes one essence and locks the item against salvage.</p>'+
    (chosenEssence&&bindTarget?'<p class="positive">'+nameOf(bindTarget)+' · '+cards[chosenEssence.hunt].name+' · '+bonusText(chosenEssence)+'</p>':'')+
    action('fb-essence-apply',!atBench(benchFor('anvil'))?'Stand at an anvil':chosenEssence&&bindTarget?'Bind permanently · '+(slotsUsed(bindTarget)+1)+'/2':'Choose an essence and gear',!!canBind(),true)+
-   '</div><div class="columns"><section><h3>Essence pouch</h3>'+(pouch||'<p>Hunt monsters for rare essences. They go straight into this pouch.</p>'+action('fb-show-chase0','Browse hunting grounds'))+'</section><section><h3>Equipment</h3>'+items+'</section></div>'
+   '</div><div class="columns"><section><h3>Essence pouch</h3>'+(pouch||'<p>Look for glowing shards on the ground. Use E, V or Nearby loot to collect them here.</p>'+action('fb-show-chase0','Browse hunting grounds'))+'</section><section><h3>Equipment</h3>'+items+'</section></div>'
  }
  function anvilCommand(id,index){
   if(mode!=='forge'||craft!==4)return;
@@ -4706,7 +4714,7 @@ const provisions=(()=>{
   }
   renderMenu();return true
  }
- return {validPouch,heldCount,slotsUsed,closeAnvil,get infusing(){return infusing},infusionView,entry,commissions,staples,raw,leather,weave,marks,smith,bow,jewelSet,clothRecipe,tan,handle,init,migrate,index,own,wares,seeds,recipes,prizes,fields,lords,rift,sources,lookup,cards,valid,apply,effect,origin,amount,art,forge,reward,view,bind,command,show,seedLine,parcelLink,saveSeed,parcel,journal}
+ return {validPouch,collect16,bonusText,heldCount,slotsUsed,closeAnvil,get infusing(){return infusing},infusionView,entry,commissions,staples,raw,leather,weave,marks,smith,bow,jewelSet,clothRecipe,tan,handle,init,migrate,index,own,wares,seeds,recipes,prizes,fields,lords,rift,sources,lookup,cards,valid,apply,effect,origin,amount,art,forge,reward,view,bind,command,show,seedLine,parcelLink,saveSeed,parcel,journal}
 })();
 
 'use strict';
@@ -9442,7 +9450,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r15</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r16</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -11768,7 +11776,7 @@ function cueCast15(s,a){
  const tone=s.hue5?[3,0,6,1,5,4,2,1,3,7,0,1,6,1,4,1,4,3,7,3,2,6,4,1,3,6][books5[id][31-Math.clz32(s.inscription29&-s.inscription29)].ink5]:swatch15[id];
  const d=s.slot===0?.19:s.slot===3?.62:id===2?1.04:.35;
  const r=s.slot===0?(id===1?32:53):s.slot===3?91:id===2?79:54;
- if(id===1)return; // Gale already has a sword-attached crescent.
+ if(id===0||id===1)return; // Both basic swings already draw the blade trail.
  cue15(hero,id,a,d,r*s.area,s.hue5?.[1],false,tone)
 }
 
@@ -14849,7 +14857,7 @@ const starTree=(()=>{
   [[['Cleave','Three swings finish in a full sweep.'],['Gale edge','Each swing launches a short piercing crescent. The blade deals 75% damage, the wave deals 50%.']],
    [['Vortex','Spin through enemies while moving.'],['Fault cut','Drive three rising shocks down a line. Each deals 185% damage and briefly stuns.'],['Iron harvest','Pull in nearby foes for 260% damage. Recover 6% max life on contact.']],
    [['Nova','Release a stunning blast around you.'],['Blade halo','Five sweeping rings follow you for 125% damage each.'],['Worldsplitter','A crushing shock deals 560% in a broad cone and stuns for 1.5s.']]],
-  [[['Loose arrow','A single straight shot.'],['Twin fangs','Launch two arrows at a slight angle for 68% damage each. Uses a single shot.']],
+  [[['Loose arrow','Fire on click. Hold to repeat. Socket Rapid Fire at Ranged 20 to shoot faster.'],['Twin fangs','Launch two arrows at a slight angle for 68% damage each. Uses a single shot.']],
    [['Fan shot','Five piercing arrows in a fan.'],['Bore shot','Drive one heavy shaft through eight foes for 390% damage and knockback.'],['Bank shot','A 245% shot rebounds to four nearby foes for 155% each.']],
    [['Arrowfall','Rain arrows on a circle and stun the pack.'],['Briar field','Pin a pack in a thicket. Four volleys deal 165% each and slow lesser enemies.'],['Sky lance','A narrow, piercing shot deals 820% damage to up to twelve foes.']]],
   [[['Arc Bolt','Free projectile. Pierces two targets.'],['Ice lance','A free bolt pierces four targets for 85% damage and chills lesser foes.']],
@@ -14931,8 +14939,8 @@ const starTree=(()=>{
   }
   if(i===0&&hero&&run&&auraOn29()){
    if(hero.oath29===13&&hasRune29(hero.oathRune29,4))out.cd*=.92;
-
   }
+  if(out.rapid16)out.cd=max(.125,out.cd*.5);
   return out
  }
  function scale(s,e){
@@ -20564,7 +20572,7 @@ const accounts=(()=>{
 function save(){
  if(!accounts.online||accounts.exiting||!data.look.created)return;
  sanctuaryWilds.beforeSave();dirty=false;
- data.prefs28={menu8:controls.menu8,runes29:data.prefs28?.runes29,bar29:controls.bar29,loot:controls.loot,movement:controls.movement,crosshair:controls.crosshair};
+ data.prefs28={physical16:true,menu8:controls.menu8,runes29:data.prefs28?.runes29,bar29:controls.bar29,loot:controls.loot,movement:controls.movement,crosshair:controls.crosshair};
  try{accounts.queue(JSON.stringify(lootSnapshot()))}catch{saveOK=false}
 }
 // Starling Sanctuary • character-bound Wilds
@@ -26264,7 +26272,7 @@ function dungeonRadarChanged(can,scale){
  for(const n of nodes)if(!n.spent&&sees[cell(n.x,n.y)]&&mapInView(n,7)){
   track(n);put(n.kind);put(n.grade);put(n.colossus);put(n.open);put(n.rank)
  }
- for(const d of drops)if(mapInView(d,7)){track(d);put(dropRank(d.item))}
+ for(const d of drops)if(mapInView(d,7)){track(d);put(d.essence16?3:dropRank(d.item))}
  for(const e of enemies)if(mapInView(e,8)&&inSight(e)){track(e);put(e.type);put(e.rank);put(e.captain);put(e.element)}
  if(last.length!==at){last.length=at;dirty=true}
  return dirty
@@ -26305,7 +26313,7 @@ function drawMap(canvas,full=false){
  if(!run.father&&!run.race&&!run.mine&&!run.won&&!run.instance)oval(0,-96*s,4,4,'#42d9df',1.5);
  for(const o of drops){
   if(!inside(o)||!run.world&&!sees[cell(o.x,o.y)])continue;
-  const x=o.x*s,y=o.y*s;diamond(x,y,6,'#151328');diamond(x,y,4.5,dropTints[dropRank(o.item)])
+  const x=o.x*s,y=o.y*s;diamond(x,y,6,'#151328');diamond(x,y,4.5,o.essence16?provisions.cards[o.essence16.hunt].tint:dropTints[dropRank(o.item)])
  }
  if(run.returnGate){
   const b=run.crew?.[0];
@@ -27006,15 +27014,8 @@ function riftPreview29(tier){
  return '<div class="rift29"><b>×'+(+a.life.toFixed(2))+' life</b><b>×'+(+a.power.toFixed(2))+' damage</b><small>Compared with Tier I'+(tier<100?' · Next tier +'+(early?'18% life, +9% damage':'6% life, +3.5% damage'):' · Final tier')+'</small></div>'
 }
 function combatCredit29(e,skill,n){
- // Count distinct targets, not projectiles, ticks or damage type.
- const clock=run.elapsed;
- if(!run.xpPulse29||clock>=run.xpPulse29.end)run.xpPulse29={end:clock+1,targets:0};
- const pulse=run.xpPulse29;
- if(e.xpPulse29!==pulse){
-  e.xpPulse29=pulse;
-  e.xpRate29=e.type===3||e.king!=null||e.sovereign!=null?.45:++pulse.targets===1?.45:pulse.targets<=3?.25:.1
- }
- let rate=e.xpRate29;
+ // Every enemy uses the original single-target rate, even in a large pull.
+ let rate=.45;
  if(inRift()){
   const a=climb29[run.tier-1];rate*=e.type===3?a.wardenXP:a.mobXP
  }else if(run.trial29&&e.sovereign!=null)rate*=bosses[e.sovereign].hp/run.trial29.hp;
@@ -27417,9 +27418,10 @@ function lootSnapshot(){storePack(data);return data}
 // Only unclaimed drops enter the manifest. Personal discards stay on their floor.
 function holdDrop25(o){
  if(!run||!inRift()||o.personal25||o.owner&&o.owner!==data)return false;
- if(!o.item&&(!o.id||!goodIds.includes(o.id)||!nonnegative(o.n)||!o.n))return false;
+ if(!o.item&&!o.essence16&&(!o.id||!goodIds.includes(o.id)||!nonnegative(o.n)||!o.n))return false;
  const b=run.haul25??={tier:run.tier,gear:[],items:{}};
- if(o.item)b.gear.push(o.item);
+ if(o.essence16)(b.essences??=[]).push({...o.essence16,n:1});
+ else if(o.item)b.gear.push(o.item);
  else{const id=baseGood(o.id);b.items[id]=(b.items[id]||0)+o.n}
  return true
 }
@@ -27440,24 +27442,27 @@ function validMail25(list){
  if(list===undefined)return true;
  return Array.isArray(list)&&list.every((b,i)=>b&&Number.isSafeInteger(b.id)&&b.id>0&&(!i||b.id<list[i-1].id)&&
   nonnegative(b.tier)&&b.tier>=1&&b.tier<=100&&[0,1,2].includes(b.outcome)&&Array.isArray(b.gear)&&
-  b.items&&typeof b.items==='object'&&!Array.isArray(b.items)&&(b.gear.length||Object.keys(b.items).length)&&
+  b.items&&typeof b.items==='object'&&!Array.isArray(b.items)&&
+  (b.essences===undefined||provisions.validPouch(b)&&b.essences.every(e=>e.n===1))&&
+  (b.gear.length||b.essences?.length||Object.keys(b.items).length)&&
   Object.entries(b.items).every(([k,n])=>goodIds.includes(k)&&baseGood(k)===k&&Number.isSafeInteger(n)&&n>0))
 }
 function fee25(b){return 5+2*b.tier}
-function count25(b){return b.gear.length+Object.values(b.items).reduce((a,n)=>a+n,0)}
+function count25(b){return b.gear.length+(b.essences?.length||0)+Object.values(b.items).reduce((a,n)=>a+n,0)}
 function mailMessage25(b){return 'Shipping House · '+count25(b)+' left behind · '+fee25(b)+' gold to recover'}
 function recoveryView25(){
  const boxes=data.riftMail25||[],money=propertyGold(),desk=atDigOffice();
  const title='<h3>Rift recovery chest</h3>';
  if(!boxes.length)return '<section class="chest25">'+title+'<p>No unclaimed shipments. Missed rift drops arrive when you leave or fall.</p></section>';
- return '<section class="chest25">'+title+'<p>'+boxes.length+' waiting · '+fmt(money)+' gold available. Each fee covers the whole shipment. Recovered items go to your bank.</p>'+
+ return '<section class="chest25">'+title+'<p>'+boxes.length+' waiting · '+fmt(money)+' gold available. Each fee covers the whole shipment. Essences go to your pouch. Other items go to your bank.</p>'+
  boxes.map((box,i)=>{
   const price=fee25(box),room=box.gear.length+data.journey.vault.gear.length<=25000;
   const line='Rift '+roman(box.tier)+' · '+['Fallen','Returned','Cleared'][box.outcome]+' · '+count25(box)+' items';
   return '<details '+(i?'':'open')+'><summary>'+line+'<b>'+price+' gold</b></summary><div class="parcel25">'+
+  (box.essences||[]).map(e=>{const a=provisions.cards[e.hunt];return '<div>'+provisions.art(a)+'<span><b>'+a.name+'</b><small>'+provisions.origin(e)+' · '+provisions.bonusText(e)+'</small></span></div>'}).join('')+
   box.gear.map(g=>'<div>'+gearArt(g)+'<span><b>'+gearCaption(g)+'</b><small>'+qualityName(g)+' · Lv '+g.il+' · '+describe(g)+'</small>'+gearTraits(g,true)+'</span></div>').join('')+
   Object.entries(box.items).map(([id,n])=>'<div>'+itemArt(id)+'<span>'+fmt(n)+' × '+goods[id][0]+'</span></div>').join('')+
-  '</div>'+action('recover25-'+box.id,!desk?'Visit the shipping desk':!room?'Make space in your bank':money<price?'Need '+fmt(price-money)+' more gold':'Send to bank · '+fmt(price)+' gold',desk&&room&&money>=price,true)+'</details>'
+  '</div>'+action('recover25-'+box.id,!desk?'Visit the shipping desk':!room?'Make space in your bank':money<price?'Need '+fmt(price-money)+' more gold':'Recover · '+fmt(price)+' gold',desk&&room&&money>=price,true)+'</details>'
  }).join('')+'</section>'
 }
 function takeMail25(k){
@@ -27469,12 +27474,17 @@ function takeMail25(k){
  if(!payProperty(fee25(box)))return true;
  for(const g of box.gear){v.gear.push(g);if(g.p>=0&&!data.seen.includes(g.p))data.seen.push(g.p)}
  for(const [id,n] of Object.entries(box.items))stash(id,n);
+ const pouch=data.essences;
+ if(box.essences?.length){
+  data.essences=pouch.map(e=>({...e}));
+  for(const e of box.essences)provisions.collect16(e)
+ }
  boxes.splice(i,1);save();
  if(!saveOK&&!accounts.online){
-  boxes.splice(i,0,box);v.items=items;v.gear.length=gear;data.gold=purse;data.seen.length=seen;
+  boxes.splice(i,0,box);data.essences=pouch;v.items=items;v.gear.length=gear;data.gold=purse;data.seen.length=seen;
   feedback='Could not save. Your shipment and gold are still here.'
  }else{
-  feedback=fmt(count25(box))+' items sent to your bank for '+fee25(box)+' gold.';
+  feedback=fmt(count25(box))+' items recovered for '+fee25(box)+' gold.';
   notice(feedback);sound('loot')
  }
  renderMenu();hud(true);return true
@@ -27504,7 +27514,7 @@ function tickDrops(dt){
  const now=Date.now();
  for(const list of [drops,run.discards||[]]){
   for(let i=list.length-1;i>=0;i--){
-   const o=list[i];if(o.item)o.t+=dt;
+   const o=list[i];if(o.item||o.essence16)o.t+=dt;
    o.age=(o.age||0)+dt;
    if(groundSeconds(o,now)>0)continue;
    holdDrop25(o);list.splice(i,1)
@@ -27516,8 +27526,13 @@ function takeGround(items){
  if(run.complete||hero.hp<=0)return;
  let total=0;
  for(const o of items){
-  const list=o.item?drops:run.discards,i=list?.indexOf(o);
+  const list=o.item||o.essence16?drops:run.discards,i=list?.indexOf(o);
   if(i==null||i<0||!lootable(o))continue;
+  if(o.essence16){
+   provisions.collect16(o.essence16);list.splice(i,1);total++;run.items++;
+   if(total<=12)burst(o.x,o.y,provisions.cards[o.essence16.hunt].tint,6,36,8);
+   continue
+  }
   const gear=o.item||o.g,packed=gear?0:storeGems27(o.id,o.n);
   const n=gear?Number(used()<capacity25()):packed+min(roomFor(o.id),o.n-packed);
   if(!n)continue;
@@ -27582,8 +27597,8 @@ function lootHud(){
  const header='<div class="lootHead"><span>Nearby loot</span><small>'+pager+'</small></div>';
  const visible=run.lootRows=rows.slice(page*size,page*size+size);
  const html=header+'<div class="dropGrid">'+visible.map(({o,g,n,token,t})=>{
-  const tint=g?dropTints[dropRank(g)]:'transparent';
-  return '<button type="button" data-do="loot-row-'+token+'" class="dropCell'+(autoLoot(o)?'':' manual')+(t<=15?' fading':'')+'" aria-label="Take '+groundName(o)+' × '+n+'" style="--tier:'+tint+'">'+packIcon(g?{g}:{id:o.id})+(n>1?'<b>'+fmt(n)+'</b>':'')+'</button>'
+  const tint=o.essence16?provisions.cards[o.essence16.hunt].tint:g?dropTints[dropRank(g)]:'transparent';
+  return '<button type="button" data-do="loot-row-'+token+'" class="dropCell'+(autoLoot(o)?'':' manual')+(t<=15?' fading':'')+'" aria-label="Take '+groundName(o)+' × '+n+'" style="--tier:'+tint+'">'+(o.essence16?packIcon(o):packIcon(g?{g}:{id:o.id}))+(n>1?'<b>'+fmt(n)+'</b>':'')+'</button>'
  }).join('')+'</div><div class="lootFoot"><button data-do="loot-bulk"><kbd>V</kbd>'+(controls.loot.length?'Loot selected':'Loot all')+'</button>'+(used()>=capacity25()?'<b>Pack full</b>':!$('prompt').hidden||job?.strike>0?'':'<span><kbd>E</kbd>Nearest</span>')+'</div>';
  if(el.hidden){positionLoot(el);el.hidden=false}
  if(run.lootHtml!==html){
@@ -27599,8 +27614,8 @@ function hideDropHint(){
 function showDropHint(row){
  const {g,o,n,t,token}=row,tip=$('tip');
  run.tipToken=token;run.tipSecond=t;
- const info=g?dropNames[dropRank(g)]+' · '+describe(g)+'<br>'+requiredLevel(g):goods[o.id][3];
- tip.innerHTML='<strong style="color:'+(g?dropTints[dropRank(g)]:'#ffe0a2')+'">'+groundName(o)+(n>1?' × '+fmt(n):'')+'</strong>'+info+
+ const info=o.essence16?provisions.bonusText(o.essence16)+'<br>'+provisions.origin(o.essence16)+' · Essence pouch':g?dropNames[dropRank(g)]+' · '+describe(g)+'<br>'+requiredLevel(g):goods[o.id][3];
+ tip.innerHTML='<strong style="color:'+(o.essence16?provisions.cards[o.essence16.hunt].tint:g?dropTints[dropRank(g)]:'#ffe0a2')+'">'+groundName(o)+(n>1?' × '+fmt(n):'')+'</strong>'+info+
   '<div class="dropHint">Click to take · '+(autoLoot(o)?'Included in V':'Manual only')+'<br>Expires in '+floor(t/60)+':'+String(t%60).padStart(2,'0')+'</div>';
  tip.hidden=false;
  const r=$('nearLoot').getBoundingClientRect();
@@ -27702,7 +27717,7 @@ function returnArt(){
  })
 }
 function dropArt(o){
- const q=dropRank(o.item),k=dropTints[q],t=o.t;
+ const card=o.essence16&&provisions.cards[o.essence16.hunt],q=card?3:dropRank(o.item),k=card?card.tint:dropTints[q],t=o.t;
  const f=grade(0,.34,t),x=o.fromX+(o.x-o.fromX)*f,y=(o.fromY+(o.y-o.fromY)*f)*Y;
  const lift=sin(f*PI)*26;
  at(x,y,()=>{
@@ -27726,7 +27741,10 @@ function dropArt(o){
   }
   oval(0,-1,8,3,'#090d21b0');
   at(0,-lift-4,()=>{
-   raiment11.draw(o.item,'icon',-13,-21,26,26)
+   if(card){
+    const tile=essenceTiles16[card.grade]??=tileFor(packIcon(o));
+    if(tile&&!nativeInk()?.imageAt(tile,-13,-21,1,0,26,26))c.drawImage(tile,-13,-21,26,26)
+   }else raiment11.draw(o.item,'icon',-13,-21,26,26)
   })
  })
 }
@@ -27739,14 +27757,14 @@ function paintLootLabel(tag,g){
  const r=q>=3?3:2;
  diamond(5-wide*.5,0,r,k);diamond(wide*.5-5,0,r,k);
  c.fillStyle=q>=3?'#ffefce':k;c.fillText(name,0,close?-6:0);
- if(close){c.font='bold 9px sans-serif';c.fillStyle=k;c.fillText(dropNames[q]+' · '+describe(g),0,7,wide-9)}
+ if(close){c.font='bold 9px sans-serif';c.fillStyle=k;c.fillText(tag.detail||dropNames[q]+' · '+describe(g),0,7,wide-9)}
 }
 function lootTag(o,close){
- const g=o.item,q=dropRank(g),prior=close?o.nearLabel:o.farLabel;
+ const g=o.item||o,q=o.essence16?3:dropRank(g),prior=close?o.nearLabel:o.farLabel;
  if(prior&&prior.q===q&&prior.title===g.name)return prior;
  c.font=q>=3?'bold 12px Georgia,serif':'bold 11px Georgia,serif';
- const name=close&&armorFamily(g)?kitTitles[g.kit]+' '+g.name:g.name;
- const tag={x:0,y:0,w:max(close?108:58,round(c.measureText(name).width)+24),h:close?31:18,title:g.name,q,k:dropTints[q],close,name,tile:null};
+ const name=close&&!o.essence16&&armorFamily(g)?kitTitles[g.kit]+' '+g.name:g.name;
+ const tag={x:0,y:0,w:max(close?108:58,round(c.measureText(name).width)+24),h:close?31:18,title:g.name,q,k:o.essence16?provisions.cards[o.essence16.hunt].tint:dropTints[q],detail:o.essence16?provisions.bonusText(o.essence16):null,close,name,tile:null};
  if(close)o.nearLabel=tag;else o.farLabel=tag;
  return tag
 }
@@ -27761,7 +27779,7 @@ function lootLabels(underFog){
  const align=c.textAlign,baseline=c.textBaseline,font=c.font,fill=c.fillStyle;
  for(const o of drops){
   o.label=null;
-  if(o.t<.32||!onDropFloor(o)||!onScreen(o.x,o.y,15)||lootable(o))continue;
+  if(o.t<.32||!onDropFloor(o)||!onScreen(o.x,o.y,15)||(!o.essence16&&lootable(o)))continue;
   const dx=o.x-hero.x,dy=o.y-hero.y,tag=lootTag(o,dx*dx+dy*dy<87*87);
   const px=o.x,py=o.y*Y,wide=tag.w,h=tag.h;
   let y=py-34-(tag.q>=3?12:0);
@@ -27884,7 +27902,8 @@ function launchShot(fan=false,variant=0){
  }
  releaseCast(a,col,fan?'fan':bow?'bow':'bolt',first);
  if(fan)startSpecial29(s,3.6);
- hero.cd=s.cd;dirty=true
+ else hero.cd=s.cd;
+ dirty=true
 }
 function primaryAttack(code){
  if(!primary29(code)||!available29(code))return;
@@ -28390,7 +28409,17 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
  let critical=crit&&Math.random()*100<source.crit;
  const n=max(1,round(dmg*resistance(e)*range(.94,1.08)*(critical?source.critical:1)*(e.type>=2||e.rank?source.elite:1)));
  // A hit can start an encounter even when proximity aggro is suppressed.
- if(e.wild!=null)e.provoked=true;
+ if(e.wild!=null){
+  if(!e.provoked&&run.world&&run.reach&&!run.reach.cave&&e.pack>0&&!e.vortex&&!e.brood&&!e.roadGuard&&
+     !e.southMob&&!e.guarded&&!e.worm&&e.king==null&&!hero.room&&!run.inside&&!inSafeZone(hero)){
+   // A direct hit calls this camp, even if the opening hit is lethal.
+   // Never chain the call to a neighbouring pack or interrupt a leash reset.
+   for(const mate of enemies)if(mate.pack===e.pack&&mate.wild===e.wild&&mate.hp>0&&!mate.returning&&
+     !mate.worm&&!mate.partyOther&&withinWildReach(mate)&&d2Combat(mate.origin,e.origin)<=340**2)
+    mate.provoked=mate.awake=true
+  }
+  e.provoked=true
+ }
  if(!secondary)battleFace();
  battleMotion.contact(e,a,push,critical,secondary);
  recordDamage(e,focus,min(n,e.hp));
@@ -28579,7 +28608,7 @@ const signature29=(()=>{
  set(4,reach('Long hook',24),storm('Winter harvest',3),mod('Lodestone','Pull enemies 50% harder.','force29',1.5),fury('Blood tithe',22),mod('Second reaping','Double the heal on a successful pull to 12%.','harvest29'));
  set(6,mod('Seventh sun','Add two sweeps to the five-ring halo.','extra29',2),reach('Great orbit',22),surge('Revolution',2),mod('Whirligig','Shorten the wait between sweeps to 0.21s.','tempo29',.21),mend('Golden hour',6));
  set(7,mod('Full sundering','Turn the cone into a full circle.','circle29'),mod('Hammerfall','Stun ordinary targets for 2.2s instead of 1.5s.','hammer29'),ring('Molten core',160),fury('Tectonic',26),last('Extinction',42));
- set(8,pierce('Bodkin',3),fury('Quiver song',5),fast('Quick nock',13),echo('Ghost shaft',42),mod('Wing shot','Fire two flanking arrows at 25% damage. Uses a single shot.','wings29'));
+ set(8,pierce('Bodkin',3),fury('Quiver song',5),mod('Rapid Fire','Halve the time between shots, up to 8 per second. Arrows deal 70% damage. Hold to repeat.','rapid16'),echo('Ghost shaft',42),mod('Wing shot','Fire two flanking arrows at 25% damage. Uses a single shot.','wings29'));
  set(9,mod('Third fang','Fire a third arrow in the spread.','extra29'),mod('Snakebite','Narrow the spread for single targets.','tight29'),pierce('Viper',2),stride('Sidewinder',.45),arc('Nest of sparks',3));
  set(10,mod('Broadside','Fire seven arrows instead of five.','extra29',2),mod('Choke','Narrow the fan by half.','tight29'),storm('Snowblind',4),ready('Fast draw',20),ring('Shrapnel',78));
  set(11,mod('Siege point','Send two additional shafts down the flanks at 40% power each.','wings29'),pierce('Needle eye',4),mod('Pile driver','Double the shaft’s knockback.','force29',2),echo('Splinter',39),last('Heartseeker',36));
@@ -28727,6 +28756,7 @@ function setSignature29(out,id,n,mask){
   const entry=rows[j];out[entry[2]]=entry[3]
  }
  if(out.quick29)out.cd*=out.quick29;
+ if(out.rapid16)out.dmg*=.7
  if(out.ready29)out.rcd*=out.ready29;
  if(out.wide29)out.area*=out.wide29
 }
@@ -39928,9 +39958,9 @@ function itemArt(id){
 // their own transparent canvases, cached by the same equipment recipes.
 const packSprites={};
 
-function packIcon({g,id}){
+function packIcon({g,id,essence16}){
  const previous=icons;
- try{drawingPack=true;icons=packSprites;return g?gearArt(g):itemArt(id)}
+ try{drawingPack=true;icons=packSprites;return essence16?provisions.art(provisions.cards[essence16.hunt]):g?gearArt(g):itemArt(id)}
  finally{drawingPack=false;icons=previous}
 }
 function packGrid(bank=false,modeName='browse'){
@@ -40470,6 +40500,29 @@ const mainlandDens=[
  [[3210,-895,3],[3423,-1265,3],[3540,-1050,3],[3344,-716,3],[2924,-1014,3],[2720,-880,3],[2989,-2480,-1]],
  [[590,3360,1],[429,3482,1],[288,3214,1],[488,3764,1],[943,3614,1],[1066,3402,1]],
 ];
+// Fixed positions keep a pack identical for every party member. A den's
+// population never depends on someone's assignment, zoom or current location.
+function campMembers16(p,count,clear,existing=[]){
+ const spots=[],rng=seeded(4721+p.pack*1861);
+ const phase=rng()*TAU,step=species[p.s][5]===2?48:41;
+ function add(x,y){
+  if(existing.some(q=>(q.x-x)**2+(q.y-y)**2<35**2)||!clear(x,y))return;
+  const v={x,y};
+  if(spots.length||existing.length){
+   if(!lineOpen(existing[0]||spots[0],v))return
+  }
+  spots.push(v)
+ }
+ if(!existing.length)add(p.x,p.y);
+ for(let k=1;k<=4&&spots.length<count;k++){
+  const n=k*6;
+  for(let i=0;i<n&&spots.length<count;i++){
+   const a=phase+(i+.5*(k%2))*TAU/n,r=k*step;
+   add(round(p.x+cos(a)*r),round(p.y+sin(a)*r))
+  }
+ }
+ return spots
+}
 function placeMainlandDens(viable){
  flood(cell(0,0));
  for(const [s,dens] of mainlandDens.entries())for(const [x,y,size] of dens){
@@ -40491,6 +40544,12 @@ function placeMainlandDens(viable){
    if(places.length!==count)continue;
    wildPacks.push(first);
    for(const p of places)wildSpawn(s,p.x,p.y,pack);
+   if(!first.rover){
+    const target=(s<2?6:9)+pack%(s<2?3:4);
+    first.more16=campMembers16(first,target-places.length,(x,y)=>
+      abs(x)<limit-48&&abs(y)<limit-48&&flow[cell(x,y)]>=0&&viable(x,y)&&
+      (x-first.x)**2+(y-first.y)**2<137**2,places)
+   }
    break
   }
  }
@@ -40915,7 +40974,7 @@ function lairFloor29(){
   for(const list of [items,goods])for(let i=0;i<list.length;i++){
    const o=list[i];if(groundSeconds(o)<=0)continue;
    o.x=o.fromX=x;o.y=o.fromY=y;o.room=null;
-   if(o.item)drops.push(o);else (run.discards??=[]).push(o)
+   if(o.item||o.essence16)drops.push(o);else (run.discards??=[]).push(o)
   }
  }
 }
@@ -43235,15 +43294,15 @@ function saves(){
  <div class="actions compact">${action('signout27','Sign out',true,true)+action('export','Download backup')+action('calm',data.calm?'Enable shake':'Disable shake')}</div>`
 }
 // Store only exceptions. Existing saves and newly introduced drops default to enabled.
-const lootRanks=dropNames.map((_,i)=>'q:'+i);
+const lootRanks=dropNames.map((_,i)=>'q:'+i).concat('essence16');
 function readLootPrefs(raw){
  return Array.isArray(raw)?[...new Set(raw.filter(k=>goodIds.includes(k)||lootRanks.includes(k)))]:[]
 }
 function lootAllowed(key){return !controls.loot.includes(key)}
-function autoLoot(o){const g=o.item||o.g;return lootAllowed(g?'q:'+dropRank(g):o.id)}
+function autoLoot(o){if(o.essence16)return lootAllowed('essence16');const g=o.item||o.g;return lootAllowed(g?'q:'+dropRank(g):o.id)}
 function lootSummary(){
  const count=keys=>keys.filter(lootAllowed).length+' / '+keys.length;
- return count(goodIds)+' items · '+count(lootRanks)+' rarities'
+ return count(goodIds)+' items · '+count(lootRanks)+' loot types'
 }
 function lootPrefsLink(){
  return '<div class="lfLink"><span><kbd>V</kbd> &nbsp;'+lootSummary()+'</span>'+action('lf-open','Loot filter ›')+'</div>'
@@ -43271,11 +43330,11 @@ function lootOptions(ids){
  '<div class="lfItems">'+(page.map(id=>lootCheck(id,packIcon({id})+'<span>'+goods[id][0]+'</span>')).join('')||'<p>No matching items.</p>')+'</div>'+
  '<div class="lfBar">'+action('lf-prev','‹ Prev',lootPageIndex>0)+'<span>Page '+(lootPageIndex+1)+' of '+pages+'</span>'+action('lf-next','Next ›',lootPageIndex+1<pages)+'</div>'
 }
-function lootRarityButtons(){return lootRanks.map((k,i)=>lootCheck(k,dropNames[i],dropTints[i])).join('')}
+function lootRarityButtons(){return lootRanks.map((k,i)=>k==='essence16'?lootCheck(k,'Hunt essences','#ffd789'):lootCheck(k,dropNames[i],dropTints[i])).join('')}
 function lootFilterView(){
  return '<div class="lfPanel"><div class="lfBar"><h2>Loot filter</h2>'+action('back','‹ Settings')+'</div>'+
  '<p><kbd>V</kbd> collects checked drops. Click any icon in Nearby loot or press <kbd>E</kbd> for the nearest drop.</p>'+
- '<div class="lfBar"><h3>Gear rarity</h3>'+lootBulk('gear')+'</div><div id="lfGear">'+lootRarityButtons()+'</div>'+
+ '<div class="lfBar"><h3>Gear rarity &amp; essences</h3>'+lootBulk('gear')+'</div><div id="lfGear">'+lootRarityButtons()+'</div>'+
  '<div class="lfBar"><h3>Items</h3><span id="lfSummary">'+lootSummary()+'</span></div>'+
  '<div class="lfSearch"><input id="lootSearch" type="search" aria-label="Search items" placeholder="Search by item name" autocomplete="off"><select id="lootGroup" aria-label="Item type"><option value="">All types</option>'+lootGroups.map(g=>'<option>'+g+'</option>').join('')+'</select></div>'+
  '<div id="lootResults">'+lootOptions(lootList)+'</div></div>'
@@ -43445,6 +43504,11 @@ function pauseView(){
    <label class="label" for="fxVolume" title="Menu actions, training and companion rewards">UI &amp; pets</label>
    <input id="fxVolume" type="range" min="0" max="100" step="1" value="${controls.effects}">
    <output id="fxVolumeValue" for="fxVolume">${controls.effects}%</output>
+  </div>
+  <div class="row cityVolumeGroup">
+   <label class="label" for="weatherVolume" title="Wind, rain and thunder">Weather</label>
+   <input id="weatherVolume" type="range" min="0" max="100" step="1" value="${controls.weatherVolume}">
+   <output id="weatherVolumeValue" for="weatherVolume">${controls.weatherVolume}%</output>
   </div>
   </div>`+'<div class="actions">'+action('sound',data.sound?'Mute sound':'Enable sound')+'</div>';
  if(tab29===4)return common+lootPrefsLink()+sightSettings();
@@ -44527,8 +44591,11 @@ function discardArt(room=hero.room||null,dx=0,dy=0){
 }
 // Finite ground loot shares the transparent inventory artwork. The list is
 // derived from actual drop tables, so new monster materials warm automatically.
-const looseTiles=new Map();
+const looseTiles=new Map(),essenceTiles16=[];
 function prepareDrops(jobs){
+ for(const card of provisions.cards)jobs.push(()=>{
+  essenceTiles16[card.grade]??=tileFor(packIcon({essence16:{hunt:card.grade}}))
+ })
  const ids=new Set(['gold','ore','seal','dust','hide','cloth','pelt','core','ember','meatHen','meatSteer','note_fish']);
  for(const table of provisions.sources)for(const drop of table.items)ids.add(drop.id);
  for(const row of species)for(const drop of row[11])ids.add(drop[0]);
@@ -49304,7 +49371,7 @@ const weather=(()=>{
  }
  function soundscape(q,hide=false){
   if(!audio||!master||badAudio)return;
-  const muted=hide||!!run?.nursery||document.hidden||!q||!q.power||!data.sound||!started||audio.state!=='running';
+  const muted=hide||!controls.weatherVolume||!!run?.nursery||document.hidden||!q||!q.power||!data.sound||!started||audio.state!=='running';
   if(muted&&!bus)return;
   try{
    if(!bus)bus=makeSound();
@@ -49315,7 +49382,7 @@ const weather=(()=>{
    }
    if(!b.muted&&b.next>t)return;
    b.next=t+.12;b.muted=false;
-   b.mix.gain.setTargetAtTime(q.power*(1-.83*q.indoor),t,.19);
+   b.mix.gain.setTargetAtTime(controls.weatherVolume*.01*q.power*(1-.83*q.indoor),t,.19);
    b.rain.gain.setTargetAtTime(q.rain*(.104+.023*q.gust),t,.36);
    b.air.gain.setTargetAtTime(.35*grade(.18,.95,q.wind)*(.55+q.gust*.56),t,.42);
    b.wind.filter.frequency.setTargetAtTime(120+209*q.wind*q.gust,t,.52)
@@ -51241,6 +51308,7 @@ function loadControls(){
   lighting:readLighting(saved?.lighting),
   crosshair:readSight(saved?.crosshair),
   loot:readLootPrefs(saved?.loot),
+  weatherVolume:Number.isInteger(saved?.weatherVolume)?clamp(saved.weatherVolume,0,100):35,
   effects:Number.isInteger(saved?.effects)?clamp(saved.effects,0,100):72,
   music:Number.isInteger(saved?.music)?clamp(saved.music,0,100):10,
   radar:Number.isInteger(saved?.radar)?clamp(saved.radar,0,4):2,
@@ -51606,7 +51674,7 @@ window.addEventListener('keydown',e=>{
  }
  if(mode==='pause'){
   if(['gfxPixels','gfxBackend','gfxCap'].includes(e.target.id)&&e.code!=='Escape')return;
-  if(e.code==='Escape'&&['cityVolume','fxVolume','sightSize','sightColor','lightStrength'].includes(e.target.id)){e.preventDefault();back();return}
+  if(e.code==='Escape'&&['cityVolume','fxVolume','weatherVolume','sightSize','sightColor','lightStrength'].includes(e.target.id)){e.preventDefault();back();return}
   if(e.code==='Tab'||e.code==='Space'&&e.target.tagName==='BUTTON')return
  }
  if(mode==='fieldbook'){
@@ -51710,6 +51778,11 @@ document.addEventListener('input',e=>{
  if(e.target.id==='makeQuantity'){readBatch(e.target);return}
  if(mode==='lootFilter'&&['lootSearch','lootGroup'].includes(e.target.id)){lootPageIndex=0;$('lootResults').innerHTML=lootOptions(lootMatches());return}
  if(mode==='pause'&&e.target.id==='lightStrength'){setLighting(null,e.target.valueAsNumber);return}
+ if(e.target.id==='weatherVolume'){
+  controls.weatherVolume=clamp(e.target.valueAsNumber,0,100);storeControls();
+  if(!controls.weatherVolume)weather.quiet();
+  $('weatherVolumeValue').textContent=controls.weatherVolume+'%';return
+ }
  if(e.target.id==='fxVolume'){
   controls.effects=clamp(e.target.valueAsNumber,0,100);storeControls();uiAudio.volume();
   $('fxVolumeValue').textContent=controls.effects+'%';return
@@ -51871,7 +51944,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r15  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r16  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -52354,7 +52427,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r15',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r16',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -55184,6 +55257,18 @@ function cwChunk(i,j){
  }
  registerGrove(out);return out
 }
+function outerCamp16(p,r){
+ // Main hunting grounds have the biggest packs. Leave smaller patrols
+ // alongside roads and keep shipping encounters and protected ground clear.
+ const road=p.pack>=600000;
+ const count=p.kind?12+p.pack%5:road?4+p.pack%3:8+(p.pack*7%5);
+ return campMembers16(p,count,(x,y)=>{
+  if(!walkable(x,y,19)||inSafeZone({x,y})||cwWater(x,y)<24||cwSafe(x,y))return false;
+  if(!p.kind&&r.trail[cwIndex(x,y)]<(road?30:48))return false;
+  if(!p.kind&&r.jobs.some(h=>(h.x-x)**2+(h.y-y)**2<220**2))return false;
+  return !r.landmarks.some(q=>abs(q.x-x)<56&&abs(q.y-y)<56)
+ })
+}
 function cwStream(force=false){
  const r=run.reach;
  if(!r.live){r.live=new Set();r.landmarks=r.art.filter(p=>p.kind==='post')}
@@ -55209,23 +55294,32 @@ function cwStream(force=false){
   r.roaming=r.near.filter(o=>o.ox!=null);
   refreshStations()
  }
+ // A buffer beyond the leash lets players approach, pull back, and return
+ // without rebuilding a camp at the edge of the screen.
+ const load16=max(1450,1.5*max(W,H/Y)+350),keep16=load16+690;
  let keepMob=0;
  for(let i=0;i<enemies.length;i++){
   const e=enemies[i];
-  if(!e.cwId||e.hp>0&&d2Combat(hero,e.origin)<4060*4060){enemies[keepMob++]=e;continue}
+  if(!e.cwId||e.hp>0&&(e.cwId[0]==='m'&&!e.awake&&!e.returning?d2Combat(hero,e.origin)<keep16*keep16:d2Combat(hero,e.origin)<4060*4060)){enemies[keepMob++]=e;continue}
   r.live.delete(e.cwId);releaseMob(e)
  }
  enemies.length=keepMob;
  for(const [id,t] of r.timers)if(t<=run.elapsed)r.timers.delete(id);
  const pack=p=>{
-  if(p.deep||abs(hero.x-p.x)>2780||abs(hero.y-p.y)>2780||dist(hero,p)>2860)return;
-  if(!p.kind&&r.jobs.some(h=>dist(h,p)<285))return;
-  const count=p.group|| (p.kind?3:2);
-  for(let j=0;j<count;j++)cwSpawn({x:p.x+j*57,y:p.y+j%2*58},(p.kind&&p.s===p.a.first+3&&j>0?p.a.first+j:p.s),'m'+p.pack+'.'+j,p.pack)
+  if(p.deep||abs(hero.x-p.x)>load16||abs(hero.y-p.y)>load16||d2Combat(hero,p)>load16*load16)return;
+  if(!p.more16&&!p.kind&&r.jobs.some(h=>d2Combat(h,p)<285**2))return;
+  const spots=p.more16||(p.members16??=outerCamp16(p,r));
+  for(let j=0;j<spots.length;j++){
+   const q=spots[j],id='m'+p.pack+'.'+j;
+   if(r.live.has(id)||r.timers.has(id)||d2Combat(hero,q)<=90**2)continue;
+   if(inSafeZone(q)||!walkable(q.x,q.y,16))continue;
+   cwSpawn(q,p.s,id,p.pack)
+  }
  };
  if(d){
   d.packs.forEach((p,j)=>cwSpawn(p,p.s,'den'+d.a.i+'-'+j,400000+d.a.i*10+j,{champion:!!p.champion,den:d.a.i}))
  }else{
+  for(const p of wildPacks)if(p.more16)pack(p);
   for(const p of r.camps)pack(p);
   for(const v of r.chunks.values())for(const p of v.packs)pack(p)
  }
