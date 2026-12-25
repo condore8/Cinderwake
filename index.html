@@ -3077,7 +3077,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r21</small></div>
+</div><small>v0.80.29-r21.1</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9451,7 +9451,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r21</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r21.1</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -37784,9 +37784,13 @@ const groundGPU=(()=>{
    }
    function queueEffects(){
     if(!sorting){commit();return}
-    if(!count)return;
-    if(watch.dirty&&!drainInk()){sendPage();plane()}
-    reserve(count);copyRun(0,count);count=0
+    if(count){
+     if(watch.dirty&&!drainInk()){sendPage();plane()}
+     reserve(count);copyRun(0,count);count=0
+    }
+    // Rejoin the sorted sheet even after an empty ground-effects pass.
+    // Stage in world space. blit() applies the camera once, after sorting.
+    ox=oy=0;packing=true
    }
    function primitive(x,y,w,h,u,v,kind,flag,dx,dy){
     reserve(1);
@@ -52404,7 +52408,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r21  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r21.1  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -52887,7 +52891,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r21',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r21.1',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
