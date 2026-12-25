@@ -3077,7 +3077,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r21.1</small></div>
+</div><small>v0.80.29-r22</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9451,7 +9451,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r21.1</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r22</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -12378,14 +12378,22 @@ const combatArt=(()=>{
  // sheets. Other regions are streamed on first use and pinned during combat.
  function reside(gpu){
   if(!ready||gpu.residentCombat)return;
-  gpu.residentCombat=true;gpu.retain(motionSheet15);gpu.retain(shaft17);for(const page of runeSheet5)gpu.retain(page);
+  gpu.residentCombat=true;
+  if(!gpu.smallAtlas)skillArt21.upload(gpu);
+  // A critical hit uses the largest contact page regardless of weapon.
+  // Reserve it before small atlas gaps become too narrow to fit it.
+  else if(contact[12])gpu.retain(contact[12].img);
+  gpu.retain(motionSheet15);gpu.retain(shaft17);for(const page of runeSheet5)gpu.retain(page);
   // On limited devices keep the prewarm local and use nearby() for enemies.
   // Stamps, poses and spell layers retain the exact same artwork on demand.
   if(!gpu.smallAtlas){
-  for(let i=0;i<9;i++)if(wild[i])gpu.retain(wild[i].img);
-  for(const pose of demons)if(pose)gpu.retain(pose.img);
+  // Populate regional creature sheets through nearby(). Unseen bosses
+  // and other biomes must not crowd out the current encounter.
+  nearby(gpu);
   for(const p of contact)if(p)gpu.retain(p.img);
-  for(const p of rings.values())gpu.retain(p);
+  // Keep common waves hot. Every other colour is already baked and
+  // becomes resident through pose() on its first use.
+  for(const k of wavePalette){const p=rings.get(k);if(p)gpu.retain(p)}
   for(const p of shadows)if(p)gpu.retain(p);
   for(const p of projectiles.values()){gpu.retain(p.orb);gpu.retain(p.halo)}
   for(const p of emblems)if(p)gpu.retain(p);
@@ -23040,7 +23048,7 @@ function cartHorse(x,y,face,step,style){
    poly(coat,5,-22,11,-35,17,-34,15,-15,8,-14);
    line(mane,4,6,-23,8,-32,13,-36);
    poly(dark,10,-35,10,-43,15,-38,19,-42,19,-36,26,-27,22,-21,13,-26);
-   poly(coat,11,-34,16,-37,24,-27,21,-23,13,-28);box(15,-34,3,3,dark);box(16,-34,1,1,'white');
+   poly(coat,11,-34,16,-37,24,-27,21,-23,13,-28);box(15,-34,3,3,dark);box(16,-34,1,1,'#ffffff');
    box(20,-27,5,4,'#e0a577');box(22,-26,2,1,dark);
    line('#623329',2,19,-29,24,-32);line('#ffce7c',1,14,-27,19,-28,24,-31);
    box(-9,-29,10,12,'#502832');box(-8,-28,8,9,'#29626b');box(-7,-27,6,2,'#ffc35f');
@@ -30120,11 +30128,24 @@ const field17=(()=>{
   const p=e.plan17,a=e.lock,r=e.rad,t=1-n,hot=n<.28;
   if(e.kind===5){
    c.save();c.translate(x,y);c.scale(1,Y);c.rotate(a);
-   const arc=half(e);
-   c.beginPath();c.moveTo(0,0);c.arc(0,0,r,-arc,arc);c.closePath();
-   c.fillStyle=hot?'#ff562854':'#ff602d32';c.fill();
-   c.strokeStyle=hot?'#fff3c8':'#ff864a';c.lineWidth=1.65;c.stroke();
-   c.beginPath();c.arc(0,0,r*t,-arc,arc);c.strokeStyle='#ffe8a3';c.lineWidth=2.1;c.stroke();
+   const arc=half(e),fill=hot?'#ff562854':'#ff602d32',edge=hot?'#fff3c8':'#ff864a';
+   // Unbounded Canvas paths force a full-frame copy whenever the next
+   // actor or warning is submitted. Keep every tell in the sorted stream.
+   const gpu=nativeInk();
+   if(gpu&&gpu.sweepBand(r,r+1,-arc,arc,fill)){
+    const dx=r*cos(arc),dy=r*sin(arc);
+    line(edge,1.65,dx,-dy,0,0,dx,dy);
+    gpu.sweepBand(r+.825,1.65,-arc,arc,edge);
+    if(t>0)gpu.sweepBand(r*t+1.05,2.1,-arc,arc,'#ffe8a3')
+   }else{
+    const w=c.cwWatch,group=w?.active&&!w.full;
+    if(group)w.group(-r-4,-r-4,r+4,r+4);
+    c.beginPath();c.moveTo(0,0);c.arc(0,0,r,-arc,arc);c.closePath();
+    c.fillStyle=fill;c.fill();
+    c.strokeStyle=edge;c.lineWidth=1.65;c.stroke();
+    c.beginPath();c.arc(0,0,r*t,-arc,arc);c.strokeStyle='#ffe8a3';c.lineWidth=2.1;c.stroke();
+    if(group)w.active=true
+   }
    c.restore();return
   }
   const bow=p.role==='bow',magic=p.role==='mage',mark=magic?e.attack%2===1:e.tactic==='orb'||e.tactic==='web';
@@ -37091,7 +37112,7 @@ const groundGPU=(()=>{
    const dim=maxSize>=5120?5120:maxSize>=4096?4096:maxSize>=3072?3072:2048;
    if(maxSize<dim)throw Error('Atlas too large');
    const sprite=program(`
-    uniform highp sampler2D sheets,cuts,people,silhouette;
+    uniform highp sampler2D sheets,cuts,people,silhouette,skillPaint,skillDetail;
     in vec2 uv;flat in vec4 bounds;flat in vec4 rgba;
     out vec4 color;
     // Negative region IDs below -10000 carry geometry, never texture UVs.
@@ -37174,6 +37195,12 @@ const groundGPU=(()=>{
        a*=mask.x*mask.y;
       }
       color=paint*a;
+     }
+     else if(rgba.r==-6.||rgba.r==-7.){
+      // Filter inside the cell only. Neighbouring icons cannot bleed into long arcs.
+      vec2 p=clamp(uv,bounds.xy+.5,bounds.xy+bounds.zw-.5);
+      if(rgba.r==-6.)color=texture(skillPaint,p/vec2(textureSize(skillPaint,0)))*rgba.a;
+      else color=texture(skillDetail,p/vec2(textureSize(skillDetail,0)))*rgba.a;
      }
      else if(rgba.r==-5.){
       ivec2 p=ivec2(floor(uv)),q=ivec2(floor(uv+rgba.gb));
@@ -37261,6 +37288,8 @@ const groundGPU=(()=>{
    gl.uniform1i(gl.getUniformLocation(sprite.p,'cuts'),2);
    gl.uniform1i(gl.getUniformLocation(sprite.p,'people'),7);
    gl.uniform1i(gl.getUniformLocation(sprite.p,'silhouette'),8);
+   gl.uniform1i(gl.getUniformLocation(sprite.p,'skillPaint'),9);
+   gl.uniform1i(gl.getUniformLocation(sprite.p,'skillDetail'),10);
    locations(sprite,'clipX','clipY');
    const clipX=new Float32Array(3),clipY=new Float32Array(3);
    let clipping=false,hasClip=false;
@@ -37418,11 +37447,13 @@ const groundGPU=(()=>{
     generation++;
     count=0;packing=false;ox=x;oy=y;left=W;top=H;right=bottom=0
    }
+   const denied=new WeakMap();
    function region(key,img,version){
     let v=cache.get(key);
     const w=img.width,h=img.height;
     if(w>dim||h>dim-144)return null;
     if(!v||v.w!==w||v.h!==h){
+     if(!v&&denied.get(key)===frameId)return null;
      if(v){cache.delete(key);v.key=null}
      v=allocateRegion(w,h);if(v)regions.push(v);
      if(!v){
@@ -37430,13 +37461,15 @@ const groundGPU=(()=>{
       // town-sized image that was used by the previous layer or frame.
       let best=Infinity;
       for(const a of regions){
-       if(a.last===frameId||a.generation===generation||a.sw<w||a.sh<h||active.length&&(a.pinned||a.last>=frameId-240))continue;
+       if(a.last===frameId||a.generation===generation||a.sw<w||a.sh<h||active.length&&a.last>=frameId-3)continue;
        const loss=a.sw*a.sh-w*h;
        if(loss>max(w*h,4096)&&a.last>=frameId-2)continue;
-       const score=loss+(a.last===frameId-1?dim*dim:0);
+       // Static means immutable, not permanently in view. Prefer cold
+       // slots. Current draws and the immediately preceding fight stay pinned.
+       const score=loss+(a.last===frameId-1?dim*dim:a.pinned&&a.last>=frameId-240?dim*dim*.5:0);
        if(score<best||score===best&&a.last<v.last){best=score;v=a}
       }
-      if(!v){compact=true;return null}
+      if(!v){denied.set(key,frameId);compact=true;return null}
       if(v.key){meter.evictions++;cache.delete(v.key)}
      }
      v.pinned=!!img.cwStatic||key===img&&version===1;v.key=key;v.w=w;v.h=h;v.version=null;cache.set(key,v)
@@ -37475,6 +37508,28 @@ const groundGPU=(()=>{
     img.cwStatic=true;
     const v=region(img,img,1);if(v)v.pinned=true;
     return !!v
+   }
+   // Only two immutable paintings. Each has its own WebGL texture for the
+   // lifetime of this context, independent of world travel and atlas compaction.
+   // Both fit the WebGL 2 minimum texture size. Slots 0..8 belong to world art.
+   const paintPages=[null,null];
+   function loadPaint(i,img){
+    if(paintPages[i])return paintPages[i]===img;
+    if(!img||img.width>maxSize||img.height>maxSize||gl.isContextLost())return false;
+    gl.activeTexture(gl.TEXTURE0+9+i);
+    try{
+     texture(FLAT);
+     gl.texParameteri(FLAT,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+     gl.texParameteri(FLAT,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+     gl.texImage2D(FLAT,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,img);
+     meter.storage++;transfer(img.width,img.height);meter.updates++;
+     paintPages[i]=img;return true
+    }finally{gl.activeTexture(gl.TEXTURE0)}
+   }
+   function paintPose(i,img,u,v,w,h,x,y,a,b,f,d,alpha){
+    if(paintPages[i]!==img&&!loadPaint(i,img))return false;
+    emit(x,y,w*a,h*d,u,v,w,h,alpha,h*f,w*b,-6-i);
+    return true
    }
    function pose(img,u,v,w,h,x,y,a,b,f,d,alpha=1){
     img.cwStatic=true;
@@ -38256,7 +38311,7 @@ const groundGPU=(()=>{
     return {begin,retain,draw,flush}
    }
    const shelter=makeShelterBatch();
-   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,excavationFog,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,roofOutline,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,spill,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
+   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,excavationFog,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,roofOutline,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,spill,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
   }
   function reserveLanes(layout,passes,bytes){
    for(const group of layout.lanes)for(let i=0;i<passes;i++){
@@ -38629,12 +38684,16 @@ const greenery=(()=>{
  }
  function prefetchOak(gpu,id,v,pink){
   if(!canopy[id])return;
-  gpu.groves[(pink?7:id)*4+v]=id===2?3:1;
+  const family=(pink?7:id)*4+v;
+  const split=id===2||viewPW!==W||viewPH!==H;
+  const flags=id===2?3:split?2:1;
+  if((gpu.groves[family]&flags)===flags)return;
+  gpu.groves[family]|=flags;
   const layers=cached('grove-'+(pink?7:id)+'-'+v,()=>crown(id,v,pink?sakura:canopy[id]));
-  if(id===2)gpu.retain(trunk(v));
+  if(split)gpu.retain(trunk(v));
   for(let i=-8;i<=8;i++){
    const a=oakCanopy(id,v,pink,i,layers);
-   gpu.retain(id===2?a:groveTile(a,v))
+   gpu.retain(split?a:groveTile(a,v))
   }
  }
 
@@ -38647,7 +38706,7 @@ const greenery=(()=>{
   const wind=motion(o),variant=wind.key%4,pink=id===6&&o.a?.b==='blossom';
   const layers=cached('grove-'+(pink?7:id)+'-'+variant,()=>crown(id,variant,pink?sakura:canopy[id]));
   const family=(pink?7:id)*4+variant;
-  if(!gpu.groves[family])prefetchOak(gpu,id,variant,pink);
+  if(!(gpu.groves[family]&1))prefetchOak(gpu,id,variant,pink);
   const art=oakCanopy(id,variant,pink,clamp(round(wind.lean*1.26),-8,8),layers);
   groundOval??=buffer(70,20,()=>{oval(40,10,27,8,'#0e241f66');oval(34,10,13,4,'#0a141996')});
   if(!gpu.scaledTree(groundOval,u-34*k,v-10*k,k,alpha)||
@@ -39073,7 +39132,7 @@ const greenery=(()=>{
    }
    if(n.kind!=='wood'&&n.cw!=='oak')continue;
    const id=n.grade??0,v=seed(n.x,n.y*Y)%4,pink=id===6&&n.a?.b==='blossom';
-   if(canopy[id]&&!gpu.groves[(pink?7:id)*4+v])prefetchOak(gpu,id,v,pink)
+   if(canopy[id])prefetchOak(gpu,id,v,pink)
   }
  }
  function preload(gpu){
@@ -39116,8 +39175,9 @@ const greenery=(()=>{
     jobs.push(()=>{liveFire.retain(renderer);renderer.fireToken=renderer.atlasToken});
     jobs.push(()=>prefetchPine(renderer,true,4),()=>prefetchPine(renderer,false,0))
    }
-   if(renderer)for(let id=0;id<canopy.length;id++)for(let v=0;v<4;v++)
-    jobs.push(()=>prefetchOak(renderer,id,v,false))
+   // Match the travel prefetch radius. Keep all wind poses for local
+   // species, leaving space for their unjoined, transparent canopy layers.
+   if(renderer)jobs.push(()=>nearTrees(renderer,nodes),()=>nearTrees(renderer,localArt(forest,600)))
   }
   jobs.push(()=>meadow(gpu));
   return jobs
@@ -39289,6 +39349,9 @@ function fishingSpot(n,base){
   }
  }
  if(!bankVisible)return;
+ // The blades are already supported by the ordered vector renderer.
+ // Grouping Canvas ink here disabled that path on every scaled viewport.
+ if(nativeInk()&&!native){reedTuft(n);return}
  if(native){
   const l=floor(n.x)-20,t=floor(n.y*Y)-22;
   const patch=reedsFor(n);
@@ -52408,7 +52471,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r21.1  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r22  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -52891,7 +52954,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r21.1',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r22',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -54755,14 +54818,23 @@ function hfFieldDetails(){
  return {cv,beds,plots:[[195,1334,76,142],[224,1759,149,99],[902,894,130,115],[811,1998,162,39]].map(([x,y,w,h],i)=>hfPlot(x,y,w,h,401+i+(i>0?1:0)))}
 }
 
+let canalBank22;
+function canalGradient22(){
+  const waterShade=c.createLinearGradient(-59,0,16,0);
+  waterShade.addColorStop(0,'#0d5c7100');waterShade.addColorStop(.46,'#186679db');waterShade.addColorStop(.89,'#185566');waterShade.addColorStop(1,'#154657');
+  poly(waterShade,-63,-30,24,-30,25,94,-18,94,-23,24,-59,1);
+}
 function hfCanal(){
  const active=data.south.stage<2;
  // A masonry race feeds the wheel from the pond and vanishes below the towpath.
  at(421,2210*Y,()=>{
-  // Blend into the open water, then darken under the wheel and under the arch.
-  const waterShade=c.createLinearGradient(-59,0,16,0);
-  waterShade.addColorStop(0,'#0d5c7100');waterShade.addColorStop(.46,'#186679db');waterShade.addColorStop(.89,'#185566');waterShade.addColorStop(1,'#154657');
-  poly(waterShade,-63,-30,24,-30,25,94,-18,94,-23,24,-59,1);
+  // Only the static gradient belongs in the cache. The current, mill
+  // and vegetation continue animating above it on the original clock.
+  const scene=nativeInk();
+  if(scene&&!canalBank22)canalBank22=buffer(368,512,()=>{
+   c.scale(4,4);c.translate(65,32);canalGradient22()
+  });
+  if(!scene?.imageAt(canalBank22,-65,-32,1,0,92,128))canalGradient22();
   for(let i=0;i<31;i++){
    const x=-60+i*19%47,y=(i*23%34)-27;
    box(x+sin(i+time)*3,y,i%6+3,1,i%3?'#4babba79':'#ade1d69c')
@@ -62180,7 +62252,7 @@ function bake06(){
 function piece06(u,v,sw,sh,X,Z,A,B,C,E,opacity){
  if(opacity<=.012)return;
  const m=min(1,opacity)*calm;
- if(G&&G.pose(extra06,u,v,sw,sh,X,Z,A,B,C,E,m))return;
+ if(G&&G.paintPose(1,extra06,u,v,sw,sh,X,Z,A,B,C,E,m))return;
  if(G){G.queueEffects();G.begin(OX,OY)}
  draw06(extra06,u,v,sw,sh,X,Z,A,B,C,E,m)
 }
@@ -62729,13 +62801,14 @@ function ring06(k,x,y,r,a,alpha){
    if(index>100)throw Error('Hybrid effect sheet overflow');
   });sheet.cwStatic=true;bake06()
  }
- let base06,token06;
+ let base06;
+ function upload(g){
+  if(sheet)g.loadPaint(0,sheet);
+  if(extra06)g.loadPaint(1,extra06)
+ }
  function begin(g,x,y){
   G=g;OX=x;OY=y;calm=data.calm?.68:1;
   if(G){
-   if(token06!==G.atlasToken&&!G.smallAtlas){
-    if(G.retain(sheet)&&G.retain(extra06))token06=G.atlasToken
-   }
    G.begin(x,y)
   }else{
    c.save();base06=c.getTransform();c.imageSmoothingEnabled=true
@@ -62760,11 +62833,11 @@ function ring06(k,x,y,r,a,alpha){
   const co=cos(a),si=sin(a),f=flat?Y:1;
   const A=co*w/cell,B=si*w*f/cell,C=-si*h/cell,E=co*h*f/cell;
   const X=x-(A+C)*cell*.5,Z=y-(B+E)*cell*.5,m=min(1,alpha)*calm;
-  if(G&&G.pose(sheet,u,v,cell,cell,X,Z,A,B,C,E,m))return;
+  if(G&&G.paintPose(0,sheet,u,v,cell,cell,X,Z,A,B,C,E,m))return;
   if(G){G.queueEffects();G.begin(OX,OY)}
   draw06(sheet,u,v,cell,cell,X,Z,A,B,C,E,m)
  }
- return {bake,begin,end,put,ring06,stamp06}
+ return {bake,upload,begin,end,put,ring06,stamp06}
 })();
 
 const hybrid=(()=>{
@@ -62772,8 +62845,24 @@ const book={"0": {"id": 0, "v": 0, "n": 0, "g": 0, "pair": [4, 13], "name": "Cro
 function gap(e,p,q){const x=q.x-p.x,y=q.y-p.y,u=clamp(((e.x-p.x)*x+(e.y-p.y)*y)/(x*x+y*y||1),0,1);return Math.hypot(e.x-p.x-u*x,e.y-p.y-u*y)}
 function crosses(p,q,b,c,t=8){const side=(a,b,e)=>(b.x-a.x)*(e.y-a.y)-(b.y-a.y)*(e.x-a.x);
  return gap(p,b,c)<t||gap(q,b,c)<t||gap(b,p,q)<t||gap(c,p,q)<t||side(p,q,b)*side(p,q,c)<0&&side(b,c,p)*side(b,c,q)<0}
-function nearest(p,d=500,exclude=null){let h=null;for(const e of enemies)if(attackable(e)&&e!==exclude){let n=dist(e,p);if(n<d){h=e;d=n}}return h}
-function close(p,d=120){return enemies.filter(e=>attackable(e)&&dist(e,p)<d+e.radius).sort((a,b)=>dist(p,a)-dist(p,b))}
+// Damage callbacks may move or kill the following target. Keep live
+// spawn order and use an axis check before the precise radial test.
+function withinBox(p,e,r){return abs(p.x-e.x)<=r&&abs(p.y-e.y)<=r}
+function nearest(p,d=500,exclude=null){
+ let h=null;
+ for(const e of enemies)if(e!==exclude&&attackable(e)&&withinBox(p,e,d)){
+  const n=dist(e,p);if(n<d){h=e;d=n}
+ }
+ return h
+}
+function close(p,d=120){
+ const list=[];
+ for(const e of enemies){
+  const r=d+e.radius;
+  if(attackable(e)&&withinBox(p,e,r)&&dist(e,p)<r)list.push(e)
+ }
+ return list.sort((a,b)=>dist(p,a)-dist(p,b))
+}
 const H=()=>run.elapsed;
 const pool=Array.from({length:1280},()=>({p:null,q:null,t:0,l:0,shape:0,kind:0,size:0,ink:0,a:0,rot:0,fade:0,alt:0,dead:false}));
 let used=0,jobs=[],freeJobs=[],locks={},mem={},pressKey='',held={},nodes=[],watchers=[],frame=0,signature=0;
@@ -64409,8 +64498,11 @@ function launch(code){
    ring(b,reach,ink,.29,9,6,.18);icon(b,8,ink,min(reach*1.38,66),.2)
   }
   let m=0;
-  for(const e of enemies){if(!attackable(e))continue;let l=dist(b,e),da=angle(b,e);
-   if(l<=reach+e.radius&&l+e.radius>=inner&&cos(da-dir)>=cosine&&deal(e,z,da,push,cb))m++
+  for(const e of enemies){
+   if(!attackable(e)||!withinBox(b,e,reach+e.radius))continue;
+   const l=dist(b,e);if(l>reach+e.radius||l+e.radius<inner)continue;
+   const da=angle(b,e);
+   if((cosine<=-1||cos(da-dir)>=cosine)&&deal(e,z,da,push,cb))m++
   }return m
  }
  function cut(b,dir,rad,z,ink=t,push=0,cb,cosine=.04,blade=false){
@@ -64420,7 +64512,13 @@ function launch(code){
    else icon(at(b,dir,rad*.53),0,ink,rad*1.07,.19,dir-.7,1.65)
   }
   let m=0;
-  for(let e of enemies)if(attackable(e)&&dist(e,b)<rad*area+e.radius&&cos(angle(b,e)-dir)>=cosine&&deal(e,z,angle(b,e),push,cb))m++;
+  const reach=rad*area;
+  for(const e of enemies){
+   const r=reach+e.radius;
+   if(!attackable(e)||!withinBox(b,e,r)||dist(e,b)>=r)continue;
+   const da=angle(b,e);
+   if((cosine<=-1||cos(da-dir)>=cosine)&&deal(e,z,da,push,cb))m++
+  }
   return m
  }
  // All branches of a single fracture share a burn timer per victim.
