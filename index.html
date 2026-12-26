@@ -2954,6 +2954,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .bench15{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,30%);gap:16px}
 .pile15{height:clamp(165px,37vh,396px);overflow-y:auto;margin-top:8px;scrollbar-color:#766144 #101723}
 #panel .piece15{width:100%;text-align:left;padding:8px 12px;min-height:58px;border:1px solid #ab956040;border-radius:3px;background:#101a25;color:#eadcb6;margin:0 0 4px}
+#panel .piece15.unlock30 em{color:#ffcf8c;border:1px solid #886744;padding:5px 9px;border-radius:3px}
 #panel .piece15:hover{border-color:#c0954c;background:#262f38}
 #panel .piece15[aria-pressed=true]{border-color:#438577;background:linear-gradient(100deg,#113834,#152733)}
 #panel .piece15[aria-pressed=false][aria-disabled=true]{opacity:.67;cursor:default}
@@ -3200,7 +3201,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r29</small></div>
+</div><small>v0.80.29-r30</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -7596,7 +7597,7 @@ function benchNotes(id){
  const kind=/^m[0-7]$/.test(id)?'furnace':/^b[0-6]$/.test(id)?'anvil':null;
  if(!kind)return 0;
  const n=carry('note_'+id);
- return n&&(kind==='anvil'&&currentRack28()==='gem'||atBench(benchFor(kind)))?n:0
+ return n&&(rackCatalog28()[id]?.includes(currentRack28())||atBench(benchFor(kind)))?n:0
 }
 // Routing is indexed once from the same ingredients used by the recipe screens.
 // Bars have one physical ledger. Picking either workshop addresses that same ledger.
@@ -7630,6 +7631,7 @@ let rack28='',rackSource28='',rackQty28=0,sendItems28=[];
 function isBar28(id){return /^b[0-6]$/.test(id)}
 function currentRack28(){
  if(!run?.world||!hero)return '';
+ if(benchContext==='furnace'&&(mode==='forge'&&craft===7||mode==='workshop'&&workshopDraft?.p===7||mode==='rack28'&&rack28==='gem')&&atBench(benchFor('furnace')))return 'gem';
  const room=hero.room?.workshop;
  if(room==='gem'||room==='arcane'||room==='leather'||room==='fletcher')return room;
  if(run.home&&run.station&&Object.hasOwn(rackNames28,run.station.kind)&&atBench(run.station))return run.station.kind;
@@ -7645,25 +7647,45 @@ function rackValid28(d){
  return !!a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([k,r])=>r&&typeof r==='object'&&!Array.isArray(r)&&
   Object.hasOwn(rackNames28,k)&&k!=='furnace'&&Object.entries(r).every(([id,n])=>nonnegative(n)&&!isBar28(id)&&rackCatalog28()[id]?.includes(k)))
 }
+// Every recipe that accepts a material addresses the same existing save slot.
+function consolidateRacks30(d){
+ if(!d.racks28)return;
+ const catalog=rackCatalog28();
+ for(const [id,keys] of Object.entries(catalog)){
+  if(keys.length<2||isBar28(id))continue;
+  const furnace=keys[0]==='furnace',i=id[1];
+  let n=furnace?d.stock.furnace[i]:0,split=false;
+  for(const k of keys){
+   const old=d.racks28[k]?.[id]||0;
+   n+=old;if(old&&k!==keys[0])split=true
+  }
+  if(!split||!nonnegative(n))continue;
+  if(furnace)d.stock.furnace[i]=n;else ((d.racks28[keys[0]]??={}))[id]=n;
+  for(const k of keys)if(k!==keys[0]&&d.racks28[k])delete d.racks28[k][id]
+ }
+}
 function rackCount28(k,id){
+ const routes=rackCatalog28()[id];if(!routes?.includes(k))return 0;
  if(isBar28(id))return data.stock.anvil[id[1]];
- if(k==='furnace')return data.stock.furnace[id[1]];
- return data.racks28?.[k]?.[id]||0
+ if(routes[0]==='furnace')return data.stock.furnace[id[1]];
+ return data.racks28?.[routes[0]]?.[id]||0
 }
 function rackSet28(k,id,n){
+ const routes=rackCatalog28()[id];if(!routes?.includes(k)||!nonnegative(n))return;
  if(isBar28(id))data.stock.anvil[id[1]]=n;
- else if(k==='furnace')data.stock.furnace[id[1]]=n;
+ else if(routes[0]==='furnace')data.stock.furnace[id[1]]=n;
  else{
-  const store=(data.racks28??={})[k]??={};
+  const store=(data.racks28??={})[routes[0]]??={};
   if(n)store[id]=n;else delete store[id]
  }
 }
 function rackFor28(id){
  if(!data.racks28||isBar28(id))return null;
+ const keys=rackCatalog28()[id];
+ if(!keys||keys[0]==='furnace')return null;
+ const store=data.racks28[keys[0]];if(!store?.[id])return null;
  const k=currentRack28();
- if(k&&data.racks28[k]?.[id])return data.racks28[k];
- if(!k&&data.racks28.anvil?.[id]&&atRack28('anvil'))return data.racks28.anvil;
- return null
+ return (k?keys.includes(k):keys.includes('anvil')&&atRack28('anvil'))?store:null
 }
 function extraSupply28(id){return rackFor28(id)?.[id]||0}
 function rackSupply28(id){return heldMaterial(id)+(goods['note_'+id]?carry('note_'+id):0)}
@@ -7688,7 +7710,7 @@ function rackGet28(k,id,limit,bank=false){
 }
 function rackLink28(k){
  return k&&Object.hasOwn(rackNames28,k)&&atRack28(k)?'<div class="workbar">'+action('supplies28-open-'+k,rackNames28[k]+' storage',true,true)+
- (k==='gem'?'<small>Bars shared with Smithing</small>':'')+'</div>':''
+ '<small>Materials shared across compatible stations</small>'+'</div>':''
 }
 function rackIds28(k){const r=rackCatalog28();return Object.keys(r).filter(i=>r[i].includes(k))}
 // Both types of workshop storage use the same limit for either direction.
@@ -7719,9 +7741,9 @@ function transferLimit8(value){
 function rackView28(){
  const k=rack28,ids=rackIds28(k),qty=amountBar8(rackQty28,'supplies28-qty-');
  const rows=ids.map(id=>({id,n:rackCount28(k,id),have:rackSupply28(id)})).filter(r=>r.n||r.have);
- return '<div class="route28"><h2>'+rackNames28[k]+' storage</h2><p>Choose how many to deposit, withdraw or send to the bank. Deposits include notes and gathering bags. '+(k==='gem'||k==='anvil'?'Bars are shared with Crafting and Smithing.':'')+'</p>'+
+ return '<div class="route28"><h2>'+rackNames28[k]+' storage</h2><p>Choose how many to deposit, withdraw or send to the bank. Deposits include notes and gathering bags. Shared materials have one balance across all compatible stations.</p>'+
  qty+'<div class="workbar">'+action('supplies28-all','Deposit all',rows.some(r=>r.have),true)+action('back','Back')+'</div>'+
- (rows.length?rows.map(({id,n,have})=>'<div class="rackEntry28">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small>'+fmt(have)+' carried · '+fmt(n)+' stored'+(isBar28(id)?' · shared':'')+'</small></span>'+
+ (rows.length?rows.map(({id,n,have})=>'<div class="rackEntry28">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small>'+fmt(have)+' carried · '+fmt(n)+' stored'+(rackCatalog28()[id].length>1?' · shared':'')+'</small></span>'+
  action('supplies28-put-'+id,'Deposit',have>0)+action('supplies28-get-'+id,'Withdraw',n>0&&roomFor(id)>0)+action('supplies28-bank-'+id,'To bank',n>0)+'</div>').join(''):
  '<div class="info">No supplies here yet. Use Send to stations at the bank, or bring any of these materials.<p>'+ids.map(id=>goods[id][0]).join(' · ')+'</p></div>')+'</div>'
 }
@@ -7732,13 +7754,13 @@ function sendList28(){
 function sendView28(){
  const r=rackCatalog28(),v=data.journey.vault.items;
  const list=sendItems28.map(id=>{
-  const options=r[id],shared=options.length>1,name=goods[id][0],n=v[id];
-  return '<div class="rackEntry28">'+itemArt(id)+'<span class="flex"><b>'+name+'</b><small>'+fmt(n)+' in bank'+(isBar28(id)?' · shared bar supply':'')+'</small></span>'+
-  '<input aria-label="Quantity of '+name+'" id="routeQty28-'+id+'" type="number" min="1" max="'+n+'" step="1" value="'+n+'"><select aria-label="Destination for '+name+'" id="route28-'+id+'">'+
-  (shared?'<option value="">Choose station…</option>':'')+options.map(k=>'<option value="'+k+'">'+rackNames28[k]+'</option>').join('')+'<option value="keep">Keep in bank</option></select></div>'
+  const name=goods[id][0],n=v[id],uses=r[id].map(k=>rackNames28[k]).join(' · ');
+  return '<div class="rackEntry28">'+itemArt(id)+'<span class="flex"><b>'+name+'</b><small>'+fmt(n)+' in bank · '+uses+'</small></span>'+
+  '<input aria-label="Quantity of '+name+'" id="routeQty28-'+id+'" type="number" min="1" max="'+n+'" step="1" value="'+n+'"><select aria-label="Send '+name+'" id="route28-'+id+'">'+
+  '<option value="send">'+(r[id].length>1?'Shared storage':uses)+'</option><option value="keep">Keep in bank</option></select></div>'
  }).join('');
- return '<section class="route28" role="dialog" aria-modal="true" aria-label="Send resources to stations"><h2>Send to stations</h2><p>Choose where shared ingredients go. Change quantities to send part of a stack. Crafting and Smithing share one supply of bars.</p>'+
- (list?'<div class="workbar">'+action('supplies28-keep','Keep all in bank')+action('supplies28-auto','Select single-use materials')+'</div><div class="sendList28">'+list+'</div>':'<p>No eligible materials in your bank.</p>')+
+ return '<section class="route28" role="dialog" aria-modal="true" aria-label="Send resources to stations"><h2>Send to stations</h2><p>All compatible stations draw from the same stack. Send everything at once or leave specific materials in the bank.</p>'+
+ (list?'<div class="workbar">'+action('supplies28-keep','Keep all in bank')+action('supplies28-auto','Select all')+'</div><div class="sendList28">'+list+'</div>':'<p>No eligible materials in your bank.</p>')+
  '<p id="routeWarning28" role="status"></p><div class="actions">'+action('supplies28-confirm','Send selected',!!list,true)+action('back','Cancel')+'</div></section>'
 }
 // Validate every choice and balance before debiting any stack.
@@ -7757,20 +7779,20 @@ function supplyAct28(key){
  const [,op,x]=key.split('-');
  if(mode==='vault'&&op==='send'){sendItems28=sendList28();menu('routing28');return}
  if(mode==='routing28'){
-  const rows=[],warning=$('routeWarning28');
+  const rows=[],warning=$('routeWarning28'),catalog=rackCatalog28();
   for(const id of sendItems28){
    const s=$('route28-'+id),q=$('routeQty28-'+id);
-   if(op==='keep'||op==='auto'){s.value=op==='keep'?'keep':rackCatalog28()[id].length===1?rackCatalog28()[id][0]:'';continue}
+   if(op==='keep'||op==='auto'){s.value=op==='keep'?'keep':'send';continue}
    if(s.value==='keep')continue;
-   if(!s.value||!q.checkValidity()||!nonnegative(q.valueAsNumber)||q.valueAsNumber<1){
-    warning.textContent='Choose a station and valid amount for '+goods[id][0]+', or keep it in the bank.';(!s.value?s:q).focus();return
+   if(s.value!=='send'||!q.checkValidity()||!nonnegative(q.valueAsNumber)||q.valueAsNumber<1){
+    warning.textContent='Check the quantity of '+goods[id][0]+'.';q.focus();return
    }
-   rows.push({id,k:s.value,n:q.valueAsNumber})
+   rows.push({id,k:catalog[id][0],n:q.valueAsNumber})
   }
   if(op!=='confirm')return;
-  if(!rows.length){warning.textContent='Select at least one stack.';return}
+  if(!rows.length){warning.textContent='All materials are set to stay in the bank.';return}
   if(!commitRoute28(rows)){warning.textContent='The bank balance changed. Reopen to review your materials.';return}
-  dirty=true;save();menu('vault');notice('Sent '+fmt(rows.reduce((n,r)=>n+r.n,0))+' materials to stations.');return
+  sendItems28=[];dirty=true;save();menu('vault');notice('Sent '+fmt(rows.reduce((n,r)=>n+r.n,0))+' materials to stations.');return
  }
  if(op==='open'&&Object.hasOwn(rackNames28,x)&&atRack28(x)){
   rack28=x;rackSource28=mode;rackQty28=0;menu('rack28');return
@@ -7891,7 +7913,7 @@ const metalStoreTypes={
 let storeBench='furnace',storeQty=0;
 function benchStorage(id){
  const kind=/^m[0-7]$/.test(id)?'furnace':/^b[0-6]$/.test(id)?'anvil':null;
- return kind&&data.stock[kind][id[1]]&&(kind==='anvil'&&currentRack28()==='gem'||atBench(benchFor(kind)))?data.stock[kind]:null
+ return kind&&data.stock[kind][id[1]]&&(rackCatalog28()[id]?.includes(currentRack28())||atBench(benchFor(kind)))?data.stock[kind]:null
 }
 function depositable(id){return heldMaterial(id)+carry('note_'+id)}
 function metalStorageButtons(){
@@ -9572,7 +9594,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r29</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r30</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -21157,8 +21179,12 @@ function finishMain(sponsor){finishCase(s.primary,sponsor)}
 // Resolve all pens and the scout against the same clock, including across rank changes.
 const rates=new Float64Array(12);
 let catchingUp=false;
-const tapCost27=[1e8,1e11,1e14,1e17,1e20,1e23,1e26];
-const tapXP27=[1,2,3,5,8,12,18,25],quarterRate27=[0,0,0,1,2,4,8,16];
+const tapCost27=[1e8,1e11,1e14,1e17,1e20,1e23,1e26,1e27,1e28,1e29,1e30,1e31,1e32,1e33,1e34];
+const tapXP27=[1,2,3,5,8,12,18,25,28,32,36,40,44,49,54,60],quarterRate27=[0,0,0,1,2,4,8,16,18,20,22,24,28,32,36,40];
+function tapSummary30(rank){
+ const speed=quarterRate27[rank]/4,rate=speed*720*tapXP27[rank];
+ return '<p>'+tapXP27[rank]+' XP per 5 taps · '+speed+' auto taps/sec</p><b class="teal">'+rate.toLocaleString('en-US')+' automatic XP/hour</b>'
+}
 function countTaps27(n){
  const before=Math.floor(s.taps/5);
  s.taps+=n;
@@ -22709,10 +22735,12 @@ function trainingGuide(){
 function tapBoard27(){
  sync();mark();
  const lv=s.tapLevel||0,price=tapCost27[lv];
- let html='<div class="inset"><h3>Level '+lv+' · '+tapXP27[lv]+' XP per 5 taps</h3><p>Manual and automatic taps count together. Auto taps start at level 3 and keep working during your usual offline training time.</p><b class="teal" id="budget27">'+money(s.coins)+'</b></div>';
+ let html='<div class="inset"><h3>Level '+lv+' / '+(tapXP27.length-1)+'</h3>'+tapSummary30(lv)+
+ '<p>Manual and automatic taps count together. '+(lv<3?'Auto taps unlock at level 3. ':'')+'Offline training follows your usual time limit.</p><b id="budget27">'+money(s.coins)+'</b></div>';
  if(price){
-  html+='<div class="inset"><h3>Next level · '+tapXP27[lv+1]+' XP per 5 taps</h3><p>'+(lv>=2?quarterRate27[lv+1]/4+' automatic taps per second.':'Automatic taps unlock at level 3.')+' Your progress carries over.</p><button id="buyTap27" class="gold" '+(!s.count||s.coins<price?'disabled':'')+'>Upgrade · '+money(price)+'</button></div>'
- }else html+='<p class="teal">Maximum level · 4 automatic taps per second</p>';
+  html+='<div class="inset"><h3>Next · Level '+(lv+1)+'</h3>'+tapSummary30(lv+1)+
+   '<button id="buyTap27" class="gold" '+(!s.count||s.coins<price?'disabled':'')+'>Upgrade · '+money(price)+'</button></div>'
+ }else html+='<p class="teal">Maximum level reached</p>';
  modal('Tap XP',html);
  if(price)$('buyTap27').onclick=()=>{
   sync();if(!upgradeTap27(lv))return;
@@ -25792,37 +25820,14 @@ function drawMonster(e){
  if(e.hit>0)lit(x,y-14,22,'#ffce90',e.hit*4.7);
  e._bar=true;e._x=x;e._y=y
 }
-// The roof remains opaque. Clip a rimmed silhouette of the current pose to
-// the actual roof pixels so the player stays visible through an overhang.
-let poseMask,roofMask;
+// The player is drawn at its usual depth. Restore the live pose through
+// translucent scenery, with no silhouette pass or replacement outline.
 function behindRoof(b,x,y){
- if(b.inn||run.inside?.inn)return;
- if(b.roof<1||hero.y>=b.front||abs(x-b.x)>b.w+56)return;
- const art=b.house?b.sprite:b.cover,left=b.x-b.w-(b.house?23:20);
- const top=round(b.front*Y)-(b.house?b.rise||166:2*round(b.h*Y)+100);
- if(!art||y<top-12)return;
- if(frameLog.active)frameLog.source('Roof outline');
- if(roofDimming(b)<.999&&!hero.vanish03){
-  const a=c.globalAlpha;c.globalAlpha=1;
-  knight(x,y,hero.face,hero.walk,time,hero.swing,hero.dash,data.gear[0].q,hero.spin>0,job);
-  c.globalAlpha=a;return
- }
- if(nativeInk()?.roofOutline(art,left,top,x,y))return;
- poseMask??=buffer(112,96,()=>{});
- roofMask??=buffer(112,96,()=>{});
- const world=c;
- try{
-  c=poseMask.getContext('2d');c.clearRect(0,0,112,96);
-  knight(56,70,hero.face,hero.walk,time,hero.swing,hero.dash,data.gear[0].q,hero.spin>0,job);
-  c.globalCompositeOperation='source-in';box(0,0,112,96,'#ffdf83');c.globalCompositeOperation='source-over';
-  c=roofMask.getContext('2d');c.clearRect(0,0,112,96);
-  for(const [u,v] of [[-1,0],[1,0],[0,1],[0,-1]])c.drawImage(poseMask,u,v);
-  const pose=poseMask.getContext('2d');pose.globalCompositeOperation='source-in';
-  pose.fillStyle='#302139';pose.fillRect(0,0,112,96);pose.globalCompositeOperation='source-over';
-  c.drawImage(poseMask,0,0);c.globalCompositeOperation='destination-in';
-  c.drawImage(art,left-x+56,top-y+70);c.globalCompositeOperation='source-over'
- }finally{c=world}
- c.drawImage(roofMask,x-56,y-70)
+ if(roofDimming(b)>=.999||hero.vanish03||b.roof<1||hero.room||run.inside)return;
+ const alpha=c.globalAlpha;
+ c.globalAlpha=1;
+ knight(x,y,hero.face,hero.walk,time,hero.swing,hero.dash,data.gear[0].q,hero.spin>0,job,false,false,run.homeReading);
+ c.globalAlpha=alpha
 }
 
 const drawingRanges=new WeakMap();
@@ -26003,7 +26008,7 @@ const actorPass=(()=>{
   // Never merge an occluder or an animated willow into an opaque sprite.
   if(e.kind==='wood'&&(!hero.room||gpu.ordered)&&(!e.cw||e.cw==='oak'&&!e.blockId&&!e.verge&&!e.roadSign&&!greenery.blocks(e)&&(e.scale||1)===(e.size||(.88+e.grade*.045)))&&!e.title&&!e.scenic&&!e.southArt&&!e.south&&!e.secondary&&!e.spent&&!e.pine&&
      viewPW===W&&viewPH===H&&greenery.gpuOak(gpu,e,u,v,visibleTrees))return 5;
-  if(e.cw==='facade'&&e.blockId&&!e.verge&&!(e.y>hero.y&&e.y-hero.y<237&&abs(e.x-hero.x)<(e.w||29)+14)){
+  if(e.cw==='facade'&&e.blockId&&!e.verge&&roofDimming(e)===1){
    const style=quays[e.a.i].style;
    if(style==='forge'||style==='basalt'||u+ox+e.w+80<0||u+ox-e.w-80>W||v+oy+28<0||v+oy-302>H)return 0;
    let tile=district.get(e);
@@ -26032,7 +26037,7 @@ const actorPass=(()=>{
    }
   }
   if(e.inn&&e.house&&e.sprite&&e.roof===1&&!e.cw&&!e.southArt&&e!==hero.room&&
-     !(hero.y<e.front&&hero.y>e.front-roofRise(e)/Y&&abs(hero.x-e.x)<e.w+10)){
+     roofDimming(e)===1){
    const v=round((e.y+e.h)*Y)-round(e.h*2*Y)-85;
    if(gpu.stamp(e.sprite,u-e.w-24,v,1,1,e.sprite,1,worldLight.roofRim()))return 6
   }
@@ -26167,9 +26172,9 @@ function actorDetail(e,prepared){
  if(e.watchArt){drawWatch(e);return}
  if(e===run.townGate){drawInnGate(e);return}
  if(room&&e!==hero&&e!==room.b&&abs(e.x-room.x)<room.w&&e.y>=room.top&&e.y<=room.front)return;
- if(e.cw){cwDraw(e);return}
+ if(e.cw){cwDraw(e);if(['facade','hall','hut','tower','tent','beacon'].includes(e.cw))behindRoof(e,x,y);return}
  if(e.scenic){wildArt.draw(e,visible);return}
- if(e.southArt){southProp(e);return}
+ if(e.southArt){southProp(e);if(e.holding||e.title)behindRoof(e,x,y);return}
  if(e.kind==='discard'){drawDiscard(e);return}
  if(e.kind==='miner'){drawMiner(e);return}
  if(e.kind==='cart'){drawCart(e);return}
@@ -30643,7 +30648,7 @@ function district(x,y){
  if(x>222)return 'Stillwater';
  return 'Clover Downs'
 }
-function goHome(returning=false){begin(1,true,null,returning)}
+function goHome(returning=false){if(!returning)consolidateRacks30(data);begin(1,true,null,returning)}
 // A banking trip owns the encounter scene, never a copy of the character save.
 // Retain object identities (e.g. run.enemy, the shrine, ore seams and the foreman).
 let parked=null,replaceTrip=null;
@@ -33177,7 +33182,7 @@ function drawCapital(b,x,y,detail,camera){
    }
    if(hero.room===b)discardArt(b,x,y)
   }
-  if(b.roof){c.globalAlpha*=b.roof*(underRoyalRoof(b)?.34:roofDimming(b));worldLight.edge(civicFront(b),-b.w-23,-b.rise,detail)}
+  if(b.roof){c.globalAlpha*=b.roof*roofDimming(b);worldLight.edge(civicFront(b),-b.w-23,-b.rise,detail)}
  },1,1,camera)
 }
 
@@ -34517,8 +34522,8 @@ function drawHouse(b,detail=false,camera){
 
 
   }));
-  if(hero.room!==b&&hero.y<b.front&&hero.y>b.front-roofRise(b)/Y&&abs(hero.x-b.x)<b.w+10)c.globalAlpha*=.38;
-  worldLight.edge(b.sprite,x-b.w-24,y-offset,detail);return
+  const prior=c.globalAlpha;c.globalAlpha*=roofDimming(b);
+  worldLight.edge(b.sprite,x-b.w-24,y-offset,detail);c.globalAlpha=prior;return
  }
  at(x,y,()=>{
   if(!detail)oval(3,0,b.w+11,10,'#231a2080');
@@ -37108,8 +37113,43 @@ const groundGPU=(()=>{
   }
   // Screen layers compose as 1 - product(1 - light). Use the original
   // strip textures and independent slopes in a single fullscreen draw.
+  // Only the low-resolution canopy & roof mask changes with the camera.
+  // Upload five floats per visible occluder, leaving the ray sheets resident.
+  const coverTex={},coverStream=instances(5,1);
+  const coverProgram=program(`
+    in vec2 local;flat in float tree;out vec4 mask;
+    void main(){
+     vec2 a=abs(local);
+     float d=tree>.5?length(a):max(a.x,a.y+.26*a.x);
+     mask=vec4((1.-smoothstep(.62,1.,d))*(tree>.5?.75:.99));
+    }`,`
+    layout(location=0)in vec4 rect;layout(location=1)in float leafy;
+    uniform vec2 size;out vec2 local;flat out float tree;
+    void main(){
+     local=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;tree=leafy;
+     vec2 q=(rect.xy+rect.zw*local)/size;
+     gl_Position=vec4(2.*q.x-1.,1.-2.*q.y,0.,1.);
+    }`);
+  function renderCover30(){
+   const w=Math.ceil(W/5),h=Math.ceil(rayHeight/5),n=lightCover30.count;
+   gl.activeTexture(gl.TEXTURE0);
+   attachment(coverTex,w,h,true,true);gl.bindFramebuffer(FB,coverTex.fb);
+   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+   if(n){
+    gl.useProgram(coverProgram.p);gl.uniform2f(coverProgram.size,W,rayHeight);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    coverStream.data=lightCover30.rects;issue(coverStream,n*5,n)
+   }
+   gl.bindFramebuffer(FB,worldTarget);gl.activeTexture(gl.TEXTURE7);
+   gl.bindTexture(FLAT,coverTex.tex);gl.activeTexture(gl.TEXTURE0)
+  }
   const rays=program(`
-   uniform highp sampler2D a,b,c;
+   uniform highp sampler2D a,b,c,screenCover;
+   uniform vec2 coverScale;
+   float obstruction(vec2 z){
+    if(z.x<0.||z.x>1.||z.y<0.||z.y>1.)return 0.;
+    return texture(screenCover,vec2(z.x,1.-z.y)*coverScale).r;
+   }
    uniform vec2 extent;uniform vec3 weights,slopes;uniform float phase;
    in vec2 uv;out vec4 color;
    vec4 light(highp sampler2D tex,vec2 p,float k,float s){
@@ -37121,9 +37161,13 @@ const groundGPU=(()=>{
     vec4 q=1.-light(a,p,weights.x,slopes.x);
     if(weights.y!=0.)q*=1.-light(b,p,weights.y,slopes.y);
     if(weights.z!=0.)q*=1.-light(c,p,weights.z,slopes.z);
-    color=1.-q;
+    vec2 stepRay=vec2(slopes.x,1.)*19./extent;
+    float trans=1.;
+    for(int j=1;j<=6;j++)trans*=1.-.51*obstruction(uv-stepRay*float(j));
+    color=(1.-q)*(1.-.94*obstruction(uv))*(.08+.92*trans);
    }`,quad);
-  locations(rays,'rect','extent','weights','slopes','phase');
+  locations(rays,'rect','extent','weights','slopes','phase','coverScale');
+  gl.uniform1i(gl.getUniformLocation(rays.p,'screenCover'),7);
   gl.uniform1i(gl.getUniformLocation(rays.p,'a'),3);
   gl.uniform1i(gl.getUniformLocation(rays.p,'b'),4);
   gl.uniform1i(gl.getUniformLocation(rays.p,'c'),5);
@@ -37139,7 +37183,9 @@ const groundGPU=(()=>{
   }
   function endRays(){
    if(!rayCount)return;
+   renderCover30();
    gl.viewport(0,0,viewPW,viewPH);gl.useProgram(rays.p);gl.bindVertexArray(emptyVAO);
+   gl.uniform2f(rays.coverScale,coverTex.w/coverTex.tw,coverTex.h/coverTex.th);
    gl.uniform2f(rays.size,W,H);gl.uniform4f(rays.rect,0,0,W,rayHeight);
    gl.uniform2f(rays.extent,W,rayHeight);gl.uniform1f(rays.phase,rayPhase);
    gl.uniform3fv(rays.weights,rayWeights);gl.uniform3fv(rays.slopes,raySlopes);
@@ -37900,37 +37946,7 @@ const groundGPU=(()=>{
     primitive(m.e*W/viewPW+x,m.f*H/viewPH+y,88,98,q.u-44,q.v-78,88,98,0,0);
     return true
    }
-   const outline={};
    let bakeWidth=2048,bakeHeight=1024;
-   // The mask is rendered at the original pose resolution. Read its four
-   // neighbours and the resident roof in one ordered composite.
-   function roofOutline(art,left,top,x,y){
-    const m=baseMatrix();
-    if(!m||baking||m.c||m.b)return false;
-    const tile=region(art,art,1);
-    if(!tile)return false;
-    sendPage();
-    const a=ctx.globalAlpha;
-    try{
-     baking=true;bakeWidth=112;bakeHeight=96;
-     ctx.globalAlpha=1;ctx.setTransform(viewPW/W,0,0,viewPH/H,0,0);
-     gl.activeTexture(gl.TEXTURE8);gl.bindTexture(FLAT,null);gl.activeTexture(gl.TEXTURE0);
-     if(!outline.tex)attachment(outline,112,96,true);
-     gl.bindFramebuffer(FB,outline.fb);
-     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-     knight(56,70,hero.face,hero.walk,time,hero.swing,hero.dash,data.gear[0].q,hero.spin>0,job);
-     sendPage()
-    }finally{
-     ctx.setTransform(m);ctx.globalAlpha=a;
-     baking=false;bakeWidth=2048;bakeHeight=1024;
-     gl.bindFramebuffer(FB,worldTarget);gl.viewport(0,0,viewPW,viewPH);
-     gl.activeTexture(gl.TEXTURE8);gl.bindTexture(FLAT,outline.tex);gl.activeTexture(gl.TEXTURE0)
-    }
-    const sx=W/viewPW,sy=H/viewPH;
-    cr=-5;cg=x-56-left;cb=y-70-top;ca=a;
-    primitive(((x-56)*m.a+m.e)*sx,((y-70)*m.d+m.f)*sy,112*m.a*sx,96*m.d*sy,tile.x,tile.y,tile.w,tile.h,0,0);
-    return true
-   }
    const inkPalette=new Map(),pathX=new Float32Array(512),pathY=new Float32Array(512);
    const order=new Uint16Array(512);
    let cr,cg,cb,ca;
@@ -38431,7 +38447,7 @@ const groundGPU=(()=>{
     return {begin,retain,draw,flush}
    }
    const shelter=makeShelterBatch();
-   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,roofOutline,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,spill,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
+   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,spill,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
   }
   function reserveLanes(layout,passes,bytes){
    for(const group of layout.lanes)for(let i=0;i<passes;i++){
@@ -43208,7 +43224,7 @@ const junker15=(()=>{
  function reset(){page=0;review=null;picked.clear();rows=[];msg=''}
  function records(){
   const keep=presetGear15(),worn=new Set(data.gear);
-  return stock().map(g=>({g,why:g.empty||worn.has(g)?'Equipped':g.lock?'Locked':keep(g)?'Preset':''}))
+  return stock().map(g=>({g,why:g.empty||worn.has(g)?'Equipped':keep(g)?'Preset':g.lock?'Locked':''}))
  }
  function selected(all){return all.filter(r=>!r.why&&picked.has(r.g)).map(r=>r.g)}
  function match({g}){return grade<0||grade===g.q}
@@ -43234,6 +43250,8 @@ const junker15=(()=>{
  function tab(id,t,on){return '<button class="tab '+(on?'on':'')+'" aria-pressed="'+on+'" data-do="jc-'+id+'">'+t+'</button>'}
  function row({g,why},j){
   const on=picked.has(g);
+  if(why==='Locked'&&!review)return '<button type="button" class="piece15 unlock30" data-do="jc-unlock-'+j+'">'+
+   gearArt(g)+'<span><b style="color:'+gearColor(g)+'">'+nameOf(g)+'</b><small>Locked · '+qualityName(g)+' · Lv '+g.il+' · '+describe(g)+'</small></span><em>Unlock</em></button>';
   return '<button class="piece15" data-do="jc-pick-'+j+'" aria-pressed="'+on+'" '+(why||review?'aria-disabled="true"':'')+'>'+
    gearArt(g)+'<span><b style="color:'+gearColor(g)+'">'+nameOf(g)+'</b><small>'+qualityName(g)+' · Lv '+g.il+' · '+describe(g)+'</small></span>'+
    '<em>'+(why||(on?'✓':'+'))+'</em></button>'
@@ -43257,7 +43275,7 @@ const junker15=(()=>{
    '<aside><small>'+(review?'FINAL CHECK':'SALVAGE PREVIEW')+'</small><h3>'+items.length+' '+(items.length===1?'piece':'pieces')+'</h3>'+reward(q,'ore','Forge shards')+reward(q,'dust','Rune dust')+
    '<p>'+(lv(2)>=50?'Double shards active':'Double shards at Smithing 50')+' · Earn Smithing and Arcanism XP.</p>'+risk+
    (review?'<p class="risk15">This permanently destroys the listed gear. It cannot be bought back.</p>'+action('jc-confirm','Break down '+items.length,true,true)+action('jc-edit','Cancel'):
-   action('jc-review','Review salvage',!!items.length,true)+'<p>Equipped, locked and preset gear stays safe. Unlock gear in Equipment.</p>')+
+   action('jc-review','Review salvage',!!items.length,true)+'<p>Unlock a piece here, then select it to salvage. Equipped and preset gear stays protected.</p>')+
    '</aside></div>'+(msg?'<div class="paid15" role="status">'+msg+'</div>':'')+'</section>'
  }
  function commit(){
@@ -43301,6 +43319,13 @@ const junker15=(()=>{
    if(bank!==(k==='bank')){reset();grade=-1;bank=!bank}
   }else if(k.startsWith('grade-')){page=0;grade=+k.slice(6)-1}
   else if(k==='clear')picked.clear();
+  else if(k.startsWith('unlock-')){
+   const record=rows[+k.slice(7)],g=record?.g;
+   if(record?.why==='Locked'&&records().some(r=>r.g===g&&r.why==='Locked')){
+    g.lock=false;picked.delete(g);dirty=true;save();
+    msg='Unlocked '+nameOf(g)+'. Select it to include it in salvage.'
+   }
+  }
   else if(k.startsWith('pick-')){
    const r=rows[+k.slice(5)];
    if(r&&!r.why){if(picked.has(r.g))picked.delete(r.g);else picked.add(r.g)}
@@ -44092,7 +44117,7 @@ const fineChoices=[
  ['adapt','Eye adaptation','grade'],['filmic','Filmic tone','grade'],['vignette','Vignette','grade'],['grain','Film grain','grade']
 ];
 const effectChoices=[...worldChoices,['finish','Cinematic effects'],...finishChoices,...fineChoices.map(([k,label])=>[k,label])];
-const fxDefaults={finish:true,effectPower:82,rayPower:115};
+const fxDefaults={finish:true,effectPower:82,rayPower:85};
 for(const [key] of finishChoices)fxDefaults[key]=true;
 for(const [key] of fineChoices)fxDefaults[key]=true;
 const worldFull={shadows:2,rays:true,dapple:true,grass:true,motes:true,wideLOD:false,fadeRoof:true,lootLight:true,lootPillars:true};
@@ -50637,6 +50662,24 @@ const weather=(()=>{
 })();
 
 
+const lightCover30={count:0,rects:new Float32Array(5*1024)};
+function occluder30(o,leaf,ox,oy){
+ const roof=o.front!=null&&o.title,facade=o.cw==='facade',stall=o.kind==='booth';
+ if(!leaf&&!roof&&!stall&&!facade&&o.cw!=='hall'&&o.cw!=='hut'&&o.cw!=='beacon'&&o.cw!=='tower'&&o.cw!=='tent')return;
+ const x=o.x+ox;
+ let y=(roof?o.front:o.y)*Y+oy,w,h;
+ if(leaf){
+  const k=clamp((o.pine?o.s*.75:o.s)||o.size||o.scale||.94,.5,1.6);
+  w=40*k;h=44*k;y-=51*k
+ }else if(stall){
+  w=45;h=32;y-=44
+ }else{
+  w=(o.w||59)+8;h=(o.rise||(roof?roofRise(o):facade?190:137))*.54;y-=h*.98
+ }
+ if(x+w<0||x-w>W||y+h<0||y-h>H||!Number.isFinite(x+y+w+h)||lightCover30.count>=1024)return;
+ const z=lightCover30.rects,j=5*lightCover30.count++;
+ z[j]=x;z[j+1]=y;z[j+2]=w;z[j+3]=h;z[j+4]=+leaf
+}
 const worldLight=(()=>{
  const cache=new Map(),ink='#161431';
  let shadowLayer,last,climate,currentSky;
@@ -50659,7 +50702,7 @@ const worldLight=(()=>{
  function current(actors,ox,oy){
   currentSky=null;stableRim=false;
   if(!enabled()){last=null;return null}
-  const {style,strength}=controls.lighting,m=data.sunMinutes,sky=weather.daylight(skyAt(m));
+  const {style,strength}=controls.lighting,m=mode==='pause'&&tab29===2&&previewHour>=0?previewHour:data.sunMinutes,sky=weather.daylight(skyAt(m));
   const {night,lamps,amber}=sky,day=1-night,dt=last?clamp(time-last.time,0,.1):0;
   const jump=!last||last.run!==run||abs(ox-last.x)>W*.6||abs(oy-last.y)>H*.6;
   const region=run.reach?cwHere().b:'meadow';
@@ -50671,12 +50714,25 @@ const worldLight=(()=>{
   const clear=sunlightScale*(weather.current?.transmit??1);
   const lights=drawLights;lights.length=0;
   let cover=0;
+  lightCover30.count=0;
+  const gather=day>.005&&controls.graphics.rays&&controls.graphics.shaftsOn&&controls.graphics.rayPower>0;
   for(const o of actors){
-   if(tree(o)&&!o.spent){
+   const leafy=!!tree(o)&&!o.spent;
+   if(gather)occluder30(o,leafy,ox,oy);
+   if(leafy){
     cover+=max(0,1-(abs(o.x-cam.x)+abs(o.y-cam.y)*Y)/338)
    }else if(farmLamp(o)||o.cw==='facade'||o.cw==='streetProp'&&o.art==='lamp'||o.cw==='fire'||o.cw==='beacon'||o.cw==='tent'||o.cw==='hut'||o.cw==='hall'||o.cw==='tower'||o.title&&o.front!=null)lights.push(o)
   }
   const woodland=green*max(woods*.9,smooth(cover/7));
+  // Ease through the outskirts. Start at the local intensity even on the first frame.
+  let fringe=200;
+  if(run.settlementBounds)for(const b of run.settlementBounds)
+   fringe=min(fringe,max(0,b.left-cam.x,cam.x-b.right,b.top-cam.y,cam.y-b.bottom));
+  if(run.reach?.stops)for(const b of run.reach.stops)
+   fringe=min(fringe,max(0,abs(cam.x-b.x)-505,abs(cam.y-b.y)-458));
+  const town=1-smooth(fringe/200),canopy=max(woodland,smooth(cover/6));
+  const gain=(.32+.68*canopy)*(1-.82*town);
+  const rayGain=jump?gain:last.rayGain+(gain-last.rayGain)*(1-Math.exp(-3.5*dt));
   const lantern=style==='adaptive'?1-smooth((m-320)/112)*smooth((1150-m)/135):+(style==='lanternfall');
   const mist=style==='adaptive'?(1-lantern)*max(1-smooth((m-475)/176),woodland*.87):+(style==='willowmist');
   const warm=max(0,1-mist-lantern);
@@ -50694,9 +50750,9 @@ const worldLight=(()=>{
   // Integrate camera motion in the sun's direction. Never multiply absolute
   // world coordinates by a changing angle near the far edges of Caldris.
   const pitch=dx/dy;
-  const phase=jump?0:(last.phase+.82*(ox-last.x-pitch*(oy-last.y)))%872;
-  last={time,run,x:ox,y:oy,phase,focus};
-  const s={day,night,lamps,amber,warm,mist,lantern,power,lights,woodland,green,clear,focus,outdoor,t,dx,dy,pitch,phase,ox,oy};
+  const phase=jump?0:(last.phase+ox-last.x-clamp(pitch*.54,-.83,.83)*(oy-last.y))%872;
+  last={time,run,x:ox,y:oy,phase,focus,rayGain};
+  const s={day,night,lamps,amber,warm,mist,lantern,power,lights,rayGain,woodland,green,clear,focus,outdoor,t,dx,dy,pitch,phase,ox,oy};
   s.nightColor=windowColor(s);currentSky=s;
   const intensity=rimLight(s);
   stableRim=priorRim===intensity||(intensity>0&&priorRim>0&&abs(priorRim-intensity)<1/1024);
@@ -50947,10 +51003,11 @@ const worldLight=(()=>{
    const r=seeded(278),tint=['#ffdc79','#e0ffce','#a4dcff'][i];
    for(const [x0,w] of [[22,13],[54,5],[129,32],[168,10],[253,24],[299,8],[356,26],[398,14]]){
     const a=(.66+r()*.34);
-    for(const [dx,u,k] of [[0,w*1.9,.16],[0,w,.55],[w*.74,3,.28],[-w*.62,1.6,.17],[w*1.02,1.4,.24]]){
+    for(const [dx,u,k] of [[0,w*2.15,.20],[0,w*1.32,.42],[w*.74,8,.17],[-w*.62,6,.12],[w*1.02,5,.09]]){
      const x=x0+dx,v=min(u,x-1,435-x);
      const g=c.createLinearGradient(x-v,0,x+v,0);
-     g.addColorStop(0,tint+'00');g.addColorStop(.47,tint);g.addColorStop(.53,tint);g.addColorStop(1,tint+'00');
+     g.addColorStop(0,tint+'00');g.addColorStop(.13,tint+'15');g.addColorStop(.34,tint+'b2');g.addColorStop(.5,tint);
+     g.addColorStop(.65,tint+'be');g.addColorStop(.88,tint+'15');g.addColorStop(1,tint+'00');
      c.globalAlpha=k*a;box(x-v,0,v*2,182,g)
     }
    }
@@ -50974,18 +51031,44 @@ const worldLight=(()=>{
   }
   return entry.pattern
  }
- let hazeFrame=null;
+ let hazeFrame=null,raySurface30;
+ function shadeSurface30(theta){
+  const z=lightCover30.rects;
+  c.globalCompositeOperation='destination-out';
+  for(let i=0;i<lightCover30.count*5;i+=5){
+   const x=z[i],y=z[i+1],w=z[i+2],h=z[i+3],leaf=z[i+4];
+   const blob=texture(leaf?'rayTree':'rayRoof',48,48,()=>{
+    const grad=c.createRadialGradient(24,24,10,24,24,leaf?24:30);
+    grad.addColorStop(0,'#000');grad.addColorStop(1,'#0000');box(0,0,48,48,grad)
+   });
+   for(let t=0;t<4;t++){
+    c.globalAlpha=(leaf?.73:.98)*[1,.64,.42,.2][t];
+    c.drawImage(blob,x-w+theta*32*t,y-h+32*t,w*2,h*2)
+   }
+  }
+  c.globalAlpha=1;c.globalCompositeOperation='source-over'
+ }
  function sunlight(s){
   const {t,warm:a,mist:b,lantern:l,power,day,night,focus,clear,outdoor,pitch,ox,oy}=s;
-  const p=power*day*clear*outdoor*focus;
-  if(p>.005&&controls.graphics.rays){
+  const g=controls.graphics,amount=g.finish?(g.mist?g.effectPower/82:0):1;
+  const p=power*day*clear*outdoor*(.52+.48*focus)*s.rayGain*amount*g.rayPower*.01*(1-.84*(weather.current?.wet||0));
+  if(p>.005&&g.rays&&g.shaftsOn){
    const h=min(H,646),phase=round(s.phase+11*sin(t*.23)+7*sin(t*.09)-W*.16);
-   const theta=clamp(pitch,-1.86,1.86);
+   const theta=clamp(pitch*.54,-.83,.83);
+   const destination=c;
    if(frameScene)frameScene.plane();
+   else{
+    const w1=Math.ceil(W/4),h1=Math.ceil(h/4);
+    raySurface30??=document.createElement('canvas');
+    if(raySurface30.width!==w1)raySurface30.width=w1;
+    if(raySurface30.height!==h1)raySurface30.height=h1;
+    c=raySurface30.getContext('2d');c.resetTransform();c.clearRect(0,0,w1,h1);
+    c.scale(w1/W,h1/h);c.translate(ox,oy)
+   }
    const priorFill=c.fillStyle,sunFilter=c.imageSmoothingEnabled,sunMatrix=c.getTransform(),sunGlobalAlpha=c.globalAlpha,sunGlobalCompositeOperation=c.globalCompositeOperation;c.translate(-ox,-oy);c.globalCompositeOperation='screen';
    for(const [i,amount] of [[0,a*.70],[1,b*.47],[2,l*.39]]){
     if(amount<.005)continue;
-    c.globalAlpha=p*amount*(.94+.06*sin(t*.47));
+    c.globalAlpha=min(1,p*amount*(.94+.06*sin(t*.47)));
     if(frameLog.active)frameLog.count('rayUse');
     const strip=projectedRays(i,h,theta);
     if(frameScene){
@@ -50998,6 +51081,11 @@ const worldLight=(()=>{
    }
    if(frameScene)frameScene.endRays();
    c.setTransform(sunMatrix);c.fillStyle=priorFill;c.imageSmoothingEnabled=sunFilter;c.globalAlpha=sunGlobalAlpha;c.globalCompositeOperation=sunGlobalCompositeOperation;if(frameScene)frameScene.plane('screen');
+   if(!frameScene){
+    c.translate(-ox,-oy);shadeSurface30(theta);c=destination;
+    c.save();c.globalCompositeOperation='screen';c.imageSmoothingEnabled=true;
+    c.drawImage(raySurface30,-ox,-oy,W,h);c.restore()
+   }
    const x=-ox+W*(.5-.47*s.dx);
    if(a>.01){if(frameScene)frameScene.sun(x+ox,-9,W*.72,'#ffbb48',p*a*.26,.47);else glow(x,-oy-9,W*.72,'#ffbb48',p*a*.26,.47)}
    if(l>.01){if(frameScene)frameScene.sun(x+ox,-5,W*.70,'#89c9ff',p*l*.2,.54);else glow(x,-oy-5,W*.70,'#89c9ff',p*l*.2,.54)}
@@ -52783,7 +52871,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r29  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r30  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -53266,7 +53354,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r29',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r30',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -54079,7 +54167,7 @@ function hfDrawBuilding(b,detail=false){
   }
   if(!b.roof)return;
   b.sprite??=buffer(w*2+46,177,()=>at(w+23,166,barn?hfBarn:hfFarmhouse));
-  c.globalAlpha*=b.roof;worldLight.edge(b.sprite,-w-23,-166,detail);
+  c.globalAlpha*=b.roof*roofDimming(b);worldLight.edge(b.sprite,-w-23,-166,detail);
   if(!barn)for(let j=0;j<4;j++){
    const a=(time*.31+j/4)%1;
    if(!nativeInk()?.ink(-10001,-61+sin(a*6)*6+a*14,-137-a*39,3+a*7,3+a*4,'#fff1cc',0,.31*(1-a)))oval(-61+sin(a*6)*6+a*14,-137-a*39,3+a*7,3+a*4,'rgba(255,241,204,'+(.31*(1-a))+')')
@@ -57790,7 +57878,7 @@ function cwExterior(o){
  if(o.nightLamp){const x=o.x+12*o.face,y=o.y*Y-16;box(x-4,y-6,8,14,wardInk);box(x-2,y-4,5,9,'#ffdf91');lit(x,y,31,'#ffc86e',.32)}return
 }
  if(o.kind==='wood'&&o.spent){oak(o.x,o.y*Y,o.size||1,o.grade,true);return}
- if(o.cw==='tent'&&o.a.i){at(o.x,o.y*Y,()=>{if(hero.y<o.y&&abs(o.x-hero.x)<71&&o.y-hero.y<167)c.globalAlpha*=.38;canvasTent(o)});return}
+ if(o.cw==='tent'&&o.a.i){at(o.x,o.y*Y,()=>{c.globalAlpha*=roofDimming(o);canvasTent(o)});return}
  if(o.verge||(o.blockId||o.cw==='streetProp')&&drawDistrictObject(o)||o.roadSign&&roadArt(o))return;
  const {a,x}=o,y=o.y*Y,k=o.cw,b=a.b,hue=a.cl[3],f=o.scale||1,t=o.type||0;
  if(k==='fish'){fishingSpot(o);return}
@@ -57802,7 +57890,8 @@ function cwExterior(o){
  if(k==='log'){const priorGlobalAlpha=c.globalAlpha;if(greenery.blocks(o)&&o!==job?.n)c.globalAlpha*=.30;oak(x,y,1,o.grade,o.spent,o);c.globalAlpha=priorGlobalAlpha;return}
  const fade=o.kind==='wood'?greenery.blocks(o):o.y>hero.y&&o.y-hero.y<245&&abs(o.x-hero.x)<110;
  const priorGlobalAlpha=c.globalAlpha;
- if(fade&&(!o.kind||o.kind==='wood'&&job?.n!==o)&&o.ox==null)c.globalAlpha*=.38;
+ if(k==='hall'||k==='hut'||k==='tower'||k==='beacon')c.globalAlpha*=roofDimming(o);
+ else if(fade&&(!o.kind||o.kind==='wood'&&job?.n!==o)&&o.ox==null)c.globalAlpha*=.38;
  at(x,y,()=>{
   if(k==='beacon'){cwLighthouse(o);return}
   if(k==='oak'){oak(0,0,f,o.grade,false,o);return}
@@ -59311,7 +59400,8 @@ function drawDistrictObject(o){
   return true
  }
  const priorGlobalAlpha=c.globalAlpha;
- if(o!==run.inside?.b&&o.y>hero.y&&o.y-hero.y<(k==='facade'?237:138)&&abs(o.x-hero.x)<(o.w||29)+14)c.globalAlpha*=.37;
+ if(k==='facade')c.globalAlpha*=roofDimming(o);
+ else if(o!==run.inside?.b&&o.y>hero.y&&o.y-hero.y<138&&abs(o.x-hero.x)<(o.w||29)+14)c.globalAlpha*=.37;
  at(o.x,o.y*Y,()=>{
   if(k==='facade'){wardFront(o);homeDetails(o);doorstep(o);return}
   oval(1,0,k==='activity'?35:23,8,'#23161952');
@@ -65138,7 +65228,7 @@ else{
  later(.095,()=>{
  const br=hold()||X;
  if(br){
-  icon(hero,5,3,58,.39,a);watch('hurt',.39,h=>{if(r[4])h.blocked=true;else h.n*=.36;cut(wear(),steer(a),117,2.6,7,125,r[10]?e=>stop(e,1):null);if(r[14])hero.cd=0;return true})
+  watch('hurt',.39,h=>{if(r[4])h.blocked=true;else h.n*=.36;cut(wear(),steer(a),117,2.6,7,125,r[10]?e=>stop(e,1):null);if(r[14])hero.cd=0;return true})
  }
  const b=wear();cut(b,a,L*1.24,(br?1.25:1.88)*(1+s.sky.combo/100),t,r[12]?240:68,tag,br&&!X?0:-1,true);
  if(!br)stage("stamp",b,L,.22);
@@ -66112,15 +66202,22 @@ function status21(){
  if(skillStatus21.textContent!==st)skillStatus21.textContent=st
 }
 function roofDimming(b){
- if(!controls.graphics.fadeRoof||!b||b===hero.room||!run.world||run.home||b.aviary||b.civic==='keep'||hero.vanish03)return 1
- const dx=Math.abs(hero.x-b.x),dy=(b.front-hero.y)*Y
- if(dx>b.w+19||dy<-.02)return 1
- const extent=Math.max(roofRise(b),b.h*2*Y+(b.house?61:67))
- return 1-.53*clamp(Math.min((b.w+19-dx)/17,(extent+19-dy)/19,(dy+1)/7),0,1)
+ if(!controls.graphics.fadeRoof||!b||b===hero.room||!run.world||run.home||hero.vanish03||run.inside||b===run.closing?.b)return 1;
+ if(b.civic==='keep')return underRoyalRoof(b)?.31:1;
+ const far=b.cw==='facade',remote=far||b.cw==='hall'||b.cw==='tower'||b.cw==='tent'||b.cw==='hut'||b.cw==='beacon';
+ const front=remote?b.y:b.front;
+ if(!Number.isFinite(front))return 1;
+ const dx=Math.abs(hero.x-b.x),dy=(front-hero.y)*Y;
+ const w=b.w||(b.cw==='tent'?60:91);
+ if(dx>w+22||dy<=0)return 1;
+ const rise=remote?(far?(b.rise||202):b.cw==='tent'?118:181):
+  b.rise||(b.inn?round(2*b.h*Y)+85:b.holding||b.house?166:Math.max(roofRise(b),round(2*b.h*Y)+93));
+ const a=clamp(Math.min((w+22-dx)/21,(rise+10-dy)/16,dy/9),0,1);
+ return 1-.69*a*a*(3-2*a)
 }
 // Screen-space shore reflections and cinematic shading share the world render target.
 const studio=(()=>{
- const api={ready:false,light:1,shafts:1.15,weather:"",intensity:.82,groups:[1,1,1,1,1,1,1],active:true}
+ const api={ready:false,light:1,shafts:.85,weather:"",intensity:.82,groups:[1,1,1,1,1,1,1],active:true}
  api.ready=true
  const vertex=`#version 300 es
  precision highp float;
@@ -66163,53 +66260,7 @@ const studio=(()=>{
  void main(){
   vec2 px=.85/size;
   vec3 c=(fetch(uv+px)+fetch(uv-px)+fetch(uv+vec2(-px.x,px.y))+fetch(uv+vec2(px.x,-px.y)))*.25;
-  // Integrate visibility toward the directional source through a shallow mist layer.
-  vec2 p=world(uv);
-  float volume=0.;
-  if(grade.x>0.&&shaftPower>0.&&visual.z<.5){
-    vec2 axis=mix(vec2(-.56,1.),vec2(.51,1.),night);
-    vec2 stepUV=axis*vec2(15.,15.)/camera.xy;
-    float u=p.x+axis.x*p.y+sin(timeS*.21)*3.;
-    float b=nz(vec2(u*.014,5.61+timeS*.015));
-    float aperture=smoothstep(.47,.89,b)*(.26+.59*nz(vec2(u*.065,8.21+timeS*.026)));
-    // A ragged canopy aperture with a bright gap and narrow neighbouring slits.
-    float shaft=mod(u+148.+7.*sin(timeS*.32),313.)-156.;
-    float taper=1.-smoothstep(.33,.995,1.-uv.y);
-    float visibility=(.83+.17*nz(vec2(u*.1,timeS*.061)))*taper;
-    float lineA=1.-smoothstep(3.,22.,abs(shaft));
-    float lineB=1.-smoothstep(1.,5.,abs(shaft-29.));
-    float lineC=1.-smoothstep(.5,3.,abs(shaft+22.));
-    aperture+=visibility*(.44*lineA+.28*lineB+.21*lineC);
-    aperture+=.23*smoothstep(.58,.94,nz(vec2(u*.107,1.527)))*b;
-    float tr=1.;
-    for(int j=1;j<=10;j++){
-      vec2 pos=uv+stepUV*float(j);
-      float light=smoothstep(.085,.72,L(fetch(pos)));
-      tr*=1.-.072*(1.-light);
-      volume+=tr*(.48+.52*light);
-    }
-    float air=.69+.31*nz(p*.014+vec2(timeS*.07,0.));
-    volume=clamp(.237*volume*aperture*(.33+.91*uv.y)*air,0.,1.);
-  }
-    // Gather only bright, coloured emission into the diffuse bloom buffer.
-
-  float fog=0.,trans=1.;
-  vec3 ray=vec3(p*.014,timeS*.046);
-  vec2 slant=vec2(-.31,.17);
-  float inRoom=visual.z;
-  for(int j=0;j<6;j++){
-   float k=float(j)+.5;
-   if(grade.x>0.&&inRoom<.5){
-    vec2 sampleP=ray.xy+slant*k+vec2(timeS*.039,0.);
-    float n=.64*nz(sampleP*.603)+.36*nz(sampleP*1.61+vec2(0.,timeS*.037));
-    float density=smoothstep(.316,.846,n)*(.055+.024*night)*(.4+.74*uv.y);
-    float absorb=exp(-density);
-    fog+=trans*(1.-absorb);
-    trans*=absorb;
-   }
-  }
-  outC=vec4(c,clamp(volume+fog*.21,0.,1.));
-
+  outC=vec4(c,0.);
  }`
  const meter=common+`
  void main(){
@@ -66387,9 +66438,6 @@ const studio=(()=>{
     float fog=smoothstep(.261,.921,lowFog)*(.047+.052*night+.051*water)*(1.-center)*(.25+uv.y);
     fog*=1.-.86*wetAir;
     if(fx(15))c=mix(c,mix(vec3(.952,.895,.764),vec3(.457,.577,.787),night),fog);
-    vec3 rays=mix(vec3(1.,.841,.611),vec3(.492,.708,1.),night);
-    float litAir=a.a*shaftPower*(1.-.66*water)*(1.-.68*center)*max(.0,1.-channel*.97)*(1.-.94*wetAir);
-    c+=rays*(.365+.243*amber-.092*night)*litAir;
     if(fx(15))c+=flame*lamp*(.035+.15*night)*lowFog;
     if(fx(15))c+=flame*lamp*lowFog*.055;
   }
