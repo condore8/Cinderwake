@@ -3201,7 +3201,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r32</small></div>
+</div><small>v0.80.29-r33</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -5812,7 +5812,7 @@ function fishingGuide(){
 }
 function fishingView(){
  const w=waters[run.station.waterId],skill=data.skills[5],level=skill.l;
- const progress=level<99?fmt(skill.x)+' / '+fmt(need(level))+' XP':'Mastered';
+ const progress=skillXP(skill);
  const options=[...new Set(w.stock.map(f=>f.method))].map(i=>{
   const pool=w.stock.filter(f=>f.method===i),unlocked=pool.some(f=>level>=f.level),bait=baitId(i),ready=unlocked&&(!bait||carry(bait)>0);
   const rows=pool.map(f=>`<span class="catchRow">${itemArt(f.id)}<span>${f.name}</span><small class="${level>=f.level?'positive':'negative'}">Lv ${f.level}</small><small>${f.xp} XP</small></span>`).join('');
@@ -9597,7 +9597,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r32</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r33</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -12449,7 +12449,7 @@ const combatArt=(()=>{
  }
  // Keep the archer's back and front layers separate, including partial trails.
  function drawBolts(back,g,ox,oy,m){
-  if(!back&&realm.fxList.length)realm.stepFX();
+
   if(!bolts.length&&(back||!realm.fxList.length))return;
   if(g)g.begin(ox,oy);
   let pending=false;
@@ -12458,7 +12458,7 @@ const combatArt=(()=>{
    if(!!behindArcher(b)!==back||!inView(b.x,b.y*Y-14,100+abs(b.start?.x||0),100+abs(b.start?.y||0)))continue;
    const scale=b.gale?galeScale15(b.gale,b.travel):1;
    if(!scale)continue;
-   const pull=b.gale?galePull15(b.travel):b.start?max(0,1-b.travel/99)**2:0;
+   const pull=launchOffset33(b);
    const trail=b.start?clamp(b.travel/(b.gale?136:32),0,1):1;
    const x=round(b.x+(b.start?.x||0)*pull),y=round(b.y*Y-14+(b.start?.y||0)*pull);
    const a=atan2(sin(b.a)*Y,cos(b.a)),ca=cos(a)*scale,sa=sin(a)*scale;
@@ -12878,6 +12878,11 @@ const runes=[['Ember','+12% damage',1],['Tide','Cleave restores 2 extra fury on 
 const disciplines=['Hitpoints','Mining','Smithing','Arcanism','Woodcutting','Fishing','Farming','Cooking',...meleeFocus,'Ranged','Fletching','Magic','Crafting','Apothecary','Mercenary','Research','Leatherworking','Trainer'];
 
 function need(l){return round(50*pow(l,1.36)*pow(1.022,l-1))}
+// Saves and XP awards keep the unspent portion of the current level.
+// Display cumulative thresholds using those same rounded costs.
+const skillThresholds33=new Uint32Array(100);
+for(let l=1;l<99;l++)skillThresholds33[l+1]=skillThresholds33[l]+need(l);
+const xpFormat33=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
 function newEstate(){return {wood:0,fish:0,grain:0,tools:0,meal:-1,plots:{},rest:{}}}
 // Shared world coordinates for stations, waypoints, scenery and the atlas.
 // Set the two verges individually since each capital has a different street plan.
@@ -26349,6 +26354,7 @@ function drawWorldLayers(){
  if(run.father)roostGround(run.father);else if(run.south?.roost.boss)roostGround(run.south.roost);
  if(run.vortex)vortexArt(run.vortex);
  if(run.returnGate)returnArt();
+ combatLight33.begin(sky);
  hybrid.activeArt(true,frameScene,ox,oy);
  combatArt.mark15(frameScene,ox,oy,true);
  if(effects.length)combatArt.drawEffects(effects,frameScene,ox,oy,true);
@@ -26483,6 +26489,8 @@ function drawWorldLayers(){
  if(run.world)eveningSky(ox,oy,sky);
  if(frameLog.active)frameLog.checkpoint(8);
  if(sky)worldLight.air(sky);
+ if(realm.fxList.length)realm.stepFX();
+ if(combatLight33.enabled)combatLight33.draw(ox,oy);
  if(frameLog.active)frameLog.checkpoint(10);
  if(frameLog.active)frameLog.mark(6);
  if(run.reach)cwWeather();
@@ -28134,7 +28142,19 @@ function focusPoint(){
  if(!p)p={x:hero.x+140*cos(hero.a),y:hero.y+140*sin(hero.a)};
  const a=angle(hero,p),d=min(295,dist(hero,p));
  let q={x:hero.x+d*cos(a),y:hero.y+d*sin(a)};
- return projectileLine(hero,q)?q:null
+ if(projectileLine(hero,q))return q;
+ if(hero.room||run.inside||!Number.isFinite(d))return null;
+ // Clip the aim ray at its first blocker. Use the actual projectile rules
+ // (including water and indoor exclusions), never a nearby point behind it.
+ let lo=0,hi=d;
+ const dx=cos(a),dy=sin(a);
+ for(let i=0;i<11;i++){
+  const mid=(lo+hi)*.5;
+  q.x=hero.x+mid*dx;q.y=hero.y+mid*dy;
+  if(projectileLine(hero,q))lo=mid;else hi=mid
+ }
+ q.x=hero.x+lo*dx;q.y=hero.y+lo*dy;
+ return q
 }
 // Fire on the accepted input. A new attack can replace a recovery pose, never a projectile.
 function releaseCast(a,col,kind,first,rite=null,manual15=null){
@@ -28558,6 +28578,9 @@ function galeScale15(tag,d){
  return flank?(d<12?0:.08+.60*growth):.14+.86*growth
 }
 function galePull15(d){return max(0,1-d/146)}
+function launchOffset33(b){
+ return b.gale?galePull15(b.travel):b.start?max(0,1-b.travel/99)**2:0
+}
 function galeFrame15(d){return clamp(round(d/34)-1,0,3)*88}
 function spawnBolt(a,col,dmg,remaining,focus,source,pierce,bow=false,flight=null,kind=0,push=0,gale=0){
  const b=combatPools.bolts.take();
@@ -42008,7 +42031,7 @@ function cycleStyle(change){
 }
 function skillMeter(id){
  const s=data.skills[id];
- return '<div class="row"><b>'+disciplines[id]+' '+s.l+'</b><small class="subtle">'+(s.l<99?fmt(s.x)+' / '+fmt(need(s.l))+' XP':'Mastered')+'</small></div><div class="track"><i style="width:'+(s.l<99?100*s.x/need(s.l):100)+'%"></i></div>'
+ return '<div class="row"><b>'+disciplines[id]+' '+s.l+'</b><small class="subtle">'+skillXP(s)+'</small></div><div class="track"><i style="width:'+(s.l<99?100*s.x/need(s.l):100)+'%"></i></div>'
 }
 function currentBar(){
  const v=data.training.style;
@@ -42989,7 +43012,7 @@ function tooltip(key){
  }
  if(key==='Supplies')return (run.world?'Gold · Shards · Raw ore · Logs · Fish · Grain':'Gold · Shards')+'. Open I for individual materials.';
 
- return styleTip(key)||({Knight:'Hitpoints '+lv(0)+' • '+data.skills[0].x+' / '+need(lv(0))+' XP. Kills grant 25% of the finishing skill’s XP. Each level adds 3 life.',
+ return styleTip(key)||({Knight:'Hitpoints '+lv(0)+' • '+ironDetail(0)+'<br>Kills grant 25% of the finishing skill’s XP. Each level adds 3 life.',
  'Rift map':'Red marks enemies, blue marks ore, gold marks shrines. Click a passage to walk. Scroll to zoom. '+caps8.map+' opens the map.',
  Backpack:'Inspect supplies and gear, use remedies or craft field items. ['+caps8.pack+']',Masteries:'Track nineteen permanent skills and their next unlocks. ['+caps8.skill+']','Adventurer’s Guide':'Start a quest, find materials and learn to play. ['+caps8.guide25+']',Forge:'View recipes or find the furnace and anvil.',
  Map:'Show the explored world. ['+caps8.map+']',Settings:'Controls, town and save files. The game keeps running. ['+caps8.pause+']',Sound:'Turn sound '+(data.sound?'off':'on')+'.',Fullscreen:'Toggle fullscreen.',
@@ -43613,13 +43636,16 @@ function skillBadge(i){
  return '<img class="sgBadge" src="'+current.src+'" alt="" draggable="false">'
 }
 function skillXP(s){
- if(s.l>=99)return 'Mastered · Level 99';
- const xp=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
- return xp(s.x)+' / '+xp(need(s.l))+' XP'
+ const base=skillThresholds33[s.l];
+ if(s.l>=99)return xpFormat33.format(skillThresholds33[99])+' XP · Mastered';
+ return xpFormat33.format(base+s.x)+' / '+xpFormat33.format(skillThresholds33[s.l+1])+' XP'
+}
+function remainingXP33(s){
+ return s.l>=99?'Level 99 reached':xpFormat33.format(max(0,need(s.l)-s.x))+' XP remaining to level '+(s.l+1)
 }
 function ironDetail(i){
  const s=data.skills[i];
- return skillXP(s)+(s.l<99?'<br>'+Math.max(0,need(s.l)-s.x).toLocaleString('en-US',{maximumFractionDigits:2})+' XP to level '+(s.l+1):'')
+ return skillXP(s)+(s.l<99?'<br>'+remainingXP33(s):'')
 }
 function skillIndex(){
  return '<div class="ironGrid">'+skillOrder.concat(19).map(i=>{
@@ -43840,7 +43866,7 @@ function skillsView(){
    (r.link?'<button type="button" class="sgLink" data-do="'+r.link[0]+'" aria-label="'+r.link[1]+' · '+r.name+'">'+r.link[1]+' ›</button>':'')+'</li>'
  }).join('');
  return '<div class="sgHero">'+skillBadge(d)+'<div><h2>'+disciplines[d]+'</h2><div class="sgLevel">Level '+s.l+' <span>·</span> '+skillXP(s)+'</div></div>'+
- '<div class="sgProgress"><span>'+(s.l===99?'Level 99 reached':fmt(Math.max(0,need(s.l)-s.x))+' XP to level '+(s.l+1))+'</span><div class="track"><i style="width:'+100*skillFraction(s)+'%"></i></div></div></div>'+
+ '<div class="sgProgress"><span>'+remainingXP33(s)+'</span><div class="track"><i style="width:'+100*skillFraction(s)+'%"></i></div></div></div>'+
  '<p class="sgIntro">'+guideText(d)+'</p>'+links+
  '<div class="sgMeta"><strong>'+(pages.length===1?p.title:disciplines[check]+' unlocks')+'</strong>'+
  (next?'<button class="sgLink" data-do="sg-next">Next unlock · Lv '+next.level+' ↓</button>':'<span>All level requirements met</span>')+'</div>'+
@@ -43854,10 +43880,15 @@ function refreshLivePanel(){
   const panel=$('panel'),scroll=panel.querySelector('.sgScroll');
   const y=scroll?.scrollTop||0,top=panel.scrollTop;
   const focus=document.activeElement?.dataset?.do;
+  const hovered=!$('tip').hidden&&panel.querySelector('[data-skill]:hover')?.dataset.skill;
   renderSkills(panel);
   const list=panel.querySelector('.sgScroll');if(list)list.scrollTop=y;
   panel.scrollTop=top;
   if(focus)for(const el of panel.querySelectorAll('[data-do]'))if(el.dataset.do===focus){el.focus({preventScroll:true});break}
+  if(hovered){
+   const el=panel.querySelector('[data-skill="'+hovered+'"]');
+   if(el){const box=el.getBoundingClientRect();ironTip(el,box.x+box.width/2,box.y+box.height/2)}
+  }
  }
  if(menuStockChanged&&!itemMenu&&['pack','forge','cook','gear'].includes(mode)){
   const panel=$('panel'),top=panel.scrollTop;
@@ -44117,7 +44148,7 @@ const pixelChoices=[0,1080,1440,2160];
 const worldChoices=[
  ['shadows','Sun shadows',['Off','Soft','Full']],['rays','Sunbeams'],['dapple','Leaf shadows'],
  ['grass','Windblown grass'],['motes','Fireflies & dust'],['wideLOD','Reduce below 75% zoom'],
- ['fadeRoof','Fade roofs behind you'],['lootPillars','Rare loot beams'],['lootLight','Loot glow']
+ ['fadeRoof','Fade roofs behind you'],['lootPillars','Rare loot beams'],['lootLight','Loot glow'],['spellLight','Spell & projectile light']
 ];
 const finishChoices=[
  ['fireLight','Lighting & fire'],['surface','Materials & shading'],['water','Water'],
@@ -44137,7 +44168,7 @@ const effectChoices=[...worldChoices,['finish','Cinematic effects'],...finishCho
 const fxDefaults={finish:true,effectPower:82,rayPower:85};
 for(const [key] of finishChoices)fxDefaults[key]=true;
 for(const [key] of fineChoices)fxDefaults[key]=true;
-const worldFull={shadows:2,rays:true,dapple:true,grass:true,motes:true,wideLOD:false,fadeRoof:true,lootLight:true,lootPillars:true};
+const worldFull={shadows:2,rays:true,dapple:true,grass:true,motes:true,wideLOD:false,fadeRoof:true,lootLight:true,lootPillars:true,spellLight:true};
 const qualityPresets={
  full:{...worldFull,...fxDefaults},
  balanced:{...worldFull,...fxDefaults,shadows:1,dapple:false,finish:false,wideLOD:true}
@@ -50697,6 +50728,175 @@ function occluder30(o,leaf,ox,oy){
  const z=lightCover30.rects,j=5*lightCover30.count++;
  z[j]=x;z[j+1]=y;z[j+2]=w;z[j+3]=h;z[j+4]=+leaf
 }
+// Dynamic scene lighting uses the existing instanced lamp pass after actors
+// and before the lens, projectile cores and HUD. Nothing is baked into the
+// terrain, resident sprite atlas or cached night mask.
+const combatLight33=(()=>{
+ const lights=Array.from({length:64},()=>({x:0,y:0,r:0,p:0,k:'',floor:0,load:0}));
+ const gold='#ffc466',ice='#65dcff',plasma='#bc83ff',heat='#ff7c31',leaf='#6afa99';
+ let used=0,limit=0,scale=0;
+ function add(x,y,r,k,p=1,floor=14){
+  if(used>=limit||!(p>.008)||!Number.isFinite(x+y+r)||r<=0)return;
+  r=clamp(r,36,211);
+  if(!inView(x,y,r,r,max(r,floor+r*.69)))return;
+  const l=lights[used++];
+  l.x=x;l.y=y;l.r=r;l.k=k&&k[0]==='#'&&k.length===7?k:ice;l.p=p;l.floor=floor;l.load=0
+ }
+ function beam(x,y,dx,dy,k,p){
+  const n=clamp(Math.ceil(Math.hypot(dx,dy)/56),1,9);
+  for(let j=0;j<n&&used<limit;j++){
+   const f=(j+.5)/n;
+   add(x+dx*f,y+dy*f,89,k,p*(n>1?.58:.85),17)
+  }
+ }
+ // Read the same simulation positions and launch offsets as the sprites,
+ // including the short part of an arrow's flight behind its archer.
+ function begin(sky){
+  used=0;
+  const g=controls.graphics,l=controls.lighting;
+  api.enabled=!!(g.spellLight&&l.strength>0&&l.style!=='original');
+  if(!api.enabled)return;
+  const low=leanVisuals();
+  limit=low?20:frameScene?64:36;
+  scale=(l.strength/85)*(data.calm?.74:1)*(1.16-.18*(sky?.night??1));
+  for(let i=0;i<bolts.length&&used<limit;i++){
+   const b=bolts[i],f=launchOffset33(b),z=b.gale?galeScale15(b.gale,b.travel):1;
+   if(!z)continue;
+   const x=b.x+(b.start?.x||0)*f,y=b.y*Y-14+(b.start?.y||0)*f;
+   add(x,y,b.moon||b.skyLance?118:b.bow?83:104,b.col,z*(b.bow?.78:1.08))
+  }
+  for(const o of rites){
+   if(o.source?.hyId===18||o.source?.hyId===21)continue;
+   const age=o.age-o.wind;
+   if(age<0&&o.launch){
+    const b=o.launch,u=clamp((o.age-b.at)/max(.001,o.wind-b.at),0,1),rain=o.index===-1;
+    const lift=sin(PI*u)*(rain?182:42);
+    add(b.x+(o.x-b.x)*u,b.y+(o.y*Y-5-b.y)*u-lift,94,o.col,rain?clamp(2.25-4*u,0,1):.88,12+lift*.45)
+   }else if(age>=0)add(o.x,o.y*Y-8,o.r+67,o.col,clamp((.94-age)*2,0,1),10)
+  }
+ }
+ function motion(o,now){
+  if(used>=limit)return;
+  const u=clamp((now-o.t)/o.l,0,1),v=min(1,(1-u)*(o.l>40?10:3));
+  const x=o.p.x,y=o.p.y*Y-12,s=o.size,k=tints15[o.ink];
+  if(o.kind===2){
+   // Small sparks share their parent's light.
+   if(s<23)return;
+   const lift=4*o.alt*u*(1-u);
+   add(x+(o.q.x-x)*u,y+(o.q.y-o.p.y)*Y*u-lift,54+s*1.22,k,v*(s<32?.32:.99),12+max(0,lift)*.5)
+  }else if(o.kind===1)beam(x,y,o.q.x-x,(o.q.y-o.p.y)*Y,k,v*.86);
+  else if(o.kind===3||o.kind===5)add(x,y+9,s+52,k,.48*v,4);
+  else if(o.kind===6){
+   const r=s*(1-.69*u),a=o.a+u*(o.rot+1.9);
+   add(x+cos(a)*r,y+sin(a)*r*Y-34*(1-u),79,k,.43*v)
+  }else if(o.kind===4){
+   const r=s*(.22+u*.84),a=o.a+u*o.rot+sin(u*PI)*.55;
+   add(x+r*cos(a),y+r*sin(a)*Y-11*sin(u*PI),71,k,.36*v)
+  }else if(!o.kind&&s>=24)add(x,y-o.alt,49+s,k,.45*v)
+ }
+ function spell(m,x,y,dt,u,v){
+  if(used>=limit||v<=0)return;
+  const k=m.shape,s=m.size,j=m.rot,q=m.q;
+  switch(k){
+   case 'storm':case 'wing':case 'lance':case 'thistle':case 'skySteel':{
+    const f=k==='skySteel'?sin(u*PI/2):u;
+    add(x+(q.x-x)*f,y+(q.y*Y-y)*f-(k==='skySteel'?19:15),s*.63+72,k==='thistle'?leaf:k==='wing'?gold:ice,v);break
+   }
+   case 'skyArrow04':{
+    const h=(j?146:128)*(1-u**1.15);
+    add(x-h*.316,y-h,105,gold,v*min(1,dt*.64),h*.3);break
+   }
+   case 'hail03':
+    for(let i=0;i<j&&used<limit;i++){
+     const d=(dt+i*19)%29,birth=dt-d;
+     if(birth<0||birth>m.l-14||d>19)continue;
+     const phi=i*2.4+birth*.091,D=s*sqrt(((i*43+birth*7)%97+1)/100),h=221*max(0,1-(d/14)**1.26);
+     add(x+cos(phi)*D-h*.27,y+sin(phi)*D*Y-h,74,gold,v*.48*min(1,d*.34,(19-d)/5),h*.29)
+    }break;
+   case 'summon04':case 'fall04':case 'burst04':case 'field04':{
+    const tint=spells[j]?.[3],small=m.alt===0,big=m.alt===2;
+    if(k==='burst04'||k==='field04'){
+     add(x,y-8,s+68,tint,v*(k==='burst04'?1:.63),9);break
+    }
+    const strength=min(1,u*4.6);
+    if(j===0||small&&j!==5){
+     const h=small?128*(1-u**1.62):(big?184:156)*(1-u**2.58);
+     const dx=small?(j===0?.26:j===1?0:sin(m.a)*.26):sin(.33);
+     add(x+h*dx,y-h*(small?1:cos(.33)),s+63,tint,strength,8+h*.27)
+    }else if(j===1){
+     const t=clamp((u-(big?.61:.48))/(big?.39:.52),0,1);
+     add(x,y-(big?149:135)*(1-t**1.62)-27,s+67,tint,min(1,t*5),25)
+    }
+    add(x,y-5,s+47,tint,strength*(.2+.48*u*u),7);break
+   }
+   case 'lightning':case 'chain':case 'breaker':case 'hedge':case 'trace03':{
+    const f=k==='breaker'?min(1,dt/10):k==='chain'?1-(1-u)**3:1;
+    beam(x,y-14,(q.x-x)*f,(q.y*Y-y)*f,k==='breaker'?heat:k==='hedge'?leaf:ice,v);break
+   }
+   case 'choir03':{
+    const r=(s+m.alt*u)*.92;
+    for(let n=0;n<j&&used<limit;n++){
+     const a=n*TAU/j+dt*.096;
+     add(x+r*cos(a),y-15+r*Y*sin(a),109,gold,v*.82)
+    }break
+   }
+   case 'cyclone31':case 'finish31':case 'halo03':case 'haloEnd':case 'rail':
+    add(x,y-7,s+63,ice,v*.72);break;
+   case 'spark05':add(x,y-18,s+47,spells[j]?.[3],v*.65);break;
+   case 'burn04':case 'hot':case 'field':case 'cinder':case 'eruption03':case 'scar':case 'quake':
+    add(x,y-8,s+59,heat,v*.8);break;
+   case 'fracture03':case 'basin03':case 'frozen03':case 'chill03':case 'frost':case 'well':case 'surf':
+    add(x,y-11,s+60,ice,v*.86);break;
+   case 'star':case 'burstStar':case 'pulse':case 'nova':case 'blast':
+    add(x,y-20,s+60,plasma,v*.91);break;
+   case 'briar':case 'tooth':add(x,y-7,s+50,leaf,v*.68);break;
+   case 'drop':add(x,y-m.alt,s+62,gold,v);break;
+   case 'skyBlast04':case 'flash':case 'destiny':add(x,y-8,s+61,gold,v);break
+  }
+ }
+ function transient(list){
+  for(let i=0;i<list.length&&used<limit;i++){
+   const o=list[i],k=o.kind;
+   if(k!=='wave'&&k!=='zap'&&k!=='riftNova'&&k!=='pyre'&&k!=='score15'&&k!=='breaker'&&k!=='fracture')continue;
+   const p=clamp(o.t/max(.001,o.d),0,1),x=o.x,y=o.y*Y-10;
+   if(k==='zap'&&o.extra)beam(x,y,o.extra.x-x,(o.extra.y-o.y)*Y,ice,p);
+   else add(x,y,55+abs(o.size||0),k==='score15'?tints15[o.extra>>6&7]:o.k,p*(k==='wave'?.51:.64))
+  }
+ }
+ function draw(ox,oy){
+  for(let i=0;i<shots.length&&used<limit;i++){
+   const o=shots[i];
+   if(o.t>0)add(o.x,o.y*Y-10,o.arrow17?76:91,o.arrow17?gold:o.col,o.arrow17?.54:.83)
+  }
+  for(const f of realm.fxList)if(f.kind!==6&&f.alpha>0&&f.scale)
+   add(f.px,f.py,f.kind===7?67+48*f.scale:96,f.col,f.alpha*.86)
+  transient(effects);transient(realm.art27);
+  if(!used)return;
+  // Share brightness between overlapping sources rather than stacking
+  // white cores during a salvo. This is a bounded list of visible lights.
+  for(let i=0;i<used;i++){
+   const a=lights[i];
+   for(let j=0;j<i;j++){
+    const b=lights[j],dx=a.x-b.x,dy=(a.y-b.y)*1.23;
+    const r=(a.r+b.r)*.45,q=1-(dx*dx+dy*dy)/(r*r);
+    if(q>0){const w=q*q;a.load+=b.p*w;b.load+=a.p*w}
+   }
+  }
+  const op=c.globalCompositeOperation,alpha=c.globalAlpha,g=frameScene;
+  if(g){g.plane();g.openLights(ox,oy)}
+  c.globalCompositeOperation='screen';
+  for(let i=0;i<used;i++){
+   const a=lights[i],p=scale*a.p/(1+.62*a.load);
+   lampInGroup(a.x,a.y+a.floor,a.r,a.k,p,.66);
+   lampInGroup(a.x,a.y-3,a.r*.72,a.k,p*.9,.96)
+  }
+  c.globalAlpha=alpha;c.globalCompositeOperation=op;
+  if(g){g.closeLights();g.plane('screen')}
+ }
+ const api={begin,draw,spell,motion,enabled:false};
+ return api
+})();
+
 const keepPosts31=[54,75,144,300,458],keepWindows31=[56,187,225,301,339,415,453];
 const worldLight=(()=>{
  const cache=new Map(),ink='#161431';
@@ -52929,7 +53129,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r32  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r33  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -53412,7 +53612,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r32',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r33',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -63436,6 +63636,7 @@ function draw(g,ox,oy,stamp,floorOnly=false){
  const now=frame+(clamp(gameClock.fraction,0,.99));
  for(let i=0;i<used;i++){
   const o=pool[i];if(o.dead||o.kind===7)continue;
+  if(floorOnly&&combatLight33.enabled)combatLight33.motion(o,now);
   if(floorOnly!==(o.kind===3||o.kind===5))continue;
   let u=clamp((now-o.t)/o.l,0,1),x=o.p.x,y=o.p.y*Y-12,alpha=min(1,(1-u)*(o.l>40?10:3)),a=o.a+u*o.rot,s=o.size,shape=o.shape,ink=o.ink;
   if(o.kind===1||o.kind===2){
@@ -64612,6 +64813,7 @@ function activeArt(ground,g,ox,oy){
   if(!inView(x,y,420))continue;
   const dt=t-m.t,u=clamp(dt/m.l,0,1),v=min(1,(1-u)*min(9,m.l/4)),z=1-(1-u)**3,j=m.rot;
   if(ground){
+   if(combatLight33.enabled)combatLight33.spell(m,x,y,dt,u,v);
    switch(k){
     case 'beat06':band(sig05[j],x,y,s*(.81+u*.2),.2,v*(1-u)*.34);break;
     case 'hail03':
