@@ -3148,7 +3148,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r26</small></div>
+</div><small>v0.80.29-r27</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9520,7 +9520,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r26</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r27</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -26056,6 +26056,8 @@ function markTransform(x,y,a=0,scale=1){
 const fanAngles=[-.29,0,.29],splitAngles=[-.15,.15],straightAngle=[0];
 const actorScratch=new Array(16384);
 function actorDepth(p,room){
+ // Lair bosses tower over the player. Keep the player visible under a pile of wings.
+ if(p===hero&&run.instance)return Infinity;
  // Keep the hero readable when a foreground melee sprite overlaps them.
  if(p.plan17&&p.awake&&p.y>hero.y&&p.y-hero.y<47&&abs(p.x-hero.x)<23)return hero.y-.1;
  return p===room?.b?room.top-1:job?.kind==='wood'&&job.n===p?min(hero.y-1,p.y):p.title&&p.roof<1?p.y-p.h:p.y+(p.h||0)
@@ -26118,6 +26120,7 @@ function actorDetail(e,prepared){
  if(e!==hero)drawMonster(e);
  else{
  combatArt.drawBolts(true,null,ox,oy,matrix);
+ if(run.instance&&!run.won)lairFooting27(x,y);
  battleMotion.under(x,y);
  const read=run.homeReading,arrival=run.homeArrival;
  if(read||arrival){
@@ -26264,13 +26267,21 @@ function drawWorldLayers(){
  hybrid.activeArt(true,frameScene,ox,oy);
  for(const o of effects)if(inView(o.x,o.y*Y,2*(o.size||0)+48))battleMotion.ground(o);
  for(const o of rites)if(inView(o.x,o.y*Y,2*o.r+55))riteGround(o);
+ const dense27=run.instance&&run.trial29.alive>=3;
  for(let h of hazards){
+ if(dense27&&h.sigil!=null){
+  if(h.t>.36&&inView(h.x,h.y*Y,max(116,h.rad+6)))stormRune(h,true);
+  continue
+ }
  if(h.hatch){if(inView(h.x,h.y*Y,max(h.rad+4,135)))drawBroodWarning(h);continue}
  if(h.sigil!=null){if(inView(h.x,h.y*Y,max(h.rad+6,116)))stormRune(h);if(h.volley&&inView(h.x,h.y*Y,365))vortexRays(h);continue}
  if(!inView(h.x,h.y*Y,h.rad+3))continue;
  let p=1-h.t/h.d;
  oval(h.x,h.y*Y,h.rad,h.rad*Y,h.k+'33');oval(h.x,h.y*Y,h.rad,h.rad*Y,h.k,1.5);
  oval(h.x,h.y*Y,p*h.rad,p*h.rad*Y,h.k,2)
+ }
+ if(dense27)for(const h of hazards){
+  if(h.sigil!=null&&h.t<=.36&&inView(h.x,h.y*Y,max(116,h.rad+6)))stormRune(h,true)
  }
  for(let e of visible){
  if(e.king!=null&&e.queued[0]?.lane25)drawRing25(e,e.queued[0]);
@@ -30422,6 +30433,7 @@ function tick(dt){
  active.length=awakeCount;groupByPosition(enemies);
  if(hero.dashStep)dashContacts();
  for(let e of active){if(e.remoteStep27)continue;monsterTick(e,dt);if(run.complete)return}
+ if(run.instance&&!run.won)lairFloorTick27(dt)
  }
  if(started&&!run.won){tickCasts(dt);starTree.pulse(dt)}
  if(started&&!run.won){
@@ -30434,7 +30446,19 @@ function tick(dt){
  }
  retainLive(shots,spareShots);
  for(let i=0;i<hazards.length;i++){const h=hazards[i];
- if((h.t-=dt)<=0){if(h.hatch)releaseBrood(h);if(h.volley)vortexVolley(h);if(d2Combat(hero,h)<(h.rad+3)**2&&lineOpen(h,hero)){const hp=hero.hp;hurt(h.damage,false,h.element==null?h.damageType:'elemental');if(h.element===1&&hp>hero.hp&&!cached.prize(1))hero.frost=1.65}if(run.complete)return;effect('wave',h,.34,h.k,h.rad);burst(h.x,h.y,h.k,17,99)}
+ if((h.t-=dt)<=0){
+  if(h.hatch)releaseBrood(h);
+  if(h.volley)vortexVolley(h);
+  if(d2Combat(hero,h)<(h.rad+3)**2&&lineOpen(h,hero)){
+   const hp=hero.hp;hurt(h.damage,false,h.element==null?h.damageType:'elemental');
+   if(h.element===1&&hp>hero.hp&&!cached.prize(1))hero.frost=1.65
+  }
+  if(run.complete)return;
+  // More marks, fewer residual sparks per impact. Never cull collision or warning rings.
+  const crowd=run.instance&&h.sigil!=null?max(0,run.trial29.alive-1):0;
+  effect('wave',h,.34-.012*crowd,h.k,h.rad);
+  burst(h.x,h.y,h.k,round(17/(1+.4*crowd)),99)
+ }
  }
  retainLive(hazards,combatPools.warnings);
  pruneDead();
@@ -41372,12 +41396,19 @@ function topRage29(i){
  const j=data.journey;
  return j.rage29?.[i]??(j.records[9+i]?1:0)
 }
+const baseLairDamage27=1.625;
+function lairLife27(i,rank=0){return round(bosses[i].hp*4.8*pow(1.2,rank))}
+// Every additional living boss contributes half another solo wave per cycle.
+// Keep a fractional clock so kills and phase changes adjust the remaining windup.
+function floorPeriod27(id,phase,alive){
+ return (3.6-.22*(id+phase-1))/(1+.5*(alive-1))
+}
 function trial29(i,rank=topRage29(i),count=1){
  if(!nonnegative(rank)||rank>topRage29(i)||!nonnegative(count)||count<1||count>10)return null;
  const b=bosses[i],weight=(1+.2*rank)*(1+.05*(count-1));
  const odds=p=>p*weight/(1+p*(weight-1));
- const hp=round(b.hp*3.2*pow(1.2,rank)),damage=1.30*pow(1.09,rank);
- return {i,rank,count,hp,damage,relic:odds(1/b.odds),mythic:odds([.04,.10,.18][i]),alive:count,nextStorm:0,nextFan:0}
+ const hp=lairLife27(i,rank),damage=baseLairDamage27*pow(1.09,rank);
+ return {i,rank,count,hp,damage,relic:odds(1/b.odds),mythic:odds([.04,.10,.18][i]),alive:count,floorTurn:0,floorCharge:1,nextDive:0,nextFan:0}
 }
 function pct29(x){return +(100*x).toFixed(3)+'%'}
 function nextTrial29(){
@@ -41405,7 +41436,8 @@ function challengeView(){
  '<div class="lairTiers29">'+button(0,'Base')+button(level-1,'−')+'<b>Enrage '+level+'</b>'+button(level+1,'+')+button(highest,'Max '+highest)+'</div>'+
  '<p>'+(level===100?'Highest enrage reached.':level===highest?'Clear the room to unlock Enrage '+(level+1)+'.':'Replay a cleared level. Your best stays unlocked.')+' Each level adds 20% life and 9% damage.</p>'+
  '<div class="label">Bosses at once</div><div class="lairSizes29">'+sizes+'</div>'+
- '<div class="lairPreview29"><div><small>Life per boss</small><b>'+fmt(t.hp)+'</b></div><div><small>Damage vs base</small><b>×'+(t.damage/1.30).toFixed(2)+'</b></div><div><small>Room life</small><b>'+fmt(t.hp*count)+'</b></div></div>'+
+ '<div class="lairPreview29"><div><small>Life per boss</small><b>'+fmt(t.hp)+'</b></div><div><small>Damage vs base</small><b>×'+(t.damage/baseLairDamage27).toFixed(2)+'</b></div><div><small>Room life</small><b>'+fmt(t.hp*count)+'</b></div></div>'+
+ '<p class="hint">Floor waves start every <b>'+floorPeriod27(i,1,count).toFixed(2)+'s</b>. Wounded bosses speed them up. Each kill slows them down.</p>'+
  '<div class="card">'+gearArt({trophy:i})+'<div><b>'+b.prize+' · '+pct29(1-pow(1-t.relic,count))+' per clear</b><small>'+pct29(t.relic)+' per boss · '+pct29(t.mythic)+' Mythic if the relic misses</small></div></div>'+
  '<p>Defeat all '+(count===1?'enemies':count+' bosses')+' for '+count+' gear roll'+(count>1?'s':'')+', '+count+' ember'+(count>1?'s':'')+', '+count*2+' cores and '+fmt((60+b.tier*10)*count)+' coins.</p>'+
  '<p class="hint">'+b.tactic+'</p><div class="actions">'+action('faceBoss','Enter lair',true,true)+action('back','Leave')+'</div></section>'
@@ -41442,13 +41474,13 @@ function bossReward(i,roll=Math.random(),e=run.enemy){
 }
 function makeArena(i,pick){
  const b=bosses[i],t=run.trial29=(pick?.i===i&&trial29(i,pick.rank,pick.count))||trial29(i);
- run.theme=i;run.summoned=true;run.surge=2.65;run.barrage=[];nodes=[];terrain=[];pits=[];lamps=[];terrainMap=null;
+ run.theme=i;run.summoned=true;run.barrage=[];nodes=[];terrain=[];pits=[];lamps=[];terrainMap=null;
  for(let k=0;k<solid.length;k++){let {x,y}=spot(k);solid[k]=+(hypot(x,y)>386)}
  hero.y=cam.y=126;hero.x=cam.x=0;
  for(let n=0;n<t.count;n++){
   const a=t.count===1?0:(n/(t.count-1)-.5)*4.23;
   const e=spawn(3,round(sin(a)*250),t.count===1?-96:round(-cos(a)*250));
-  Object.assign(e,{sovereign:i,cycle:1.48+n*.73,turn:n,hp:t.hp,max:t.hp,radius:36,speed:58+i*7,awake:true,delay:1.04+.13*n,fanAt:.34+.58*n,waves29:[],lane29:n});
+  Object.assign(e,{sovereign:i,cycle:1.38+n*.57,turn:n,hp:t.hp,max:t.hp,radius:36,speed:68+i*7,awake:true,delay:.92+.13*n,fanAt:.26+.54*n,waves29:[],lane29:n});
   if(!n)run.enemy=e
  }
  run.bossName=b.name;buildArena(i);
@@ -41525,7 +41557,7 @@ function gemRecord(tier){
 }
 function bossPanel(i){
  const b=bosses[i],j=data.journey;
- return '<h3 style="color:'+b.tint+'">'+b.name+'</h3><p class="subtle">'+b.place+' · Suggested gear tier '+b.tier+' · '+fmt(round(b.hp*3.2))+' base life · Enrage '+topRage29(i)+' unlocked</p><p>'+b.tactic+'</p>'+
+ return '<h3 style="color:'+b.tint+'">'+b.name+'</h3><p class="subtle">'+b.place+' · Suggested gear tier '+b.tier+' · '+fmt(lairLife27(i))+' base life · Enrage '+topRage29(i)+' unlocked</p><p>'+b.tactic+'</p>'+
  '<div class="card">'+gearArt({trophy:i})+'<div><b>'+b.prize+' · Base 1 in '+b.odds+'</b><small>'+b.effect+' '+powers[b.p][1]+'</small></div></div><p class="subtle">Each defeated boss awards 1 sovereign ember, 2 elder cores and '+(60+b.tier*10)+' coins. Guaranteed rare or better gear · '+[4,10,18][i]+'% mythic chance if no relic drops.</p>'+
  provisions.journal(provisions.lords[i])+gemRecord(b.tier)+statRow([['Victories',j.records[9+i]],['Relics',j.finds[i]]])
 }
@@ -41574,7 +41606,7 @@ function frontierMonster(e,x,y){
  if(e.lord){circleArt(x,y,33,'#f6bf51',.85,time*.3,Y);lit(x,y-31,67,'#b54a38',.3)}
  if(e.sovereign!=null){
   const tint=bosses[e.sovereign].tint;
-  circleArt(x,y,48,tint,.7,time*.6,Y);glow(x,y-40,79,tint,.31)
+  circleArt(x,y,48,tint,.7,time*.6,Y);glow(x,y-40,79,tint,run.trial29?.alive>=3?.15:.31)
  }
  creatureStudio.actor(e,x,y)
 }
@@ -45851,45 +45883,60 @@ function fly(e,dt,k){
  }
  return true
 }
-function sovereignStorm(e,id,p,k){
- const turn=e.turn++,rot=turn*1.21+id*.36,hard=id+p-1;
- const dmg=19+id*3+2*p,wind=1.17-.072*hard;
+// The floor has its own cadence. A dive, melee windup or volley never blocks it.
+// Use the highest live phase, and lock each warning in world space until impact.
+function lairFloorTick27(dt){
+ const t=run.trial29;
+ if(!t?.alive||run.elapsed<.82)return;
+ let p=1;
+ for(const e of active)if(e.hp>0&&e.sovereign===t.i)p=max(p,phaseOf(e));
+ if(t.floorTurn)t.floorCharge+=dt/floorPeriod27(t.i,p,t.alive);
+ if(t.floorCharge<1)return;
+ t.floorCharge-=1;
+ const id=t.i,k=bosses[id].tint,turn=t.floorTurn++,rot=turn*1.21+id*.36,hard=id+p-1;
+ const ca=cos(rot),sa=sin(rot),wind=1.05-.064*hard,dmg=19+id*3+2*p;
  const cast=(x,y,r,delay)=>{
-  if(hypot(x,y)>383)return;
-  sigil(x*cos(rot)-y*sin(rot),x*sin(rot)+y*cos(rot),r,delay,k,dmg,id)
+  if(x*x+y*y>383*383)return;
+  sigil(x*ca-y*sa,x*sa+y*ca,r,delay,k,dmg,id)
  };
- const aerial=turn%2===0;
- if(aerial)liftOff(e,k,wind+.39,dmg+9,id);
- else sigil(hero.x,hero.y,48,wind+.19,k,dmg,id);
  if(id===0){
-  // A rolling wall of embers. One break in every line.
+  // Alternate the sweep and drift the walls across the center. Each has a break.
+  const slide=82*sin(2.4*turn+1.24),dir=turn%2?-1:1;
   for(let i=-1;i<p;i++){
-   const x=(i-(p-2)*.5)*145,gap=((turn+i+5)%5)-2;
-   for(let j=-5;j<=5;j++)if(j!==gap)cast(x,j*65,36,wind+.29*(i+1)+.047*(5+j))
+   const x=(i-(p-2)*.5)*145+slide,gap=((turn+i+5)%5)-2;
+   for(let j=-5;j<=5;j++)if(j!==gap)cast(x,j*65,36,wind+.26*(i+1)+.044*(5+dir*j))
   }
  }else if(id===1){
-  // A rotating ice crown, with two missing spokes.
-  const n=8+2*p;
-  for(let i=0;i<n;i++)if(i&&i!==n/2){
+  // Alternate inward and outward crowns, including the center. Leave two spokes open.
+  const n=8+2*p,out=turn%2;
+  cast(0,0,31,wind+(out?0:.85));
+  for(let i=1;i<n;i++)if(i!==n/2){
    for(let j=1;j<6;j++){
-    const a=i*TAU/n+.074*j*(turn%2?1:-1);
-    cast(67*j*cos(a),67*j*sin(a),30,wind+(turn%2?j-1:5-j)*.19)
+    const a=i*TAU/n+.074*j*(out?1:-1);
+    cast(67*j*cos(a),67*j*sin(a),30,wind+(out?j:5-j)*.17)
    }
   }
  }else{
-  // A contracting web. Leave a pair of offset escape lanes on each ring.
+  // The two exits rotate between webs, never after the warning has appeared.
   for(let j=0;j<=p+1;j++){
-   const radius=345-j*69,n=round(radius/12)*2;
-   for(let i=0;i<n;i+=2){
+   const radius=345-j*69,n=round(radius/12);
+   for(let i=0;i<n;i++){
     const a=TAU*i/n+j*.19;
-    if(abs(sin(a-.26*j))>.33)cast(cos(a)*radius,sin(a)*radius,32,wind+j*.265)
+    if(abs(sin(a-.26*j))>.33)cast(cos(a)*radius,sin(a)*radius,32,wind+j*.235)
    }
   }
+  // Pin the position from cast time so the center is no longer a permanent refuge.
+  sigil(hero.x,hero.y,35,wind+.13,k,dmg,id)
  }
+}
+function sovereignStorm(e,id,p,k){
+ const turn=e.turn++,rot=turn*1.21+id*.36,hard=id+p-1;
+ const dmg=19+id*3+2*p,wind=1.17-.072*hard;
+ if(turn%2===0)liftOff(e,k,wind+.39,dmg+9,id);
+ else sigil(hero.x,hero.y,48,wind+.19,k,dmg,id);
  const count=1+id+(p===3?1:0);
  for(let j=0;j<count;j++)e.waves29.push({t:wind+.61+j*.36,a:rot+j*.26,num:8+2*hard,speed:108+hard*15});
- e.cycle=4.8-.36*hard;
- run.surge=e.cycle
+ e.cycle=4.05-.30*hard
 }
 function fanBearings(axis,count,step){
  return Array.from({length:count},(_,i)=>axis+(i-(count-1)*.5)*step)
@@ -45925,11 +45972,12 @@ function bossTick(e,dt){
   else e.waves29[keep++]=wave
  }
  e.waves29.length=keep;
- e.cycle-=dt;run.surge=e.cycle;
+ e.cycle-=dt;
  if(fly(e,dt,k))return;
  if(t.count>1)spaceSovereigns29(e,dt);
- if(e.cycle<=0&&e.warn<=0&&run.elapsed>=t.nextStorm){
-  t.nextStorm=run.elapsed+2.35;
+ if(e.cycle<=0&&e.warn<=0&&run.elapsed>=t.nextDive){
+  // Space projectile barrages separately so all ten cannot fire on the same frame.
+  t.nextDive=run.elapsed+2.05-.055*(t.alive-1);
   sovereignStorm(e,id,p,k);
   if(e.flight)return
  }
@@ -45944,7 +45992,7 @@ function bossTick(e,dt){
     if(d<e.rad+3)hurt(23+3*id+3*p);
     effect('wave',e,.32,k,e.rad);shock(2)
    }
-   e.delay=.92-.11*p
+   e.delay=.80-.09*p
   }
   return
  }
@@ -45957,7 +46005,7 @@ function bossTick(e,dt){
  }
  if(e.delay<=0&&(d<89||e.attack%3===1)){
   e.kind=e.attack++%3===1?1:0;e.lock=a;e.rad=e.kind?49:81+id*7;
-  e.warn=e.wind=1.24-.075*(id+p);return
+  e.warn=e.wind=1.12-.075*(id+p);return
  }
  const drift=[.55,.14,.82][id]*sin(1.9*run.elapsed);
  if(d>39){
@@ -45988,8 +46036,33 @@ function kingSurge(e,dt,k){
  }
  return false
 }
-function stormRune(h){
+// Repeat the exact edge of nearby, imminent strikes over intervening boss art.
+// This pass is visual only and sits beneath the player, just like the floor.
+function lairFooting27(x,y){
+ for(const h of hazards){
+  if(h.sigil==null||h.t>.48||d2Combat(hero,h)>(h.rad+64)**2)continue;
+  const v=h.y*Y,r=h.rad,u=1-clamp(h.t/h.d,0,1);
+  oval(h.x,v,r,r*Y,'#271021ba',3.4);
+  oval(h.x,v,r,r*Y,h.t<.24?'#fffcde':'#ffb05d',1.8);
+  oval(h.x,v,r*u,r*u*Y,'#fff4d8d9',1.45)
+ }
+ oval(x,y,16,16*Y,'#141426e0',3.5);
+ oval(x,y,16,16*Y,'#88f6ee',1.7)
+}
+function stormRune(h,dense=false){
  const u=1-clamp(h.t/h.d,0,1),r=h.rad,k=h.k;
+ if(dense&&h.rad<=36){
+  // In a layered storm, reserve bright borders and falling sparks for the last 360 ms.
+  const x=h.x,y=h.y*Y,hot=h.t<=.36;
+  oval(x,y,r,r*Y,hot?k+'59':k+'12');
+  oval(x,y,r,r*Y,hot?'#ffefc0':k+'a0',hot?1.8:1.25);
+  oval(x,y,r*u,r*u*Y,hot?'#fff6d4':k+'ac',hot?2.4:1.4);
+  if(hot){
+   const z=68*h.t/.36;
+   line(k,2,x,y-z-12,x,y-z);diamond(x,y-z,3.5,ivory)
+  }else diamond(x,y,2.6,k);
+  return
+ }
  at(h.x,h.y*Y,()=>{
   oval(0,0,r,r,k+'30');oval(0,0,r,r,k,1.3);
   oval(0,0,r*u,r*u,u>.76?'#fff1cc':k,2.2);
@@ -46007,7 +46080,7 @@ function regalia(e,x,y,k){
  const p=phaseOf(e),id=e.sovereign??e.king%3;
  at(x,y-41,()=>{
   const a=time*(.65+.23*p);
-  lit(0,-10,80+p*10,k,.29);
+  lit(0,-10,80+p*10,k,run.instance&&run.trial29.alive>=3?.13:.29);
   const emblemMatrix=c.getTransform();c.rotate(a);
   for(let j=0;j<12;j++){
    c.rotate(TAU/12);const r=42+3*p;
@@ -52482,7 +52555,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r26  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r27  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -52965,7 +53038,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r26',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r27',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
