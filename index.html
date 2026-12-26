@@ -3208,7 +3208,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r38</small></div>
+</div><small>v0.80.29-r39</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9604,7 +9604,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r38</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r39</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -25796,10 +25796,12 @@ function drawRiftTiles(){
 }
 function drawLand(){
  drawRiftTiles();
- if(!run.mine&&!run.won&&inView(0,-68,116,157,78))at(0,-68,()=>portal(0,0,time),.89,.89);
- for(const l of lamps)if(inView(l[0],l[1],88,115,64))brazier(l[0],l[1],time);
+ if(run.view39)riftView39.refresh();
+ if(!run.mine&&!run.won&&inView(0,-68,116,157,78)&&(!run.view39||run.view39.seen[cell(0,-96)]))at(0,-68,()=>portal(0,0,time),.89,.89);
+ for(const l of lamps)if(inView(l[0],l[1],88,115,64)&&(!run.view39||run.view39.seen[cell(l[0],(l[1]+27)/Y)]))brazier(l[0],l[1],time);
  for(let n of nodes){
  if(!inView(n.x,n.y*Y,n.colossus?170:n.riftTree?110:76,n.colossus?218:n.riftTree?200:103,68))continue;
+ if(run.view39&&!riftView39.sees(n))continue;
  if(run.mine&&(n.kind!=='ore'||n.colossus)){mineFindArt(n);continue}
  if(n.riftTree){
   if(n.spent)oak(n.x,n.y*Y,n.size,n.grade,true);else pine(n.x,n.y*Y,n.size,n.frost)
@@ -26402,6 +26404,7 @@ function renderWorldFrame(){
  }
  if(gpuSky)frameScene.closePage();
  for(let n of numbers){
+ if(run.view39&&!riftView39.sees(n))continue;
  if(!inView(n.x,n.y*Y-n.z,max(100,30+(n.txt.length||7)*9),100))continue;
  c.globalAlpha=clamp(n.t*4,0,1);c.fillStyle=n.col;c.font=n.big?'bold 14px Georgia,serif':'bold 10px Georgia,serif';c.textAlign='center';c.lineWidth=2;c.strokeStyle='#1c111d';
  let x=round(n.x+ox),y=round(n.y*Y+oy-n.z-(.74-n.t)*29);
@@ -26420,6 +26423,7 @@ function drawWorldLayers(){
  if(frameLog.active)frameLog.mark(1);
  const visible=drawEnemies,actors=drawActors;let seenCount=0;
  for(const e of enemies)if(e.hp>0&&inView(e.x,e.y*Y,max(100,e.radius*2||0),max(100,e.radius*3||0),max(100,e.radius*2||0))){
+  if(run.view39&&!riftView39.sees(e))continue;
   visible[seenCount]=actors[seenCount]=e;seenCount++
  }
  visible.length=actors.length=seenCount;
@@ -26436,11 +26440,11 @@ function drawWorldLayers(){
  }
  if(run.reach)cwTraffic(actors);
  if(run.reach)for(const o of run.reach.accents||noActors)if(onScreen(o.x,o.y,180))actors.push(o);
- if(run.crew)for(const e of run.crew)if(inView(e.x,e.y*Y,65,92,30))actors.push(e);
+ if(run.crew)for(const e of run.crew)if(inView(e.x,e.y*Y,65,92,30)&&riftView39.sees(e))actors.push(e);
  // Indoor items are drawn on the room floor under its roof. Outdoor items
  // share the depth of their feet, including on the lane behind a building.
  if(!h.room){
-  for(const o of run.discards||noActors)if(!o.room&&onScreen(o.x,o.y,40))actors.push(o)
+  for(const o of run.discards||noActors)if(!o.room&&onScreen(o.x,o.y,40)&&riftView39.sees(o))actors.push(o)
  }
  for(const w of run.wagons||noActors)if(onScreen(w.x,w.y,100)&&(!h.room||!inRoomBounds(h.room,w)))actors.push(w);
  if(run.world&&!run.home){
@@ -26477,7 +26481,7 @@ function drawWorldLayers(){
  }
  if(run.father)roostGround(run.father);else if(run.south?.roost.boss)roostGround(run.south.roost);
  if(run.vortex)vortexArt(run.vortex);
- if(run.returnGate)returnArt();
+ if(run.returnGate&&riftView39.sees(run.returnGate))returnArt();
  prism34.begin(ox,oy);
  combatLight33.begin(sky);
  hybrid.activeArt(true,frameScene,ox,oy);
@@ -26557,7 +26561,7 @@ function drawWorldLayers(){
  }
  }
  if(frameLog.active)frameLog.source('Loot');
- for(const o of drops)if(onDropFloor(o)&&onScreen(o.x,o.y,161))dropArt(o);
+ for(const o of drops)if(onDropFloor(o)&&onScreen(o.x,o.y,161)&&riftView39.sees(o))dropArt(o);
  if(frameLog.active)frameLog.source('Effects');
  if(challenge)drawCounters();
  if(!hero.vanish03){
@@ -26633,6 +26637,9 @@ function drawWorldLayers(){
  combatArt.mark15(scene,ox,oy);
  for(const o of rites)if(inView(o.x,o.y*Y,max(100,2*o.r+80),max(180,2*o.r+80))||o.launch&&o.age<o.wind)riteSky(o);
  combatArt.drawShots(scene,ox,oy);
+ // Finish the world pass before labels. Preserve every part of a cast
+ // over the gap, even when its other end lands in a hidden room.
+ if(run.view39)riftView39.draw();
  if(scene)scene.closePage();
  if(petFXActive()){
   if(scene){scene.begin(ox,oy);petEffects(scene);scene.commit(ctx,viewPW,viewPH,true)}
@@ -26670,7 +26677,7 @@ function dungeonRadarChanged(can,scale){
  function put(x){if(last[at]!==x){dirty=true;last[at]=x}at++}
  function track(p){put(p);if(p){put(p.x);put(p.y)}}
  put(run);put(realm.rev);put(can.width);put(can.height);put(scale);
- put(run.summoned);put(run.won);track(hero);put(hero.a);
+ put(run.summoned);put(run.won);if(run.view39)put(run.view39.rev);track(hero);put(hero.a);
  track(run.returnGate);track(run.crew?.[0]);track(radarWalk?pathTarget:null);
  for(const n of nodes)if(!n.spent&&mapInView(n,7)){
   track(n);put(n.kind);put(n.grade);put(n.colossus);put(n.open);put(n.rank)
@@ -26686,8 +26693,9 @@ function drawMap(canvas,full=false){
  if(run.world){villageMap(canvas,full);return}
  let old=c;c=canvas.getContext('2d');
  const w=canvas.width,h=canvas.height,s=full?w/(2*limit+30):.181*radarScale(),mid=full?{x:0,y:0}:hero;
+ const f=run.view39;if(f)riftView39.refresh();
  if(!full&&!dungeonRadarChanged(canvas,s)){c=old;return}
- const inside=(o,r=8)=>full||abs(o.x-mid.x)*s<=w/2+r&&abs(o.y-mid.y)*s<=h/2+r;
+ const inside=(o,r=8)=>(full||abs(o.x-mid.x)*s<=w/2+r&&abs(o.y-mid.y)*s<=h/2+r)&&(!f||riftView39.sees(o));
  box(0,0,w,h,'#090f19');glow(w/2,h/2,w*.48,'#20344b',.5);
  at(w/2-mid.x*s,h/2-mid.y*s,()=>{
  if((run.instance||run.father)&&!full){
@@ -26707,20 +26715,20 @@ function drawMap(canvas,full=false){
  const x0=full?0:max(0,center+floor((mid.x-w*.5/s)/grid)-1),x1=full?N-1:min(N-1,center+Math.ceil((mid.x+w*.5/s)/grid)+1);
  const y0=full?0:max(0,center+floor((mid.y-h*.5/s)/grid)-1),y1=full?N-1:min(N-1,center+Math.ceil((mid.y+h*.5/s)/grid)+1);
  for(let row=y0;row<=y1;row++)for(let i=row*N+x0;i<=row*N+x1;i++){
- if(solid[i]&&!run.waterCells?.[i])continue;
+ if(solid[i]&&!run.waterCells?.[i]||f&&!f.seen[i]&&!(full&&f.known[i]))continue;
  const x=(i-row*N-center)*grid,y=(row-center)*grid;
- box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,run.waterCells?.[i]?'#216480':solid[i-1]||solid[i+1]||solid[i-N]||solid[i+N]?'#4e6476':'#243545')
+ box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,f&&!f.seen[i]?'#162330':run.waterCells?.[i]?'#216480':solid[i-1]||solid[i+1]||solid[i-N]||solid[i+N]?'#4e6476':'#243545')
  }
  }
  for(let n of nodes)if(!n.spent&&inside(n))diamond(n.x*s,n.y*s,full?4.5:3.6,run.mine?caveMark(n):n.kind==='ore'?'#47d9ff':'#ffcf74');
- if(!run.father&&!run.race&&!run.mine&&!run.won&&!run.instance)oval(0,-96*s,4,4,'#42d9df',1.5);
+ if(!run.father&&!run.race&&!run.mine&&!run.won&&!run.instance&&(!f||f.seen[cell(0,-96)]||full))oval(0,-96*s,4,4,'#42d9df',1.5);
  for(const o of drops){
   if(!inside(o))continue;
   const x=o.x*s,y=o.y*s;diamond(x,y,6,'#151328');diamond(x,y,4.5,o.essence16?provisions.cards[o.essence16.hunt].tint:dropTints[dropRank(o.item)])
  }
- if(run.returnGate){
+ if(run.returnGate&&(full||!f||riftView39.sees(run.returnGate))){
   const b=run.crew?.[0];
-  if(b){diamond(b.x*s,b.y*s,6,'#231b27');diamond(b.x*s,b.y*s,4.5,'#ffc44e')}
+  if(b&&inside(b)){diamond(b.x*s,b.y*s,6,'#231b27');diamond(b.x*s,b.y*s,4.5,'#ffc44e')}
   const x=run.returnGate.x*s,y=run.returnGate.y*s;
   oval(x,y,8,8,'#103234');oval(x,y,7,7,'#52ffb0',2);diamond(x,y,3,ivory)
  }
@@ -27136,7 +27144,139 @@ function deathBurst(e){
  if(e.breed==='thornling')for(let j=0;j<4;j++)fire(e,PI/2*j+e.id,97,10*power)
 }
 
-// Combat targeting still uses the original range and wall checks. Rendering and maps are unrestricted.
+// The rift sight plane belongs to the dungeon. Only floor and stone edges receive fog.
+// Keep it separate from the shorter combat targeting and pursuit checks.
+const riftView39=(()=>{
+ const radius=552,fade=78;
+ let edges=null,abyss=null;
+ function create(){
+  const n=solid.length,ground=new Uint8Array(n),surface=new Uint8Array(n);
+  // The three blocked squares beneath the entry gate are a fixture on the
+  // landing, not a break in the floor or a wall across the north passage.
+  const gate=cell(0,-96);
+  for(let i=0;i<n;i++)if(!solid[i]||run.waterCells?.[i]||abs(i-gate)<=1)ground[i]=surface[i]=1;
+  // The outer row carries the stone lip of the floor. Deep chasm cells
+  // have no surface at all and never receive a visibility overlay.
+  const base=new Uint8Array(n);
+  for(let i=N+1;i<n-N-1;i++){
+   if(!ground[i]&&(ground[i-1]||ground[i+1]||ground[i+N]||ground[i-N]||
+      ground[i-N-1]||ground[i-N+1]||ground[i+N-1]||ground[i+N+1]))surface[i]=2;
+   // On a wall, fade to zero coverage at the outer lip. Corners in
+   // empty space remain clear, even if the player is across the map.
+   if(!(ground[i]||ground[i-1]||ground[i-N]||ground[i-N-1]))base[i]=4
+  }
+  run.view39={ground,surface,base,seen:new Uint8Array(n),known:new Uint8Array(n),
+   light:new Float32Array(n),corners:new Uint8Array(n),x:Infinity,y:Infinity,rev:0};
+  refresh()
+ }
+ // Walk exactly the cells crossed by a ray from the player's feet. Do not
+ // jump a diagonal corner even at the end of a long, narrow corridor.
+ function clear(g,x,y,u,v,start){
+  const dx=u-x,dy=v-y,ax=abs(dx),ay=abs(dy),sx=dx>0?1:-1,sy=dy>0?N:-N;
+  const cx=round(x/grid),cy=round(y/grid);
+  let nx=abs(round(u/grid)-cx),ny=abs(round(v/grid)-cy),i=start;
+  let tx=(grid*.5+(cx*grid-x)*sx)*ay,ty=(grid*.5+(cy*grid-y)*(dy>0?1:-1))*ax;
+  while(nx||ny){
+   if(nx&&ny&&abs(tx-ty)<.0001){
+    if(!g[i+sx]||!g[i+sy])return false;
+    nx--;ny--;tx+=grid*ay;ty+=grid*ax;i+=sx+sy
+   }else if(nx&&(!ny||tx<ty)){nx--;i+=sx;tx+=grid*ay}
+   else{ny--;i+=sy;ty+=grid*ax}
+   if(!g[i])return false
+  }
+  return true
+ }
+ function refresh(){
+  const f=run.view39;if(!f)return;
+  const x=hero.x,y=hero.y,k=cell(x,y);
+  if(f.cell===k&&abs(f.x-x)<2&&abs(f.y-y)<2)return;
+  f.x=x;f.y=y;f.cell=k;f.rev++;
+  const {ground:g,seen,known,light,corners}=f;
+  seen.fill(0);light.fill(0);corners.set(f.base);
+  const span=Math.ceil(radius/grid)+2,l=max(1,k%N-span),r=min(N-2,k%N+span),t=max(1,floor(k/N)-span),b=min(N-2,floor(k/N)+span);
+  for(let j=t;j<=b;j++){
+   const v=(j-center)*grid,dy=v-y;
+   for(let h=l;h<=r;h++){
+    const i=j*N+h;if(!g[i])continue;
+    const u=(h-center)*grid,dx=u-x,d2=dx*dx+dy*dy;
+    if(d2>=radius*radius||!clear(g,x,y,u,v,k))continue;
+    const s=min(1,(radius-Math.sqrt(d2))/fade);
+    light[i]=s*s*(3-2*s);known[i]=1;seen[i]=1
+   }
+  }
+  for(let j=t;j<=b+1;j++)for(let h=l;h<=r+1;h++){
+   const i=j*N+h,sw=i-1,ne=i-N,nw=ne-1;
+   if(corners[i])continue;
+   // Feather only into lit ground. A corner touching a hidden tile must
+   // stay dark, even at a one-tile wall or the inside of a tight bend.
+   if(g[i]&&!seen[i]||g[sw]&&!seen[sw]||g[ne]&&!seen[ne]||g[nw]&&!seen[nw])continue;
+   const count=g[i]+g[sw]+g[ne]+g[nw];
+   if(count)corners[i]=round(4*(light[i]+light[sw]+light[ne]+light[nw])/count)
+  }
+ }
+ function sees(p){return !run.view39||seesAt(p.x,p.y)}
+ function seesAt(x,y){
+  const f=run.view39;if(!f)return true;
+  const dx=x-hero.x,dy=y-hero.y;
+  if(dx*dx+dy*dy>=radius*radius)return false;
+  const i=cell(x,y);
+  return !!f.seen[i]&&clear(f.ground,hero.x,hero.y,x,y,cell(hero.x,hero.y))
+ }
+ // A fixed feather atlas represents all four-corner coverage combinations.
+ // Only its source coordinates change as the player walks. No per-frame
+ // mask textures, image reads or second full-screen canvas are needed.
+ function material(){
+  const w=26*25,h=20*25;
+  edges=buffer(w,h,()=>{
+   const img=c.createImageData(w,h),a=img.data;
+   for(let i=0;i<625;i++){
+    const nw=i%5,ne=floor(i/5)%5,sw=floor(i/25)%5,se=floor(i/125);
+    const left=i%25*26,top=floor(i/25)*20;
+    for(let j=0;j<20;j++){
+     const v=clamp((j-.5)/18,0,1),west=nw+(sw-nw)*v,east=ne+(se-ne)*v;
+     for(let z=0;z<26;z++){
+      const u=clamp((z-.5)/24,0,1),f=(west+(east-west)*u)*.25,p=((top+j)*w+left+z)*4;
+      a[p]=9;a[p+1]=16;a[p+2]=30;a[p+3]=round(255*(1-f))
+     }
+    }
+   }
+   c.putImageData(img,0,0)
+  });
+  abyss=buffer(768,544,()=>{
+   box(0,0,768,544,'#09101e');
+   const rand=seeded(3921);
+   for(let j=0;j<64;j++)glow(48+rand()*672,48+rand()*448,24+rand()*40,'#124967',.048+.093*rand(),.78);
+   for(let j=0;j<51;j++)box(rand()*766,rand()*542,1,1,j%3?'#61bfc64c':'#c2ddff51')
+  })
+ }
+ function tile(gpu,img,x,y,w,h,u,v,sw,sh){
+  if(!gpu?.imageAt(img,x,y,1,0,w,h,u,v,sw,sh))c.drawImage(img,u,v,sw,sh,x,y,w,h)
+ }
+ function draw(){
+  const f=run.view39;if(!f)return;
+  if(!edges)material();
+  const gpu=nativeInk(),a=f.corners,s=f.surface;
+  const l=max(1,center+round(viewL/grid)-1),r=min(N-2,center+round(viewR/grid)+1);
+  const t=max(1,center+round(viewT/(Y*grid))-1),b=min(N-2,center+round(viewB/(Y*grid))+1);
+  for(let j=t;j<=b;j++){
+   const y=round((j-center-.5)*grid*Y),height=round((j-center+.5)*grid*Y)-y;
+   for(let h=l;h<=r;h++){
+    const i=j*N+h;if(!s[i])continue;
+    const key=a[i]+5*a[i+1]+25*a[i+N]+125*a[i+N+1];if(key===624)continue;
+    const x=(h-center-.5)*grid;
+    if(key===0){
+     const start=h,end=min(r,h+31-h%32);
+     while(h<end&&s[j*N+h+1]&&!a[j*N+h+2]&&!a[(j+1)*N+h+2])h++;
+     const width=(h-start+1)*grid;
+     tile(gpu,abyss,x,y,width,height,start%32*grid,j%32*17,width,17)
+    }else tile(gpu,edges,x,y,grid,height,key%25*26+1,floor(key/25)*20+1,24,18)
+   }
+  }
+ }
+ return {create,refresh,sees,seesAt,draw,radius}
+})();
+
+// Keep the established combat checks independent of visual range.
 const sightRadius=376;
 function inSight(p){return run.world||run.summoned||run.won||!!run.sight?.[cell(p.x,p.y)]}
 const sightRays=new Float64Array(768);
@@ -27144,6 +27284,7 @@ for(let j=0;j<384;j++){
  const a=TAU*j/384;sightRays[j*2]=cos(a)*8;sightRays[j*2+1]=sin(a)*8
 }
 function reveal(){
+ if(run.view39)riftView39.refresh();
  if(run.world||run.summoned||run.won)return;
  const x=round(hero.x/5),y=round(hero.y/5);
  if(run.lastSightX===x&&run.lastSightY===y)return;
@@ -27530,7 +27671,7 @@ function generate(shared=null){
   }
   n++
  }
- buildLandscape();reveal()
+ buildLandscape();riftView39.create();reveal()
 }
 // Every expedition draws one lineage. Each has two front lines, two ranged
 // attacks and a heavyweight. Rank and elemental affixes roll independently.
@@ -27880,7 +28021,7 @@ function groundSeconds(o,now=Date.now()){
 }
 function screenRange(a,b=hero){return hypot(a.x-b.x,(a.y-b.y)*Y)}
 function lootable(o,now=Date.now()){
- return onDropFloor(o)&&screenRange(o)<=W*.25&&groundSeconds(o,now)>0
+ return onDropFloor(o)&&screenRange(o)<=W*.25&&groundSeconds(o,now)>0&&riftView39.sees(o)
 }
 function nearbyLoot(){
  const now=Date.now();
@@ -28197,7 +28338,7 @@ function lootLabels(useLabelAtlas){
  const align=c.textAlign,baseline=c.textBaseline,font=c.font,fill=c.fillStyle;
  for(const o of drops){
   o.label=null;
-  if(o.t<.32||!onDropFloor(o)||!onScreen(o.x,o.y,15)||(!o.essence16&&lootable(o)))continue;
+  if(o.t<.32||!onDropFloor(o)||!onScreen(o.x,o.y,15)||!riftView39.sees(o)||(!o.essence16&&lootable(o)))continue;
   const dx=o.x-hero.x,dy=o.y-hero.y,tag=lootTag(o,dx*dx+dy*dy<87*87);
   const atRest=restingSite(o),px=atRest.x,py=atRest.y*Y,wide=tag.w,h=tag.h;
   let y=py-34-(tag.q>=3?12:0);
@@ -29687,7 +29828,7 @@ function underMouse(){
  if(run.inside)return null;
  let p=cursorPoint(),closest=null,best=Infinity;
  for(let e of enemies){
- if(!inSight(e))continue;
+ if(!inSight(e)||!riftView39.sees(e))continue;
  const lift=(e.y-p.y)*Y-(e.lift||0);
  const dx=e.x-p.x,d=e.brood?(dx*.92)**2+((lift-e.radius*1.7)*.78)**2:dx*dx+(lift-e.radius*1.35)**2;
  if(d<(e.radius+11)**2&&d<best&&attackable(e)){best=d;closest=e}
@@ -30101,7 +30242,7 @@ function flyingAttack(e){
 function drawCounters(){
  const ink='#401021',hot='#ff7651',bright='#fff3b0';
  for(const e of active){
-  if(!e.tell||!attackable(e)||e.warn<=0||flyingAttack(e))continue;
+  if(!e.tell||!attackable(e)||e.warn<=0||flyingAttack(e)||!riftView39.sees(e))continue;
   const m=e.tell,progress=1-clamp(m.t/m.d,0,1);
   const edge=m.t<.21?bright:hot;
   if(m.spots){
@@ -43172,15 +43313,16 @@ function hudPass(force){
  }
  if(run.father)fatherHud();else if(run.race)southRaceHud();
  else if(!run.world){
- setHidden($('boss'),!boss);
- if(!boss&&override?.rank&&override.hp>0){
+ const targetVisible=!run.view39||!!override&&riftView39.sees(override);
+ setHidden($('boss'),!boss||!riftView39.sees(boss));
+ if(!boss&&targetVisible&&override?.rank&&override.hp>0){
   const e=override,v=aspects[e.element];
   setHidden($('boss'),false);bossLabel((e.rank===2?'Rare ':'Elite ')+v[0]+' '+(riftBreeds[e.breed]?.[0]||['Thrall','Acolyte','Knight'][e.type])+' · '+v[2]);
   bar('#boss .hp',e.hp,e.max)
- }else if(!boss&&override?.breed&&override.hp>0){
+ }else if(!boss&&targetVisible&&override?.breed&&override.hp>0){
   const r=riftBreeds[override.breed];setHidden($('boss'),false);
   bossLabel(r[0]+' · '+r[3]);bar('#boss .hp',override.hp,override.max)
- }else if(!boss&&override?.type===2){setHidden($('boss'),false);let t=traits[override.region];bossLabel(t[0]+' • '+t[2]);bar('#boss .hp',override.hp,override.max)}
+ }else if(!boss&&targetVisible&&override?.type===2){setHidden($('boss'),false);let t=traits[override.region];bossLabel(t[0]+' • '+t[2]);bar('#boss .hp',override.hp,override.max)}
  if(boss){bossLabel((run.bossName||wardens[run.theme])+' · '+roman(phaseOf(boss)));bar('#boss .hp',boss.hp,boss.max)}
  dom('task',run.won?'Rift sealed':boss?riftKings[run.king]?.[3]||'Slay the warden':'Awaken the warden');
  dom('goal',run.summoned?run.kills+' monsters slain':'Rift kills &nbsp; '+run.essence+' / '+run.goal);
@@ -43209,8 +43351,10 @@ function hudPass(force){
  if(run.world){lootHud();return}
  const n=nearby();setHidden($('prompt'),!n||!!job||!!((n.kind==='ore'||run.mine)&&busyFighting()));
  if(n&&!job){setHidden($('guide'),true);dom('prompt',(trained(n)?'<kbd>E</kbd> ':'')+((run.race?southName(n):'')||caveHint(n)||(n.kind==='miner'?(run.hired?'Talk to foreman':'Prospect with foreman'):n.kind==='exit'?(run.instance?'Return to '+bosses[run.lair].place+' entrance':'Return to town'):n.kind==='ore'?resourceHint(n):run.boons.length?'All blessings active':'Choose a blessing')))}
- run.guideBoss=boss&&inSight(boss)?boss:null;
- drawMap($('radar'));lootHud()
+ run.guideBoss=boss&&inSight(boss)&&riftView39.sees(boss)?boss:null;
+ drawMap($('radar'));
+ if(run.view39&&mode==='map'&&$('large'))drawMap($('large'),true);
+ lootHud()
 }
 function tooltip(key){
  const s=stats();
@@ -44595,7 +44739,7 @@ function mapView(){
  if(run.world)return run.home?buildView():surveyView();
  const title=run.mine?holeName(run.mine):run.instance?bosses[run.lair].place:riftShapes[run.layout];
  const hint=run.mine?'Mint · Ore &nbsp; / &nbsp; Blue · Fish &nbsp; / &nbsp; Green · Herbs &nbsp; / &nbsp; Tan · Timber'+(run.won?'<br>Pink · Colossus deposit &nbsp; / &nbsp; Gold · '+(unclaimedShrine()?'Shrine and crew':'Crew')+' &nbsp; / &nbsp; Green ring · Exit':''):(run.won?(run.crew?'Gold ◆ Foreman &nbsp; / &nbsp; ':'')+'Green ring · Town portal &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Colored diamonds · Gear':
- run.instance?bosses[run.lair].tactic:'Ivory · You &nbsp; / &nbsp; Red · Monsters &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Gold · Shrines');
+ run.instance?bosses[run.lair].tactic:'Ivory · You &nbsp; / &nbsp; Red · Monsters &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Gold · Shrines<br>Dim paths · Previously explored');
  return '<h2>'+title+'</h2><div class="'+(run.family?'riftGuide':'')+'"><div><canvas id="large" width="530" height="530"></canvas><p class="hint">'+hint+'</p></div>'+familyGuide()+'</div><p class="hint">'+(run.won?'You can keep mining. V collects nearby drops selected in Settings. Drops last two minutes, including time spent banking.':(run.instance?'':run.summoned?riftKings[run.king][4]:run.mine?'Explore the galleries. Press E to gather loose resources between fights. Bring an ore bag.':'Unexplored passages stay dark. Cleared paths remain on the map. Crowned enemies carry better loot.'))+'</p><div class="actions">'+action('back','Close map')+(run.won&&mouseMoves()?action('findExit','Walk to portal'):'')+'</div>'
 }
 function shrineRoll(seed){
@@ -53427,7 +53571,7 @@ function pressWorld(e){
   if(e.altKey&&selectTimber(p))return;
 
   if(run.race){
-   const n=nodes.find(q=>!q.spent&&inSight(q)&&abs(q.x-p.x)<(q.rank?23:35)&&(q.y-p.y)*Y>=-9&&(q.y-p.y)*Y<(q.rank?42:61));
+   const n=nodes.find(q=>!q.spent&&inSight(q)&&riftView39.sees(q)&&abs(q.x-p.x)<(q.rank?23:35)&&(q.y-p.y)*Y>=-9&&(q.y-p.y)*Y<(q.rank?42:61));
    if(n){
     if(dist(hero,n)<45&&lineOpen(hero,n))interact(n);
     else if(mouseMoves()){clearTarget();interacting=n;route(n.x,n.y)}
@@ -53801,7 +53945,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r38  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r39  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -54284,7 +54428,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r38',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r39',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -62716,6 +62860,7 @@ const realm=(()=>{
    count++;
    const elapsed=ts-p.stamp,u=min(1,elapsed/p.travel);
    p.x=p.sx+(p.tx-p.sx)*u;p.y=p.sy+(p.ty-p.sy)*u;
+   if(run.view39&&!riftView39.sees(p)){if(!p.tag.hidden)p.tag.hidden=true;continue}
    p.stride=p.walk&&elapsed<850?p.step:null;p.gait=(ts*.013)%TAU;
    if(p.work){
     const w=p.work;w.phase=(p.phase+elapsed/(p.task===3?2500:1020))%1;
@@ -63169,7 +63314,7 @@ const realm=(()=>{
  function markers(scale,mid,w,h,full,u=0,v=0){
   const z=zone();if(!live||!z)return;
   for(let pass=0;pass<2;pass++)for(const p of others.values()){
-   if(p.zone!==z||Number(!!mate(p.id))!==pass)continue;
+   if(p.zone!==z||Number(!!mate(p.id))!==pass||!pass&&run.view39&&!riftView39.seesAt(p.tx,p.ty))continue;
    const dx=(p.tx-mid.x)*scale,dy=(p.ty-mid.y)*scale;
    let x=p.tx*scale+u,y=p.ty*scale+v;
    if(!full){
