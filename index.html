@@ -3201,7 +3201,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r36</small></div>
+</div><small>v0.80.29-r37</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9597,7 +9597,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r36</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r37</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -26313,6 +26313,7 @@ function renderWorldFrame(){
  const sx=W/2-cam.x+(jitter()*2-1)*shake+kx,sy=H*.535-cam.y*Y+(jitter()*2-1)*shake+ky;
  const ox=round(sx),oy=round(sy);
  cameraRect(ox,oy);
+ campCount37=0;
  weather.prepare(ox,oy);
  if(!frameScene)box(0,0,W,H,'#070c18');
  const coveredArena=run.instance&&ox<=560&&oy<=410&&ox+560>=W&&oy+410>=H;
@@ -27127,13 +27128,13 @@ function innSillOpen(x,y,i){
  const b=run.innSills?.[i];
  return !!b&&y>=b.front-grid/2&&y<b.front+grid/2&&abs(x-b.x)<b.doorWidth
 }
-function walkable(x,y,r=12,indoors=false){
+function walkable(x,y,r=12,indoors=false,overTrees=false){
  if(run.home&&run.lot)return lotPass(x,y,r);
  if(run.reach&&cwOuter(x,y))return cwPass(x,y);
  if(abs(x)>=limit||abs(y)>=limit)return false;
  const i=cell(x,y);
  if(indoors&&run.indoorGrid)return !run.indoorGrid[i]&&!trunkAt(x,y,r);
- return trunkBins?(!groundMask[i]||innSillOpen(x,y,i))&&!trunkAt(x,y,r):!solid[i]
+ return trunkBins?(!groundMask[i]||innSillOpen(x,y,i))&&(overTrees||!trunkAt(x,y,r)):!solid[i]
 }
 function canStep(o,x,y,r){
  if(o!==hero&&o.wild!=null&&o.awake&&!o.returning){
@@ -27186,23 +27187,29 @@ function lineOpen(a,b){
 const strikeRadius=5;
 // Water blocks feet and melee, but has no height to stop a player projectile.
 // Keep the solid grid intact for pursuit, walking, and map routing.
-function projectileClear(x,y){
- if(run.reach&&cwOuter(x,y))return cwPass(x,y,true);
+function projectileClear(x,y,overTrees=false){
+ if(run.reach&&cwOuter(x,y))return cwPass(x,y,true,overTrees);
  if(abs(x)>=limit||abs(y)>=limit)return false;
  const i=cell(x,y);
  if(run.world&&!run.home&&!run.land&&run.curtain?.[i])return false;
- if(run.world&&!run.home?water[i]:run.waterCells?.[i])return !trunkAt(x,y,strikeRadius);
- return walkable(x,y,strikeRadius)
+ if(run.world&&!run.home?water[i]:run.waterCells?.[i])return overTrees||!trunkAt(x,y,strikeRadius);
+ return walkable(x,y,strikeRadius,false,overTrees)
 }
 function projectileLine(a,b){return attackLine(a,b,true)}
-function attackLine(a,b,overWater=false){
+function groundCastLine(a,b){return attackLine(a,b,true,true)}
+// Once the spell has landed, retain local cover for blasts originating
+// in open space. A center on the trunk itself must still be able to hit.
+function spellBlastLine37(a,b){
+ return projectileLine(a,b)||!!trunkAt(a.x,a.y,strikeRadius)&&groundCastLine(a,b)
+}
+function attackLine(a,b,overWater=false,overTrees=false){
  if((!run.world||run.home)&&!(overWater&&run.waterCells))return lineOpen(a,b);
  if(a===hero&&hero.room)return false;
  const n=lineSteps(a,b,4);
  for(let j=1;j<=n;j++){
   const t=j/n;
   const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
-  if(!(overWater?projectileClear(x,y):walkable(x,y,strikeRadius)))return false
+  if(!(overWater?projectileClear(x,y,overTrees):walkable(x,y,strikeRadius)))return false
  }
  return true
 }
@@ -28178,21 +28185,25 @@ function styleFailure(){
  if(data.gear[0].s!==4)return 'Equip a bow first · '+caps8.guide25+' → Crafting → Fletching, '+caps8.pack+' to equip';
  return ''
 }
-function focusPoint(){
- let p=attackable(tracking)?tracking:keys.KeyJ||!mouse.active?nearVisible():underMouse()||cursorPoint();
+// Ground markers, traps, lens, rituals, wells, collapse, prisms and threads.
+// A projectile fired by a skill still checks its own flight segment.
+const groundSkills37=new Set([13,14,15,17,18,20,21,23,38,43,45]);
+function focusPoint(ground=false){
+ const manual=ground&&mouse.active&&!keys.KeyJ;
+ let p=manual?cursorPoint():attackable(tracking)?tracking:keys.KeyJ||!mouse.active?nearVisible():underMouse()||cursorPoint();
  if(!p)p={x:hero.x+140*cos(hero.a),y:hero.y+140*sin(hero.a)};
- const a=angle(hero,p),d=min(295,dist(hero,p));
- let q={x:hero.x+d*cos(a),y:hero.y+d*sin(a)};
- if(projectileLine(hero,q))return q;
- if(hero.room||run.inside||!Number.isFinite(d))return null;
- // Clip the aim ray at its first blocker. Use the actual projectile rules
- // (including water and indoor exclusions), never a nearby point behind it.
+ const length=dist(hero,p);
+ if(!Number.isFinite(length)||hero.room||run.inside)return null;
+ const a=angle(hero,p),d=min(295,length),dx=cos(a),dy=sin(a);
+ const q=manual&&length<=295?p:{x:hero.x+d*dx,y:hero.y+d*dy};
+ const clear=ground?groundCastLine:projectileLine;
+ if(clear(hero,q))return q;
+ // Keep the original clipping for walls and map boundaries.
  let lo=0,hi=d;
- const dx=cos(a),dy=sin(a);
  for(let i=0;i<11;i++){
   const mid=(lo+hi)*.5;
   q.x=hero.x+mid*dx;q.y=hero.y+mid*dy;
-  if(projectileLine(hero,q))lo=mid;else hi=mid
+  if(clear(hero,q))lo=mid;else hi=mid
  }
  q.x=hero.x+lo*dx;q.y=hero.y+lo*dy;
  return q
@@ -28282,7 +28293,7 @@ function invocation(ultimate,n=0){
  if(!bow&&lv(13)<spell[2]){log('Requires Magic '+spell[2]);return}
  const id=bow?flAmmoId():'cast'+index;
  if(cost&&carry(id)<cost){log('Need '+cost+' × '+goods[id][0]+' · '+caps8.guide25+' → Crafting');return}
- const p=focusPoint();if(!p){log('Aim at visible ground.');return}
+ const p=focusPoint(true);if(!p){log('Aim at visible ground.');return}
  const first=bolts.length;
  const s=starTree.bind(cached,ultimate?3:1,n),flight=bow?flRelease(angle(hero,p),s):null,col=flight?.col||(bow?'#ffd488':spell[3]),r=(bow?102:spell[6])*(ultimate?1.22:1)*s.area;
  if(bow)consumeArrow5();
@@ -28309,7 +28320,7 @@ function resolveSpell(o){
  const size=combatGrid.query(o.x,o.y,o.r,false);
  for(let i=0;i<size;i++){
   const e=combatGrid.at(i),r=o.r+e.radius;
-  if(attackable(e)&&d2Combat(o,e)<=r*r&&projectileLine(o,e))targets[targets.length]=e
+  if(attackable(e)&&d2Combat(o,e)<=r*r&&spellBlastLine37(o,e))targets[targets.length]=e
  }
  if(first){
   shock(o.ultimate?3:1.7);
@@ -41926,6 +41937,14 @@ function huntPortrait(index){
  }
  return '<img class="portraitStrip" alt="" src="'+icons[key]+'">'
 }
+const campLights37=[];
+let campCount37=0;
+function registerCamp37(p){
+ if(!controls.graphics.fireLight||!controls.graphics.lamps||!inView(p.x,p.y*Y,186))return;
+ const i=campCount37++,o=campLights37[i]??(campLights37[i]={});
+ o.x=p.x;o.y=p.y*Y;
+ o.pulse=liveFire.glowScale(time,p.x+3*p.y)
+}
 function frontierLand(){
  for(let o of localArt(frontDecor,90)){
   if(!onScreen(o.x,o.y,90))continue;
@@ -41946,7 +41965,9 @@ function frontierLand(){
    }
   }
  }
- for(let p of wildPacks)if(onScreen(p.x,p.y,58)){
+ for(const p of wildPacks){
+  registerCamp37(p);
+  if(!onScreen(p.x,p.y,58))continue;
   let x=p.x,y=p.y*Y;
   for(let i=0;i<8;i++)rock(x+cos(i*.785)*13,y+sin(i*.785)*7,.94,'#967d69','#674e41','#392f36');
   fireLight(1,x,y,time,x+3*y,28,.5,.83)
@@ -51646,6 +51667,10 @@ const worldLight=(()=>{
   const laneGlobalAlpha=c.globalAlpha,laneGlobalCompositeOperation=c.globalCompositeOperation;c.globalCompositeOperation='screen';
   if(frameScene)frameScene.openLights(s.ox,s.oy);
   const glowPower=p*(.27+.20*l+.24*s.lamps+.09*s.amber);
+  for(let i=0;i<campCount37;i++){
+   const f=campLights37[i];
+   lampInGroup(f.x,f.y+4,152,'#ff9b34',s.outdoor*glowPower*.82*f.pulse,.67)
+  }
   for(const o of s.lights){
    if(o===run.inside?.b||o===hero.room)continue;
    const x=o.x,y=(o.front??o.y)*Y;
@@ -52183,6 +52208,10 @@ function eveningSky(ox,oy,sky){
   v.x=x;v.y=y+dy*.5;v.r=r;v.k=k;v.ys=ys;v.power=power*.82;fires.push(v)
  };
  if(sky)worldLight.lightPools(sky,light,pool,lamps);
+ if(lamps)for(let i=0;i<campCount37;i++){
+  const f=campLights37[i];
+  light(f.x,f.y-13,103,.91*f.pulse*(sky?.outdoor??1),'#ff9b34',.78)
+ }
  pool(hero.x,hero.y*Y-13,118,.91);
  // Do not shade a dungeon, or change combat readability out on the road.
  for(const q of hazards)pool(q.x,q.y*Y,q.rad*1.7,.94);
@@ -53640,7 +53669,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r36  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r37  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -54123,7 +54152,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r36',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r37',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -56841,12 +56870,12 @@ function cwBuild(){
  cwStream(true)
 }
 
-function cwPass(x,y,projectile=false){
+function cwPass(x,y,projectile=false,overTrees=false){
  const r=run.reach;
  if(r.cave&&x>48000)return cwCavePass(x-r.cave.x,y-r.cave.y);
  if(abs(x)>=cwSpan-12||abs(y)>=cwSpan-12||r.wall[cwIndex(x,y)])return false;
  if(max(abs(x),abs(y))<4250&&oceanEdge(0,x,y)>122&&r.trail[cwIndex(x,y)]>55){
-  const k=cell(x,y);return projectile&&water[k]||!groundMask[k]&&!trunkAt(x,y,projectile?5:12)
+  const k=cell(x,y);return projectile&&water[k]||!groundMask[k]&&(overTrees||!trunkAt(x,y,projectile?5:12))
  }
  if(cwSea(x,y)<0)return false;
  return projectile||r.trail[cwIndex(x,y)]<60||cwWater(x,y)>0||abs(x-1320)<360&&bridgeAt(y)
@@ -58471,6 +58500,7 @@ function cwGround(){
  for(const p of localArt(r.near,280,true)){
   if(!onScreen(p.x,p.y,280)){if(p.cw==='convoy')reachVisible.push(p);continue}
   reachVisible.push(p);
+  if(p.cw==='campfire'&&!p.verge)registerCamp37(p);
   if(p.encampment&&onScreen(p.x,p.y,228))campBase(p)
  }
  for(const p of reachVisible)if(p.cw!=='convoy'){
@@ -64549,7 +64579,7 @@ function weave06(index,pt,R,base,grand,f,s,targets){
    const size=combatGrid.query(pt.x,pt.y,R,false);
    for(let i=0;i<size;i++){
     const e=combatGrid.at(i);
-    if(attackable(e)&&d2Combat(e,pt)<=(R+e.radius)**2&&projectileLine(pt,e)){
+    if(attackable(e)&&d2Combat(e,pt)<=(R+e.radius)**2&&spellBlastLine37(pt,e)){
      group.push(e);
      if(index===19||index===20||index===37)follow(e)
     }
@@ -66274,7 +66304,7 @@ function launch(code){
  const el=data.training.element;
  if(v===2&&(id===18||id===21)&&lv(13)<spells[el][2]){notice('Requires Magic '+spells[el][2]);return}
  if(id===18&&carry('cast'+el)<1){notice('Need 1 × '+goods['cast'+el][0]);return}
- const o=copy(hero),point=focusPoint();
+ const ground=groundSkills37.has(id),o=copy(hero),point=focusPoint(ground);
  if(!point&&g&&(v||id===34||id===35)){notice('Aim at visible ground.');return}
  const p=point||at(o,aim(),100),s=starTree.bind(cached,i,n),f=currentFocus(),a=angle(o,p),k=!g&&held[keys.main29||'Mouse0']?(keys.main29||'Mouse0'):pressKey;
  const r=[0],mask=s.inscription29||0;
@@ -66305,8 +66335,8 @@ function launch(code){
  if(id===34||id===36||id===6){realm.strike(1,a);tone(2400,120,.39,.16,'noise')}
  let touched=0;
  const R=(j)=>r[j],wear=()=>copy(hero);
- function deal(e,z,dir=a,push=0,cb){
-  if(!attackable(e)||z<=0||!attackLine(hero,e,v!==0||id===1))return false;
+ function deal(e,z,dir=a,push=0,cb,areaHit=false){
+  if(!attackable(e)||z<=0||!attackLine(hero,e,v!==0||id===1,areaHit))return false;
   if(flight?!flImpact(flight,e,s.dmg*z,dir,push):!hit(e,s.dmg*z,dir,push,true,f,s))return false;
   if(!touched++&&v===0&&g===0){fury(11+s.fury);if(hero.cut?.source===s)battleMotion.landed(hero.cut)}
   if(cb)cb(e,touched);return true
@@ -66324,7 +66354,7 @@ function launch(code){
    if(!attackable(e)||!withinBox(b,e,reach+e.radius))continue;
    const l=dist(b,e);if(l>reach+e.radius||l+e.radius<inner)continue;
    const da=angle(b,e);
-   if((cosine<=-1||cos(da-dir)>=cosine)&&deal(e,z,da,push,cb))m++
+   if((cosine<=-1||cos(da-dir)>=cosine)&&deal(e,z,da,push,cb,ground))m++
   }return m
  }
  function cut(b,dir,rad,z,ink=t,push=0,cb,cosine=.04,blade=false){
