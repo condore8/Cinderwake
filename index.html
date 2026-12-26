@@ -3208,7 +3208,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r39</small></div>
+</div><small>v0.80.29-r40</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9604,7 +9604,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r39</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r40</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -26263,7 +26263,7 @@ const fanAngles=[-.29,0,.29],splitAngles=[-.15,.15],straightAngle=[0];
 const actorScratch=new Array(16384);
 function actorDepth(p,room){
  // Lair bosses tower over the player. Keep the player visible under a pile of wings.
- if(p===hero&&run.instance)return Infinity;
+ if(p===hero&&(run.instance||run.father))return Infinity;
  if(p.kind==='discard'&&Math.abs(hero.x-p.x)<54&&Math.abs(hero.y-p.y)<62)return Math.min(p.y,hero.y-.2);
  // Keep the hero readable when a foreground melee sprite overlaps them.
  if(p.plan17&&p.awake&&p.y>hero.y&&p.y-hero.y<47&&abs(p.x-hero.x)<23)return hero.y-.1;
@@ -26637,6 +26637,7 @@ function drawWorldLayers(){
  combatArt.mark15(scene,ox,oy);
  for(const o of rites)if(inView(o.x,o.y*Y,max(100,2*o.r+80),max(180,2*o.r+80))||o.launch&&o.age<o.wind)riteSky(o);
  combatArt.drawShots(scene,ox,oy);
+ if(run.father?.boss)henFeathers(run.father);
  // Finish the world pass before labels. Preserve every part of a cast
  // over the gap, even when its other end lands in a hidden room.
  if(run.view39)riftView39.draw();
@@ -30813,7 +30814,7 @@ function tick(dt){
  if(run.father){
   if(started&&!run.complete){
    const was=run;run.elapsed+=dt;playerTick(dt);if(run!==was||run.complete)return;
-   if(!run.won)roostTick(run.father.boss,dt);if(run.complete)return
+   if(!run.won)fatherTick(run.father,dt);if(run.complete)return
   }
  }else if(run.race){
   if(started){const was=run;run.elapsed+=dt;playerTick(dt);if(run!==was||run.complete)return;southRaceTick(dt);if(run.complete)return}
@@ -41968,7 +41969,7 @@ function lairCommand29(k){
  return true
 }
 function challengeView(){
- const i=run.station.boss,hen=i===3,b=hen?{place:'Grand Henhouse',name:'Father Turducken',tint:'#ffcf77',tactic:'Dash between the feathers and move diagonally out of crossing lanes.'}:bosses[i],t=run.pick29||trial29(i),level=t.rank,count=t.count,highest=topRage29(i);
+ const i=run.station.boss,hen=i===3,b=hen?{place:'Grand Henhouse',name:'Father Turducken',tint:'#ffcf77',tactic:'Each Father fires his own volleys and calls down eggs and crossing lanes. Dash through the gaps.'}:bosses[i],t=run.pick29||trial29(i),level=t.rank,count=t.count,highest=topRage29(i);
  const button=(v,label)=>'<button data-do="lair29-tier-'+v+'" '+(v===level||v<0||v>highest?'disabled':'')+'>'+label+'</button>';
  const sizes=Array.from({length:10},(_,j)=>'<button data-do="lair29-size-'+(j+1)+'" aria-pressed="'+(j+1===count)+'">'+(j+1)+'</button>').join('');
  return '<section class="lair29"><div class="label">'+b.place+' &nbsp; ◆ &nbsp; Private lair'+(hen?'':' · Gear tier '+b.tier)+'</div><h2 style="color:'+b.tint+'">'+b.name+'</h2>'+
@@ -53945,7 +53946,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r39  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r40  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -54428,7 +54429,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r39',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r40',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -55664,19 +55665,23 @@ function drawHenhouse(p){
  lit(p.x,y-18,35,'#fe9331',.28+.06*sin(time*4));
  diamond(p.x,y+14+sin(time*3)*2,6,'#6c2129');diamond(p.x,y+14+sin(time*3)*2,4,'#ffd465')
 }
+// Half extents in world units. The corner trim is two navigation cells.
+const henWidth=288,henDepth=192,henCut=48,henRingX=218,henRingY=120;
+const henTorches=[-301,-132,132,301];
 function aviaryFloor(){
  const R=seeded(88328);
  c.translate(480,335);
- glow(0,0,415,'#773c32',.7,.76);
- for(let i=-10;i<=10;i++){
+ glow(0,0,465,'#773c32',.7,.76);
+ for(let i=-12;i<=12;i++){
   const x=i*32;
-  box(x-15,-186,31,352,'#382329');box(x-14,-185,3,350,'#523234');
-  box(x-15,-211,30,34,'#7f3830');
-  poly('#9a3a2b',x-15,-180,x+15,-180,x,-162);
-  diamond(x,-188,6,'#dfa451')
+  box(x-15,-204,31,388,'#382329');box(x-14,-203,3,386,'#523234');
+  box(x-15,-229,30,34,'#7f3830');
+  poly('#9a3a2b',x-15,-198,x+15,-198,x,-180);
+  diamond(x,-206,6,'#dfa451')
  }
- for(let i=-3;i<=3;i++){
-  const x=i*92;
+ c.translate(0,-18);
+ for(let i=-4;i<=4;i++){
+  const x=i*85;
   box(x-37,-176,74,64,'#28192a');oval(x,-176,37,32,'#28192a');
   oval(x,-176,32,28,'#963e29');box(x-32,-176,64,63,'#963e29');
   for(let j=0;j<3;j++){
@@ -55686,12 +55691,13 @@ function aviaryFloor(){
   box(x-33,-162,66,5,'#522a25');box(x-33,-135,66,5,'#522a25');
   at(x,-177,henCrest,.87,.87)
  }
+ c.translate(0,18);
  for(let j=0;j<6;j++){
-  const w=310-j*11,h=190-j*11;
+  const w=henWidth+70-j*11,h=round(henDepth*Y)+71-j*11;
   poly(['#160f1e','#8a4836','#e5a44e','#401d24','#ad5a36','#40232a'][j],-w,-h+39,-w+56,-h,w-56,-h,w,-h+39,w,h-39,w-56,h,-w+56,h,-w,h-39)
  }
- for(let y=-126;y<=126;y+=12){
-  const w=250-max(0,abs(y)-91)*1.25;
+ for(let y=-144;y<=144;y+=12){
+  const w=henWidth+10-max(0,abs(y)-109)/Y;
   box(-w,y-5,2*w,11,y%24?'#68392f':'#60342e');
   for(let x=-w+5;x<w-5;x+=8)box(x,y+floor(R()*8)-4,3+floor(R()*5),1,'#9a5b3d77');
   for(let x=-w+floor(R()*74);x<w;x+=84){box(x,y-5,1,11,'#301f24');box(x+2,y,1,1,'#af7356')}
@@ -55703,8 +55709,8 @@ function aviaryFloor(){
  }
  oval(0,0,99,66,'#622e2b');oval(0,0,94,61,'#b16937',2);
  c.globalAlpha=.48;at(0,6,henCrest,4,3);c.globalAlpha=1;
- for(const s of [-1,1])for(const x of [-253,-108,108,253]){
-  const y=s*171;
+ for(const s of [-1,1])for(const x of henTorches){
+  const y=s*188;
   box(x-10,y-18,20,36,'#42252b');box(x-8,y-18,16,35,'#985231');
   box(x-11,y-16,22,3,'#d39852');box(x-11,y+6,22,3,'#502737');
   glow(x,y-20,57,'#ff9027',.77);oval(x,y-19,11,5,'#402032');diamond(x,y-24,8,'#fc7d29');diamond(x,y-26,5,'#ffec79')
@@ -55712,29 +55718,68 @@ function aviaryFloor(){
 }
 function makeAviary(pick){
  const t=run.trial29=(pick?.i===3&&trial29(3,pick.rank,pick.count))||trial29(3);
- const r=run.father=roostState(true);
+ const r=run.father=roostState(true,t.count);
  run.summoned=true;run.bossName='Father Turducken';run.goal=0;
  nodes=[];terrain=[];lamps=[];pits=[];terrainMap=null;
  for(let i=0;i<solid.length;i++){
   const p=spot(i);solid[i]=+!roostInside(r,p.x,p.y)
  }
+ prepareFeathers();
  if(!aviaryImage){aviaryImage=buffer(960,670,aviaryFloor);aviaryImage.cwStatic=true}
- hero.x=cam.x=0;hero.y=cam.y=103;hero.a=-PI/2;hero.inv=1.2;
- r.turn=0;r.flock=[];
+ hero.x=cam.x=0;hero.y=cam.y=126;hero.a=-PI/2;hero.inv=1.2;
+ r.flock=[];r.attacks=[];
  for(let j=0;j<t.count;j++){
-  const a=(j+.5)*TAU/t.count,x=t.count===1?0:184*sin(a),y=t.count===1?-63:108*cos(a);
+  const a=(j+.5)*TAU/t.count,x=t.count===1?0:henRingX*sin(a),y=t.count===1?-63:henRingY*cos(a);
   const e=spawn(0,x,y,-1);
   Object.assign(e,{southMob:'roost',name:run.bossName,hp:t.hp,max:t.hp,radius:36,awake:true,timer:0,anchor:{x,y},fallen29:false});
-  r.flock.push(e)
+  r.flock.push(e);
+  // Stagger across the opening cycle, then retain a full solo cadence per bird.
+  const lead=j/t.count,offset=j*2.399963229728653;
+  r.attacks.push({slot:j,phase:0,beat:0,offset,angle:offset-PI/2,
+   next:1.15+1.51*lead,flurry:1.35+1.74*lead,cross:3.3+4.15*lead})
  }
- r.boss=r.flock[0];
- r.next=1.15;r.flurry=1.35;r.angle=-PI/2;r.pattern='Dodge through the gaps';r.cross=3.3;
+ r.boss=r.flock[0];r.pattern='Dodge through the gaps';
  southBell(98)
+}
+// Bake both sizes and the directions once. Flight stays above the flock,
+// while eggs and crossfire are always painted beneath the player.
+let featherSheet;
+function prepareFeathers(){
+ if(featherSheet)return;
+ featherSheet=buffer(8*40,8*40,()=>{
+  for(let i=0;i<64;i++){
+   c.setTransform(1,0,0,1,(i%8)*40+20,floor(i/8)*40+20);
+   c.rotate(i*TAU/32);
+   if(i<32){
+    poly('#471731',7,0,-4,-4,-2,0,-4,4);
+    poly('#ff9d36',5,0,-3,-3,0,0,-3,3);
+    diamond(0,0,1.5,ivory);continue
+   }
+   glow(-2,0,16,'#ff6120',.45,.7);
+   poly('#44152b',9,0,2,-6,-5,-6,-10,-3,-6,-2,-14,1,-5,2,-9,5,1,6);
+   poly('#ff722e',7,0,1,-5,-5,-5,-8,-3,-2,-2,-10,0,-2,1,-7,4,1,5);
+   poly('#ffe270',7,0,1,-4,-5,-4,-1,-1,-7,0,1,3);
+   poly('#fffef1',7,0,2,-2,-7,0,2,2)
+  }
+ });
+ featherSheet.cwStatic=true
+}
+function henFeathers(r){
+ const gpu=nativeInk();
+ for(let i=0;i<r.marks.length;i++){
+  const m=r.marks[i];if(m.kind!==2)continue;
+  const ready=m.age>=m.delay,k=ready?0:.14+.076*m.age/m.delay;
+  const x=round(m.x+k*m.dx),y=round((m.y+k*m.dy)*Y);
+  if(!inView(x,y,20))continue;
+  const index=m.bearing+(ready?32:0),u=index%8*40,v=floor(index/8)*40;
+  if(!gpu?.imageAt(featherSheet,x-20,y-20,1,0,40,40,u,v,40,40))
+   c.drawImage(featherSheet,u,v,40,40,x-20,y-20,40,40)
+ }
 }
 function drawAviary(){
  if(!frameScene?.scenery('grand-henhouse',aviaryImage,-480,-335))drawSurface(aviaryImage,-480,-335);
  for(let i=0;i<8;i++){
-  const x=(i%4===0?-253:i%4===1?-108:i%4===2?108:253),y=i<4?-197:145;
+  const x=henTorches[i%4],y=i<4?-214:162;
   lit(x,y,43,'#ff9b33',.31+.07*sin(i+time*5))
  }
 }
@@ -55743,7 +55788,7 @@ function fatherHud(){
  areaHud('Grand Henhouse','Enrage '+t.rank+' · '+t.alive+' / '+t.count+' remaining');
  setHidden($('meter'),true);setHidden($('boss'),!b||run.complete);
  if(b){
-  bossLabel(b.name+' · '+roman(r.phase+1));bar('#boss .hp',b.hp,b.max);
+  bossLabel(b.name+' · '+roman(1+r.attacks[r.flock.indexOf(b)].phase));bar('#boss .hp',b.hp,b.max);
   dom('task',t.alive+' / '+t.count+' remaining · E'+t.rank);dom('goal',r.pattern)
  }else if(run.won){
   dom('task','Henhouse cleared · E'+t.rank);dom('goal','V to gather · E at the exit · Esc to continue')
@@ -55761,55 +55806,72 @@ function leaveFather38(){
  southMove(1056,1296);restore(hero.x,hero.y);activate();hud(true)
 }
 function roostInside(r,x,y){
- return r.arena?abs(x)<=240&&abs(y)<=168&&abs(x)+abs(y)<=360:hfInside(southPens[0],x,y)
+ return r.arena?abs(x)<=henWidth&&abs(y)<=henDepth&&abs(x)+abs(y)<=henWidth+henDepth-henCut:hfInside(southPens[0],x,y)
 }
-// Three independent clocks allow volleys, cross lanes and targeted eggs to
-// overlap. Volley gaps rotate and the egg impacts follow their warning rings.
-function fatherPattern(e,r,phase,dt){
- // Share warning clocks. Rotate the volley origin so a pack never stacks
- // ten simultaneous bullet walls. Only the attack clocks accelerate.
- const trial=run.trial29;
- if(trial.count===1){
-  const t=e.timer*(.79+.045*phase);
-  e.x=sin(t)*117;e.y=-cos(t*1.5)*63
- }else{
-  for(let j=0;j<trial.count;j++){
-   const o=r.flock[j];if(o.hp<=0)continue;
-   if(o!==e){o.timer+=dt;o.hit=max(0,o.hit-dt);o.face=hero.x<o.x?-1:1}
-   const a=(j+.5)*TAU/trial.count+run.elapsed*.31;
-   o.x=184*sin(a);o.y=108*cos(a)
+// The selected health bar never controls who attacks. Advance every living
+// Father exactly once, then step the shared arena hazards once in real time.
+function fatherTick(r,dt){
+ let highest=0;
+ for(let j=0;j<r.flock.length;j++){
+  const e=r.flock[j];if(e.hp<=0||e.fallen29)continue;
+  const a=r.attacks[j],fraction=e.hp/e.max;
+  a.phase=fraction<.37?2:fraction<.72?1:0;
+  highest=max(highest,a.phase);
+  e.timer+=dt;e.hit=max(0,e.hit-dt);
+  if(r.flock.length===1){
+   const t=e.timer*(.79+.045*a.phase);
+   e.x=sin(t)*117;e.y=-cos(t*1.5)*63
+  }else{
+   const angle=(j+.5)*TAU/r.flock.length+run.elapsed*.31;
+   e.x=henRingX*sin(angle);e.y=henRingY*cos(angle)
   }
-  dt*=1+.105*(trial.alive-1)
+  e.face=hero.x<e.x?-1:1;
+  fatherPattern(e,r,a,dt)
  }
- r.next-=dt;r.flurry-=dt;r.cross-=dt;
- if(r.next<=0){
-  const beat=r.beat++,delay=.89-.09*phase;
-  roostMark(r,1,hero.x,hero.y,48,delay);
+ if(highest>r.phase){
+  southBell(220);notice(highest===2?'Last stand · Feather storm!':'Father Turducken is enraged!')
+ }
+ r.phase=highest;
+ roostImpacts(r.boss,r,highest,dt)
+}
+function fatherPattern(e,r,a,dt){
+ const phase=a.phase,slot=a.slot;
+ a.next-=dt;a.flurry-=dt;a.cross-=dt;
+ if(a.next<=0){
+  const direction=TAU*slot/r.flock.length+a.beat++*1.71,delay=.89-.09*phase;
+  // Lock the target at warning time. Spread the secondary eggs around
+  // the caster's own bearing so simultaneous rings don't occupy one spot.
+  const drift=r.flock.length===1?0:24;
+  let x=hero.x+drift*cos(direction),y=hero.y+drift*sin(direction);
+  if(!roostInside(r,x,y)){x=hero.x;y=hero.y}
+  roostMark(r,1,x,y,48,delay,0,0,slot);
   for(let i=0;i<5+phase*2;i++){
-   const a=beat*1.71+i*2.4;
-   roostMark(r,1,cos(a)*(i%2?198:115),sin(a)*(i%2?121:68),35,delay+.095*(i%4))
+   const bearing=direction+i*2.4;
+   const shift=r.flock.length===1?0:sin(a.offset+i*1.93)*29;
+   roostMark(r,1,cos(bearing)*((i%2?238:138)+shift),sin(bearing)*((i%2?138:78)+shift*.66),35,delay+.095*(i%4),0,0,slot)
   }
-  r.pattern='Broodfall · Keep moving';r.next=1.51-.22*phase
+  r.pattern='Broodfall · Keep moving';a.next+=1.51-.22*phase
  }
- if(r.cross<=0){
-  const x=hero.x,y=hero.y;
-  roostMark(r,3,x,0,24,.9-.09*phase);
-  roostMark(r,4,0,y,24,1.08-.09*phase);
+ if(a.cross<=0){
+  const spread=r.flock.length===1?0:16;
+  const x=max(-henWidth,min(henWidth,hero.x+cos(a.offset)*spread));
+  const y=max(-henDepth,min(henDepth,hero.y+sin(a.offset)*spread));
+  roostMark(r,3,x,0,24,.9-.09*phase,0,0,slot);
+  roostMark(r,4,0,y,24,1.08-.09*phase,0,0,slot);
   if(phase===2){
-   roostMark(r,3,x<0?x+146:x-146,0,20,.99);
-   roostMark(r,4,0,y<0?y+106:y-106,20,1.17)
+   roostMark(r,3,x<0?x+175:x-175,0,20,.99,0,0,slot);
+   roostMark(r,4,0,y<0?y+121:y-121,20,1.17,0,0,slot)
   }
-  r.pattern='Crossfire · Move diagonally';r.cross=4.15-.65*phase
+  r.pattern='Crossfire · Move diagonally';a.cross+=4.15-.65*phase
  }
- if(r.flurry<=0){
-  for(let j=0;j<trial.count;j++){e=r.flock[r.turn++%trial.count];if(e.hp>0)break}
+ if(a.flurry<=0){
   const n=18+phase*4,speed=165+32*phase;
-  r.angle+=.49;
+  a.angle+=.49;
   for(let j=0;j<n;j++)if(j%6>1){
-   const a=r.angle+TAU*j/n;
-   roostMark(r,2,e.x,e.y,10,.44,cos(a)*speed,sin(a)*speed)
+   const bearing=a.angle+TAU*j/n;
+   roostMark(r,2,e.x,e.y,10,.44,cos(bearing)*speed,sin(bearing)*speed,slot)
   }
-  r.flurry=1.74-.35*phase
+  a.flurry+=1.74-.35*phase
  }
 }
 function fatherDefeat38(e){
@@ -55817,6 +55879,8 @@ function fatherDefeat38(e){
  if(run.complete||run.won||e.fallen29||e.hp>0||!r.flock.includes(e))return;
  const p={x:e.x,y:e.y};
  e.fallen29=true;e.awake=false;
+ const slot=r.flock.indexOf(e);
+ for(const m of r.marks)if(m.slot===slot)m.kind=0;
  accounts.record('kill',5,1,1);data.kills++;run.kills++;t.alive--;dirty=true;
  // Father has a dedicated egg table. Keep pet practice, skip normal boss rolls.
  rollPetEgg(e);
@@ -55827,9 +55891,11 @@ function fatherDefeat38(e){
  q.fatherEnrage=max(topRage29(3),min(100,t.rank+1));q.fatherWins++;
  roostClear();clearHunt(p);southBell(880);save()
 }
-function roostState(arena=false){
+function roostState(arena=false,count=1){
  return {arena,kills:0,boss:null,phase:0,beat:0,next:0,flurry:0,grace:0,angle:0,pattern:'',
-  marks:Array.from({length:arena?208:72},()=>({kind:0,x:0,y:0,dx:0,dy:0,r:0,age:0,delay:0}))}
+  // A Father can have four volleys of 16, two 10-egg waves and four lanes
+  // pending at once. Reserve the maximum on entry, never during a volley.
+  cursor:0,marks:Array.from({length:arena?96*count:72},()=>({kind:0,slot:-1,phase:0,bearing:0,x:0,y:0,dx:0,dy:0,r:0,age:0,delay:0}))}
 }
 function roostLocked(){
  if(run?.father?.boss&&!run.complete&&hero.hp>0){notice('The doors are sealed. Defeat Father Turducken!');return true}
@@ -55853,21 +55919,24 @@ function roostKill(){
  r.phase=0;r.beat=0;r.next=.65;r.flurry=1.95;r.grace=0;r.angle=-PI/3;r.pattern='Gate sealed · Watch the ground';
  burst(e.x,e.y,'#ffce62',34,120,18);southBell(147);notice('100 hens · The Turducken seals the gate!')
 }
-function roostMark(r,kind,x,y,size,delay,dx=0,dy=0){
+function roostMark(r,kind,x,y,size,delay,dx=0,dy=0,slot=-1){
  if(!roostInside(r,x,y))return;
  for(let i=0;i<r.marks.length;i++){
-  const m=r.marks[i];if(m.kind)continue;
+  const m=r.marks[r.arena?r.cursor:i];
+  if(r.arena&&++r.cursor===r.marks.length)r.cursor=0;
+  if(m.kind)continue;
+  m.slot=slot;m.phase=r.arena?r.attacks[slot].phase:0;
+  if(r.arena&&kind===2)m.bearing=round(Math.atan2(dy*Y,dx)*32/TAU)&31;
   m.x=x;m.y=y;m.dx=dx;m.dy=dy;m.r=size;m.age=0;m.delay=delay;m.kind=kind;return
  }
 }
 function roostTick(e,dt){
- const r=run.father||run.south.roost;
+ const r=run.south.roost;
  e.timer+=dt;e.hit=max(0,e.hit-dt);e.face=hero.x<e.x?-1:1;
- let fraction=e.hp/e.max;
- if(r.arena)for(const o of r.flock)if(o.hp>0)fraction=min(fraction,o.hp/o.max);
- const phase=fraction<(r.arena?.37:.25)?2:fraction<(r.arena?.72:.60)?1:0;
- if(phase!==r.phase){if(phase<r.phase)r.phase=phase;else{r.phase=phase;southBell(220);notice(phase===2?'Last stand · Feather storm!':r.arena?'Father Turducken is enraged!':'The Turducken is enraged!')}}
- if(r.arena)fatherPattern(e,r,phase,dt);else penPattern(e,r,phase,dt);
+ const fraction=e.hp/e.max,phase=fraction<.25?2:fraction<.60?1:0;
+ if(phase>r.phase){southBell(220);notice(phase===2?'Last stand · Feather storm!':'The Turducken is enraged!')}
+ r.phase=phase;
+ penPattern(e,r,phase,dt);
  roostImpacts(e,r,phase,dt)
 }
 function penPattern(e,r,phase,dt){
@@ -55905,6 +55974,11 @@ function roostImpacts(e,r,phase,dt){
  r.grace-=dt;
  for(let i=0;i<r.marks.length;i++){
   const m=r.marks[i];if(!m.kind)continue;
+  // The windup follows its bird until release. Once airborne the shot
+  // travels independently. Egg targets and lanes never track a dodging player.
+  if(r.arena&&m.kind===2&&m.age<m.delay){
+   const bird=r.flock[m.slot];m.x=bird.x;m.y=bird.y
+  }
   m.age+=dt;if(m.age<m.delay)continue;
   const egg=m.kind!==2;
   if(egg){
@@ -55917,7 +55991,7 @@ function roostImpacts(e,r,phase,dt){
   const dx=m.kind===4?0:hero.x-m.x,dy=m.kind===3?0:hero.y-m.y;
   if(r.grace<=0&&dx*dx+dy*dy<m.r*m.r){
    if(!egg)m.kind=0;
-   const force=r.arena?(m.kind>2?.56:egg?.46:.32)+phase*.045:(egg?.30:.21)+phase*.025;
+   const force=r.arena?(m.kind>2?.56:egg?.46:.32)+m.phase*.045:(egg?.30:.21)+phase*.025;
    r.grace=r.arena?.22:.29;hurt(max(16,cached.hp*force)*(r.arena?run.trial29.damage:1),true);
    if(r.boss!==e||run.complete)return
   }
@@ -55929,27 +56003,32 @@ function roostGround(r){
   for(let j=0;j<3;j++)box(fence-3+j*3,1260*Y,3,120*Y,j===1?'#fff6b3':'#fa6039');
   for(let j=0;j<6;j++)diamond(fence,(1260+j*20+10)*Y,4+sin(time*5+j),'#ffc54a');
  }
+ const crowded=r.arena&&run.trial29.alive>=3;
  for(let j=0;j<r.marks.length;j++){
-  const m=r.marks[j];if(!m.kind)continue;
+  const m=r.marks[j];if(!m.kind||r.arena&&m.kind===2)continue;
   const x=m.x,y=m.y*Y,u=m.age/m.delay;
   if(m.kind>=3){
-   const vertical=m.kind===3,half=vertical?m.r:240,h=(vertical?168:m.r)*Y;
-   const color=u>=1?'#fff197cb':'#ff392742';
+   const vertical=m.kind===3;
+   const half=vertical?m.r:henWidth-max(0,abs(m.y)-m.r-(henDepth-henCut));
+   const h=(vertical?henDepth-max(0,abs(m.x)-m.r-(henWidth-henCut)):m.r)*Y;
+   const color=crowded?(u>=1?'#ffc16c8a':u>.78?'#ff392745':'#f92e4324'):u>=1?'#fff197cb':'#ff392742';
    box(x-half,y-h,half*2,h*2,color);
    const w=vertical?min(1,u)*half:half,v=vertical?h:min(1,u)*h;
-   if(vertical){box(x-w,y-h,2,2*h,'#ffce68');box(x+w-2,y-h,2,2*h,'#ffce68')}
-   else{box(x-half,y-v,2*half,2,'#ffce68');box(x-half,y+v-2,2*half,2,'#ffce68')}
+   const edge=crowded&&u<.76?'#ff887197':'#ffce68';
+   if(vertical){box(x-w,y-h,2,2*h,edge);box(x+w-2,y-h,2,2*h,edge)}
+   else{box(x-half,y-v,2*half,2,edge);box(x-half,y+v-2,2*half,2,edge)}
    continue
   }
   if(!inView(x,y,72))continue;
   if(m.kind===1){
    if(u<1){
-    oval(x,y,m.r,m.r*Y,'#e633373c');oval(x,y,m.r,m.r*Y,'#ff6140',2);
-    oval(x,y,m.r*u,m.r*Y*u,'#ffda85',1.6);
+    const faint=crowded&&u<.74;
+    oval(x,y,m.r,m.r*Y,faint?'#d3183522':'#e633373c');oval(x,y,m.r,m.r*Y,faint?'#ff775caa':'#ff6140',faint?1.3:2);
+    oval(x,y,m.r*u,m.r*Y*u,faint?'#ffe1ad86':'#ffda85',1.6);
     oval(x,y,6,3,'#54242b');oval(x,y-6-48*(1-u),5,7,'#713335');oval(x,y-6-48*(1-u),4,6,'#fff0be')
    }else{
     const k=(m.age-m.delay)/.21;
-    oval(x,y,m.r,m.r*Y,'#ff883977');oval(x,y,m.r*(.6+k*.4),m.r*Y*(.6+k*.4),'#fff6c0',4-3*k);
+    oval(x,y,m.r,m.r*Y,crowded?'#ff88394a':'#ff883977');oval(x,y,m.r*(.6+k*.4),m.r*Y*(.6+k*.4),crowded?'#fff6c0c9':'#fff6c0',4-3*k);
     diamond(x,y-7*k,9-7*k,'#ffcd54')
    }
   }else{
