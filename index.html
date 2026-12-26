@@ -1262,6 +1262,13 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  .sightColors button{min-width:16px}
  .sightRow .label{width:40px}
 }
+#panel .preferences.camera38{display:grid;grid-template-columns:minmax(190px,1fr) 2fr;align-items:end;gap:14px}
+#panel .preferences.camera38 .row{display:grid;grid-template-columns:1fr 1.6fr 1fr;grid-template-rows:auto 34px;gap:6px}
+#panel .camera38 .row .label{grid-column:1/-1}
+#panel .camera38 .range38{display:flex;align-items:center;gap:12px}
+#panel .camera38 .range38 button{height:34px;padding:0 14px;white-space:nowrap}
+#panel .camera38 .range38 small{color:#bcc7ce;line-height:1.3}
+@media(max-width:750px){#panel .preferences.camera38{grid-template-columns:minmax(0,1fr);gap:9px}#panel .camera38 .range38{flex-wrap:wrap;gap:6px}}
 #panel .preferences .zoomMinus{display:inline-block;width:10px;height:2px;vertical-align:middle;background:currentColor}
 #creator{color:#efe6cf;background:linear-gradient(135deg,#213344,#111c2b 69%,#192639);color-scheme:dark;position:fixed;inset:0;margin:auto;width:min(812px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;padding:0;border:1px solid #be9659;box-shadow:0 0 0 4px #0c111b,0 0 0 5px #775839,0 22px 80px #000c, inset 0 0 70px #0409176b;border-radius:7px;overflow:auto;font:15px Georgia,serif}
 #creator::backdrop{background:#030913bb;backdrop-filter:blur(4px)}
@@ -3201,7 +3208,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r37</small></div>
+</div><small>v0.80.29-r38</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9597,7 +9604,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r37</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r38</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -17092,7 +17099,8 @@ const roostKinds=[
  ['Mossback','#4db490','#c7ed81','Wilderness','frog'],
  ['Gloamspinner','#774777','#deb0f0','Spiders','spider'],
  ['Icecrest','#50b6d7','#dbfcff','Bosses','dragon'],
- ['Sunfinch','#ef8850','#fffbc9','Wilderness','bird']
+ ['Sunfinch','#ef8850','#fffbc9','Wilderness','bird'],
+ ['Turducken','#4f3c91','#ffd785','Grand Henhouse','turkey']
 ];
 const roostRoles=['Melee','Ranger','Mage','Healer'],roostTints=['#ff976d','#7ae1a3','#ab9aff','#7edff5'];
 const roostJobs=[['Nest keeper',25,.12,1],['Groom',260,.72,2],['Falconer',3400,4,5],['Beast lodge',52000,31,12],['Star aviary',840000,210,25],['Astral haven',16000000,1800,45]];
@@ -17134,7 +17142,7 @@ function newIncubator(){return {speed:0,extra:[]}}
 function validIncubator(k){
  const u=k.incubator;
  if(!u||!nonnegative(u.speed)||u.speed>=heatRates.length||!Array.isArray(u.extra)||u.extra.length>nestPrices.length)return false;
- for(const n of u.extra)if(n!==null&&(!nonnegative(n?.id)||n.id>=8||!validRarity(n)||!nonnegative(n.ready)))return false;
+ for(const n of u.extra)if(n!==null&&(!nonnegative(n?.id)||n.id>8||n.id===8&&n.rarity!==3||!validRarity(n)||!nonnegative(n.ready)))return false;
  return true
 }
 function nestCount(k){return 1+k.incubator.extra.length}
@@ -17168,8 +17176,8 @@ function buyIncubator(k,speed,level,now){
 }
 function startIncubation(k,slot,now){
  const i=openNest(k);
- if(i<0||!nonnegative(slot)||slot>=32||!eggCount(k,slot))return false;
- const t=slot>>3,id=slot%8;
+ if(i<0||!nonnegative(slot)||slot>32||!eggCount(k,slot))return false;
+ const t=slot===32?3:slot>>3,id=slot===32?8:slot%8;
  if(t)k.prizeEggs[slot-8]--;else k.eggs[id]--;
  setNest(k,i,{id,rarity:t,ready:now+Math.ceil(1000*eggSeconds(k,id,t))});
  return true
@@ -17219,7 +17227,7 @@ function nestGraphic(id,t){
  }).toDataURL()
 }
 function eggInfo(k,slot,full){
- const id=slot%8,t=slot>>3,p=k.pets[id],q=eggCount(k,slot);
+ const id=slot===32?8:slot%8,t=slot===32?3:slot>>3,p=k.pets[id],q=eggCount(k,slot);
  const outcome=!p?'New companion':t>hatchTier(p)?'Upgrade '+ownName(id)+' · Keep level and gear':'Duplicate · +900 XP and +5 friendship';
  const stats='+'+hatchGrowth[t]+' power per level'+(t?' · +'+(t*.02).toFixed(2)+'% speed · +'+(t*.01).toFixed(2)+'% crit':'')+(t===3?'<br>+1 talent point at hatch and another at Lv 50':'');
  const time=roostTime(eggSeconds(k,id,t));
@@ -17249,13 +17257,13 @@ function eggInventory(k){
   '<div class="incBeds">'+beds+'</div><div class="incChoices">'+upgrade(false)+upgrade(true)+'</div>'+
   '<small>Earn hearts in the Wilds. Speed upgrades apply to eggs already incubating. Eggs keep growing while you’re away.'+(loft?' Your loft doubles the speed to '+(rate*2)+'×.':'')+'</small></section>';
  let count=0;
- for(let t=3;t>=0;t--)for(let i=0;i<8;i++){
+ for(let t=3;t>=0;t--)for(let i=0;i<(t===3?9:8);i++){
   const slot=t*8+i;if(!eggCount(k,slot))continue;
   if(!count++)h+='<h3>Egg collection</h3>';
   h+=eggInfo(k,slot,full)
  }
  if(!count&&!occupied)h+='<p>Your egg basket is empty. Defeat monsters to bring back an egg.</p>';
- return h+'<details class="eggGuide"><summary>Where to find eggs &amp; drop chances</summary><p>Look for Thornpups near wolves, Bramblebees near wasps, Gloamspinners near spiders and Veilwings in rifts. Bosses can drop every species, including Icecrest. Eggs go directly to this hatchery.</p><div class="eggOdds"><b>Rarity</b><b>Wild foes</b><b>Bosses</b><span>Rare</span><span>Lv 20+ · 1 in 1,000</span><span>1 in 40</span><span>Super Rare</span><span>Lv 50+ · 1 in 4,000</span><span>1 in 167</span><span>Mythical</span><span>Lv 80+ · 1 in 20,000</span><span>1 in 1,000</span></div><small>Approximate odds per kill. Elites triple the wild chances. Lv 80+ bosses double the boss chances. Summoned minions and guard-assisted kills are excluded. Coats are cosmetic and separate from rarity.</small></details>'
+ return h+'<details class="eggGuide"><summary>Where to find eggs &amp; drop chances</summary><p>Look for Thornpups near wolves, Bramblebees near wasps, Gloamspinners near spiders and Veilwings in rifts. Bosses can drop Icecrest. Only Father Turducken drops the Mythical Turducken egg (1 in 10,000 per Father). Eggs go directly to this hatchery.</p><div class="eggOdds"><b>Rarity</b><b>Wild foes</b><b>Bosses</b><span>Rare</span><span>Lv 20+ · 1 in 1,000</span><span>1 in 40</span><span>Super Rare</span><span>Lv 50+ · 1 in 4,000</span><span>1 in 167</span><span>Mythical</span><span>Lv 80+ · 1 in 20,000</span><span>1 in 1,000</span></div><small>Approximate odds per kill. Elites triple the wild chances. Lv 80+ bosses double the boss chances. Summoned minions and guard-assisted kills are excluded. Coats are cosmetic and separate from rarity.</small></details>'
 }
 // A boss's defeat message can replace a standard notice in the same simulation step.
 let eggFade=0;
@@ -17281,7 +17289,7 @@ function storageValid28(d){
   arr(d.buyback28,r=>item(r)&&nonnegative(r.unit)&&r.unit>0&&nonnegative(r.unit*r.n)&&
    (r.g||nonnegative(r.port)&&r.port<d.trade.ports.length&&nonnegative(r.store)&&r.store<=4&&(!r.store||shops[r.store].some(x=>x[0]===baseGood(r.id)))))&&
   (d.buyback28?.length||0)<=20&&arr(k.chest28,r=>r?.bag===true?!r.g&&!r.id:item(r))&&
-  arr(k.transfers28,r=>r&&nonnegative(r.from)&&r.from<8&&nonnegative(r.to)&&!!k.pets[r.to]&&r.from!==r.to&&nonnegative(r.ready)&&nonnegative(r.amount))&&
+  arr(k.transfers28,r=>r&&nonnegative(r.from)&&r.from<9&&nonnegative(r.to)&&!!k.pets[r.to]&&r.from!==r.to&&nonnegative(r.ready)&&nonnegative(r.amount))&&
   k.pets.every(p=>!p||p.bags28===undefined||Array.isArray(p.bags28)&&p.bags28.length<=1+hatchTier(p)&&p.bags28.every(a=>Array.isArray(a)&&a.length===10&&a.every(r=>r===null||item(r)&&(r.g||r.n===1||goods[r.id][2]))))
 }
 function adoptWait28(p){return 900*2**hatchTier(p)}
@@ -17357,12 +17365,17 @@ let petCheck28=0;
 
 
 function newKennel(){
- return {park:newPark(),rules:1,refuge:newRefuge(),edition:2,last:Date.now(),bond:0,total:0,stars:0,hand:0,active:-1,jobs:[0,0,0,0,0,0],eggs:[1,0,0,0,0,0,0,0],prizeEggs:Array(24).fill(0),pets:Array(8).fill(null),nest:null,incubator:newIncubator(),breath:60,taps:0,catches:0,firefly:0,contract:0,orders:[0,0,0],boost:0}
+ return {park:newPark(),rules:1,refuge:newRefuge(),edition:2,last:Date.now(),bond:0,total:0,stars:0,hand:0,active:-1,jobs:[0,0,0,0,0,0],eggs:[1,0,0,0,0,0,0,0],prizeEggs:Array(25).fill(0),pets:Array(9).fill(null),nest:null,incubator:newIncubator(),breath:60,taps:0,catches:0,firefly:0,contract:0,orders:[0,0,0],boost:0}
 }
 function upgradeRoost(k){
  if(k.incubator===undefined)k.incubator=newIncubator();
  if(k.prizeEggs===undefined)k.prizeEggs=Array(24).fill(0);
  k.park??=newPark();k.refuge??=newRefuge();lodgeUpgrade(k);
+ // Extend ledgers in place. The eight normal egg slots remain unchanged.
+ if(Array.isArray(k.prizeEggs)&&k.prizeEggs.length===24)k.prizeEggs.push(0);
+ if(Array.isArray(k.pets)&&k.pets.length===8)k.pets.push(null);
+ for(const a of [k.refuge?.lodge?.coats,k.refuge?.lodge?.bank?.pet,k.wilds?.bank])
+  if(Array.isArray(a)&&a.length===8)a.push(0);
  if(k.edition===2&&k.rules!==1&&Array.isArray(k.pets)){
   for(const p of k.pets)if(p&&Array.isArray(p.nodes)&&p.nodes.some(i=>petConflict(p,i)&&((i-1)%9!==8||p.nodes.filter(n=>n%9===0).length>3))){p.nodes=[];p.refund=true}
  }
@@ -17391,8 +17404,8 @@ function validPetTree(p){
  return p.nodes.filter(n=>n%9===0).length<=3&&!p.nodes.some(i=>(i-1)%9===3&&petHas(p,i+1))&&legalPetKit(p)
 }
 function validKennel(k){
- const idx=i=>nonnegative(i)&&i<8,val=n=>Number.isFinite(n)&&n>=0&&n<=1e30;
- return k&&validIncubator(k)&&validPark(k.park)&&validRefuge(k.refuge)&&k.edition===2&&nonnegative(k.last)&&[k.bond,k.total,k.breath].every(val)&&k.breath<=60&&[k.taps,k.catches,k.firefly,k.contract,k.boost,k.stars,k.hand].every(nonnegative)&&k.stars<=1e9&&k.hand<=100&&Array.isArray(k.orders)&&k.orders.length===3&&k.orders.every(nonnegative)&&Array.isArray(k.jobs)&&k.jobs.length===6&&k.jobs.every(n=>nonnegative(n)&&n<=300)&&Array.isArray(k.eggs)&&k.eggs.length===8&&k.eggs.every(nonnegative)&&Array.isArray(k.prizeEggs)&&k.prizeEggs.length===24&&k.prizeEggs.every(nonnegative)&&Array.isArray(k.pets)&&k.pets.length===8&&k.pets.every(p=>p===null||p&&nonnegative(p.level)&&p.level>=1&&p.level<=99&&Number.isInteger(p.role)&&p.role>=-1&&p.role<4&&nonnegative(p.mastery)&&p.mastery<=6&&val(p.practice)&&(p.coat==null||nonnegative(p.coat)&&p.coat<=2)&&(p.rescue==null||nonnegative(p.rescue))&&validRarity(p)&&havenPetValid(p)&&validPetTree(p))&&(k.active===-1||idx(k.active)&&!!k.pets[k.active])&&(k.nest===null||idx(k.nest?.id)&&validRarity(k.nest)&&nonnegative(k.nest.ready))
+ const idx=i=>nonnegative(i)&&i<9,val=n=>Number.isFinite(n)&&n>=0&&n<=1e30;
+ return k&&validIncubator(k)&&validPark(k.park)&&validRefuge(k.refuge)&&k.edition===2&&nonnegative(k.last)&&[k.bond,k.total,k.breath].every(val)&&k.breath<=60&&[k.taps,k.catches,k.firefly,k.contract,k.boost,k.stars,k.hand].every(nonnegative)&&k.stars<=1e9&&k.hand<=100&&Array.isArray(k.orders)&&k.orders.length===3&&k.orders.every(nonnegative)&&Array.isArray(k.jobs)&&k.jobs.length===6&&k.jobs.every(n=>nonnegative(n)&&n<=300)&&Array.isArray(k.eggs)&&k.eggs.length===8&&k.eggs.every(nonnegative)&&Array.isArray(k.prizeEggs)&&k.prizeEggs.length===25&&k.prizeEggs.every(nonnegative)&&Array.isArray(k.pets)&&k.pets.length===9&&(!k.pets[8]||k.pets[8].rarity===3)&&k.pets.every(p=>p===null||p&&nonnegative(p.level)&&p.level>=1&&p.level<=99&&Number.isInteger(p.role)&&p.role>=-1&&p.role<4&&nonnegative(p.mastery)&&p.mastery<=6&&val(p.practice)&&(p.coat==null||nonnegative(p.coat)&&p.coat<=2)&&(p.rescue==null||nonnegative(p.rescue))&&validRarity(p)&&havenPetValid(p)&&validPetTree(p))&&(k.active===-1||idx(k.active)&&!!k.pets[k.active])&&(k.nest===null||idx(k.nest?.id)&&(k.nest.id!==8||k.nest.rarity===3)&&validRarity(k.nest)&&nonnegative(k.nest.ready))
 }
 function installRoost(){
  const b=run.homes.find(h=>h.aviary)||run.homes.filter(h=>!h.civic&&!h.zone&&!h.role&&!h.library&&!h.freight&&!h.inn&&!h.workshop&&inCrown(h.x,h.y)).sort((a,b)=>dist(a,buildings[2])-dist(b,buildings[2]))[0];
@@ -17422,6 +17435,14 @@ function rollPetEgg(e){
  if((e.type===3||e.rank||e.type===2)&&k.refuge.site.tracks<12)k.refuge.site.tracks++;
  const boss=e.type===3||e.king!=null||e.sovereign!=null||e.lord||e.champion||e.southMob==='roost'||e.southMob==='warden',elite=e.type===2||!!e.rank||e.captain;
  const u=Math.random();
+ if(run.father&&e.southMob==='roost'){
+  if(u<1/10000){
+   accounts.record('egg',32);k.prizeEggs[24]++;
+   k.refuge.site.tracks=min(12,k.refuge.site.tracks+1);dirty=true;
+   eggAnnouncement(8,3);log('Mythical Turducken egg · Sent to the Hatchery','#ffd47d');petSound('myth')
+  }
+  return
+ }
  if(u>=(boss?.075:elite?.021:.006))return;
  const level=eggLevel(e),t=qualityForEgg(u,level,boss,elite);
  const name=String(e.wild!=null?(species[e.wild]?.[0]||e.name)+' '+(species[e.wild]?.[8]||''):e.name||e.breed||'');
@@ -17510,8 +17531,8 @@ const roostTraits=[
 ];
 const roostRoutes=[['Willowfen',3600,60],['Amber Coast',10800,75],['Starfall Peaks',18000,90]];
 const staffLevel=[15,10,20,3,30,40];
-function lodgeReport(now){return {from:now,incoming:0,homes:0,care:0,treated:0,lessons:0,rare:0,donated:0,finds:0,earn:0,combat:0,away:0,pet:Array(8).fill(0)}}
-function newLodge(t){return {rep:0,last:t,crew:[0,0,0],bank:lodgeReport(t),voyage:null,dispatch:null,managed:0,offer:-1,coats:Array(8).fill(0),nextLead:0}}
+function lodgeReport(now){return {from:now,incoming:0,homes:0,care:0,treated:0,lessons:0,rare:0,donated:0,finds:0,earn:0,combat:0,away:0,pet:Array(9).fill(0)}}
+function newLodge(t){return {rep:0,last:t,crew:[0,0,0],bank:lodgeReport(t),voyage:null,dispatch:null,managed:0,offer:-1,coats:Array(9).fill(0),nextLead:0}}
 function lodgeUpgrade(k){
  const s=k.refuge;if(!s||s.lodge||!k.park)return;
  s.lodge=newLodge(s.last);s.lodge.rep=s.placed;
@@ -17521,7 +17542,7 @@ function lodgeUpgrade(k){
 }
 function validLodge(s){
  const z=s.lodge,n=nonnegative,a=x=>Number.isFinite(x)&&x>=0&&x<=1e31,t=x=>n(x)&&x<8640000000000000;
- return !!z&&n(z.rep)&&t(z.last)&&Array.isArray(z.crew)&&z.crew.length===3&&z.crew.every(v=>n(v)&&v<=6)&&n(z.managed)&&z.managed<=2&&Number.isInteger(z.offer)&&z.offer>=-1&&z.offer<300000000&&n(z.nextLead)&&Array.isArray(z.coats)&&z.coats.length===8&&z.coats.every(i=>n(i)&&i<4)&&z.bank&&t(z.bank.from)&&['incoming','homes','care','treated','lessons','rare','donated','finds','earn','combat','away'].every(k=>a(z.bank[k]))&&Array.isArray(z.bank.pet)&&z.bank.pet.length===8&&z.bank.pet.every(a)&&(!z.voyage||n(z.voyage.id)&&z.voyage.id<8&&t(z.voyage.end)&&n(z.voyage.route)&&z.voyage.route<3)&&(!z.dispatch||n(z.dispatch.id)&&n(z.dispatch.egg)&&z.dispatch.egg<8)&&s.pens.every(q=>n(q.policy)&&q.policy<3&&t(q.due)&&t(q.aid)&&t(q.scout)&&(q.found===-1||n(q.found)&&q.found<300000000)&&t(q.checkIn)&&t(q.listAt)&&t(q.host)&&typeof q.hurt==='boolean')&&s.courses.every(q=>!q.repeat||q.repeat===true)
+ return !!z&&n(z.rep)&&t(z.last)&&Array.isArray(z.crew)&&z.crew.length===3&&z.crew.every(v=>n(v)&&v<=6)&&n(z.managed)&&z.managed<=2&&Number.isInteger(z.offer)&&z.offer>=-1&&z.offer<300000000&&n(z.nextLead)&&Array.isArray(z.coats)&&z.coats.length===9&&z.coats.every(i=>n(i)&&i<4)&&z.bank&&t(z.bank.from)&&['incoming','homes','care','treated','lessons','rare','donated','finds','earn','combat','away'].every(k=>a(z.bank[k]))&&Array.isArray(z.bank.pet)&&z.bank.pet.length===9&&z.bank.pet.every(a)&&(!z.voyage||n(z.voyage.id)&&z.voyage.id<9&&t(z.voyage.end)&&n(z.voyage.route)&&z.voyage.route<3)&&(!z.dispatch||n(z.dispatch.id)&&n(z.dispatch.egg)&&z.dispatch.egg<8)&&s.pens.every(q=>n(q.policy)&&q.policy<3&&t(q.due)&&t(q.aid)&&t(q.scout)&&(q.found===-1||n(q.found)&&q.found<300000000)&&t(q.checkIn)&&t(q.listAt)&&t(q.host)&&typeof q.hurt==='boolean')&&s.courses.every(q=>!q.repeat||q.repeat===true)
 }
 function lodgeFields(){return {policy:0,due:0,aid:0,scout:0,found:-1,checkIn:0,listAt:0,host:0,hurt:false}}
 function staffRank(s,j){return j<3?s.staff[j]:s.lodge.crew[j-3]}
@@ -17568,7 +17589,7 @@ function newRefuge(){
 }
 function validRefuge(s){
  const n=nonnegative,seq=(a,b)=>Array.isArray(a)&&a.length===b,amount=v=>Number.isFinite(v)&&v>=0&&v<=1e15;
- return !!s&&Array.isArray(s.courses)&&s.courses.length<=3&&s.courses.every(c=>c&&n(c.id)&&c.id<8&&n(c.level)&&c.level<=99&&n(c.end)&&n(c.tier)&&c.tier<3&&n(c.rank)&&c.rank<=6)&&n(s.last)&&s.last<8640000000000000&&[s.xp,s.practice,s.fees,s.credits].every(amount)&&n(s.placed)&&n(s.serial)&&seq(s.leads,3)&&s.leads.every(n)&&seq(s.staff,3)&&s.staff.every(i=>n(i)&&i<=6)&&Array.isArray(s.pens)&&s.pens.length<=8&&s.pens.every(o=>o&&n(o.rank)&&o.rank>=1&&o.rank<=3&&Number.isSafeInteger(o.id)&&o.id>=-1&&amount(o.care)&&typeof o.auto==='boolean'&&n(o.ready)&&n(o.listed)&&n(o.level)&&o.level<=99&&o.plan<=2&&n(o.plan)&&n(o.until))&&Array.isArray(s.book)&&s.book.length<=60&&s.book.every(a=>seq(a,6)&&a.every(n)&&a[0]<8640000000000000&&a[2]<36&&a[3]<8)&&validLodge(s)&&validHaven(s)
+ return !!s&&Array.isArray(s.courses)&&s.courses.length<=3&&s.courses.every(c=>c&&n(c.id)&&c.id<9&&n(c.level)&&c.level<=99&&n(c.end)&&n(c.tier)&&c.tier<3&&n(c.rank)&&c.rank<=6)&&n(s.last)&&s.last<8640000000000000&&[s.xp,s.practice,s.fees,s.credits].every(amount)&&n(s.placed)&&n(s.serial)&&seq(s.leads,3)&&s.leads.every(n)&&seq(s.staff,3)&&s.staff.every(i=>n(i)&&i<=6)&&Array.isArray(s.pens)&&s.pens.length<=8&&s.pens.every(o=>o&&n(o.rank)&&o.rank>=1&&o.rank<=3&&Number.isSafeInteger(o.id)&&o.id>=-1&&amount(o.care)&&typeof o.auto==='boolean'&&n(o.ready)&&n(o.listed)&&n(o.level)&&o.level<=99&&o.plan<=2&&n(o.plan)&&n(o.until))&&Array.isArray(s.book)&&s.book.length<=60&&s.book.every(a=>seq(a,6)&&a.every(n)&&a[0]<8640000000000000&&a[2]<36&&a[3]<8)&&validLodge(s)&&validHaven(s)
 }
 function refugeKind(id){return (id*5+Math.floor(id/8)*3)%8}
 function refugeNameIndex(id){return (id*13+floor(id/32))%32}
@@ -17773,7 +17794,7 @@ function kitView(p){
 const dressedCache=[];
 function petDressed(i){
  const p=data.kennel.pets[i],w=p?.weapon,a=p?.armor;
- const style=i+8*(p?.coat||0);
+ const style=i===8?24:i+8*(p?.coat||0);
  const key=10000000*hatchTier(p)+100000*(p?.ribbon||0)+1000000*(p?.mark||0)+10000*style+(w?1+weaponStyle(w)*4+w.q:0)*10+(a?1+a.q:0);
  let d=dressedCache[i];
  if(d?.key===key)return d.frames;
@@ -19455,6 +19476,41 @@ function trainerLive(){
 const petBody={x:0,y:0,face:1,owner:null,focus:null,foeId:0,pursuit:0,cd:0,shot:0,count:0,stuck:0,pose:0,step:0,kind:'companion'},petFrames=[],petIcons=[];
 // Frames share a planted baseline, one connected silhouette and a single animated head.
 function petArt(i,pose){
+ if(i===24)return buffer(48,54,()=>{
+  // Separate tail, feet and head motion in each of the six pixel-art poses.
+  const k='#281932',gold='#ffbc48',plum='#58306f',jade='#3ac4b0',u=TAU*pose/6;
+  const bead=(x,y,w,h,col)=>{
+   for(let j=-h;j<=h;j++){const a=round(w*Math.sqrt(1-j*j/((h+.3)*(h+.3))));box(round(x)-a,round(y)+j,a*2+1,1,col)}
+  };
+  function puff(x,y,w,h,col){bead(x,y,w,h,k);bead(x,y,w-1,h-1,col)}
+  oval(23,44,14,3,'#250e3045');
+  for(let d=-1;d<=1;d+=2){
+   const y=43-round(max(0,d*sin(u))*3);
+   box(21+d*5,y-5,4,6,k);box(21+d*5,y-1,7,3,k);box(22+d*5,y,5,1,gold)
+  }
+  const z=round(sin(u)*1.5);
+  for(let j=-3;j<=3;j++){
+   const a=j*(.42+.022*cos(u))-.22,x=20+15*sin(a),y=26-16*cos(a)+z;
+   puff(x,y,5,6,plum);bead(x,y-1,4,4,j%2?'#c04b35':'#f57932');
+   bead(x,y-2,3,2,'#ffdb74');bead(x,y-2,1,1,k);
+   bead((x+20)*.5,(y+29)*.5,4,5,plum)
+  }
+  puff(22,32+z,12,10,'#36335e');bead(25,33+z,8,7,'#bd5c3d');bead(26,34+z,6,5,'#ffba59');
+  puff(16,32+z,8,6,'#294766');bead(16,31+z,6,3,jade);
+  for(let j=0;j<3;j++)box(11+j*4,32+z-(pose%3),2,3,'#7af6db');
+  const y=21+z+(pose===3?1:0);
+  puff(29,y+6,8,5,'#137577');bead(29,y+6,5,3,jade);
+  puff(29,y,9,8,'#328393');bead(31,y,7,6,'#9bf4df');
+  puff(28,y-7,5,3,'#d43242');bead(29,y-9,2,2,'#ff7557');
+  puff(34,y+6,3,5,'#d23246');box(34,y+4,1,4,'#ff7864');
+  puff(37,y+2,5,3,gold);box(36,y+1,5,1,'#fff6b4');
+  bead(30,y-1,2,3,k);box(30,y-3,1,2,'#ffffff');box(25,y+2,3,1,'#ff9074');
+  const v=y-6+round(cos(u)),w=y+9+round(cos(u));
+  puff(21,y,4,7,'#098478');puff(19,v,6,6,'#19a68b');
+  bead(18,v-2,3,2,'#65e4ab');puff(24,v+1,4,2,gold);bead(20,v-1,1,2,k);
+  puff(27,w-5,3,2,'#ed413d');puff(27,w,5,5,'#fff0ca');puff(32,w+1,3,2,gold);
+  bead(28,w-1,1,1,k);bead(30,w+4,1,2,'#ef413c')
+ });
  const coat=floor(i/8);i%=8;
  const flying=i===2||i===3||i>=6,bob=[0,1,2,1,0,0][pose],wing=[0,3,8,11,7,3][pose];
  const ink='#311f30',cream='#fff0c4',blush='#f78980',white='#ffffef';
@@ -19718,7 +19774,7 @@ const havenStaff=[
 const havenHomes=['Quiet cottage','Orchard farm','Busy inn','Riverside home','Garden manor','Hilltop lodge'];
 const havenMat={l0:'Logs',l1:'Oak logs',b0:'Bronze bars',b1:'Iron bars',cloth:'Cloth',leather:'Leather',balm:'Bloodroot',dust:'Rune dust',fish:'River trout',grain:'Grain'};
 const havenRates=[1,.8,1.12,1.25,1.15,1.5],havenRanks=[0,85,360,960,2200,4500,8300,15000],havenCount=[0,1,3,7,12,19,30,44];
-const petCall=['Maple','Flint','Bumble','Luna','Bean','Spindle','Rime','Sunny'];
+const petCall=['Maple','Flint','Bumble','Luna','Bean','Spindle','Rime','Sunny','Giblet'];
 function havenSite(){return {rev:13,cash:0,flags:0,build:-1,finish:0,tracks:0,help:[0,0,0,0,0,0],mail:[],notes:[],families:[],shifts:0,legacy:0,gift:0,lastGift:0,posts:0,nectar:0,done:0,novice:0,chosen:0,supplies:0,grants:0,bonus:0}}
 function careFields(){return {actions:0,heart:0,shy:false,lastCare:0,planAt:0,pick:-1,link:0,attached:false,hab:0,legacyWait:false}}
 function migrateHaven(k,level){
@@ -19738,7 +19794,7 @@ function migrateHaven(k,level){
   if(s.lodge.managed)q.policy=s.lodge.managed
  }
  s.lodge.managed=0;s.lodge.offer=-1;
- for(let i=0;i<8;i++)if(k.pets[i]){const p=k.pets[i];p.nick=p.rescue>=0?refugeName(p.rescue):petCall[i];p.friend=0;p.mark=i%3;p.ribbon=i%5;p.temper=p.rescue>=0?lodgeTrait(p.rescue):i%5}
+ for(let i=0;i<k.pets.length;i++)if(k.pets[i]){const p=k.pets[i];p.nick=p.rescue>=0?refugeName(p.rescue):petCall[i];p.friend=0;p.mark=i%3;p.ribbon=i%5;p.temper=p.rescue>=0?lodgeTrait(p.rescue):i%5}
 }
 function havenPetValid(p){
  return (!p.nick||typeof p.nick==='string'&&/^[a-zA-Z0-9 '-]{1,16}$/.test(p.nick))&&[p.friend??0,p.mark??0,p.ribbon??0,p.temper??0,p.together??0].every(nonnegative)&&(p.mark??0)<4&&(p.ribbon??0)<5&&(p.temper??0)<6
@@ -19905,7 +19961,7 @@ function catchUpPets(){
  const k=data.kennel,now=Date.now(),sec=min(86400,max(0,(now-k.last)/1000));lodgeShift(k,now);
  if(k.wilds&&(sanctuaryWilds.visible||mode==='trainer'||run?.nursery))sanctuaryWilds.settle(k,now);
  if(sec<=0)return;
- for(let i=0;i<8;i++){
+ for(let i=0;i<k.pets.length;i++){
   const p=k.pets[i];if(!p||p.mastery===6)continue;
   const gain=sec*practiceRate(p)*(i===k.active?1:.5);
   p.practice=min(1e9,p.practice+gain);k.refuge.lodge.bank.away+=gain
@@ -19921,7 +19977,7 @@ function lodgeClaim(k,quiet=false){
  if(!lodgePending(s)){refugeToast='All caught up.';return}
  const x=floor(s.xp),v=floor(s.fees);
  s.xp-=x;s.fees-=v;havenMoney(s,v+a.gift);havenXP(x);
- let pts=0;for(let i=0;i<8;i++)if(b.pet[i]&&k.pets[i]){const p=k.pets[i];p.practice=min(1e9,p.practice+b.pet[i]);pts+=b.pet[i]}
+ let pts=0;for(let i=0;i<k.pets.length;i++)if(b.pet[i]&&k.pets[i]){const p=k.pets[i];p.practice=min(1e9,p.practice+b.pet[i]);pts+=b.pet[i]}
  refugeToast='Collected '+fmt(x)+' Trainer XP · '+fmt(v+a.gift)+' donations'+(pts?' · '+fmt(pts)+' companion XP':'');
  a.gift=a.done=a.posts=0;z.bank=lodgeReport(Date.now());dirty=true;if(!quiet)sound('loot')
 }
@@ -20292,7 +20348,7 @@ function trainerAct(key){
  catchUpPets();const k=data.kennel,s=k.refuge,j=trainerPick,p=k.pets[j],i=Number(key.match(/\d+$/)?.[0]||0),now=Date.now();
  refugeToast='';const current=trainerPage;
  if(key==='adopt28'&&current===6&&p)trainerPage=15;
- else if(current===15&&/^place28-[0-7]$/.test(key)&&p&&eligible28(k,j,i)&&!adoptionBlock28(k,j)){
+ else if(current===15&&/^place28-[0-8]$/.test(key)&&p&&eligible28(k,j,i)&&!adoptionBlock28(k,j)){
   if(!confirm('Permanently place '+ownName(j)+' for adoption and bring '+ownName(i)+' along? '+ownName(i)+' receives '+fmt(adoptionXP28(k,j))+' XP in '+roostTime(adoptWait28(p))+'. All items go to the Roost chest. This cannot be undone.'))return;
   if(!petRoom26(k.pets[i])){renderMenu();return}
   if(!place28(k,j,i,Date.now()))return;petChanged26();
@@ -21335,7 +21391,7 @@ function restore(data){
 // Settle elapsed time against the outgoing active slot before any change of companion.
 const milestones=[250,25000,250000], ceiling=1000000000;
 let open=false,host=null,root=null,timer=0,screen=null,owner=null,summary=null;
-function newLink(game=fresh()){return {game,posted:0,bank:Array(8).fill(0),unassigned:0}}
+function newLink(game=fresh()){return {game,posted:0,bank:Array(9).fill(0),unassigned:0}}
 function bonus(p){const n=p?.wildXP||0;return +(n>=250)+ +(n>=25000)+ +(n>=250000)}
 function total(g){
  let n=Math.floor(g.taps/5)+(g.tapExtra||0)+g.homes*2+(g.adoptXP||0)+35*(g.v>=5?lifetimeStars(g):0)+(gameLevel(g)-1)*100+sum(g.boosts)*10+g.awards*500+g.wishes*50;
@@ -21352,7 +21408,7 @@ function valid(k){
   const n=pet.wildXP??0;if(!nonnegative(n)||n>ceiling)return false;trained+=n
  }
  if(w==null)return trained===0;
- if(!nonnegative(w.posted)||!nonnegative(w.unassigned)||!Array.isArray(w.bank)||w.bank.length!==8||!w.bank.every((v,i)=>nonnegative(v)&&(!v||k.pets[i])))return false;
+ if(!nonnegative(w.posted)||!nonnegative(w.unassigned)||!Array.isArray(w.bank)||w.bank.length!==9||!w.bank.every((v,i)=>nonnegative(v)&&(!v||k.pets[i])))return false;
  const g=restore(w.game);
  if(!g||w.posted!==total(g)||w.posted!==trained+w.unassigned+sum(w.bank))return false;
  return true
@@ -26250,6 +26306,7 @@ function actorDetail(e,prepared){
  if(e.kind==='visitingPet'){at(round(e.x),round(e.y*Y),()=>c.drawImage(e.img,-15,-28),e.face,1);return}
  if(e.watchArt){drawWatch(e);return}
  if(e===run.townGate){drawInnGate(e);return}
+ if(e.kind==='portal'){stationArt(e);return}
  if(room&&e!==hero&&e!==room.b&&abs(e.x-room.x)<room.w&&e.y>=room.top&&e.y<=room.front)return;
  if(e.cw){cwDraw(e);if(['facade','hall','hut','tower','tent','beacon'].includes(e.cw))behindRoof(e,x,y);return}
  if(e.scenic){wildArt.draw(e,visible);return}
@@ -26389,6 +26446,7 @@ function drawWorldLayers(){
  if(run.world&&!run.home){
   if(h.room?.rooms)for(const p of h.room.rooms[h.room.storey])if(p.name&&inView(p.x,p.y*Y,42,88,26))actors.push(p);
   if(run.ramparts&&!run.reach?.cave)for(const p of run.ramparts)if(p.visible!==false&&inView(p.x,p.y*Y,p.half,p.rise,48))actors.push(p);
+  if(!run.reach?.cave)for(const p of stationSprites().gates)if(onScreen(p.x,p.y,150))actors.push(p);
   for(const p of run.fixtures)if(p.kind==='fountain'?fountainVisible(p):onScreen(p.x,p.y,125+(p.rise||0)))actors.push(p);
   for(const p of localArt(forest,152))if(onScreen(p.x,p.y,152)&&abs(p.x-cam.x)<=W*.5+107&&(p.y-cam.y)*Y>=-H*.55-40)actors.push(p);
   for(const p of run.structures){
@@ -27294,7 +27352,7 @@ function begin(tier=1,world=false,zone=null,returning=false,shared=null,trial=nu
  cam={x:0,y:-3};fx=[];numbers=[];effects=[];shots=[];enemies=[];drops=[];flash=0;shake=0;started=false;keys={};mouse.active=false;clearTarget();
  xpEvents.clear();$('xpDrops').innerHTML='';
  $('feed').innerHTML='';$('notice').textContent='';setHidden($('guide'),!data.guide);
- if(home)makeManor();else if(world){hero.y=32;cam.y=hero.y;makeWorld();populateFrontier();wakeVortex();setupSurveys();layCommons();if(!run.land){southVillage();cwBuild()}}else if(zone==='father')makeAviary();else if(zone==='millrace')southDungeon();else if(zone==='sinkhole')buildSinkhole();else if(instance)makeArena(zone,trial);else generate(shared);
+ if(home)makeManor();else if(world){hero.y=32;cam.y=hero.y;makeWorld();populateFrontier();wakeVortex();setupSurveys();layCommons();if(!run.land){southVillage();cwBuild()}}else if(zone==='father')makeAviary(trial);else if(zone==='millrace')southDungeon();else if(zone==='sinkhole')buildSinkhole();else if(instance)makeArena(zone,trial);else generate(shared);
  if(rescued||returning)arriveInTown(rescued);
  if(world&&parked&&!home)placeInnGate();
  setupHud();closeMenu();hud(true);
@@ -27336,7 +27394,8 @@ function combatCredit29(e,skill,n){
  let rate=.45;
  if(inRift()){
   const a=climb29[run.tier-1];rate*=e.type===3?a.wardenXP:a.mobXP
- }else if(run.trial29&&e.sovereign!=null)rate*=bosses[e.sovereign].hp/run.trial29.hp;
+ }else if(run.father&&e.southMob==='roost')rate/=pow(1.2,run.trial29.rank);
+ else if(run.trial29&&e.sovereign!=null)rate*=bosses[e.sovereign].hp/run.trial29.hp;
  // The online service converts credited damage to integer XP. Carry fractions
  // between hits of a style. Only completed points enter both XP ledgers.
  const factor=skill===11||skill===13?.34:.56;
@@ -27974,6 +28033,7 @@ function clearHunt(p){
   const o=effects[i];if(o.kind==='pyre'||o.kind==='echo'||o.kind==='star')o.t=0
  }
  retainLive(effects,combatPools.effects);
+ if(run.father){burst(p.x,p.y,'#ffda84',40,108);notice('Henhouse cleared · Gather loot or take the portal');return}
  if(run.mine){
   fillSinkhole(run.returnGate);burst(p.x,p.y,'#67ffea',45,100);return
  }
@@ -28010,6 +28070,7 @@ function clearHunt(p){
 }
 function leaveHunt(){
  if(!run.won)return;
+ if(run.father){leaveFather38();return}
  if(run.instance){leaveLair29();return}
  const order=run.hired&&run.survey;
  bankTrip();
@@ -28831,6 +28892,7 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
  if(!secondary&&source.hyId!=null)hybrid.impact(source,e);
  if(!secondary&&source.links)starTree.impact(source,e,n,critical,focus,dmg);
  if(e.hp<=0&&source.sky?.drain&&hero.hp>0)heal(source.hp*source.sky.drain/100);
+ if(run.father&&e.southMob==='roost'&&e.hp>0)run.father.boss=e;
  if(e.hp<=0&&partyDefeat(e,source,focus,critical,secondary))return true;
 
  if(!secondary)lapOnHit(e,critical,source,focus);
@@ -28839,6 +28901,10 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
 function partyDefeat(e,source,focus,critical,secondary,shared28=false){
  if(shared28)accounts.record('party');
  if(e.guarded){watchDefeat(e);return true}
+ if(run.father&&e.southMob==='roost'){
+  if(source.killFury)hero.mp=min(100,hero.mp+source.killFury);
+  fatherDefeat38(e);return true
+ }
  if(!e.minion){rollPetEgg(e);loreDrop25(e)}
  if(source.killFury)hero.mp=min(100,hero.mp+source.killFury);
  provisions.reward(e);
@@ -30606,7 +30672,7 @@ function tick(dt){
  if(run.father){
   if(started&&!run.complete){
    const was=run;run.elapsed+=dt;playerTick(dt);if(run!==was||run.complete)return;
-   roostTick(run.father.boss,dt);if(run.complete)return
+   if(!run.won)roostTick(run.father.boss,dt);if(run.complete)return
   }
  }else if(run.race){
   if(started){const was=run;run.elapsed+=dt;playerTick(dt);if(run!==was||run.complete)return;southRaceTick(dt);if(run.complete)return}
@@ -39680,7 +39746,19 @@ function stationArt(n,camera){
  at(x,y-6,()=>{
   at(0,0,()=>glow(0,-14,97,'#09dae1',.27,.82),.94,.89);
   if(!nativeInk()?.imageAt(townGateMasonry,-64,-106))c.drawImage(townGateMasonry,-64,-106);
-  at(0,0,()=>portal(0,0,time),.94,.89)
+  at(0,0,()=>{
+   portal(0,0,time);
+   // Solid luminous rim and rotating crests keep the aperture readable in daylight.
+   oval(0,-44,31,31,'#37ccd8',2.2);oval(0,-44,29,29,'#acfef2',.9);
+   for(let j=0;j<3;j++){
+    const t=time*.62+TAU*j/3;
+    for(let z=0;z<9;z++){
+     const a=t-z*.128,r=28-z*1.45;
+     line(z<3?'#e4fff8':z<6?'#5bfde4':'#149aba',2.1-z*.12,cos(a)*r,sin(a)*r-44,cos(a-.14)*(r-1.6),sin(a-.14)*(r-1.6)-44)
+    }
+    diamond(cos(t)*31,sin(t)*31-44,2.6,'#ffffff')
+   }
+  },.94,.89)
  });
  for(let u of [-1,1])brazier(x+u*60,y-10,time)
  }else if(k==='forge'){
@@ -39698,12 +39776,12 @@ function stationSprites(){
  // Draw-only membership. The simulation and interaction queries continue
  // to use live nodes, including depleted and regenerating trees.
  if(stationView?.all===nodes&&stationView.count===nodes.length)return stationView;
- const floor=[],flames=[];
+ const floor=[],flames=[],gates=[];
  for(const n of nodes){
-  if(n.kind!=='wood'&&!n.hall&&!n.host&&!n.secondary&&!n.cw&&!n.south)floor.push(n);
+  if(n.kind!=='wood'&&!n.hall&&!n.host&&!n.secondary&&!n.cw&&!n.south)(n.kind==='portal'?gates:floor).push(n);
   if(n.kind==='fire'||n.kind==='return')flames.push(n)
  }
- return stationView={all:nodes,count:nodes.length,floor,flames}
+ return stationView={all:nodes,count:nodes.length,floor,flames,gates}
 }
 function worldLand(ox,oy){
  if(run.reach?.cave){cwFloor();return}
@@ -41708,6 +41786,7 @@ function wildKill(e){
 }
 // The kill log counts individual bosses. Only full rooms advance the ladder.
 function topRage29(i){
+ if(i===3)return data.south.fatherEnrage??(data.south.fatherWins?1:0);
  const j=data.journey;
  return j.rage29?.[i]??(j.records[9+i]?1:0)
 }
@@ -41720,6 +41799,10 @@ function floorPeriod27(id,phase,alive){
 }
 function trial29(i,rank=topRage29(i),count=1){
  if(!nonnegative(rank)||rank>topRage29(i)||!nonnegative(count)||count<1||count>10)return null;
+ if(i===3){
+  const s=stats(),hp=round(max(3250,s.dmg*148+s.hp*6)*pow(1.2,rank));
+  return {i,rank,count,hp,damage:pow(1.09,rank),alive:count}
+ }
  const b=bosses[i],weight=(1+.2*rank)*(1+.05*(count-1));
  const odds=p=>p*weight/(1+p*(weight-1));
  const hp=lairLife27(i,rank),damage=baseLairDamage27*pow(1.09,rank);
@@ -41744,17 +41827,18 @@ function lairCommand29(k){
  return true
 }
 function challengeView(){
- const i=run.station.boss,b=bosses[i],t=run.pick29||trial29(i),level=t.rank,count=t.count,highest=topRage29(i);
+ const i=run.station.boss,hen=i===3,b=hen?{place:'Grand Henhouse',name:'Father Turducken',tint:'#ffcf77',tactic:'Dash between the feathers and move diagonally out of crossing lanes.'}:bosses[i],t=run.pick29||trial29(i),level=t.rank,count=t.count,highest=topRage29(i);
  const button=(v,label)=>'<button data-do="lair29-tier-'+v+'" '+(v===level||v<0||v>highest?'disabled':'')+'>'+label+'</button>';
  const sizes=Array.from({length:10},(_,j)=>'<button data-do="lair29-size-'+(j+1)+'" aria-pressed="'+(j+1===count)+'">'+(j+1)+'</button>').join('');
- return '<section class="lair29"><div class="label">'+b.place+' &nbsp; ◆ &nbsp; Private lair · Gear tier '+b.tier+'</div><h2 style="color:'+b.tint+'">'+b.name+'</h2>'+
+ return '<section class="lair29"><div class="label">'+b.place+' &nbsp; ◆ &nbsp; Private lair'+(hen?'':' · Gear tier '+b.tier)+'</div><h2 style="color:'+b.tint+'">'+b.name+'</h2>'+
  '<div class="lairTiers29">'+button(0,'Base')+button(level-1,'−')+'<b>Enrage '+level+'</b>'+button(level+1,'+')+button(highest,'Max '+highest)+'</div>'+
  '<p>'+(level===100?'Highest enrage reached.':level===highest?'Clear the room to unlock Enrage '+(level+1)+'.':'Replay a cleared level. Your best stays unlocked.')+' Each level adds 20% life and 9% damage.</p>'+
  '<div class="label">Bosses at once</div><div class="lairSizes29">'+sizes+'</div>'+
- '<div class="lairPreview29"><div><small>Life per boss</small><b>'+fmt(t.hp)+'</b></div><div><small>Damage vs base</small><b>×'+(t.damage/baseLairDamage27).toFixed(2)+'</b></div><div><small>Room life</small><b>'+fmt(t.hp*count)+'</b></div></div>'+
+ '<div class="lairPreview29"><div><small>Life per boss</small><b>'+fmt(t.hp)+'</b></div><div><small>Damage vs base</small><b>×'+(hen?t.damage:t.damage/baseLairDamage27).toFixed(2)+'</b></div><div><small>Room life</small><b>'+fmt(t.hp*count)+'</b></div></div>'+
+ (hen?'<p>Each Father drops 100 raw chicken and 4–8 flight plumes. Defeat the whole flock to open the exit.</p><div class="card"><img width="46" height="46" alt="" src="'+nestGraphic(8,3)+'"><div><b>Mythical Turducken egg</b><small>1 in 10,000 per Father at every enrage · Sent to the Hatchery</small></div></div>':
  '<p class="hint">Floor waves start every <b>'+floorPeriod27(i,1,count).toFixed(2)+'s</b>. Wounded bosses speed them up. Each kill slows them down.</p>'+
  '<div class="card">'+gearArt({trophy:i})+'<div><b>'+b.prize+' · '+pct29(1-pow(1-t.relic,count))+' per clear</b><small>'+pct29(t.relic)+' per boss · '+pct29(t.mythic)+' Mythic if the relic misses</small></div></div>'+
- '<p>Defeat all '+(count===1?'enemies':count+' bosses')+' for '+count+' gear roll'+(count>1?'s':'')+', '+count+' ember'+(count>1?'s':'')+', '+count*2+' cores and '+fmt((60+b.tier*10)*count)+' coins.</p>'+
+ '<p>Defeat all '+(count===1?'enemies':count+' bosses')+' for '+count+' gear roll'+(count>1?'s':'')+', '+count+' ember'+(count>1?'s':'')+', '+count*2+' cores and '+fmt((60+b.tier*10)*count)+' coins.</p>')+
  '<p class="hint">'+b.tactic+'</p><div class="actions">'+action('faceBoss','Enter lair',true,true)+action('back','Leave')+'</div></section>'
 }
 function bossReward(i,roll=Math.random(),e=run.enemy){
@@ -41898,6 +41982,9 @@ function huntCommand(k){
  if(k==='journal'&&run.world&&!run.home){menu('journal');return true}
  if(mode==='journal'&&/^read\d+$/.test(k)){journalIndex=+k.slice(4);renderMenu();return true}
  if(mode==='journal'&&k.startsWith('routeHunt')){seekHunt(+k.slice(9));return true}
+ if(k==='faceBoss'&&mode==='challenge'&&run.station?.south==='henhouse'&&run.station===run.south?.marks.henhouse&&data.south.henhouse&&dist(hero,run.station)<=56&&withinShop(run.station)){
+  begin(1,false,'father',false,null,run.pick29);if(run.father)activate();return true
+ }
  if(k==='faceBoss'&&mode==='challenge'&&run.station?.kind==='lair'&&dist(hero,run.station)<=54){const i=run.station.boss;begin(bosses[i].tier,false,i,false,null,run.pick29);sound('boss');return true}
  if(k==='rematch'&&(mode==='results'||mode==='pause'&&run.won)&&run.instance){const i=run.lair,t=nextTrial29(),restore=run.won?lairFloor29():null;begin(bosses[i].tier,false,i,false,null,t);if(restore)restore(hero.x,hero.y);return true}
  return false
@@ -41943,7 +42030,10 @@ function registerCamp37(p){
  if(!controls.graphics.fireLight||!controls.graphics.lamps||!inView(p.x,p.y*Y,186))return;
  const i=campCount37++,o=campLights37[i]??(campLights37[i]={});
  o.x=p.x;o.y=p.y*Y;
- o.pulse=liveFire.glowScale(time,p.x+3*p.y)
+ o.pulse=liveFire.glowScale(time,p.x+3*p.y);
+ const sway=controls.graphics.flicker&&!data.calm;
+ o.bend=sway?.022*sin(4.7*time+p.x+3*p.y)+.19*(o.pulse-.95):0;
+ o.reach=sway?1+.63*(o.pulse-.95):1
 }
 function frontierLand(){
  for(let o of localArt(frontDecor,90)){
@@ -43102,7 +43192,7 @@ function hudPass(force){
   }
  }
  }
- if(run.returnGate){
+ if(run.returnGate&&!run.father){
   setHidden($('meter'),true);dom('task',run.instance?'Lair cleared':'Rift sealed');
   dom('goal',run.instance?'Lair entrance · '+round(dist(hero,run.returnGate)/10)+' m':'Town portal · '+round(dist(hero,run.returnGate)/10)+' m · '+(run.crew&&!run.hired?'Gold ◆ Foreman':'M for ore'))
  }
@@ -44446,10 +44536,11 @@ function pauseView(){
    <button data-do="mouse" class="tab ${mouseMoves()?'on':''}" aria-pressed="${mouseMoves()}">Mouse</button>
   </div>
   </div>`+menuBindingView8()+bindings29();
- if(tab29===2)return common+`<div class="preferences">  <div class="row" role="group" aria-label="Camera zoom">
+ if(tab29===2)return common+`<div class="preferences camera38">  <div class="row" role="group" aria-label="Camera zoom">
    <span class="label">Zoom</span>
    ${action('zoomOut','<span class="zoomMinus" role="img" aria-label="Zoom out"></span>',controls.zoom>zoomMin)+action('zoomReset',controls.zoom+'%')+action('zoomIn','+',controls.zoom<zoomMax)}
   </div>
+  <div class="range38"><button class="action${controls.extendedZoom?' primary':''}" data-do="extendedZoom" aria-pressed="${controls.extendedZoom}">Extended zoom · ${controls.extendedZoom?'On':'Off'}</button><small>Zoom out to 35% · May reduce frame rate</small></div>
  </div>
 `+graphicsSettings()+lightingSettings();
  if(tab29===3)return common+`<div class="preferences">  <div class="row cityVolumeGroup">
@@ -44475,6 +44566,7 @@ function pauseView(){
   <p class="subtle"><kbd>${caps8.recall}</kbd> Home teleport to ${innTitle()} &nbsp; <kbd>Shift</kbd> Hold to walk &nbsp; <kbd>V</kbd> Loot selected items &nbsp; <kbd>Wheel</kbd> Zoom &nbsp; <kbd>0</kbd> Reset zoom</p>
 `;
  if(run.world)return common+worldPause();
+ if(run.father&&run.won)return common+'<h3>Henhouse cleared · Enrage '+run.trial29.rank+'</h3><p>Victories · '+data.south.fatherWins+' · Best unlocked enrage '+topRage29(3)+'</p>'+fatherActions38();
  if(run.father)return common+'<p>Watch the egg rings, dodge the volleys and move diagonally away from crossing lanes. The arena opens after victory or defeat.</p>';
  if(run.race)return common+'<p>West · Defeat the gnawers. East · Shut off the water to bypass combat. Cross the spillway and search behind the bell.</p><div class="actions">'+action('back','Resume',true,true)+action('south-leave','Exit to mill')+action('travelKey',caps8.recall+' · '+innTitle())+'</div>'+saves();
  if(run.won&&run.instance)return common+'<h3>Lair cleared · Enrage '+run.trial29.rank+'</h3><p>'+run.kills+' defeated · '+fmt(run.gold)+' coins · '+(run.relics29||0)+' relics. The green portal takes you outside the lair. Use T to bank in town.</p><div class="actions">'+action('back','Keep exploring')+action('rematch',trialLabel29())+action('exitLair29','Outside lair',true,true)+'</div>'+saves();
@@ -44498,7 +44590,7 @@ function familyGuide(){
  }).join('')+'</section>'
 }
 function mapView(){
- if(run.father)return '<h2>The Grand Henhouse</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Father Turducken · Sealed arena</p>';
+ if(run.father)return '<h2>The Grand Henhouse</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Father Turducken · '+(run.won?'Exit open':'Sealed arena')+'</p>';
  if(run.race)return '<h2>The Millrace</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Gold · Mechanisms &nbsp; Red · Enemies<br>West · Gnawers &nbsp; East · Valves &nbsp; North · The bell</p>'+action('back','Close');
  if(run.world)return run.home?buildView():surveyView();
  const title=run.mine?holeName(run.mine):run.instance?bosses[run.lair].place:riftShapes[run.layout];
@@ -44546,12 +44638,12 @@ function act(k){
  if(k.startsWith('pet-'))return trainerAct(k.slice(4));
  if(k.startsWith('plotter-'))return plotterAct(k.slice(8));
  if(k==='disc19')return menu('trainer');
- if(run.father&&mode==='results'&&run.complete){
-  if(k==='father-again'){begin(1,false,'father');activate();return}
-  if(k==='father-exit'){
-   fatherReturn=true;try{goHome()}finally{fatherReturn=false}
-   southMove(1056,1296);activate();return
+ if(run.father&&(mode==='results'&&run.complete||mode==='pause'&&run.won)){
+  if(k==='father-again'){
+   const t=nextTrial29(),restore=lairFloor29();
+   begin(1,false,'father',false,null,t);restore(hero.x,hero.y);activate();return
   }
+  if(k==='father-exit'){leaveFather38();return}
  }
  if(k.startsWith('fb-kit-')&&mode==='skill'){provisions.show('sinew');provisions.command(k);return}
  if(provisions.command(k))return;
@@ -51549,6 +51641,38 @@ const worldLight=(()=>{
    }
   })
  }
+ function fireShadows38(s,actors){
+  if(!campCount37||!controls.graphics.shadows||!s.outdoor||hero.room||run.inside)return;
+  const gpu=frameScene,base=s.outdoor*min(s.power,1.25)*(.20+.34*s.night+.09*s.lamps);
+  if(gpu)gpu.begin(s.ox,s.oy);
+  for(const o of actors){
+   if(o.room||o.spent)continue;
+   const wood=tree(o)||o.cw==='oak'||o.cw==='pine'||o.cw==='palm';
+   if(!wood&&o!==hero&&!(o.radius>0&&o.hp>0))continue;
+   const x=o.x,y=o.y*Y;
+   for(let i=0;i<campCount37;i++){
+    const f=campLights37[i],dx=x-f.x,dy=y-f.y;
+    if(abs(dx)>153||abs(dy)>112)continue;
+    const rr=dx*dx+dy*dy/(Y*Y);
+    if(rr>=153*153||rr<1)continue;
+    const dist=Math.sqrt(rr),k=dist/153;
+    const alpha=base*f.pulse*smooth(min(1,dist/17))*smooth(min(1,1.35*(1-k)));
+    if(alpha<.009)continue;
+    const kind=wood?(o.pine||o.cw==='pine'||o.model==='pine'?'pine':o.cw==='palm'?'palm':'oak'):
+     o===hero?'knight':o.radius<11?'hen':'beast';
+    const scale=wood?clamp((o.pine?o.s*.62:o.s||o.size||o.scale)||.94,.5,1.65):
+     o===hero?1:clamp(o.radius/(o.radius<11?9:17),.7,2.45);
+    const vx=dx/dist-f.bend*dy/(dist*Y),vy=dy/(dist*Y)+f.bend*dx/dist;
+    const width=scale*(wood?.82:.96)*(o.face<0?-1:1);
+    const length=scale*(wood?.74:kind==='beast'?1.58:1.19)*(.82+.52*k)*f.reach;
+    const a=vy*width,b=-vx*width*Y,m=-vx*length,d=-vy*length*Y;
+    const left=x-48*a-110*m,top=y-48*b-110*d,mask=shapeFor(kind);
+    if(gpu&&gpu.pose(mask,0,0,96,112,left,top,a,b,m,d,alpha))continue;
+    c.save();c.globalAlpha*=alpha;c.transform(a,b,m,d,left,top);c.drawImage(mask,0,0);c.restore()
+   }
+  }
+  if(gpu)gpu.commit()
+ }
  function projected(s,actors){
   const daylight=s.day*s.clear;
   if(daylight<.012||wideLOD()||!controls.graphics.shadows){if(frameScene)frameScene.finishCover();return}
@@ -51682,7 +51806,7 @@ const worldLight=(()=>{
    lampInGroup(x,y+39,w,'#ffae4e',glowPower,.61);
   }
   c.globalAlpha=laneGlobalAlpha;c.globalCompositeOperation=laneGlobalCompositeOperation;if(frameScene){frameScene.closeLights();frameScene.plane('screen')}
-
+  fireShadows38(s,actors)
  }
  function lightPools(s,light,pool,lamps){
   // Add Caldris and the field buildings to the same half-resolution night
@@ -53020,7 +53144,7 @@ function editSight(patch){
  applySight();syncSight();storeControls()
 }
 
-const controlKey='cinderwake.worldpreview.controls.1',zoomMin=60,zoomMax=150;
+const controlKey='cinderwake.worldpreview.controls.1',zoomMax=150;
 function loadControls(){
  let saved;
  try{saved=JSON.parse(localStorage.getItem(controlKey))}catch{}
@@ -53039,10 +53163,12 @@ function loadControls(){
   music:Number.isInteger(saved?.music)?clamp(saved.music,0,100):10,
   radar:Number.isInteger(saved?.radar)?clamp(saved.radar,0,4):2,
   movement:saved?.movement==='mouse'?'mouse':'wasd',
-  zoom:Number.isFinite(saved?.zoom)?clamp(round(saved.zoom),zoomMin,zoomMax):100
+  extendedZoom:saved?.extendedZoom===true,
+  zoom:Number.isFinite(saved?.zoom)?clamp(round(saved.zoom),saved?.extendedZoom===true?35:60,zoomMax):100
  }
 }
-const controls=loadControls();refreshKeys8();
+const controls=loadControls();let zoomMin=controls.extendedZoom?35:60;
+refreshKeys8();
 // A safe launch reduces expensive effects for this session only.
 const compatibilityVisuals=window.cwDisplay?.compatibility===true;
 // Effective settings only. Zooming back in restores individual choices.
@@ -53579,6 +53705,12 @@ document.addEventListener('click',e=>{
  if(k==='radarIn'||k==='radarOut'){radarZoom(k==='radarIn'?1:-1);return}
 
  if(mode==='pause'&&(k==='wasd'||k==='mouse')){setMovement(k);return}
+ if(k==='extendedZoom'&&mode==='pause'){
+  controls.extendedZoom=!controls.extendedZoom;zoomMin=controls.extendedZoom?35:60;
+  if(controls.zoom<zoomMin)setZoom(zoomMin);
+  else{setZoom(controls.zoom);storeControls();renderMenu()}
+  return
+ }
  if(k==='zoomReset'){setZoom(100);return}
  if(k==='zoomIn'||k==='zoomOut'){setZoom(controls.zoom+(k==='zoomIn'?10:-10));return}
  if(k==='sound'){data.sound=!data.sound;if(!data.sound){weather.quiet();uiAudio.stop()}if(data.sound){unlock();sound('click')}syncMusic();setupHud();save();if(mode==='pause')renderMenu();return}
@@ -53669,7 +53801,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r37  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r38  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -54152,7 +54284,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r37',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r38',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -54451,7 +54583,7 @@ function frame(now){
 // The South Road. Persistent story milestones are independent of scene objects.
 function southSave(){return {henhouse:false,fatherWins:0,stage:0,clears:0,hen:0,milk:0,grain:0}}
 function validSouth(q){
- return !!q&&typeof q.henhouse==='boolean'&&(q.henhouse||q.fatherWins===0)&&['fatherWins','stage','clears','hen','milk','grain'].every(k=>Number.isSafeInteger(q[k])&&q[k]>=0)&&q.stage<=4&&(q.stage<3? !q.clears:q.clears>0)
+ return !!q&&(q.fatherEnrage===undefined||nonnegative(q.fatherEnrage)&&q.fatherEnrage<=min(100,q.fatherWins))&&typeof q.henhouse==='boolean'&&(q.henhouse||q.fatherWins===0)&&['fatherWins','stage','clears','hen','milk','grain'].every(k=>Number.isSafeInteger(q[k])&&q[k]>=0)&&q.stage<=4&&(q.stage<3? !q.clears:q.clears>0)
 }
 
 // Gatepost to gatepost. The missing edge is the opening along the lane.
@@ -55155,7 +55287,7 @@ function southView(){
   name='Father Turducken';
   copy='Beyond the red doors, the rafters shake. Father Turducken rules this arena. His egg volleys overlap with burning lanes. The doors stay shut until one of you falls.';
   hint='Extreme difficulty · Bring food and Bloodroot. Victories · '+q.fatherWins;
-  buttons=choice('father','Enter the arena',true);break;
+  buttons=choice('father','Choose challenge',true);break;
  case 'post':case 'cart':case 'maris':
   name=who==='post'?'Embercross • South Road':'Maris • The Copper Hearth';
   copy=['“Perrin owes me six sacks of flour. I count seven. The last one’s dripping wet, even by the fire. Will you find out why?”',
@@ -55236,7 +55368,7 @@ function southCommand(cmd){
  const f=run.south,q=data.south,who=southRole();
  if(cmd==='father'&&who==='henhouse'&&q.henhouse&&run.station===f.marks.henhouse){
   if(roostLocked())return;
-  begin(1,false,'father');if(run.father)activate();return
+  run.pick29=trial29(3);menu('challenge');return
  }
  closeMenu();
  if(cmd==='eggs'&&who==='coop')return hfHarvest(f.marks.coop);
@@ -55328,7 +55460,7 @@ let henhouseImage=null,aviaryImage=null,fatherReturn=false;
 function openHenhouse(){
  const f=run.south;
  if(f.marks.henhouse)return;
- const n=f.marks.henhouse={kind:'south',south:'henhouse',id:'hf-henhouse',x:1056,y:1284,label:'Grand Henhouse · Father Turducken'};
+ const n=f.marks.henhouse={kind:'south',south:'henhouse',boss:3,id:'hf-henhouse',x:1056,y:1284,label:'Grand Henhouse · Father Turducken'};
  nodes.push(n);f.props.push({x:n.x,y:1254,southArt:'henhouse'});
  for(let y=1176;y<=1248;y+=24)for(let x=1008;x<=1104;x+=24){
   const i=cell(x,y);solid[i]=1;if(groundMask)groundMask[i]=1
@@ -55434,7 +55566,8 @@ function aviaryFloor(){
   glow(x,y-20,57,'#ff9027',.77);oval(x,y-19,11,5,'#402032');diamond(x,y-24,8,'#fc7d29');diamond(x,y-26,5,'#ffec79')
  }
 }
-function makeAviary(){
+function makeAviary(pick){
+ const t=run.trial29=(pick?.i===3&&trial29(3,pick.rank,pick.count))||trial29(3);
  const r=run.father=roostState(true);
  run.summoned=true;run.bossName='Father Turducken';run.goal=0;
  nodes=[];terrain=[];lamps=[];pits=[];terrainMap=null;
@@ -55443,9 +55576,14 @@ function makeAviary(){
  }
  if(!aviaryImage){aviaryImage=buffer(960,670,aviaryFloor);aviaryImage.cwStatic=true}
  hero.x=cam.x=0;hero.y=cam.y=103;hero.a=-PI/2;hero.inv=1.2;
- const s=stats(),hp=round(max(3250,s.dmg*148+s.hp*6));
- const e=r.boss=spawn(0,0,-63,-1);
- Object.assign(e,{southMob:'roost',name:run.bossName,hp,max:hp,radius:36,awake:true,timer:0,anchor:{x:0,y:-63}});
+ r.turn=0;r.flock=[];
+ for(let j=0;j<t.count;j++){
+  const a=(j+.5)*TAU/t.count,x=t.count===1?0:184*sin(a),y=t.count===1?-63:108*cos(a);
+  const e=spawn(0,x,y,-1);
+  Object.assign(e,{southMob:'roost',name:run.bossName,hp:t.hp,max:t.hp,radius:36,awake:true,timer:0,anchor:{x,y},fallen29:false});
+  r.flock.push(e)
+ }
+ r.boss=r.flock[0];
  r.next=1.15;r.flurry=1.35;r.angle=-PI/2;r.pattern='Dodge through the gaps';r.cross=3.3;
  southBell(98)
 }
@@ -55457,14 +55595,26 @@ function drawAviary(){
  }
 }
 function fatherHud(){
- const r=run.father,b=r.boss;
- areaHud('Grand Henhouse','Father Turducken · Arena');
+ const r=run.father,b=r.boss,t=run.trial29;
+ areaHud('Grand Henhouse','Enrage '+t.rank+' · '+t.alive+' / '+t.count+' remaining');
  setHidden($('meter'),true);setHidden($('boss'),!b||run.complete);
- if(b){bossLabel(b.name);bar('#boss .hp',b.hp,b.max)}
- dom('task','Father Turducken · '+roman(r.phase+1));dom('goal',r.pattern)
+ if(b){
+  bossLabel(b.name+' · '+roman(r.phase+1));bar('#boss .hp',b.hp,b.max);
+  dom('task',t.alive+' / '+t.count+' remaining · E'+t.rank);dom('goal',r.pattern)
+ }else if(run.won){
+  dom('task','Henhouse cleared · E'+t.rank);dom('goal','V to gather · E at the exit · Esc to continue')
+ }
+}
+function fatherActions38(){
+ return '<div class="actions">'+action('father-again',trialLabel29(),true,true)+action('father-exit','Leave the henhouse')+'</div>'
 }
 function fatherResults(){
- return '<h2>Father Turducken</h2><p>'+(run.won?'You conquered the Grand Henhouse. 100 raw chicken sent to your '+(run.father.banked?'bank':'pack')+'.':'The flock claims another challenger. Dash through the gaps between the volleys.')+'</p><p>Victories · '+data.south.fatherWins+'</p><div class="actions">'+action('father-again',run.won?'Fight again':'Retry',true,true)+action('father-exit','Leave the henhouse')+'</div>'
+ return '<h2>Father Turducken</h2><p>The flock claims another challenger. Dash through the gaps between the volleys.</p><p>Victories · '+data.south.fatherWins+'</p>'+fatherActions38()
+}
+function leaveFather38(){
+ const restore=lairFloor29();
+ save();fatherReturn=true;try{goHome()}finally{fatherReturn=false}
+ southMove(1056,1296);restore(hero.x,hero.y);activate();hud(true)
 }
 function roostInside(r,x,y){
  return r.arena?abs(x)<=240&&abs(y)<=168&&abs(x)+abs(y)<=360:hfInside(southPens[0],x,y)
@@ -55472,8 +55622,21 @@ function roostInside(r,x,y){
 // Three independent clocks allow volleys, cross lanes and targeted eggs to
 // overlap. Volley gaps rotate and the egg impacts follow their warning rings.
 function fatherPattern(e,r,phase,dt){
- const t=e.timer*(.79+.045*phase);
- e.x=sin(t)*117;e.y=-cos(t*1.5)*63;
+ // Share warning clocks. Rotate the volley origin so a pack never stacks
+ // ten simultaneous bullet walls. Only the attack clocks accelerate.
+ const trial=run.trial29;
+ if(trial.count===1){
+  const t=e.timer*(.79+.045*phase);
+  e.x=sin(t)*117;e.y=-cos(t*1.5)*63
+ }else{
+  for(let j=0;j<trial.count;j++){
+   const o=r.flock[j];if(o.hp<=0)continue;
+   if(o!==e){o.timer+=dt;o.hit=max(0,o.hit-dt);o.face=hero.x<o.x?-1:1}
+   const a=(j+.5)*TAU/trial.count+run.elapsed*.31;
+   o.x=184*sin(a);o.y=108*cos(a)
+  }
+  dt*=1+.105*(trial.alive-1)
+ }
  r.next-=dt;r.flurry-=dt;r.cross-=dt;
  if(r.next<=0){
   const beat=r.beat++,delay=.89-.09*phase;
@@ -55495,6 +55658,7 @@ function fatherPattern(e,r,phase,dt){
   r.pattern='Crossfire · Move diagonally';r.cross=4.15-.65*phase
  }
  if(r.flurry<=0){
+  for(let j=0;j<trial.count;j++){e=r.flock[r.turn++%trial.count];if(e.hp>0)break}
   const n=18+phase*4,speed=165+32*phase;
   r.angle+=.49;
   for(let j=0;j<n;j++)if(j%6>1){
@@ -55504,17 +55668,24 @@ function fatherPattern(e,r,phase,dt){
   r.flurry=1.74-.35*phase
  }
 }
-function fatherVictory(){
- const r=run.father;
- if(run.complete||!r.boss)return;
- r.banked=roomFor('meatHen')<100;
- accounts.record('supplies','meatHen',100,'south');if(r.banked)stash('meatHen',100);else adjust('meatHen',100);
- data.south.fatherWins++;roostClear();clearTarget();clearCombatLayers();clearCasts();
- run.won=run.complete=true;save();southBell(880);menu('results')
+function fatherDefeat38(e){
+ const r=run.father,t=run.trial29;
+ if(run.complete||run.won||e.fallen29||e.hp>0||!r.flock.includes(e))return;
+ const p={x:e.x,y:e.y};
+ e.fallen29=true;e.awake=false;
+ accounts.record('kill',5,1,1);data.kills++;run.kills++;t.alive--;dirty=true;
+ // Father has a dedicated egg table. Keep pet practice, skip normal boss rolls.
+ rollPetEgg(e);
+ spill('meatHen',100,p);spill('plume',4+floor(Math.random()*5),{x:p.x+12,y:p.y+5});
+ burst(p.x,p.y,'#ffce81',17,76,14);effect('smoke',p,.36,'#b7815f',20);
+ if(t.alive){if(r.boss===e)r.boss=r.flock.find(o=>!o.fallen29&&o.hp>0);return}
+ const q=data.south;
+ q.fatherEnrage=max(topRage29(3),min(100,t.rank+1));q.fatherWins++;
+ roostClear();clearHunt(p);southBell(880);save()
 }
 function roostState(arena=false){
  return {arena,kills:0,boss:null,phase:0,beat:0,next:0,flurry:0,grace:0,angle:0,pattern:'',
-  marks:Array.from({length:arena?112:72},()=>({kind:0,x:0,y:0,dx:0,dy:0,r:0,age:0,delay:0}))}
+  marks:Array.from({length:arena?208:72},()=>({kind:0,x:0,y:0,dx:0,dy:0,r:0,age:0,delay:0}))}
 }
 function roostLocked(){
  if(run?.father?.boss&&!run.complete&&hero.hp>0){notice('The doors are sealed. Defeat Father Turducken!');return true}
@@ -55523,6 +55694,7 @@ function roostLocked(){
 }
 function roostClear(){
  const r=run.father||run.south.roost;
+ if(r.arena)for(const o of r.flock){o.awake=false;o.hp=0}
  if(r.boss){r.boss.awake=false;r.boss.hp=0}
  r.boss=null;r.kills=0;
  for(const m of r.marks)m.kind=0
@@ -55547,8 +55719,10 @@ function roostMark(r,kind,x,y,size,delay,dx=0,dy=0){
 function roostTick(e,dt){
  const r=run.father||run.south.roost;
  e.timer+=dt;e.hit=max(0,e.hit-dt);e.face=hero.x<e.x?-1:1;
- const phase=e.hp<e.max*(r.arena?.37:.25)?2:e.hp<e.max*(r.arena?.72:.60)?1:0;
- if(phase!==r.phase){r.phase=phase;southBell(220);notice(phase===2?'Last stand · Feather storm!':r.arena?'Father Turducken is enraged!':'The Turducken is enraged!')}
+ let fraction=e.hp/e.max;
+ if(r.arena)for(const o of r.flock)if(o.hp>0)fraction=min(fraction,o.hp/o.max);
+ const phase=fraction<(r.arena?.37:.25)?2:fraction<(r.arena?.72:.60)?1:0;
+ if(phase!==r.phase){if(phase<r.phase)r.phase=phase;else{r.phase=phase;southBell(220);notice(phase===2?'Last stand · Feather storm!':r.arena?'Father Turducken is enraged!':'The Turducken is enraged!')}}
  if(r.arena)fatherPattern(e,r,phase,dt);else penPattern(e,r,phase,dt);
  roostImpacts(e,r,phase,dt)
 }
@@ -55600,7 +55774,7 @@ function roostImpacts(e,r,phase,dt){
   if(r.grace<=0&&dx*dx+dy*dy<m.r*m.r){
    if(!egg)m.kind=0;
    const force=r.arena?(m.kind>2?.56:egg?.46:.32)+phase*.045:(egg?.30:.21)+phase*.025;
-   r.grace=r.arena?.22:.29;hurt(max(16,cached.hp*force),true);
+   r.grace=r.arena?.22:.29;hurt(max(16,cached.hp*force)*(r.arena?run.trial29.damage:1),true);
    if(r.boss!==e||run.complete)return
   }
  }
@@ -55646,7 +55820,6 @@ function southKill(e){
  accounts.record('kill',5,0,0);
  data.kills++;run.kills++;e.warn=e.rush=0;
  burst(e.x,e.y,'#ffd88b',13,70,15);effect('smoke',e,.34,'#b7815f',18);
- if(run.father){fatherVictory();return}
  if(run.south){
   if(e.southMob==='roost'){
    roostClear();spill('meatHen',100,e);southBell(784);
@@ -56406,7 +56579,7 @@ function southCreature(e){
   oval(x,y,27,10,'#40162c66');lit(x,y-27,58,'#ff8031',.32+.09*sin(time*7))
  }
  if(e.southMob==='warden')lit(x,y-25,55,'#48cdb6',.32);
- creatureStudio.actor(e,x,y,run.father?1.25:1);
+ creatureStudio.actor(e,x,y,run.father?max(.96,1.25-.042*(run.trial29.count-1)):1);
  if(leaning)c.setTransform(leaning);
  if(e.hit>0){if(prism34.struck(e))prism34.rim(e,x,y);else lit(x,y-14,22,'#ffcf9a',e.hit*5)}
  if(e.hp<e.max||tracking===e||override===e){
@@ -62286,7 +62459,7 @@ const realm=(()=>{
    const top=make('div','',box);top.className='line';make('button','‹ Players',top,()=>choose('players'));
    make('button',muted.has(p.id)?'Unmute':'Mute chat',top,()=>{if(!muted.delete(p.id))muted.add(p.id);refresh();dockChat28()});
    make('h3',p.name+' · Lv '+p.lv,box);make('small',['Melee','Ranged','Magic'][p.style]+' · '+(actions[p.task]||'Adventuring'),box);
-   offer(p,box);if(p.pet>=0)make('p','Companion · '+p.nick+'  ('+roostKinds[p.pet%8][0]+')',box);
+   offer(p,box);if(p.pet>=0)make('p','Companion · '+p.nick+'  ('+roostKinds[p.pet===24?8:p.pet%8][0]+')',box);
    p.gear.forEach((g,i)=>{if(g.empty)return;const row=make('p','',box);make('small',slotNames[i]+(g.il?' · Lv '+g.il:''),row);make('strong',g.title,row).style.color=g.realmTint||colors[g.q]});
    if(p.gear.every(g=>g.empty))make('p','No gear equipped',box);
    text(get('hint'),'Only worn items and the active companion are shared.');return
@@ -62479,7 +62652,7 @@ const realm=(()=>{
    const t=equipmentTint(g);
    return [clean(nameOf(g),70),g.q,g.kit||0,g.il||0,g.s,staff(g)?1:greatsword(g)?2:0,color.test(t)?t:'',!!g.starter]
   });
-  return {v:23,coop:connected?24:1,name:alias,look:l,lv:battleLevel(true),style:data.training.style,gear,pet:p?i+8*(p.coat||0):-1,nick:p?clean(ownName(i),20):''}
+  return {v:23,coop:connected?24:1,name:alias,look:l,lv:battleLevel(true),style:data.training.style,gear,pet:p?(i===8?24:i+8*(p.coat||0)):-1,nick:p?clean(ownName(i),20):''}
  }
  function decode(a){
   if(a?.v!==23||typeof a.name!=='string'||!legal.test(a.name)||!Array.isArray(a.gear)||a.gear.length!==slotNames.length||!validLook(a.look))return;
@@ -62490,7 +62663,7 @@ const realm=(()=>{
    return {empty:false,title:clean(g[0],70),q,kit:int(g[2],0,2),il:int(g[3],0,1000),s:i===OFFHAND_SLOT?SHIELD:!i&&g[4]===4?4:i,
     weapon:!i?(g[5]===1?'staff':g[5]===2?'greatsword':''):'' ,realmTint:typeof g[6]==='string'&&color.test(g[6])?g[6]:colors[q],starter:g[7]===true}
   });
-  return {coop:a.coop===24?24:a.coop===1?1:0,name:a.name,look:l,gear,lv:int(a.lv,1,150),style:weaponStyle(gear[0]),pet:int(a.pet,-1,23),nick:clean(a.nick,20)}
+  return {coop:a.coop===24?24:a.coop===1?1:0,name:a.name,look:l,gear,lv:int(a.lv,1,150),style:weaponStyle(gear[0]),pet:int(a.pet,-1,24),nick:clean(a.nick,20)}
  }
  function pose(privateRoute=false){
   const z=run.world||privateRoute?zone():'';if(!z)return ['',0,0,0,0,0,0,0];
