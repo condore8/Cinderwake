@@ -2386,23 +2386,10 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .partyBar.dim{filter:grayscale(.95);opacity:.8}
 @media(max-width:660px){#partyFrames .partyBar{max-width:36vw}}@media(max-height:530px){#partyFrames{font-size:10px;gap:2px}}
 </style><style>#bagRecipes25 summary{cursor:pointer;color:#ffdb8b;padding:5px}
-#game .bagBar25{display:flex;gap:3px;justify-content:space-between;align-items:center;font:600 clamp(10px,1vw,14px) Georgia,serif;color:#f1d49f;background:#161e2a;border:1px solid #85613c;border-radius:6px;padding:3px 4px;box-sizing:border-box;white-space:nowrap}
+#game .bagBar25{display:flex;gap:3px;justify-content:space-between;align-items:center;font:600 13px/1.2 Georgia,serif;color:#f1d49f;background:#161e2a;border:1px solid #85613c;border-radius:6px;padding:3px 4px;box-sizing:border-box;white-space:nowrap}
 #game #dock .bagBar25{position:absolute;bottom:100%;left:1%;width:98%;z-index:3}
-#game #dock .bagBar25 button,#game #panel .bagBar25 button{position:static;color:#ffdf99;background:#2c343e;border:1px solid #7b6145;font:inherit;border-radius:4px;flex:1;min-width:17px;padding:4px 2px;cursor:pointer}
+#game #dock .bagBar25 button,#game #panel .bagBar25 button{position:static;color:#ffdf99;background:#2c343e;border:1px solid #7b6145;font:inherit;border-radius:4px;flex:1 0 auto;min-width:max-content;white-space:nowrap;padding:4px 5px;cursor:pointer}
 #game #dock .bagBar25 button:hover,#game #panel .bagBar25 button:hover{background:#585240}
-#game .bagStrip25{display:flex;align-items:flex-start;max-width:100%;overflow-x:auto;background:#0f1620f5;border:1px solid #a1784b;border-radius:7px;box-shadow:0 7px 18px #0609108c;box-sizing:border-box}
-#game #dock .bagStrip25{position:absolute;right:100%;top:0;max-width:min(72vw,calc(var(--cols25)*100%));width:calc(var(--cols25)*100%);max-height:100%;z-index:2}
-#game .bagCol25{flex:1 0 clamp(128px,14vw,195px);padding:6px;box-sizing:border-box;text-align:center;border-right:1px solid #77604470;min-width:0}
-#game .bagCol25>b{display:block;color:#ffda89;font:600 clamp(10px,1vw,14px) Georgia,serif;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:6px 0}
-#game #dock .bagStrip25 .slotGrid,#game #panel .bagStrip25 .slotGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%;gap:0;padding:0}
-#game #dock .bagCol25{flex:1 0 136px}
-#game #dock .bagCol25 .cell{display:block;position:relative;aspect-ratio:1;width:100%;min-width:0;background:none;border:0;border-radius:4px}
-#game #dock .bagCol25 .cell:hover{background:#ffcb8030}
-#game #dock .bagCol25 .cell img{position:absolute;inset:5%;width:90%;height:90%;image-rendering:pixelated}
-#game #dock .bagCol25 .cell small{position:absolute;top:1%;left:1%;color:#ffdf79;text-shadow:1px 1px 2px black;font:bold 11px Arial}
-#game #panel .packLayout:has(.bagStrip25){grid-template-columns:1fr}
-#game #panel .vaultLayout:has(.bagStrip25){grid-template-columns:minmax(245px,1fr) minmax(240px,1.45fr)}
-@media(max-width:640px){#game #panel .vaultLayout:has(.bagStrip25){grid-template-columns:1fr}}
 #options .count{z-index:1}
 .fuse25{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.fuse25 button{padding:.55em .1em;font-size:clamp(11px,1.3vw,15px);min-width:0}
 .fusionCard25{background:linear-gradient(120deg,#282944,#101625);border:1px solid #645773;border-radius:6px;margin:10px 0;padding:12px;line-height:1.4}.fusionCard25 .sprite{float:left;margin-right:10px}.fusionCard25 strong,.fusionCard25 small{display:block}.fusionCard25 p{clear:both;padding-top:8px}
@@ -2531,18 +2518,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #vaultSearch:focus{outline:1px solid #f3ce80}
 #vaultSearch::-webkit-search-cancel-button{display:none}
 #game #panel #vaultMatches{color:#f1d79c}
-</style><style>#game .pbag28{box-sizing:border-box;color:#efdfbb;background:linear-gradient(130deg,#19222efb,#101725fb);border:1px solid #987042;border-radius:6px;margin-top:7px;padding:6px 8px;font:13px/1.3 Georgia,serif;max-height:43vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#84694b #151c26;text-align:left}
-#game .pbag28 header{display:flex;justify-content:space-between;align-items:center;margin:3px 0;font-size:13px}
-#game .pbag28 small{display:block;font:11px/1.3 Arial;color:#c0c9d2}
-#game .pbag28 .petGrid28{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
-#game #dock .pbag28.liveB28{position:absolute;z-index:2;top:0;right:101%;max-height:100%;width:max(100%,165px);margin:0}
-#game #dock .bagStrip25 .pbag28{flex:0 0 max(165px,calc(100% / var(--cols25)));max-height:none;margin:0}
-#game :is(#panel,#dock) .pbag28 button{position:relative;display:flex;align-items:center;justify-content:center;margin:0;border:1px solid #51493b;border-radius:3px;color:#ffe0a1;padding:0;background:#0d131d;min-width:0;min-height:0}
-#game :is(#panel,#dock) .pbag28 button.small28{display:inline-flex;background:#343331;padding:2px 5px;font:11px Arial}
-#game :is(#panel,#dock) .pbag28 button.petSlot28{width:100%;height:clamp(25px,4.3vh,40px)}
-#game .petSlot28 img{object-fit:contain;width:95%;height:95%;image-rendering:pixelated}
-#game .petSlot28 b{position:absolute;bottom:0;right:1px;color:#fff2ad;font:bold 11px Arial;text-shadow:0 1px 2px #000,1px 0 2px #000}
-#game :is(#panel,#dock) .pbag28 button:is(:hover,.target28,.packOver){background:#31493f;outline:1px solid #ffcf70}
+</style><style>
 #game #panel .quick28{font: bold 12px Arial;padding:5px 9px;border-radius:4px;color:#cedae3;background:#172533;border:1px solid #556176}
 #game #panel .quick28[aria-pressed=true]{color:#fff3c6;background:#773b27;border-color:#ffb86b}
 #game #panel .receipt28{margin:5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -2945,7 +2921,6 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .protection15{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:3px 9px;text-align:left;padding:9px 12px;margin:0 0 9px;border-block:1px solid #77664c;background:linear-gradient(100deg,#102d38,#101c2b);color:#99e6d3;font-size:13px;font-variant-numeric:tabular-nums}
 .protection15 b{font:normal 17px Georgia,serif;color:#ffdf9d}
 .protection15 small{flex-basis:100%;font-size:12px;color:#c0d0da}
-#game :is(#dock,#panel) .bagBar25 button.autoBags15{flex:1.45;white-space:nowrap;min-width:4.5em}
 #game :is(#dock,#panel) .bagBar25 button.autoBags15[aria-pressed=true]{background:linear-gradient(#1f605b,#123535);border-color:#85c9b7;color:#c4ffed}
 #game .bagBar25{flex-wrap:wrap}
 
@@ -3005,6 +2980,102 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #game .picker29 button.toCombos15+.dismiss29{margin-left:0}
 #game .picker29 button.toCombos15:hover{border-color:#85e8ca;color:#a4ffe6}
 @media(max-width:540px),(max-height:615px){#demo15{display:none}#game .picker29 button.toCombos15{padding:4px 5px;font-size:12px}}
+</style>
+<style>
+#skillKeys26{display:contents}
+#combatHints26{position:absolute;bottom:calc(100% + max(11px,.75em));left:50%;transform:translateX(-50%);width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#skillStatus21{font:600 13px/1.25 Georgia;text-align:center;color:#ffe7ae;text-shadow:1px 1px 3px #030c18,0 0 4px #030c18}
+#combatBuffs26{display:flex;justify-content:center;flex-wrap:wrap;gap:clamp(4px,.32em,7px);--box:clamp(25px,1.85em,36px);max-width:100%}
+#combatBuffs26:empty,#skillStatus21:empty{display:none}
+#combatBuffs26 .buffToken{
+ width:var(--box);height:var(--box);margin:0;flex:none;display:grid;place-items:center;
+ border-radius:4px;border:1px solid #c09a5d;background:radial-gradient(ellipse at 50% 30%,#29394b,#081220 85%);
+ box-shadow:0 0 0 1px #0a0d15,0 2px 4px #030714bf,inset 0 0 0 1px #070c16,inset 0 0 6px #030713;
+}
+#combatBuffs26 canvas{width:100%;height:100%;pointer-events:none;border-radius:3px}
+#combatBuffs26 .timed26{background:radial-gradient(ellipse at 50% 40%,#344d63,#0c192c)}
+#combatBuffs26 [data-effect=plates] canvas{filter:hue-rotate(200deg)}
+#combatBuffs26 [data-effect=ward] canvas{filter:hue-rotate(150deg)}
+#combatBuffs26 .timed26::after{
+ content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;
+ background:conic-gradient(#01040dad max(0deg,calc(var(--spent) - 3deg)),#ffecb3ce var(--spent),transparent calc(var(--spent) + 3deg))
+}
+#combatBuffs26 b{z-index:1;font-size:11px;top:auto;bottom:-2px;right:-3px;padding:0 2px;border-radius:3px}
+#combatBuffs26 .buffToken:is(:hover,:focus-visible){border-color:#ffedc4;box-shadow:0 0 0 1px #432e15,0 0 8px var(--buff-tint);outline:1px solid #ffda8c;outline-offset:1px}
+#buffInfo.above26{transform:translate(-50%,-100%);width:min(248px,90vw)}
+#game #hud :is(#prompt,#guide,#work,#gather){margin-bottom:var(--hint-lift26,0px)}
+#nearLoot.raised26{margin-bottom:var(--hint-height26,0px)}
+@media(max-width:640px){
+ #game{--quick-bottom:calc(min(16.35vw,70px) + 18px + max(24px,var(--hint-height26,0px)))}
+ #combatHints26{max-width:51vw}
+ #combatBuffs26{--box:24px;gap:4px}
+ #game #hud :is(#prompt,#guide,#work,#gather){margin-bottom:0}
+}
+</style>
+<style>
+#sheetWindow26{position:absolute;bottom:0;right:0;width:min(94vw,var(--spread-width26,100%))}
+#sheetScroll26{width:100%}
+#sheetSurface26{position:relative;width:100%}
+#sheet.extended26 #sheetScroll26{max-height:68vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b3925b #09131f}
+#sheet.extended26 #sheetWindow26{bottom:clamp(30px,4.5vh,46px)}
+#pageTools26{position:absolute;top:0;right:0;width:max(100%,min(182px,94vw));z-index:3;container-type:inline-size}
+@media(max-width:640px){
+ #sheet.extended26 #sheetWindow26{width:94vw;bottom:0}
+}
+#game #dock #pageTools26 .bagBar25{width:100%;left:auto;right:0;justify-content:center;gap:4px}
+#game .bagBar25 .pageStep26,#game .bagBar25 .packActions26{display:flex;align-items:center;justify-content:center;gap:3px;flex:1 0 auto;max-width:100%}
+#game .bagBar25 .pageStep26{flex-grow:0}
+#game .bagBar25 .packActions26{flex-wrap:wrap}
+#game :is(#dock,#panel) .pageStep26 button{min-width:22px;flex:none}
+#game .pageStep26 b{padding-inline:2px}
+#game #dock #sheet.extended26 .bagBar25{justify-content:flex-end;gap:5px}
+#game #dock .extended26 .packActions26{flex-grow:0}
+@container (min-width:360px){
+ #game #dock #pageTools26 .bagBar25 button{padding:5px 11px}
+ #game #dock #pageTools26 .pageStep26 b{padding-inline:6px}
+}
+@container (max-width:280px){
+ #game #dock #pageTools26 .bagBar25{font-size:12px}
+ #game #dock #pageTools26 .bagBar25 button{padding-inline:3px}
+ #game #dock #pageTools26 .pageStep26 button{min-width:20px}
+}
+#game #panel:has(.allSlots26){width:min(96vw,1490px)}
+#game #panel .packLayout:has(.allSlots26){grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr);gap:18px}
+#game #panel .vbWrap .vaultLayout:has(.allSlots26){grid-template-columns:minmax(0,1fr) minmax(0,1.32fr)}
+#game #panel .carryGrid26.allSlots26{width:100%;max-width:100%;grid-template-columns:repeat(auto-fill,minmax(clamp(36px,6.7vh,68px),1fr));max-height:62vh;overflow:auto;scrollbar-width:thin}
+#game #panel .vbWrap .carryGrid26.allSlots26{grid-template-columns:repeat(auto-fill,minmax(clamp(32px,5vh,54px),1fr));max-height:50vh}
+#game #panel .tradeSplit:has(.allSlots26){grid-template-columns:minmax(0,1fr) minmax(0,1.17fr)}
+#game #panel #shopPack.allSlots26{grid-template-columns:repeat(auto-fill,minmax(47px,1fr));grid-template-rows:auto;grid-auto-rows:55px;align-content:start}
+#game #panel .shopPages28 button[data-do="shopSize26"]{font-size:13px;padding-inline:7px}
+#game #panel .shopPages28{gap:4px;flex-wrap:wrap}
+#game #panel .shopPages28 button{padding-inline:8px}
+#game #panel .kitJump26,.kitHead26,.petKit26 header,.petKit26 .piece26,.petKit26 .packFit26{display:flex;align-items:center;gap:12px}
+.kitJump26{justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+#game #panel .kitJump26 h3,#game #panel .kitHead26 h2,#game #panel .petKit26 header h3{margin:0}
+#game #panel .kitHead26{justify-content:center;padding:4px 0 14px}
+#game #panel .petKit26 header{padding:9px 14px;background:linear-gradient(110deg,#243543,#101a29);border:1px solid #66553e;border-radius:6px;margin-bottom:10px}
+.petKit26 header img{height:67px;width:72px;object-fit:contain;image-rendering:pixelated}
+#game #panel .petKit26 small{display:block;color:#b3c7d5;font:13px/1.45 'Segoe UI',sans-serif}
+#game #panel .petKit26 h3{margin:17px 0 7px}
+.petKit26 h3 small{float:right}
+.kitSpace26{margin-left:auto;text-align:right;font:20px Georgia;color:#ffdf96}
+.equipped26,.petBags26,.kitItems26{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:7px}
+#game #panel .petKit26 .piece26,#game #panel .petKit26 .packFit26{color:#ffecc9;background:linear-gradient(135deg,#162538,#0d1622);border:1px solid #45546a;border-radius:5px;padding:9px 10px;text-align:left;font-size:15px;gap:9px;min-width:0}
+#game #panel .petKit26 .piece26 b{display:block;overflow-wrap:anywhere}
+#game #panel .petKit26 .kitSlot26{display:grid;place-items:center;flex:0 0 42px;height:42px;color:#a48654;background:#091421;border:1px solid #927549;border-radius:4px;font-size:28px}
+#game #panel .kitSlot26 img,#game #panel .packFit26 img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
+#game #panel .petKit26 .piece26 :is(.action,em),#game #panel .packFit26 .action{margin:0 0 0 auto;flex:none;font:14px Georgia;padding:7px}
+#game #panel .petKit26 .piece26 em{color:#8fefe2}
+#game #panel .petKit26 .packFit26.fitted26{border-color:#55786c}
+#game #panel .kitItems26 button:enabled:hover{border-color:#e6b978;background:#243b50}
+.kitItems26{max-height:26vh;overflow:auto;scrollbar-width:thin;scrollbar-color:#9c794c #0d1523}
+.kitItems26>small{grid-column:1/-1}
+@media(max-width:750px){
+ #game #panel .packLayout:has(.allSlots26),#game #panel .vbWrap .vaultLayout:has(.allSlots26){grid-template-columns:minmax(0,1fr)}
+ #game #panel .tradeSplit:has(.allSlots26){grid-template-columns:minmax(0,1fr) 44%}
+ #game #panel .petKit26 :is(.equipped26,.petBags26,.kitItems26){grid-template-columns:1fr}
+ #game #panel .petKit26 header{flex-wrap:wrap}
+}
 </style>
 </head>
 <body><div id="boot" role="status" aria-live="polite">
@@ -3077,13 +3148,11 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r25</small></div>
+</div><small>v0.80.29-r26</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
 <div id="hud">
-  <div id="skillStatus21" style="position:absolute;bottom:15%;left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;color:#ffe7ae;text-shadow:1px 1px 3px #030c18,0 0 4px #030c18;font:600 13px Georgia;max-width:48%"></div>
-  
   <header id="area">
     <div class="ornament"><i></i><b></b><i></i></div>
     <h1 id="location">The Hollow Vault</h1>
@@ -3094,7 +3163,13 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
   <div id="objective"><div id="task"></div><div id="goal"></div><div id="meter"><i></i></div></div>
   <div id="purse" data-tip="Supplies"></div>
   <nav id="quickMenu" aria-label="Game menu"><div id="menus"></div><div id="options"></div></nav>
-  <div id="skills"></div>
+  <div id="skills">
+   <div id="combatHints26">
+    <div id="skillStatus21"></div>
+    <div id="combatBuffs26" role="list" aria-label="Active combat effects"></div>
+   </div>
+   <div id="skillKeys26"></div>
+  </div>
   <div id="villageLabels" hidden></div>
   <div id="gather" hidden></div>
   <div id="work" hidden><span id="workName"></span><div class="track"><i id="workFill"></i></div></div>
@@ -3114,8 +3189,9 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
   <section id="nearLoot" aria-label="Nearby loot" hidden></section>
   <aside id="dock" aria-label="Character">
     <section id="sheet" hidden>
-      <canvas id="sheetArt" width="600" height="916" aria-hidden="true"></canvas>
-      <div id="sheetKeys"></div>
+      <div id="sheetWindow26"><div id="pageTools26"></div>
+      <div id="sheetScroll26"><div id="sheetSurface26"><canvas id="sheetArt" width="600" height="916" aria-hidden="true"></canvas>
+      <div id="sheetKeys"></div></div></div></div>
     </section>
     <nav id="dockTabs" aria-label="Character tabs">
       <canvas id="tabArt" width="600" height="116" aria-hidden="true"></canvas>
@@ -5983,9 +6059,60 @@ const satchels25=[
  {name:'Astral carryall',level:90,skill:18,cost:{tan6:20,sinew:12},xp:4500}
 ];
 function bagCount25(d=data){return 1+(Number.isInteger(d?.satchels25)?clamp(d.satchels25,0,4):0)}
-function capacity25(d=data){return 28*bagCount25(d)}
+function capacity25(d=data){
+ const k=d.kennel;
+ return 28*bagCount25(d)+10*(k?.pets?.[k.active]?.bags28?.length||0)
+}
+function packPages26(){return Math.ceil(capacity25()/28)}
+function expanded26(){return spread25&&packPages26()>1}
+function packCols26(){return expanded26()?min(Math.ceil(capacity25()/7),max(6,floor(labelWidth/55))):4}
+function packExtraHeight26(){return pocket==='pack'&&expanded26()?max(0,Math.ceil(capacity25()/packCols26())-7)*46:0}
+// Equipped bags grant space to the same ordered inventory. On first load,
+// restore any items that earlier versions kept in the companion's cells.
+function restorePetPack26(d){
+ const k=d.kennel,bags=k?.pets?.[k.active]?.bags28;
+ if(!bags?.length)return;
+ for(const a of bags)for(let i=0;i<a.length;i++){
+  const r=a[i];if(!r)continue;
+  if(r.g)d.bag.push(r.g);else adjust(r.id,r.n,d,true);
+  a[i]=null
+ }
+}
+// The save service has a limit of 140 gear records in bag. Keep extra gear
+// in the existing pet records in the snapshot only, in original index order.
+// Loading appends them before resolving packOrder, preserving every slot.
+function packSnapshot26(d){
+ storePack(d);
+ const limit=28*bagCount25(d);
+ if(d.bag.length<=limit)return d;
+ const k=d.kennel,p=k.pets[k.active];
+ if(!p?.bags28?.length||d.bag.length>capacity25(d))throw Error('Inventory exceeds equipped capacity');
+ const pets=k.pets.slice();
+ const bags28=p.bags28.map((bag,b)=>bag.map((_,j)=>{
+  const g=d.bag[limit+10*b+j];return g?{g,n:1}:null
+ }));
+ pets[k.active]={...p,bags28};
+ return {...d,bag:d.bag.slice(0,limit),kennel:{...k,pets}}
+}
+function petRoom26(next){
+ const extra=next?.bags28||[];
+ let need=used()-28*bagCount25()-10*extra.length;
+ const stacks=new Set();
+ for(const a of extra)for(const r of a)if(r){
+  if(r.g||!goods[r.id][2])need++;
+  else if(!carry(r.id))stacks.add(r.id)
+ }
+ need+=stacks.size;
+ if(need<=0)return true;
+ const msg='Free '+need+' inventory slot'+(need===1?'':'s')+' before changing companions.';
+ feedback=refugeToast=msg;notice(msg);return false
+}
+function petChanged26(){
+ restorePetPack26(data);packLayout();bagPage25=clamp(bagPage25,0,packPages26()-1);
+ revision28++;petBody.owner=null
+}
 let spread25=false,bagPage25=0;
-let bagsTab28=false,chosenBag28=null,revision28=0;
+let bagsTab28=false,revision28=0;
 function activePet28(){return data.kennel.pets[data.kennel.active]}
 function petBagRecipe28(){return {skill:18,level:5,cost:{leather:4,sinew:2},xp:60}}
 function stitch28(){
@@ -5996,74 +6123,30 @@ function stitch28(){
 function fitBag28(){
  const k=data.kennel,p=activePet28();
  if(!p||!k.spares28||(p.bags28?.length||0)>=1+hatchTier(p))return false;
- (p.bags28??=[]).push(Array(10).fill(null));k.spares28--;return true
+ (p.bags28??=[]).push(Array(10).fill(null));k.spares28--;packLayout();return true
 }
 function bagTabs28(){
  return tabs(['Armour & hides','Bags'],+bagsTab28,'petbags28-tab')
 }
 function bagCraft28(){
  const r=petBagRecipe28(),p=activePet28(),n=p?.bags28?.length||0,t=hatchTier(p),spare=data.kennel.spares28||0;
- return bagTabs28()+'<div class="info"><h3>Pet bag · 10 slots</h3><p>Normal pets carry one bag, Rare pets two, Super Rare pets three and Mythical pets four. Each companion keeps its own bags.</p><div class="card"><div class="flex"><b>Leatherworking 5 · +60 XP</b><small>Leather '+materialCount('leather')+' / 4 · Sinew '+materialCount('sinew')+' / 2</small></div>'+action('petbags28-stitch','Stitch bag',canMake(r),true)+'</div><div class="card"><div class="flex"><b>'+spare+' spare</b><small>'+(p?ownName(data.kennel.active)+' · '+n+' / '+(t+1)+' equipped':'Bring a battle pet along to equip a bag.')+'</small></div>'+action('petbags28-fit','Equip bag',!!p&&spare>0&&n<t+1)+'</div></div>'+bagRecipes25().replace('<details ','<details open ')
-}
-function storePet28(slot,bag,cell,key){
- const p=activePet28(),a=p?.bags28?.[bag],entry=carriedCells()[slot];
- if(!a||a[cell]!==null||!entry||packLayout()[slot]!==key)return false;
- const {g,id,n,index}=entry;
- if(g){
-  if(data.bag[index]!==g)return false;
-  data.bag.splice(index,1);a[cell]={g,n:1};selection=0;wornIndex=-1;inventoryFocus='';packLayout()
- }else{
-  if(!id||id==='gold'||carry(id)<n)return false;
-  fromSlot(slot,()=>adjust(id,-n));a[cell]={id,n}
- }
- return true
-}
-function takePet28(b,c){
- const a=activePet28()?.bags28?.[b],r=a?.[c];
- if(!r||!restore28(r,r.n))return false;
- a[c]=null;return true
-}
-function showPetBags28(live=false){
- const k=data.kennel,p=activePet28(),list=p?.bags28||[],n=list.length,spare=k.spares28||0;
- if(!p||!n&&!spare)return '';
- const t=hatchTier(p),pick=chosenBag28?.p===p&&chosenBag28.mode===mode?chosenBag28:null;
- const tiny=(cmd,title,help)=>'<button class="small28" data-do="petbags28-'+cmd+'" title="'+help+'">'+title+'</button>';
- let html='<div class="pbag28'+(live?' liveB28':'')+'"><header><b style="color:'+hatchColors[t]+'">'+ownName(k.active)+' · '+n+'/'+(t+1)+'</b>'+(spare&&n<=t?tiny('fit','Equip ('+spare+')','Equip a spare 10-slot bag'):'')+'</header>';
- if(n)html+='<small>'+(pick?'Pick an inventory item · '+tiny('cancel','Cancel','Cancel selection'):'Drag or tap to store · Click to take')+'</small>';
- for(let b=0;b<n;b++){
-  const a=list[b],used=a.reduce((sum,r)=>sum+!!r,0);
-  html+='<header>Bag '+(b+1)+' · '+used+'/10'+(!used?tiny('remove-'+b,'Remove','Keep this empty bag as a spare'):'')+'</header><div class="petGrid28">';
-  for(let c=0;c<10;c++){
-   const r=a[c],hint=r?(r.g?nameOf(r.g):goods[r.id][0]+' × '+fmt(r.n))+' · Take':'Store an inventory item';
-   html+='<button class="petSlot28'+(pick?.b===b&&pick.c===c?' target28':'')+'" data-companion-slot="'+b+'-'+c+'" data-do="petbags28-cell-'+b+'-'+c+'" title="'+hint.replace(/"/g,'&quot;')+'">'+(r?packIcon(r)+(r.n>1?'<b>'+fmt(r.n)+'</b>':''):'')+'</button>'
-  }
-  html+='</div>'
- }
- return html+'</div>'
-}
-function refreshBags28(commit){
- const y=document.querySelector('.pbag28')?.scrollTop||0;
- revision28++;if(commit){dirty=true;save()}
- if(mode)renderMenu();else updateDock(true);
- const e=document.querySelector('.pbag28');if(e)e.scrollTop=y
+ return bagTabs28()+'<div class="info"><h3>Pet bag · 10 slots</h3><p>Normal pets carry one bag, Rare pets two, Super Rare pets three and Mythical pets four. Each equipped bag adds 10 inventory slots while that pet is active.</p><div class="card"><div class="flex"><b>Leatherworking 5 · +60 XP</b><small>Leather '+materialCount('leather')+' / 4 · Sinew '+materialCount('sinew')+' / 2</small></div>'+action('petbags28-stitch','Stitch bag',canMake(r),true)+'</div><div class="card"><div class="flex"><b>'+spare+' spare</b><small>'+(p?ownName(data.kennel.active)+' · '+n+' / '+(t+1)+' equipped':'Bring a battle pet along to equip a bag.')+'</small></div>'+action('petbags28-fit','Equip bag',!!p&&spare>0&&n<t+1)+'</div></div>'+bagRecipes25().replace('<details ','<details open ')
 }
 function handleBag28(key){
- const [,cmd,x,y]=key.split('-'),b=+x,c=+y,p=activePet28(),k=data.kennel,a=p?.bags28?.[b];
- const craftOK=(mode==='workshop'&&workshopDraft?.p===8&&!workshopDraft.result||mode==='forge'&&craft===8);
- const inv=mode==='pack'||mode==='vault'||!mode&&pocket==='pack';
- let ok=false;chosenBag28=null;
+ const [,cmd,x]=key.split('-'),p=activePet28(),k=data.kennel;
+ const craftOK=mode==='workshop'&&workshopDraft?.p===8&&!workshopDraft.result||mode==='forge'&&craft===8;
+ const gear=mode==='petKit26';
  if(craftOK&&cmd.startsWith('tab')){bagsTab28=cmd==='tab1';renderMenu();return}
+ let ok=false;
  if(cmd==='stitch'&&craftOK&&bagsTab28)ok=stitch28();
- else if(cmd==='fit'&&(craftOK||inv))ok=fitBag28();
- else if(inv&&cmd==='remove'&&a&&!a.some(Boolean)){
-  p.bags28.splice(b,1);k.spares28=(k.spares28||0)+1;ok=true
- }else if(inv&&cmd==='cell'&&a){
-  if(a[c]===null)chosenBag28={p,b,c,mode};
-  else if(!(ok=takePet28(b,c)))notice('Free an inventory slot to take this item.')
+ else if(cmd==='fit'&&(craftOK||gear))ok=fitBag28();
+ else if(gear&&cmd==='remove'&&p?.bags28?.[+x]&&used()<=capacity25()-10){
+  p.bags28.splice(+x,1);k.spares28=(k.spares28||0)+1;
+  packLayout();bagPage25=min(bagPage25,packPages26()-1);ok=true
  }
- refreshBags28(ok)
+ if(ok){revision28++;dirty=true;save();sound('click')}
+ if(mode)renderMenu()
 }
-
 
 function bagRecipes25(){
  const n=bagCount25()-1;
@@ -6098,7 +6181,7 @@ function tidy25(){
  bagPage25=0;inventoryFocus='';inventorySlot=-1;save()
 }
 function bagControl25(op){
- const n=bagCount25();
+ const n=packPages26();
  if(op==='sort')tidy25();
  else if(op==='auto'){
   const prefs=ledger();prefs.packAuto15=!prefs.packAuto15;
@@ -6110,21 +6193,13 @@ function bagControl25(op){
  sound('click');updateDock(true);if(mode==='pack'||mode==='vault')renderMenu()
 }
 function bagBar25(live=false){
- const n=bagCount25(),stem=live?'dock-carry25-':'bags25-';
+ const n=packPages26(),stem=live?'dock-carry25-':'bags25-';
  bagPage25=clamp(bagPage25,0,n-1);
  const btn=(cmd,label,title)=>'<button type="button" data-do="'+stem+cmd+'" aria-label="'+title+'" title="'+title+'">'+label+'</button>';
- return '<div class="bagBar25">'+(n>1?btn('prev','‹','Previous bag')+'<b>'+(spread25?'All '+n:'Bag '+(bagPage25+1)+'/'+n)+'</b>'+btn('next','›','Next bag')+btn('expand',spread25?'Fold':'Expand',spread25?'Fold bags':'Expand bags horizontally'):'<b title="Craft more bags in Leatherworking">Bag 1 / 1</b>')+btn('sort','Sort','Sort all bags by type, then name A–Z')+'<button type="button" class="autoBags15" data-do="'+stem+'auto" aria-pressed="'+!!data.bankPrefs?.packAuto15+'" title="Keep bags sorted by type, then name A–Z. Dragging an item turns this off.">Auto '+(data.bankPrefs?.packAuto15?'on':'off')+'</button>'+'</div>'
+ const pages=n>1?btn('prev','‹','Previous page')+'<b>'+(spread25?'All slots':'Page '+(bagPage25+1)+'/'+n)+'</b>'+btn('next','›','Next page'):'<b title="Craft more bags in Leatherworking">Bag 1 / 1</b>';
+ const expand=n>1?btn('expand',spread25?'Fold':'Expand',spread25?'Fold inventory':'Expand inventory'):'';
+ return '<div class="bagBar25"><span class="pageStep26">'+pages+'</span><span class="packActions26">'+expand+btn('sort','Sort','Sort all bags by type, then name A–Z')+'<button type="button" class="autoBags15" data-do="'+stem+'auto" aria-pressed="'+!!data.bankPrefs?.packAuto15+'" title="Keep bags sorted by type, then name A–Z. Dragging an item turns this off.">Auto '+(data.bankPrefs?.packAuto15?'on':'off')+'</button>'+'</span></div>'
 }
-function bagColumns25(cells,extra=false){
- let h='';
- for(let j=0;j<bagCount25();j++){
-  if(extra&&j===bagPage25)continue;
-  h+='<div class="bagCol25"><b>'+(j+1)+' · '+(j?satchels25[j-1].name:'Backpack')+'</b><div class="slotGrid">'+cells.slice(j*28,j*28+28).join('')+'</div></div>'
- }
- const extraPet=extra?showPetBags28():'';
- return '<div class="bagStrip25" style="--cols25:'+(bagCount25()-(extra?1:0)+Number(!!extraPet))+'">'+extraPet+h+'</div>'
-}
-
 const goods={
  gold:['Coins','gold',true,'Currency for market trades and your deed.'],
  ore:['Forge shards','ore',true,'Temper gear or upgrade your gathering kit.'],
@@ -6220,6 +6295,7 @@ function fromSlot(slot,fn){
 function packLayout(d=data){
  let order=packLayouts.get(d);
  if(!order){
+  restorePetPack26(d);
   const saved=Array.isArray(d.packOrder)?d.packOrder:[];
   order=Array.from({length:capacity25(d)},(_,i)=>{
    const key=saved[i];
@@ -6227,25 +6303,30 @@ function packLayout(d=data){
   });
   packLayouts.set(d,order)
  }
+ // When capacity shrinks the missing tail entries are placed back into
+ // the first available gaps by the normal reconciliation below.
+ const limit=capacity25(d);
+ if(order.length>limit)order.length=limit;
+ while(order.length<limit)order.push(null);
  const need=new Map();
  for(const id of goodIds){
   if(id==='gold')continue;
   const count=carry(id,d);
-  if(count>0)need.set(id,goods[id][2]?1:min(capacity25(d),count))
+  if(count>0)need.set(id,goods[id][2]?1:min(limit,count))
  }
  for(const g of d.bag)need.set(g,1);
  // Delete the specific copy chosen in the UI, even for identical logs or fish.
  const selected=order[pickedSlot];
  if(typeof selected==='string'&&order.filter(v=>v===selected).length>(need.get(selected)||0))order[pickedSlot]=null;
  let next=0;
- for(let i=0;i<capacity25(d);i++){
+ for(let i=0;i<limit;i++){
   const item=order[i],n=need.get(item);
   if(!n){order[i]=null;continue}
   next=i+1;need.set(item,n-1)
  }
  for(const [item,n] of need){
   for(let k=0;k<n;k++){
-   const slot=next<capacity25(d)?next++:order.indexOf(null);
+   const slot=next<limit?next++:order.indexOf(null);
    if(slot<0)return order;
    order[slot]=item
   }
@@ -7001,7 +7082,9 @@ function receiptView28(){
 }
 function shopAction28(k){
  if(!atCounter()||!workingShop()?.store)return false;
+ if(k==='shopSize26'){spread25=!spread25;counterFocus='';renderCounter($('panel'));return true}
  if(k==='shopPrev28'||k==='shopNext28'){
+  spread25=false;
   const n=shopPages28();shopPage28=(shopPage28+(k==='shopNext28'?1:-1)+n)%n;
   counterFocus='';renderMenu();if($('shopPack'))$('shopPack').scrollTop=0;return true
  }
@@ -7109,13 +7192,15 @@ function toolIcon(kind){
  if(!icons[id])icons[id]=cacheArt(buffer(44,44,()=>{
   box(0,0,44,44,'#101d2b');oval(22,35,15,4,'#080d15');
   const steel='#b9d6e3',shine='#f8f3d6',wood='#c88644',gold='#ffca64';
-  if(kind==='oreBag'||kind==='woodBag'||kind==='fishBag'||kind==='gemBag'){
-   const ore=kind==='oreBag',fish=kind==='fishBag',gem=kind==='gemBag',leather=gem?'#65447f':ore?'#456981':fish?'#24636e':'#63723d',edge=gem?'#eac1ff':ore?'#a7e0ea':fish?'#79f5dc':'#d5e680';
+  if(kind==='oreBag'||kind==='woodBag'||kind==='fishBag'||kind==='gemBag'||kind==='petBag26'){
+   const ore=kind==='oreBag',fish=kind==='fishBag',gem=kind==='gemBag',leather=kind==='petBag26'?'#975626':gem?'#65447f':ore?'#456981':fish?'#24636e':'#63723d',edge=gem?'#eac1ff':ore?'#a7e0ea':fish?'#79f5dc':'#d5e680';
    oval(22,16,16,7,'#773e27');oval(22,16,14,5,'#2e1c24');
    if(gem){
     for(const [x,y,k] of [[13,13,'#59efc0'],[30,12,'#ff7991'],[22,9,'#b78aff']]){
      diamond(x,y,6,'#230f3b');diamond(x,y,5,k);diamond(x-1,y-2,2,shine)
     }
+   }else if(kind==='petBag26'){
+    oval(22,11,7,5,'#ebac5a');for(const x of [13,19,25,31])oval(x,abs(x-22)>6?8:5,2.45,2.8,'#ffda88')
    }else if(fish){fishSprite(17,11,1.12,-.6);fishSprite(28,11,.85,-1.1)}else if(ore){
     for(const [x,y] of [[14,13],[28,12],[21,9]]){
      poly('#61758e',x-6,y+5,x-5,y-3,x,y-6,x+5,y-3,x+6,y+5);
@@ -7175,26 +7260,13 @@ function toolbeltView(){
 let counterSlots=[],counterItems=new Map(),counterTab=0,counterFocus='';
 function atCounter(){return mode==='market'||mode==='store'}
 let shopPage28=0;
-function shopPages28(){return bagCount25()+(activePet28()?.bags28?.length||0)}
+function shopPages28(){return packPages26()}
 function shopArrows28(){
- const bags=bagCount25(),n=shopPages28();
- if(n<2)return '';
- return '<div class="shopPages28"><button data-do="shopPrev28" aria-label="Previous bag">‹</button><b>'+(shopPage28<bags?'Bag '+(shopPage28+1)+' / '+bags:'Pet bag '+(shopPage28-bags+1)+' / '+(n-bags))+'</b><button data-do="shopNext28" aria-label="Next bag">›</button></div>'
-}
-function sellPet28(r,n,merchant){
- const {a,index,entry}=r.pet28;
- if(a[index]!==entry||!activePet28()?.bags28?.includes(a)||r.g?.lock||!n||n>entry.n||!nonnegative(n*r.unit)||!Number.isSafeInteger(data.gold+n*r.unit))return;
- if(r.g)sold28({g:r.g,n:1,unit:r.unit});
- else{
-  const store=merchant.index===2?([2,1,3,4].find(j=>shops[j].some(row=>row[0]===baseGood(r.id)))||0):merchant.store;
-  sold28({id:r.id,n,unit:r.unit,store,port:run.land})
- }
- data.gold+=n*r.unit;
- if(entry.n===n)a[index]=null;else entry.n-=n;
- revision28++;feedback='Sold '+fmt(n)+' × '+r.name+' for '+fmt(n*r.unit)+' coins.';save();sound('loot');renderMenu()
+ const n=shopPages28();if(n<2)return '';
+ return '<div class="shopPages28"><button data-do="shopPrev28" aria-label="Previous page">‹</button><b>'+(expanded26()?'All slots':(shopPage28+1)+' / '+n)+'</b><button data-do="shopNext28" aria-label="Next page">›</button><button data-do="shopSize26">'+(expanded26()?'Fold':'Expand')+'</button></div>'
 }
 function openCounter(){
- shopPage28=clamp(bagPage25,0,bagCount25()-1);
+ shopPage28=clamp(bagPage25,0,shopPages28()-1);
  quickSell28=false;
  counterSlots=[];counterItems.clear();counterTab=0;counterFocus='';offeredGear=null
 }
@@ -7222,7 +7294,7 @@ function counterCell(key,r){
  const locked=r.g?.lock,off=!r.unit||locked||!r.n;
  const label=(r.buy?'Buy ':'Sell ')+r.name+' · '+counterPrice(r);
  const qty=r.buy?r.n:r.stack;
- return '<button '+(r.buy||r.pet28?'':'data-pack-slot="'+r.slot+'" ')+'class="tradeCell'+(off?' inactive':'')+'" data-do="'+key+'" aria-label="'+label.replace(/"/g,'&quot;')+'"'+
+ return '<button '+(r.buy?'':'data-pack-slot="'+r.slot+'" ')+'class="tradeCell'+(off?' inactive':'')+'" data-do="'+key+'" aria-label="'+label.replace(/"/g,'&quot;')+'"'+
   (r.g?' style="--rarity:'+gearColor(r.g)+'"':'')+'>'+(r.buy?(r.g?gearArt(r.g):itemArt(r.id)):packIcon(r))+
   (qty>1||r.buy?'<b>'+fmt(qty)+'</b>':'')+
   (r.buy?'<small>'+(r.n?'<i></i>'+fmt(r.unit):'Out')+'</small>':locked?'<span class="tradeLock"></span>':'')+'</button>'
@@ -7243,15 +7315,13 @@ function counterStock(b){
 function counterPack(b){
  const all=b.index===2;
  shopPage28=clamp(shopPage28,0,shopPages28()-1);
- const a=activePet28()?.bags28?.[shopPage28-bagCount25()];
- const start=shopPage28*28;
- return (a||counterSlots.slice(start,start+28)).map((r,index)=>{
+ const start=expanded26()?0:shopPage28*28;
+ return (expanded26()?counterSlots:counterSlots.slice(start,start+28)).map((r,index)=>{
   const i=start+index;
-  if(a&&!r)return counterCell('',null);
   if(!r)return '<span class="tradeCell blank" data-pack-slot="'+i+'"></span>';
   const {g,id}=r,row=g?-1:shops[b.store].findIndex(o=>o[0]===baseGood(id));
   const unit=all?(g?gearBid(g):merchantBid(id)):row<0?0:shops[b.store][row][2];
-  return counterCell('sellslot-'+i,{g,id,row,unit,stack:r.n,n:g?1:a?r.n:carry(id),slot:i,pet28:a?{a,index,entry:r}:null})
+  return counterCell('sellslot-'+i,{g,id,row,unit,stack:r.n,n:g?1:carry(id),slot:i})
  }).join('')
 }
 function renderCounter(panel){
@@ -7277,7 +7347,7 @@ function renderCounter(panel){
   '<div id="shopShelf">'+stock+'</div>'+
   '<div id="counterDetail">'+(counterTab>=5&&counterTab<=7?'<div>Click to buy · Gear rolls three traits. Equip from your inventory.</div>':first?counterDetail(first):'Select an item in your inventory.')+'</div></section>'+
   '<section class="tradeRight"><div class="tradeHeading"><button class="quick28" data-do="quickSell28" aria-pressed="'+quickSell28+'">One-click sale · '+(quickSell28?'ON':'OFF')+'</button> <small>'+used()+' / '+capacity25()+'</small></div>'+
-  '<div id="shopPack">'+shopArrows28()+pack+'</div><div class="tradePouch">'+itemArt('gold')+' Coin pouch <b>'+fmt(data.gold)+'</b></div></section></div>'+
+  '<div id="shopPack" class="'+(expanded26()?'allSlots26':'')+'">'+shopArrows28()+pack+'</div><div class="tradePouch">'+itemArt('gold')+' Coin pouch <b>'+fmt(data.gold)+'</b></div></section></div>'+
   '<footer class="tradeFoot" role="status">'+(feedback||'Right-click for quantities and prices. '+(general?'I buy goods, notes and spare gear.':'Dimmed items cannot be sold here.'))+'</footer>';
  $('shopShelf').scrollTop=scroll[0];$('shopPack').scrollTop=scroll[1];panel.scrollTop=top
 }
@@ -7330,20 +7400,19 @@ function pickCounter(k){
  }
  if(r.g){
   const i=data.bag.indexOf(r.g);
-  if(i<0&&!r.pet28||r.g.lock||!r.unit||merchant.index!==2){closeChoices();return}
+  if(i<0||r.g.lock||!r.unit||merchant.index!==2){closeChoices();return}
   if(k==='sellGear'){
    itemMenu.confirming=r.g;
    showItemPanel(title+'<div class="tradeNote">'+qualityName(r.g)+' · '+describe(r.g)+'<br>'+gearTraits(r.g,true)+'</div>'+
     action('ctx-confirmSale','Confirm sale · '+fmt(r.unit)+' coins')+cancel);return
   }
-  if(k==='confirmSale'&&itemMenu.confirming===r.g){closeChoices();if(r.pet28)return sellPet28(r,1,merchant);offeredGear=r.g;act('accept-'+i)}
+  if(k==='confirmSale'&&itemMenu.confirming===r.g){closeChoices();offeredGear=r.g;act('accept-'+i)}
   return
  }
  const n=k==='All'?limit:k==='amount'?Number($('amount').value):Number(k);
  if(!nonnegative(n)||!n||n>limit||n>counterLimit(r))return;
  closeChoices();
 
- if(r.pet28)return sellPet28(r,n,merchant);
  if(r.lot!=null)act('importLot-'+r.lot+'-'+n);
  else if(!r.buy&&merchant.index===2)act('offer-'+r.id+'-'+n);
  else act('deal-'+(r.buy?'buy':r.id.startsWith('note_')?'note':'sell')+'-'+r.row+'-'+n)
@@ -9451,7 +9520,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r25</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r26</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -10345,7 +10414,7 @@ function bossLabel(txt){
 function dom(s,h){
  if(s==='skills'){
   // Cooldown spans mutate independently of the static hotbar markup.
-  const el=$(s);
+  const el=$('skillKeys26');
   if(el._barHTML!==h||!el.firstElementChild){el.innerHTML=h;el._barHTML=h;cdNodes.length=0;foodNode=balmNode=null}
   return
  }
@@ -15289,7 +15358,7 @@ const starTree=(()=>{
   };
   const chain=(n,amt)=>queue(e,.075,ARC,s,f,n,s.dmg*amt,'#82e9ff',e.id);
   const fury=n=>{h.mp=min(100,h.mp+n)},dash=n=>{h.dashCd=max(0,h.dashCd-n)};
-  const guard=n=>{h.guard15=max(h.guard15||0,now+n)};
+  const guard=n=>{if((h.guard15||0)<now+n)h.guardSince26=now;h.guard15=max(h.guard15||0,now+n)};
   if(h.overtone15>now){echo(h.charge15);h.overtone15=0}
   if(spend){
    h.prime15=0;splash(l.includes(13)?.96:.54,74);
@@ -15297,7 +15366,7 @@ const starTree=(()=>{
    cue15(e,46,a,.37,78,'#ffce82');floating(e,'Break','#ffe59d')
   }
   if((slot===0||l.includes(12))&&e.hp>0){
-   h.prey15=e;h.preyId15=e.id;h.prime15=now+(l.includes(12)?6:4)
+   h.prey15=e;h.preyId15=e.id;h.primeSince26=now;h.prime15=now+(l.includes(12)?6:4)
   }
   if(l.includes(14)&&alternating)echo(.55);
   if(l.includes(15)&&afterDash&&h.slip15!==h.skyDash){chain(2,.41);h.slip15=h.skyDash}
@@ -15512,7 +15581,7 @@ const starTree=(()=>{
    beat(o,88,0,.05,100,.75,-215*(s.force15||1),s.stun15);
    beat(o,88,0,.46,82,2.85,115,0,2);if(n)beat(o,88,0,.68,70,1.25)
   }else if(i===2){
-   hero.guard15=run.elapsed+1.3+(s.guard15||0);
+   hero.guardSince26=run.elapsed;hero.guard15=run.elapsed+1.3+(s.guard15||0);
    for(let j=0;j<3+n;j++){const z=beat(o,0,0,.08+j*.38,100,1.15,s.push15||8,0,s.fixed15?0:1);if(z)z.a+=j*2.18}
   }else if(i===3)beat(o,0,0,.1,130,1.35,s.push15||6,s.stun15,3);
   else if(i===4){
@@ -15704,8 +15773,6 @@ const starTree=(()=>{
 
  function buffs(add){
   const m=ledger();
-  if(hero.guard15>run.elapsed)add('anvilguard','Saber guard',10,'#91dcff','Physical hits deal 30% less damage.',(hero.guard15-run.elapsed)*1000);
-  if(hero.prime15>run.elapsed&&hero.prey15?.hp>0&&hero.preyId15===hero.prey15.id)add('primer','Marked · '+(hero.prey15.name||'Enemy'),8,'#ffda8d','Hit this enemy first with a special or finisher to break the mark.',(hero.prime15-run.elapsed)*1000);
   if(hero.overtone15>run.elapsed)add('overtone','Echo ready',8,'#fcbd81','Next weapon hit repeats for '+round(hero.charge15*100)+'%.',(hero.overtone15-run.elapsed)*1000);
   if(challenge&&m.brace&&hero.bracedUntil>time)add('brace','Fortified',10,'#f7cc82','Take '+m.brace+'% less damage from further hits.',(hero.bracedUntil-time)*1000);
   if(m.revenge&&hero.counterReady>time)add('reprisal','Reprisal',8,'#ffc06b','The next basic hit releases a shockwave for 130% weapon damage.',(hero.counterReady-time)*1000);
@@ -17560,6 +17627,36 @@ function kitManage(p,key,i){
   data.bag.push(g);delete p[slot]
  }
  packLayout();selection=0;wornIndex=-1;petBody.treeLength=-1;dirty=true;save();petSound('buy');renderMenu()
+}
+function petKitView26(){
+ const k=data.kennel,p=activePet28(),spares=k.spares28||0,back=action('gear','Player equipment');
+ const heading='<div class="kitHead26"><h2>Pet equipment</h2><kbd>'+caps8.petKit26+'</kbd></div>';
+ if(!p)return '<section class="petKit26">'+heading+'<div class="info"><h3>No active companion</h3><p>Bring a pet along from the Starling Roost to equip a weapon, chest armor and bags.</p><p>Spare bags · '+spares+'</p></div><div class="actions">'+back+action('disc19','Open pets',true,true)+'</div></section>';
+ const tier=hatchTier(p),bags=p.bags28?.length||0,limit=1+tier,space=capacity25()-used();
+ const head='<header><img alt="" src="'+petDressed(k.active)[1].toDataURL()+'"><div><h3>'+ownName(k.active)+'</h3><small style="color:'+hatchColors[tier]+'">'+hatchRanks[tier]+' · Level '+p.level+(p.role>=0?' · '+roostRoles[p.role]:'')+'</small></div><div class="kitSpace26"><b>'+used()+' / '+capacity25()+'</b><small>Inventory slots</small></div></header>';
+ const bonus=g=>g.s===1?'+'+petBonus(g)+'% protection':'+'+petBonus(g)+'% damage and healing';
+ function piece(g,i){
+  return '<div class="piece26"><span class="kitSlot26">'+(g?packIcon({g}):'<span>◇</span>')+'</span><div><small>'+(i?'Chest armor':'Weapon')+'</small><b>'+(g?gearCaption(g):'Empty')+'</b>'+(g?'<small>'+bonus(g)+'</small>':'')+'</div>'+(g?action('kit26-strip'+i,space?'Remove':'Pack full',space>0):'')+'</div>'
+ }
+ let equipment=piece(p.weapon,0)+piece(p.armor,1);
+ let slots='';
+ for(let i=0;i<limit;i++){
+  const on=i<bags;
+  slots+='<div class="packFit26'+(on?' fitted26':'')+'">'+toolIcon('petBag26')+'<span>Bag '+(i+1)+'<small>'+(on?'+10 slots':'Empty')+'</small></span>'+
+   (on?action('petbags28-remove-'+i,'Remove',space>=10):action('petbags28-fit','Equip',spares>0&&i===bags))+'</div>'
+ }
+ const note=bags&&space<10?'Free '+(10-space)+' more slots to remove a bag.':!spares&&bags<limit?'Stitch more bags at Leatherworking level 5.':'Each bag adds 10 slots while this pet is active.';
+ let items='';
+ data.bag.forEach((g,i)=>{
+  if(g.empty||![0,4,1].includes(g.s))return;
+  const level=gate(g)[1];
+  items+='<button class="piece26" data-do="kit26-wear'+i+'" '+(level>p.level?'disabled':'')+'><span class="kitSlot26">'+packIcon({g})+'</span><span><b>'+gearCaption(g)+'</b><small>'+bonus(g)+'</small></span><em>'+(level>p.level?'Lv '+level:'Equip')+'</em></button>'
+ });
+ return '<section class="petKit26">'+heading+head+'<div class="equipped26">'+equipment+'</div>'+
+  '<small>When your pet is close, its armor reduces your incoming damage by '+(petBonus(p.armor)/5).toFixed(1)+'%.</small>'+
+  '<h3>Pet bags · '+bags+' / '+limit+' <small>Spare bags · '+spares+'</small></h3><div class="petBags26">'+slots+'</div><small>'+note+'</small>'+
+  '<h3>Equip from inventory</h3><div class="kitItems26">'+(items||'<small>Carry a spare weapon, bow or chest piece to equip it here.</small>')+'</div>'+
+  '<div class="actions">'+back+action('pack','Inventory')+action('disc19','Open pets')+'</div></section>'
 }
 function kitView(p){
  let h='<div class="pKit"><div class="kitHero"><img src="'+petDressed(trainerPick)[1].toDataURL()+'"><h3>'+roostKinds[trainerPick][0]+' · Lv '+p.level+'</h3>'+rBtn('kit','Return to tree')+'</div>';
@@ -20099,7 +20196,8 @@ function trainerAct(key){
  if(key==='adopt28'&&current===6&&p)trainerPage=15;
  else if(current===15&&/^place28-[0-7]$/.test(key)&&p&&eligible28(k,j,i)&&!adoptionBlock28(k,j)){
   if(!confirm('Permanently place '+ownName(j)+' for adoption and bring '+ownName(i)+' along? '+ownName(i)+' receives '+fmt(adoptionXP28(k,j))+' XP in '+roostTime(adoptWait28(p))+'. All items go to the Roost chest. This cannot be undone.'))return;
-  if(!place28(k,j,i,Date.now()))return;
+  if(!petRoom26(k.pets[i])){renderMenu();return}
+  if(!place28(k,j,i,Date.now()))return;petChanged26();
   trainerPage=6;refugeToast='Adoption arranged · Collect gear and bags from the chest inside the Starling Roost.';updateDock(true)
  }else if(current===14&&atRoost()&&(key==='recoverall28'||/^recover28-\d+$/.test(key))){
   if(key==='recoverall28'){for(let n=(k.chest28?.length||0)-1;n>=0;n--)chestClaim28(k,n);if(k.chest28?.length)refugeToast='Free inventory slots for the remaining items.'}
@@ -20144,7 +20242,7 @@ function trainerAct(key){
   }else if(key.startsWith('ribbon')&&i<5)p.ribbon=i;
   else if(key.startsWith('coat')&&i<=2&&(!i||s.lodge.coats[j]&1<<(i-1)))p.coat=i;
   else if(key==='tree'||key==='equip'){kitIndex=key==='equip'?j:-1;trainerPage=2}
-  else if(key==='follow'&&s.lodge.voyage?.id!==j){k.active=k.active===j?-1:j;petBody.owner=null;if(k.wilds)sanctuaryWilds.credit(k)}
+  else if(key==='follow'&&s.lodge.voyage?.id!==j){const next=k.active===j?-1:j;if(!petRoom26(k.pets[next])){renderMenu();return}k.active=next;petChanged26();if(k.wilds)sanctuaryWilds.credit(k)}
   else if(key==='advance'&&p.mastery<6&&p.practice>=practiceCost(p)){
    p.practice-=practiceCost(p);if(p.level<99)p.level++;else p.mastery++;havenXP(12+3*p.level);petSound('reward');refugeToast=ownName(j)+' · Level '+p.level+' · '+petPoints(p)+' talent points available'
   }else if(key.startsWith('root')&&p.role<0&&i<4)oathPick=i;
@@ -27479,7 +27577,7 @@ function dropGear(p,g,scatter=false){
 
  return o
 }
-function lootSnapshot(){storePack(data);return data}
+function lootSnapshot(){return packSnapshot26(data)}
 // Only unclaimed drops enter the manifest. Personal discards stay on their floor.
 function holdDrop25(o){
  if(!run||!inRift()||o.personal25||o.owner&&o.owner!==data)return false;
@@ -27631,6 +27729,7 @@ function positionLoot(el){
  const gap=.65*em,space=dock.left-gap-bar.right-1.65*em;
  const raised=space<max(150,11.2*em);
  const width=min(dock.left-gap-6,raised?max(156,14*em):min(15*em,space));
+ hudClass(el,'raised26',raised);
  el.style.right=round(innerWidth-dock.left+gap)+'px';
  el.style.bottom=round(innerHeight-(raised?bar.top-1.05*em:dock.bottom))+'px';
  el.style.width=floor(width)+'px';
@@ -29060,18 +29159,13 @@ function callBuff29(id,s,r,delay,col,name){
  }else{
   const clocks=hero.artClocks29??=new Float64Array(15);
   clocks[14]=run.elapsed+delay*s.rcd;
-  hero.cryUntil29=run.elapsed+8+(hasRune29(r,1)?4:0)-(hasRune29(r,5)?3:0);hero.cryRune29=r;
+  hero.crySince26=run.elapsed;hero.cryUntil29=run.elapsed+8+(hasRune29(r,1)?4:0)-(hasRune29(r,5)?3:0);hero.cryRune29=r;
   if(hasRune29(r,2))hero.mp=min(100,hero.mp+35)
  }
  cue15(hero,id+19,hero.a,.58,83);
  if(r)starTree.event5(s,id+19,r,'A',hero,hero.a);
  effect('wave',hero,.42,col,88);burst(hero.x,hero.y,col,12,65);floating(hero,name,col,true);hud()
 }
-function addSkillBuff29(add,id,r,until){
- const art=arts29[id-6],text=art[4]+(r?' · '+runeList29(id,r):'');
- add('action29-'+id+'-'+r,art[0],'action29-'+id,art[3],text,until?(until-run.elapsed)*1000:0,1,0,until?'':'On')
-}
-
 const arts29=[
  ['Storm Relay',6,14,'#77ceff','Strike up to six enemies. The first takes 190% weapon damage. Each jump deals 14% less.'],
  ['Frostbreak',8,12,'#80f3e9','Deal 145% weapon damage around you. Freeze ordinary enemies for 1 second, then chill them.'],
@@ -29194,7 +29288,7 @@ function castArt29(id,s){
  if(id!==6){hero.face=cos(a)<0?-1:1;hero.a=a;battleFace(.8)}
  if(rune)starTree.event5(s,id+19,rune,'A',hero,a);
  if(id===8){
-  hero.sunward29=run.elapsed+3+(hasRune29(rune,1)?1.5:0)-(hasRune29(rune,5)?1:0);hero.wardRune29=rune;
+  hero.wardSince26=run.elapsed;hero.sunward29=run.elapsed+3+(hasRune29(rune,1)?1.5:0)-(hasRune29(rune,5)?1:0);hero.wardRune29=rune;
   if(hasRune29(rune,2))hero.mp=min(100,hero.mp+20);
   if(hasRune29(rune,4))heal(s.hp*.06);
   effect('wave',hero,.42,k,65);burst(hero.x,hero.y,k,18,66);floating(hero,name,k,true);return
@@ -40351,7 +40445,7 @@ function packGrid(bank=false,modeName='browse'){
  const prefs=bank?ledger():null,sorted=prefs?.auto?[]:null;
  function cell(key,name,art,n=1,tier='',quantity=false,tint=''){
   if(sorted)sorted.push({index:slotsHtml.length,rank:prefs.order.indexOf(groupOf(key)),name:key.startsWith('item')?nameOf(b[+key.slice(4)]):goods[key][0]});
-  let actionId=modeName==='live25'?'dock-p'+slotsHtml.length:modeName==='browse'?'look-'+key:(bank?'take-':'put-')+key;
+  let actionId=modeName==='browse'?'look-'+key:(bank?'take-':'put-')+key;
   slotsHtml.push('<button '+(bank?'data-bank-key="'+key+'" ':'data-pack-slot="'+slotsHtml.length+'" ')+(tint?'style="border-color:'+tint+'" ':'')+(key.startsWith('item')?'':'title="'+name+' × '+fmt(n)+'" ')+'aria-label="'+name+'" class="cell '+tier+(modeName==='browse'&&key===inventoryFocus&&(key.startsWith('item')||slotsHtml.length===inventorySlot)?' selected':'')+'" data-do="'+actionId+'">'+art+(quantity?'<small>'+fmt(n)+'</small>':'')+'</button>')
  }
  if(!bank){
@@ -40377,10 +40471,9 @@ function packGrid(bank=false,modeName='browse'){
   while(slotsHtml.length<count)slotsHtml.push('<span class="cell"></span>')
  }
  if(bank)return '<div class="slotGrid stashGrid">'+slotsHtml.join('')+'</div>';
- if(modeName==='live25')return bagColumns25(slotsHtml,true);
- const bar=bagBar25(),pets=showPetBags28();
- if(spread25&&bagCount25()>1)return bar+bagColumns25(slotsHtml)+pets;
- return bar+'<div class="slotGrid">'+slotsHtml.slice(28*bagPage25,28*(bagPage25+1)).join('')+'</div>'+pets
+ const bar=bagBar25(),wide=expanded26();
+ const slots=wide?slotsHtml:slotsHtml.slice(28*bagPage25,28*(bagPage25+1));
+ return bar+'<div class="slotGrid carryGrid26'+(wide?' allSlots26':'')+'">'+slots.join('')+'</div>'
 }
 function packView(){
  const id=inventoryFocus,g=id.startsWith('item')?data.bag[+id.slice(4)]:null;
@@ -40415,6 +40508,13 @@ function saveKit(i,type,title){
  if(type!==0)p.worn=data.gear.map(g=>g.empty?null:{gear:signature(g),name:nameOf(g)});
  ledger().pages[i]=p;feedback='Saved preset '+(i+1)+'.'
 }
+function validPackSize26(n){
+ for(let travel=1;travel<=5;travel++){
+  const extra=n-28*travel;
+  if(extra>=0&&extra<=40&&extra%10===0)return true
+ }
+ return false
+}
 function loadKit(i){
  const p=ledger().pages[i];if(!p){feedback='Save this preset first.';return false}
  if(hero.spin||job){feedback='Finish your current action first.';return false}
@@ -40435,7 +40535,7 @@ function loadKit(i){
    if(worn.some((g,j)=>!g.empty&&(!wearable(g)||slotFor(g)!==j))||twoHanded(worn[0])&&!worn[OFFHAND_SLOT].empty)throw Error('Equipment requirements changed')
   }
   if(p.pack){
-   if(!Array.isArray(p.pack)||!p.pack.length||p.pack.length%28||p.pack.length>capacity25())throw Error('Invalid inventory');
+   if(!Array.isArray(p.pack)||!p.pack.length||!validPackSize26(p.pack.length)||p.pack.length>capacity25())throw Error('Invalid inventory');
    for(const id of goodIds)if(id!=='gold'&&carry(id))counts[baseGood(id)]=(counts[baseGood(id)]||0)+carry(id);
    for(const q of p.pack){
     if(!q){layout.push(null);continue}
@@ -42116,7 +42216,7 @@ const menuDefaults8={
  guide25:['Adventurer’s Guide','KeyB'],journal:['Hunts','KeyL'],recall:['Home Teleport','KeyT'],
  multiplayer:['Multiplayer','F2'],map:['Map','KeyM'],sound:['Sound','F7'],full:['Fullscreen','F11'],pause:['Settings','Escape'],
  skill:['Skills','KeyK'],pack:['Inventory','KeyI'],gear:['Equipment','KeyU'],bags:['Storage','KeyN'],
- trainer:['Pets / Build','KeyH'],atlas:['Atlas','KeyP']
+ trainer:['Pets / Build','KeyH'],atlas:['Atlas','KeyP'],petKit26:['Pet equipment','Shift+KeyU']
 };
 const menuIds8=Object.keys(menuDefaults8);
 let listenMenu8='',menuMessage8='',mapped8=Object.create(null),caps8=Object.create(null);
@@ -42128,7 +42228,8 @@ function readMenu8(saved,bar){
  if(!saved||typeof saved!=='object')return defaults();
  const result=defaults(),used=new Set(bar.keys);
  for(const id of menuIds8){
-  const code=saved[id]??result[id];
+  let code=saved[id]??result[id];
+  if(id==='petKit26'&&!saved[id]&&used.has(code))code=[...'UHPIBKLOCMN'].map(x=>'Shift+Key'+x).find(x=>!used.has(x))||code;
   if(!allowedMenu8(code)||used.has(code))return defaults();
   used.add(code);result[id]=code
  }
@@ -42618,7 +42719,7 @@ function hudPass(force){
  hudClass($('boss'),'vortex',!!(run.world&&run.vortex&&!run.vortexBoss&&dist(hero,run.vortex)<445));
  const hurt=$('hurt'),alpha=String(data.calm?0:flash*2);if(hurt.style.opacity!==alpha)hurt.style.opacity=alpha;
  jobHud();
- buffHud();
+ buffHud();hybrid.buffHud26();
  if(run.world){
   townHud()
  }
@@ -42732,7 +42833,7 @@ function keepWorldAction(){
 function menu(m,skillId=-1,recipePage=-1){
  if(mode!==m)journal10=mode==='library'&&['guildBook','notebook','gemnotes','flJournal','workshop','gemwork','bowyer'].includes(m);
  listen29=-1;listenMenu8='';menuMessage8='';if(m==='pause'&&mode!=='pause'&&mode!=='lootFilter')tab29=0;
- chosenBag28=null;if(m!==mode)bagsTab28=false;
+ if(m!==mode)bagsTab28=false;
  if(m==='vault'&&mode!=='vault'){vaultQuery27='';if(bankTab===3)bankTab=0}
  if(m==='guide25'){
   const d=mode==='workshop'?workshopDraft:mode==='experiment'?experiment:null;
@@ -42832,7 +42933,7 @@ function scrollPage8(){
   default:return mode
  }
 }
-const panes8='.scrollBox,.pack,.stashGrid,.artList,.sgScroll,.tray58,.skill58,.spec58,#skyDetail,#shopShelf,#shopPack,.pbag28,.sendList28,.cwList,.wayList,.traceTray,.fbBody>section,.lotWrap>section,.workLayout section:first-child,.bagStrip25,#rMap,.rParty,.rfBook,.parcel25,.lfList,.book29,.tradeFoot';
+const panes8='.scrollBox,.pack,.stashGrid,.artList,.sgScroll,.tray58,.skill58,.spec58,#skyDetail,#shopShelf,#shopPack,.kitItems26,.carryGrid26,.sendList28,.cwList,.wayList,.traceTray,.fbBody>section,.lotWrap>section,.workLayout section:first-child,.bagStrip25,#rMap,.rParty,.rfBook,.parcel25,.lfList,.book29,.tradeFoot';
 function eachPane8(panel,fn){
  fn(panel,'panel');
  const seen=Object.create(null);
@@ -42875,7 +42976,7 @@ function renderPage8(){
  if(mode==='forge'&&guideOrigin)head='<div class="title-row"><button data-do="sg-return" class="sgLink">‹ '+disciplines[guideOrigin.id]+' guide</button><div class="wallet">'+purse(true)+'</div><button class="close" data-do="sg-exit" aria-label="Close">×</button></div>';
  if(mode==='mineDesk'||mode==='mouth')head='<div class="title-row"><span class="label">'+(mode==='mineDesk'?'Mining assignment':'Sinkhole entrance')+'</span>'+close+'</div>';
  if(mode in tabNames&&!(mode==='forge'&&benchContext))head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
- let body=({junker15:junker15.view,routing28:sendView28,rack28:rackView28,relic28:shrineView28,guide25:guide25,catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+ let body=({junker15:junker15.view,routing28:sendView28,rack28:rackView28,relic28:shrineView28,guide25:guide25,catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,petKit26:petKitView26,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind&&mode!=='vault')body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',mode==='junker15'?'Back to smithy':journal10?'Back to archives':mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='catalog22'||mode==='records22'||mode==='traceBook'?'Return':run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
@@ -43116,7 +43217,7 @@ function equipment(){
  <p class="desc">Replaces ${gearCaption(equippedFor(g))} (${describe(equippedFor(g))})</p>${gearTraits(equippedFor(g))}
  ${confirmAction==='salvage'?`<p>Destroy this item for ${salvageText(g)}?</p><div class="actions">${action('yes','Salvage item')+action('cancel','Cancel')}</div>`:`<div class="actions">${action('equip',shieldBlocked(g)?'Both hands in use':wearable(g)?'Equip':'Needs '+requiredLevel(g),wearable(g)&&!shieldBlocked(g),true)+action('lock',g.lock?'Unlock':'Lock')+action('salvage','Salvage',!g.lock)}</div>`}</div>`:'';
  return statRow([['Damage',num(s.dmg)],['Max life',s.hp],['Critical chance',num(s.crit)+'%'],['Move speed',num(s.speed)],['Attacks/s',num(1/s.cd)],['Crit damage',num(s.critical*100)+'%'],['Regen/s',num(s.regen)],['Armor',s.armorRating]])+
- `<div class="columns"><section><h3>Equipped</h3><div class="protection15"><b>${s.armorRating} Armor</b><span>${armorPercent15(s)}% physical reduction</span><small>${physicalPercent15(s)}% with other passive defenses · Spells bypass Armor</small></div>${shrineLink28()}${loadoutGrid()}
+ `<div class="columns"><section><div class="kitJump26"><h3>Equipped</h3>${action('petKit26','Pet equipment · '+caps8.petKit26)}</div><div class="protection15"><b>${s.armorRating} Armor</b><span>${armorPercent15(s)}% physical reduction</span><small>${physicalPercent15(s)}% with other passive defenses · Spells bypass Armor</small></div>${shrineLink28()}${loadoutGrid()}
  <p class="subtle">Bound rune · ${data.rune<0?'None':runes[data.rune][0]}<br>Select gear to inspect, temper or remove it. Craft jewelry from bars and gems under Forge → Crafting.</p>
  <div class="actions">${run.world?action('locate-anvil','Find Junker · Salvage gear'):''}</div>
  ${junk.length?(confirmAction==='junk'?`<p>Salvage ${junk.length} unlocked, lower or equal stat Worn and Tempered items?</p><div class="compact">${action('yes','Confirm')+action('cancel','Cancel')}</div>`:action('junk','Salvage lesser gear ('+junk.length+')')):''}
@@ -43205,18 +43306,20 @@ function ironInstall(){
  ironButtons.clear();ironBoards.clear();updateDock(true);
  if(mode==='skill')renderSkills($('panel'))
 }
-function dockFrame(h){
- const skill=h>60&&pocket==='skill',key=h+'-'+skill;
- if(!ironBoards.has(key))ironBoards.set(key,ironTexture(600,h*2,g=>{
+let expandedBoard26='';
+function dockFrame(h,w=300){
+ const skill=h>60&&pocket==='skill',key=h+'-'+skill+'-'+w;
+ if(w>300&&expandedBoard26!==key){ironBoards.delete(expandedBoard26);expandedBoard26=key}
+ if(!ironBoards.has(key))ironBoards.set(key,ironTexture(w*2,h*2,g=>{
   const H=2*h;
   const grad=g.createLinearGradient(0,0,0,H);
   grad.addColorStop(0,'#252c37');grad.addColorStop(.25,'#141b28');grad.addColorStop(.86,'#0a101d');grad.addColorStop(1,'#151b25');
-  g.fillStyle=grad;g.fillRect(0,0,600,H);
+  g.fillStyle=grad;g.fillRect(0,0,w*2,H);
   if(ironReady){
    g.globalAlpha=skill?1:.32;
-   for(let y=0;y<H;y+=650)g.drawImage(nightField,0,y);
+   for(let y=0;y<H;y+=650)for(let x=0;x<w*2;x+=600)g.drawImage(nightField,x,y);
    g.globalAlpha=1;
-   ironFrame(g,600,H,h<60?11:skill?25:17);
+   ironFrame(g,w*2,H,h<60?11:skill?25:17);
    if(skill){
     g.drawImage(ironJewel,266,0,68,68);
     g.drawImage(ironAtlas,1052,846,454,85,37,774,526,99);
@@ -43227,9 +43330,9 @@ function dockFrame(h){
      ironStar(g,300,y+1,14,'#ffe3a0');for(const x of [279,321])ironStar(g,x,y+1,5,'#fff5ce')
     }
    }
-  }else{g.strokeStyle='#c49a5e';g.lineWidth=5;g.strokeRect(0,0,600,H)}
+  }else{g.strokeStyle='#c49a5e';g.lineWidth=5;g.strokeRect(0,0,w*2,H)}
  }));
- const uiImageSmoothingEnabled=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;c.clearRect(0,0,300,h);c.drawImage(ironBoards.get(key),0,0,300,h);c.imageSmoothingEnabled=uiImageSmoothingEnabled
+ const uiImageSmoothingEnabled=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;c.clearRect(0,0,w,h);c.drawImage(ironBoards.get(key),0,0,w,h);c.imageSmoothingEnabled=uiImageSmoothingEnabled
 }
 function ironIconSource(i){
  const j=skillOrder.indexOf(i);
@@ -43585,7 +43688,7 @@ function guide25(){
   cover='From raw materials to rare patterns';intro='Pick a recipe to see the ingredients. Use / to look up a material and its sources. Quick craft skips the pattern board. Experiment lets you combine moves before you spend materials.';
   cta=action('forge','All recipes',true,true)+action('adv-items','Item guide');
   content=card('forge','Work metal and wood','Smelt ore at a furnace. Make arms and armor at the anvil, or turn timber into bows and arrows. A stronger tool helps you gather higher grades.',place('seek0','Mine')+place('seek1','Chop')+action('bench4','Smithing')+action('work-open-5','Fletching'))+
-   card('gear','Wear what you make','Leatherworking adds a 28-slot bag at levels 5, 30, 60 and 90. Sort your pack, turn pages or expand all bags side by side. Set gems into jewelry in Crafting.',action('work-open-8','Leatherworking')+action('work-open-7','Jewelry'))+
+   card('gear','Wear what you make','Leatherworking adds a 28-slot bag at levels 5, 30, 60 and 90. Sort your pack, turn pages or expand the inventory. Equipped pet bags add 10 slots each. Set gems into jewelry in Crafting.',action('work-open-8','Leatherworking')+action('work-open-7','Jewelry'))+
    card('sky','Try a fusion','Choose Fire, then Fire again under Fuse with. Four Sunfall casts make Twin Suns. Fill the sequence using the eight moves for a chance at a bigger batch.',action('work-open-6','Spellcraft')+action('work-open-9','Arcanism'))+
    card('skill','Follow a lead','Try several moves in a row. Separate patterns can fit the same piece. Research keeps your strongest clues, and rare World Lore scrolls can reveal more steps.',action('trace-list','Research leads')+action('codex-open-0','Pattern catalog'))
  }else if(guideTab25===3){
@@ -43970,12 +44073,16 @@ function shrineView(){
  ${blessings.map(([t,d],i)=>!run.shrine.choices.includes(i)?'':`<button class="option" data-do="boon${i}">${iconRune(i%4)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}`
 }
 function act(k){
+ if(k==='petKit26'){menu('petKit26');return}
+ if(mode==='petKit26'&&/^kit26-(wear|strip)[0-9]+$/.test(k)){
+  const p=activePet28();if(p)kitManage(p,k.slice(6),Number(k.match(/[0-9]+$/)[0]));return
+ }
  if(k.startsWith('jc-'))return junker15.command(k.slice(3));
  if(k.startsWith('shelf-'))return shelfAction10(k);
  if(k.startsWith('supplies28-'))return supplyAct28(k);
  if(k.startsWith('relic28-'))return shrineAct28(k);
  if(k.startsWith('petbags28-'))return handleBag28(k);
- if((k==='shopPrev28'||k==='shopNext28'||k==='quickSell28'||k==='counter9'||k==='counter0'||k.startsWith('rebuy-'))&&shopAction28(k))return;
+ if((k==='shopSize26'||k==='shopPrev28'||k==='shopNext28'||k==='quickSell28'||k==='counter9'||k==='counter0'||k.startsWith('rebuy-'))&&shopAction28(k))return;
  if(k==='toolbench28'){
   const n=benchFor('anvil');
   if(atBench(n)){benchContext='anvil';menu('forge',-1,3)}
@@ -44085,7 +44192,8 @@ function act(k){
 const dockTabs=[['skill','Skills'],['pack','Inventory'],['gear','Equipment'],['bags','Storage']];
 
 const tabWidth=290/dockTabs.length,minerHeight=86;
-function sheetHeight(){return pocket==='bags'?498+minerHeight:458}
+function sheetWidth26(){return pocket==='pack'?300+69*(packCols26()-4):300}
+function sheetHeight(){return pocket==='bags'?498+minerHeight:458+packExtraHeight26()}
 // Each coordinate is shared by the quick view and the full equipment inspector.
 const bodyMap=[
  [5,2,1],[12,3,1],[8,1,2],[11,2,2],[3,3,2],
@@ -44106,7 +44214,6 @@ function tileFor(html){
 
 let previousPocket='',bagHover=null,crewPage=0;
 function toggleDock(tab){
- chosenBag28=null;
  uiAudio.play(!tab||pocket===tab?'close':'page');
  hideGearPeek();
  if(tab==='bags'){
@@ -44119,8 +44226,8 @@ function toggleDock(tab){
 }
 function dockKey(id,x,y,w,h,title,hint,tab=false,tint='',slot=null){
  dockCells.set(id,{title,hint,tint});
- const height=tab?58:sheetHeight();
- return '<button type="button" '+(slot==null?'':'data-pack-slot="'+slot+'" ')+'data-do="dock-'+id+'" aria-label="'+title+(/^d\d+$/.test(id)?' · '+ironDetail(+id.slice(1)).replace('<br>',' · '):'')+'" '+(tab?'aria-keyshortcuts="'+caps8[id].replace('⇧','Shift+').replace(/^Esc$/,'Escape')+'" aria-pressed="'+(pocket===id)+'"':'')+' style="left:'+x/3+'%;top:'+100*y/height+'%;width:'+w/3+'%;height:'+100*h/height+'%"></button>'
+ const height=tab?58:sheetHeight(),unit=tab?3:sheetWidth26()/100;
+ return '<button type="button" '+(slot==null?'':'data-pack-slot="'+slot+'" ')+'data-do="dock-'+id+'" aria-label="'+title+(/^d\d+$/.test(id)?' · '+ironDetail(+id.slice(1)).replace('<br>',' · '):'')+'" '+(tab?'aria-keyshortcuts="'+caps8[id].replace('⇧','Shift+').replace(/^Esc$/,'Escape')+'" aria-pressed="'+(pocket===id)+'"':'')+' style="left:'+x/unit+'%;top:'+100*y/height+'%;width:'+w/unit+'%;height:'+100*h/height+'%"></button>'
 }
 function dockTip(e){
  const k=e.target?.closest?.('[data-do]')?.dataset?.do;
@@ -44136,7 +44243,7 @@ function showDockHint(entry,y){
  const el=$('tip');
  el.innerHTML='<strong style="color:'+(entry.tint||'#ffe0a2')+'">'+entry.title+'</strong>'+entry.hint;
  el.hidden=false;
- const edge=$('dock').getBoundingClientRect().left;
+ const edge=$(pocket==='pack'?'sheetWindow26':'dock').getBoundingClientRect().left;
  el.style.left=max(6,edge-el.offsetWidth-9)+'px';
  el.style.top=clamp(y-el.offsetHeight*.5,8,innerHeight-el.offsetHeight-8)+'px'
 }
@@ -44164,7 +44271,6 @@ function inspectCell(cell){
  }else{inventoryFocus=cell.id;inventorySlot=cell.slot;menu('pack')}
 }
 function useDock(id,inspect=false){
- if(!id.startsWith('bag-')&&!id.startsWith('carry25-'))chosenBag28=null;
  if(id.startsWith('carry25-')&&pocket==='pack'){bagControl25(id.slice(8));return}
  if(mode)return;
  $('tip').hidden=true;
@@ -44180,6 +44286,7 @@ function useDock(id,inspect=false){
  if(pocket==='pack'&&id.startsWith('bag-')&&data.gatherBags[id.slice(4)]){sound('click');toggleDock('bags');return}
  if(id==='coins'||id==='belt'||id==='fishStorage'||id==='gemStorage'){menu('toolbelt');return}
  if(id==='craft'){menu('forge');craft=7;renderMenu();return}
+ if(id==='petKit26'&&pocket==='gear'){menu('petKit26');return}
  if(id==='more'||id==='moreArmor'||id==='morePhysical'){menu(pocket);return}
  const j=Number(id.slice(1));
  if(id[0]==='d'&&pocket==='skill'&&data.skills[j]){
@@ -44241,7 +44348,7 @@ function updateDock(force=false){
  const crew=pocket==='bags'?crewSnapshot(Date.now()):null;
  const key=dockInputs;key.begin();key.add(pocket);
  if(pocket==='pack'){
-  key.add(revision28);key.add(data.kennel.active);key.add(hatchTier(activePet28()));key.add(data.kennel.spares28||0);
+  key.add(packCols26());key.add(capacity25());key.add(revision28);key.add(data.kennel.active);key.add(hatchTier(activePet28()));key.add(data.kennel.spares28||0);
   key.add(bagCount25());key.add(bagPage25);key.add(+spread25);key.add(!!data.bankPrefs?.packAuto15);if(data.bankPrefs?.packAuto15)key.read(data.bankPrefs.order);pocketScan(data,key);
   key.read(data.gatherBags);key.read(data.bag);key.read(data.gear);key.add(t.ammo);
   key.add(data.fletch.slot);key.add(t.element);key.add(t.style);key.add(lv(8));
@@ -44252,7 +44359,17 @@ function updateDock(force=false){
  else if(s){key.read(data.gear);key.add(t.style);key.add(s.hp);key.add(num(s.dmg));key.add(s.armor);key.add(s.armorRating);key.add(lv(10))}
  if(!key.finish()&&!force&&dockStamp===pocket)return;
  dockStamp=pocket;
- const sheet=$('sheet'),ratio='300 / '+sheetHeight();
+ const sheet=$('sheet'),ratio='300 / '+(sheetHeight()-packExtraHeight26()),sw=sheetWidth26(),extra=sw-300;
+ const surface=$('sheetSurface26'),tools=$('pageTools26'),scroll=$('sheetScroll26');
+ if(surface._cwWidth!==sw||surface._cwHeight!==sheetHeight()){
+  surface._cwWidth=sw;surface._cwHeight=sheetHeight();
+  surface.style.aspectRatio=sw+' / '+sheetHeight();
+  sheet.style.setProperty('--spread-width26',sw/3+'%');
+  hudClass(sheet,'extended26',extra>0);
+  scroll.scrollLeft=0;scroll.scrollTop=0
+ }
+ const bar26=pocket==='pack'?bagBar25(true):'';
+ if(tools._cwBar!==bar26){tools.innerHTML=bar26;tools._cwBar=bar26}
  if(sheet.style.aspectRatio!==ratio)sheet.style.aspectRatio=ratio;
  setHidden(sheet,!pocket);hudClass($('game'),'withSheet',!!pocket);
  dockCells.clear();
@@ -44260,7 +44377,7 @@ function updateDock(force=false){
  if(tabButtons!==tabMarkup){dom('tabKeys',tabButtons);tabMarkup=tabButtons}
  let keys='';
  if(pocket){
-  keys=dockKey('close',pocket==='skill'?249:255,pocket==='skill'?24:8,33,32,'Close','Press Esc to close.');
+  keys=dockKey('close',pocket==='skill'?249:255+extra,pocket==='skill'?24:8,33,32,'Close','Press Esc to close.');
   if(pocket==='bags'){
    if(crew.count>1){
     keys+=dockKey('prevCrew',192,50,28,29,'Previous shipment','View the previous load.')+
@@ -44274,21 +44391,22 @@ function updateDock(force=false){
    keys+=supplyPanels().map(p=>'<span class="bagReader">'+supplyDescription(p)+'</span>').join('')
   }else{
    const buttons=pocket==='pack'?bagButtons():[];
-   for(const {k,x,w} of buttons)keys+=dockKey('bag-'+k,x,414,w,34,bagLabel(k),bagHint(k));
-   const x=buttons.length>=3?233:buttons.length?202:14;
-   keys+=dockKey('more',pocket==='skill'?24:x,pocket==='skill'?386:415,pocket==='skill'?252:286-x,pocket==='skill'?48:33,pocket==='skill'?'All skills and guides':'Open details','Open the expanded panel.')
+   for(const {k,x,w} of buttons)keys+=dockKey('bag-'+k,x+extra,414+packExtraHeight26(),w,34,bagLabel(k),bagHint(k));
+   const x=pocket==='gear'?146:buttons.length>=3?233:buttons.length?202:14;
+   if(pocket==='gear')keys+=dockKey('petKit26',14,415,128,33,'Pet equipment · '+caps8.petKit26,'Equip a companion weapon, armor and bags.');
+   keys+=dockKey('more',pocket==='skill'?24:x+extra,pocket==='skill'?386:415+packExtraHeight26(),pocket==='skill'?252:286-x,pocket==='skill'?48:33,pocket==='skill'?'All skills and guides':'Open details','Open the expanded panel.')
   }
   if(pocket==='pack'){
-   keys+=dockKey('coins',15,374,149,35,'Coin pouch',fmt(data.gold)+' coins · No inventory space used.')+
-    dockKey('belt',169,374,116,35,'Toolbelt','View tools and manage bags. Press '+caps8.bags+' for storage and rift miners.');
-   dockEntries=carriedCells();keys+=bagBar25(true);
-   if(spread25&&bagCount25()>1)keys+=packGrid(false,'live25');
-   else keys+=showPetBags28(true);
+   keys+=dockKey('coins',15+extra,374+packExtraHeight26(),149,35,'Coin pouch',fmt(data.gold)+' coins · No inventory space used.')+
+    dockKey('belt',169+extra,374+packExtraHeight26(),116,35,'Toolbelt','View tools and manage bags. Press '+caps8.bags+' for storage and rift miners.');
+   dockEntries=carriedCells();
+   const first=expanded26()?0:28*bagPage25,cols=packCols26(),unit=sw/100;
    dockEntries.forEach((entry,i)=>{
-    if(floor(i/28)!==bagPage25)return;
-    const left=15+69*(i%4),top=49+floor((i%28)/4)*46;
+    const cell=i-first;
+    if(cell<0||!expanded26()&&cell>=28)return;
+    const left=15+69*(cell%cols),top=49+floor(cell/cols)*46;
     if(!entry){
-     keys+='<span data-pack-slot="'+i+'" style="position:absolute;left:'+left/3+'%;top:'+100*top/sheetHeight()+'%;width:21%;height:'+4200/sheetHeight()+'%"></span>';return
+     keys+='<span data-pack-slot="'+i+'" style="position:absolute;left:'+left/unit+'%;top:'+100*top/sheetHeight()+'%;width:'+63/unit+'%;height:'+4200/sheetHeight()+'%"></span>';return
     }
     const {g,id,n}=entry;
     keys+=dockKey('p'+i,left,top,63,42,g?nameOf(g):goods[id][0]+(n>1?' × '+fmt(n):''),(g?gearHint(g):goodHint(id))+'<br>Drag to move or swap',false,g?gearColor(g):'',i)
@@ -44386,20 +44504,25 @@ function paintCrewCard(crew){
 }
 function paintSheet(crew){
  if(pocket==='skill'){paintSkills();return}
- dockFrame(sheetHeight());
+ const sw=sheetWidth26();dockFrame(sheetHeight(),sw);
  const pack=pocket==='pack',armor=pocket==='gear',bags=pocket==='bags',title=bags?'Storage & crews':pack?'Inventory':armor?'Equipment':'Skills';
  const metric=bags?caps8.bags+' · Toggle':pack?used()+' / '+capacity25():armor?'Lv '+lv(10)+' Defense':'Total '+data.skills.reduce((n,s)=>n+s.l,0);
- dockText(title,18,24,20,dockPale);dockText(metric,244,25,13,dockGold,'right',103,'Arial,sans-serif');
- box(253,14,1,20,'#766445');dockText('×',273,24,24,dockGold,'center');
- line('#836b45',1,14,42,286,42);diamond(150,42,3,dockGold);
+ dockText(title,18,24,20,dockPale);dockText(metric,sw-56,25,13,dockGold,'right',103,'Arial,sans-serif');
+ box(sw-47,14,1,20,'#766445');dockText('×',sw-27,24,24,dockGold,'center');
+ line('#836b45',1,14,42,sw-14,42);diamond(sw/2,42,3,dockGold);
  if(bags){paintCrewCard(crew);at(0,minerHeight,paintBagSheet);return}
  if(pack){
   paintInventory();
+  c.translate(sw-300,packExtraHeight26());
   const buttons=bagButtons();
   if(buttons.length){paintBagButtons(buttons);return}
  }else if(armor)paintEquipment();
+ if(armor){
+  dockSlot(14,417,128,30,'#527f81',true);dockText('Pet gear · '+caps8.petKit26,78,432,14.5,dockMint,'center',120);
+  dockSlot(146,417,140,30,'#776243',true);dockText('Manage gear  ›',216,432,14.5,dockGold,'center',133);return
+ }
  dockSlot(14,417,272,30,'#776243',true);
- const label=pack?'Inspect items & craft':armor?'Compare & manage gear':'All skills & guides';
+ const label=pack?'Inspect items & craft':'All skills & guides';
  dockText(label,148,432,14.5,dockGold,'center');dockText('›',269,430,22,dockGold,'center')
 }
 // The live sheet never opens a menu, so movement, targeting and work continue.
@@ -44511,13 +44634,25 @@ function paintBagSheet(){
  dockText('‹ Inventory',80,472,15,dockGold,'center');dockText('Manage bags ›',219,472,15,dockGold,'center')
 }
 function paintInventory(){
+ c.save();c.translate(sheetWidth26()-300,packExtraHeight26());
  dockSlot(15,374,149,35,'#866239',true);dockSlot(169,374,116,35,'#857353',true);
  dockIcon(itemArt('gold'),34,391,29);dockText(fmt(data.gold),54,392,16,dockGold,'left',103,'Georgia',true);
  box(179,387,26,10,'#693923');box(179,388,26,2,'#bf7642');
  box(185,385,14,14,'#e9ac4a');box(187,387,10,10,'#60342a');box(193,391,6,2,'#ffdb82');
  dockText('Toolbelt',212,392,15,dockPale,'left',69,'Georgia',true);
- for(let k=0;k<28;k++){
-  const i=k+28*bagPage25,x=15+69*(k%4),y=49+floor(k/4)*46,e=dockEntries[i];
+ c.restore();
+ if(expanded26()){
+  c.save();c.translate(0,packExtraHeight26());
+  const p=activePet28(),n=p?.bags28?.length||0;
+  dockText('Inventory space',20,387,15,dockGold,'left',sheetWidth26()-332);
+  dockText((28*bagCount25())+' travel slots'+(n?'  +  '+(10*n)+' pet slots':''),20,410,14,dockPale,'left',sheetWidth26()-332,'Arial');
+  if(n)dockText(caps8.petKit26+' · Pet equipment',20,432,13,dockMint,'left',sheetWidth26()-332,'Arial');
+  c.restore()
+ }
+ const all=expanded26(),cols=packCols26(),first=all?0:28*bagPage25;
+ const n=all?dockEntries.length:min(28,dockEntries.length-first);
+ for(let k=0;k<n;k++){
+  const i=k+first,x=15+69*(k%cols),y=49+floor(k/cols)*46,e=dockEntries[i];
    if(!e)continue;
   const {id,g,n}=e;
   const lifted=packDrag?.ghost&&packDrag.from===i;
@@ -44599,6 +44734,7 @@ function paintDock(crew=pocket==='bags'?crewSnapshot(Date.now()):null){
  layer('tabArt',paintTabs);
  if(pocket){
   const sheet=$('sheetArt'),h=2*sheetHeight();
+  if(sheet.width!==2*sheetWidth26())sheet.width=2*sheetWidth26();
   if(sheet.height!==h)sheet.height=h;
   layer('sheetArt',()=>paintSheet(crew))
  }
@@ -46637,10 +46773,6 @@ function currentEffects(now){
   const bow=flItem(data.gear[0]);
   if(bow?.school===2)add('wind','Windstep',11,'#afffa4','Your next shot with this bow deals '+(bow.myth?65:40)+'% more damage.',(hero.windUntil-time)*1000)
  }
- if(hero.oath29)addSkillBuff29(add,hero.oath29,hero.oathRune29);
- if(hero.sunward29>run.elapsed)addSkillBuff29(add,8,hero.wardRune29,hero.sunward29);
- if(hero.cryUntil29>run.elapsed)addSkillBuff29(add,14,hero.cryRune29,hero.cryUntil29);
- if(hero.trail29>run.elapsed)add('trail29','Wind trail','wind','#89e5db','Move 12% faster.',(hero.trail29-run.elapsed)*1000);
  starTree.buffs(add);
  if(hero.huntStack&&hero.huntTime>time&&enemies.some(e=>e.id===hero.huntId&&attackable(e))){
   const bow=flItem(data.gear[0]);
@@ -46668,7 +46800,6 @@ function buffArtwork(art){
   return cache[art]='<img src="'+img.toDataURL()+'" alt="">'
  }
  if(art==='starfall')return '<svg viewBox="0 0 40 40" width="90%" height="90%" aria-hidden="true"><path d="M20 2l5 11 13 2-9 9 2 13-11-6-11 6 2-13-9-9 13-2Z" fill="#ffda78" stroke="#fff3bd" stroke-width="1.6"/><g fill="#26334e"><ellipse cx="14" cy="18" rx="2" ry="2.8"/><ellipse cx="20" cy="15" rx="2" ry="2.8"/><ellipse cx="26" cy="18" rx="2" ry="2.8"/><path d="M14 25q6-12 12 0c0 5-5 1-6 2-1-1-6 3-6-2"/></g></svg>';
- if(art?.startsWith('action29-'))return artIcon29(+art.slice(9));
  if(art==='tool')return toolIcon('wood');
  if(art==='wind'||art==='veil')return icon(art==='wind'?2:1);
  return packIcon({id:art})
@@ -46685,6 +46816,20 @@ function showBuffInfo(el){
  if(!effect)return;
  const tip=$('buffInfo');
  shownBuff=el;$('tip').hidden=true;
+ const combat=el.parentElement===$('combatBuffs26');
+ hudClass(tip,'above26',combat);
+ if(combat){
+  tip.style.setProperty('--buff-tint',effect.tint);
+  tip.innerHTML='<strong></strong><div></div><small></small>';
+  tip.firstElementChild.textContent=effect.title;
+  tip.children[1].textContent=effect.description;
+  tip.lastElementChild.textContent=effect.detail;
+  tip.hidden=false;
+  const r=el.getBoundingClientRect(),row=$('combatHints26').getBoundingClientRect(),half=tip.offsetWidth*.5;
+  tip.style.left=clamp(r.left+r.width*.5,half+6,innerWidth-half-6)+'px';
+  tip.style.top=max(tip.offsetHeight+5,row.top-8)+'px';
+  return
+ }
  const stacks=effect.key!=='temper'&&effect.count>1?effect.count+' stacks · ':'';
  tip.style.setProperty('--buff-tint',effect.tint);
  tip.innerHTML='<strong>'+effect.title+'</strong><div>'+effect.description+'</div><small>'+stacks+effect.detail+'</small>';
@@ -51825,7 +51970,7 @@ function wheelZoom(e){
   e.preventDefault();radarZoom(e.deltaY>0?-1:1);return
  }
  // Preserve browser shortcuts and let scrollable game panels handle their own events.
- if(mode||e.target?.closest?.('#dock,#activeBrews,#cwLog')||e.ctrlKey||e.metaKey||!e.deltaY)return;
+ if(mode||e.target?.closest?.('#dock,#activeBrews,#combatBuffs26,#cwLog')||e.ctrlKey||e.metaKey||!e.deltaY)return;
  e.preventDefault();
  const pixels=e.deltaMode===1?e.deltaY*100/3:e.deltaMode===2?e.deltaY*100:e.deltaY;
  if(run?.nursery){hallZoom(-clamp(pixels,-300,300)*.00165);return}
@@ -51854,7 +51999,6 @@ window.addEventListener('wheel',wheelZoom,{passive:false});
 const slotAt=el=>el?.closest?.('[data-pack-slot]');
 function dragTarget(d,x,y){
  const hit=document.elementFromPoint(x,y);
- if(!d.bank&&hit?.closest?.('[data-companion-slot]'))return hit.closest('[data-companion-slot]');
  if(mode==='vault'){
   if(!d.bank&&hit?.closest?.('.stashGrid'))return hit.closest('.stashGrid');
   if(d.bank)return slotAt(hit)||hit?.closest?.('.vaultLayout .slotGrid:not(.stashGrid)')||null
@@ -51877,10 +52021,6 @@ function endPackDrag(e,commit=false){
  const target=commit&&d.view===mode&&d.page===pocket&&d.grid.isConnected&&dragTarget(d,e.clientX,e.clientY);
  blockPackClick=true;
  d.ghost.remove();d.target?.classList.remove('packOver');d.source.classList.remove('packLift');
- if(target?.dataset.companionSlot){
-  const [b,c]=target.dataset.companionSlot.split('-').map(Number);chosenBag28=null;
-  refreshBags28(storePet28(d.from,b,c,d.key));return
- }
  if(target&&mode==='vault'&&(d.bank||target.classList.contains('stashGrid'))){
   if(d.bank){
    const v=+target.dataset.packSlot,prior=packLayout().slice();
@@ -51952,7 +52092,7 @@ document.addEventListener('click',e=>{
 window.addEventListener('pointermove',e=>{
  if(packDrag?.ghost)return;
  treePointer=e.target===canvas;
- if(!e.target?.closest?.('#dock,#nearLoot,#activeBrews'))mousePos(e);
+ if(!e.target?.closest?.('#dock,#nearLoot,#activeBrews,#combatBuffs26'))mousePos(e);
  showTip(e)
 });
 window.addEventListener('contextmenu',e=>{
@@ -52132,6 +52272,9 @@ window.addEventListener('keydown',e=>{
    e.preventDefault();if(!hybrid.winter())notice('Winter shelter · '+hybrid.frostWait().toFixed(1)+'s');return
   }
  }
+ if(hot==='petKit26'&&(!mode||['gear','pack','petKit26','pause'].includes(mode))&&!run.complete&&!run.nursery){
+  e.preventDefault();if(mode==='petKit26')back();else menu('petKit26');return
+ }
  if(!mode&&hot&&dockTabs.some(a=>a[0]===hot)){toggleDock(hot);return}
  if(hot==='pause'){if(!mode)menu('pause');else back();return}
  if(k==='Backspace'&&run.homeReading){e.preventDefault();stopReading();return}
@@ -52219,12 +52362,6 @@ document.addEventListener('click',e=>{
   return
  }
  el.blur?.();unlock();$('tip').hidden=true;let k=el.dataset.do;
- if(chosenBag28&&el.dataset.packSlot!==undefined){
-  const {p,b,c,mode:view}=chosenBag28;chosenBag28=null;
-  if(view===mode&&p===activePet28()&&(mode||pocket==='pack')){
-   const slot=+el.dataset.packSlot;refreshBags28(storePet28(slot,b,c,packLayout()[slot]));return
-  }
- }
  if(atCounter()&&counterItems.has(k)){
   const box=el.getBoundingClientRect?.();
   counterChoices(k,e.clientX||box?.right||0,e.clientY||box?.top||0,true);return
@@ -52345,7 +52482,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r25  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r26  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -52828,7 +52965,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r25',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r26',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -62711,7 +62848,20 @@ function ring06(k,x,y,r,a,alpha){
   if(G){G.queueEffects();G.begin(OX,OY)}
   draw06(sheet,u,v,cell,cell,X,Z,A,B,C,E,m)
  }
- return {bake,upload,begin,end,put,ring06,stamp06}
+ function buffSymbol26(key){
+  bake();
+  const node=document.createElement('canvas'),id=ids[key],sub=id>=1000,i=sub?floor((id-1000)*.25):id;
+  const cell=sub?96:D,u=(i%cols)*D+(sub&&(id&1)?96:0),v=floor(i/cols)*D+(sub&&(id&2)?96:0);
+  node.width=node.height=80;node.setAttribute('aria-hidden','true');
+  const g=node.getContext('2d');
+  g.imageSmoothingQuality='high';g.translate(40,40);
+  if(key==='saber'||key==='shaft03')g.rotate(-.8);
+  if(key==='wind'){
+   for(let j=-1;j<=1;j++)g.drawImage(sheet,u,v,cell,cell,-36+4*j,-36+12*j,72,72)
+  }else g.drawImage(sheet,u,v,cell,cell,-39,-39,78,78);
+  return node
+ }
+ return {bake,upload,begin,end,put,ring06,stamp06,buffSymbol26}
 })();
 
 const hybrid=(()=>{
@@ -62818,7 +62968,7 @@ function steer(a){
 }
 function shift(p,a,d){const q=copy(p);move(p,cos(a)*d,sin(a)*d);link(q,copy(p),3,20,.25,0)}
 function fury(n){hero.mp=min(100,hero.mp+n)}
-function guard(d){hero.guard15=max(hero.guard15||0,H()+d);ring(hero,32,3,d,5,5,2,true)}
+function guard(d){if((hero.guard15||0)<H()+d)hero.guardSince26=H();hero.guard15=max(hero.guard15||0,H()+d);ring(hero,32,3,d,5,5,2,true)}
 function brace(d){hero.inv=max(hero.inv,d);icon(hero,5,7,46,d,-PI*.5,0,17)}
 function stop(e,d){if(e&&e.type!==3){e.stun=max(e.stun||0,d);e.warn=0}}
 function ice(e,d){if(e){e.chill=max(e.chill||0,d);icon(e,2,3,22,.25,-1.4)}}
@@ -63035,7 +63185,7 @@ function dust06(x,y,w,h,a,p,v){
  const q=clamp(p,0,1),k=floor(q*7);
  skillArt21.stamp06(32+k,x,y-8*q,w*(1+q),h*(1+q),a+q*.35,v*(1-q)**1.23)
 }
-const buffIcons03=[];const printFx=skillArt21.put;
+const printFx=skillArt21.put;
 function stage(key,p,size,life,a=0,q=null,n=0,val=0){
  return mark(p,q,key,0,size,life,7,a,n,val)
 }
@@ -63824,6 +63974,129 @@ const invocation04=(()=>{
  }
 })();
 
+// Combat effects share the game's clock. Cache the symbol and node for each
+// effect, changing only the radial fill between activations.
+const tray26=$('combatBuffs26');
+const effects26={
+ iron:['shield','Iron Oath','#a9cbff',12],
+ gale:['wind','Gale Oath','#84f3cd',13],
+ sun:['aegis03','Sunward','#ffdb83',8],
+ ward:['aegis03','Invocation Ward','#acebff','You are invulnerable after hitting an enemy with an invocation.'],
+ cry:['red','Warcry','#ffac82',14],
+ guard:['saber','Saber Guard','#a7defd','Take 30% less physical damage.'],
+ plates:['shield','Iron Harvest · Plates','#ffd295','Each plate absorbs 38% of one incoming hit.'],
+ primer:['spark','Marked','#ffd98d','Hit the marked enemy with a special or finisher to break the mark and deal area damage.'],
+ caught:['cleaver03','Gale Edge · Caught','#9cecff','Your next Gale Edge sends out a wider slash.'],
+ rapid:['shaft03','Rapid Fire','#ffda8e','Hold Loose Arrow to shoot twice as fast, up to 8 shots per second. Arrows deal 70% damage.'],
+ sight:['north','Deadeye','#a3e1ff','Your next basic bow attack deals 32% more damage.'],
+ bolt:['bolt','Overcharge','#a2caff','Your next Spell Relay sends a bolt from the last target back to the first.'],
+ ember:['fire','Kindled Arrows','#ffaf75','Your next ranged attack deals 28% more damage.'],
+ trail:['wind','Wind Trail','#92eddc','Move 12% faster.'],
+ frost:['fang','Winter Shelter','#aeeeff','Chills nearby enemies inside the frost field.']
+};
+const cells26=Object.create(null);
+function auraText26(id,r){
+ const has=k=>hasRune29(r,k);
+ let text;
+ if(id===8)text='Absorbs '+(has(5)?80:55)+'% of incoming damage.';
+ if(id===12){
+  const speed=(has(3)?7:0)-(has(5)?10:0);
+  text='Take '+(12+(has(1)?4:0)+(has(5)?12:0))+'% less damage.'+(has(2)?' Gain another 13% reduction below half health.':'');
+  if(speed)text+=' Move '+abs(speed)+'% '+(speed>0?'faster.':'slower.')
+ }
+ if(id===13){
+  const damage=(has(5)?10:0)-(has(3)?6:0);
+  text='Move '+(12+(has(1)?6:0)+(has(5)?10:0))+'% faster.';
+  if(damage)text+=' Take '+abs(damage)+'% '+(damage>0?'more':'less')+' damage.'
+ }
+ if(id===14)text='Deal '+(has(5)?35:15)+'% more direct damage.'+(has(3)?' Move 20% faster.':'')+(has(4)?' Take 15% less damage.':'');
+ return text+(r?' Runes · '+runeList29(id,r):'')
+}
+function makeBuff26(key){
+ const [art,title,tint,desc]=effects26[key],el=document.createElement('div');
+ el.className='buffToken';el.tabIndex=0;el.dataset.effect=key;el.setAttribute('role','listitem');
+ el.style.setProperty('--buff-tint',tint);
+ el.effect={key,title,tint,description:desc};
+ el.appendChild(skillArt21.buffSymbol26(art));
+ if(key==='plates')el.appendChild(document.createElement('b'));
+ el.onpointerenter=el.onfocus=()=>showBuffInfo(el);
+ el.onpointerleave=el.onblur=()=>{if(shownBuff===el)hideBuffInfo()};
+ return cells26[key]=el
+}
+function syncBuff26(key,end,span,count=1,runes=0,target=''){
+ let el=cells26[key];
+ const left=end-H();
+ if(!(left>0)||!(hero.hp>0)||run.complete){
+  if(el?.parentElement){
+   if(shownBuff===el)hideBuffInfo();
+   el.remove()
+  }
+  return
+ }
+ if(!el)el=makeBuff26(key);
+ const e=el.effect,timed=end!==Infinity;
+ if(!el.parentElement){
+  tray26.appendChild(el);
+  el.classList.toggle('timed26',timed)
+ }
+ if(timed){
+  const degrees=round(360*clamp(1-left/(span>0?span:left),0,1));
+  if(e.degrees!==degrees){e.degrees=degrees;el.style.setProperty('--spent',degrees+'deg')}
+ }
+ const ticks=timed?max(1,Math.ceil(left*10-1e-7)):0;
+ if(e.count===count&&e.runes===runes&&e.ticks===ticks&&e.target===target)return;
+ const infoChanged=e.runes!==runes||e.target!==target;
+ if(infoChanged){
+  const [,title,,desc]=effects26[key];
+  e.title=target?title+' · '+target:title;
+  e.description=typeof desc==='number'?auraText26(desc,runes):desc;
+  e.runes=runes;e.target=target;
+  el.setAttribute('aria-label',e.title+'. '+e.description)
+ }
+ if(key==='plates'&&e.count!==count)hudText(el.lastElementChild,count);
+ e.count=count;e.ticks=ticks;
+ const stacks=key==='plates'?count+(count===1?' plate · ':' plates · '):'';
+ e.detail=timed?stacks+(ticks/10).toFixed(1)+'s remaining':'Active · Toggle again to dismiss';
+ el.setAttribute('aria-description',e.detail);
+ if(shownBuff===el&&!mode&&!itemMenu){
+  if(infoChanged)showBuffInfo(el);
+  else hudText($('buffInfo').lastElementChild,e.detail)
+ }
+}
+function buffHud26(){
+ const h=hero;
+ syncBuff26('iron',h.oath29===12?Infinity:0,0,1,h.oathRune29);
+ syncBuff26('gale',h.oath29===13?Infinity:0,0,1,h.oathRune29);
+ syncBuff26('sun',h.sunward29,h.sunward29-h.wardSince26,1,h.wardRune29);
+ syncBuff26('ward',h.inv>0?mem.ward04:0,mem.wardSpan26);
+ syncBuff26('cry',h.cryUntil29,h.cryUntil29-h.crySince26,1,h.cryRune29);
+ syncBuff26('guard',h.guard15,h.guard15-h.guardSince26);
+ syncBuff26('plates',mem.pl>0?mem.until:0,mem.until-mem.platesSince26,mem.pl);
+ const marked=h.prime15>H()&&attackable(h.prey15)&&h.preyId15===h.prey15.id;
+ syncBuff26('primer',marked?h.prime15:0,h.prime15-h.primeSince26,1,0,marked?h.prey15.name:'');
+ syncBuff26('caught',mem.caught,2);
+ syncBuff26('rapid',mem.rapid?mem.volleyUntil:0,mem.volleyUntil-mem.volleySince26);
+ syncBuff26('sight',mem.sight,mem.sight-mem.sightSince26);
+ syncBuff26('bolt',mem.bolt,4);
+ syncBuff26('ember',mem.ember,3);
+ syncBuff26('trail',h.trail29,2);
+ syncBuff26('frost',mem.frost>H()&&dist(h,mem.frostCenter03||h)<131?mem.frost:0,3)
+}
+// Layout changes only when a row appears, wraps or resizes. Leave room
+// for interactions and raised loot without measuring the hotbar every tick.
+if(typeof ResizeObserver!=='undefined'){
+ const watchHints=new ResizeObserver(entries=>{
+  for(const entry of entries)if(entry.target!==tray26){
+   const style=$('game').style,h=Math.ceil(entry.contentRect.height);
+   style.setProperty('--hint-height26',h+'px');
+   style.setProperty('--hint-lift26',max(0,h-14)+'px')
+  }
+  if(shownBuff?.parentElement===tray26)showBuffInfo(shownBuff)
+ });
+ watchHints.observe($('combatHints26'));watchHints.observe(tray26)
+}
+window.addEventListener('resize',()=>{if(shownBuff?.parentElement===tray26)showBuffInfo(shownBuff)});
+
 function activeArt(ground,g,ox,oy){
  
  const t=frame+(clamp(gameClock.fraction,0,.99)),h=hero,xx=h.x,yy=h.y*Y;
@@ -63835,28 +64108,6 @@ function activeArt(ground,g,ox,oy){
   const d=32+1.8*cos(t*.09);
   printFx('aegis03',xx+d*cos(a),yy-20+d*sin(a)*Y,42+12*abs(sin(a)),59,-.11*cos(a),f*.94)
  }
- if(!ground&&!h.vanish03){
-  const list=buffIcons03;let count=0;
-  if(ward||mem.ward04>H()&&h.inv>0)list[count++]='aegis03';
-  if(oath===12)list[count++]='shield';
-  if(oath===13)list[count++]='wind';
-  if(red)list[count++]='red';
-  if(h.guard15>H()||mem.pl&&mem.until>H())list[count++]='saber';
-  if(h.prime15>H()&&attackable(h.prey15))list[count++]='spark';
-  if(mem.caught>H())list[count++]='cleaver03';
-  if(mem.rapid&&mem.volleyUntil>H())list[count++]='shaft03';
-  if(mem.sight>H())list[count++]='north';
-  if(mem.bolt>H())list[count++]='bolt';
-  if(mem.ember>H())list[count++]='fire';
-  if(h.trail29>H()&&oath!==13)list[count++]='wind';
-  if(mem.frost>H()&&dist(hero,mem.frostCenter03||hero)<131)list[count++]='fang';
-  for(let j=0;j<count;j++){
-   const x=xx+(j-(count-1)/2)*16,y=yy-54+sin(t*.052);
-   printFx('badge03',x,y,18,18);
-   printFx(list[j],x,y,15,15,list[j]==='saber'||list[j]==='shaft03'?-.8:0)
-  }
- }
-
  if(ground&&ward){
   const v=min(1,(h.sunward29-H())*4),w=53+1.4*cos(t*.09);
   band('sun',xx,yy,w,t*.007,v*.94);band('seal',xx,yy,w+6,-t*.004,v*.62)
@@ -64305,15 +64556,9 @@ function status(){
  if(mem.mark03?.sentence03>H()+1e-8&&live(mem.mark03))out.push('Second sentence '+(mem.mark03.sentence03-H()).toFixed(1)+'s');
  if(mem.forms06)for(const m of mem.forms06)if(m.ends>H())out.push(m.label+' '+m.tick+'/'+m.beats);
  if(mem.castEnd>H())out.push(mem.castName+' '+(mem.castEnd-H()).toFixed(1)+'s');
- if(mem.frost>H())out.push('Winter shelter '+(mem.frost-H()).toFixed(1)+'s');
+ if(mem.frost>H()&&dist(hero,mem.frostCenter03||hero)>=131)out.push('Winter shelter '+(mem.frost-H()).toFixed(1)+'s');
  for(let k in locks){const o=eventAt(k);if(o)out.push(o.txt+' '+max(0,o.end-H()).toFixed(1)+'s')}
- if(mem.pl>0&&mem.until>H())out.push(mem.pl+' plates');
- if(mem.caught>H())out.push('Gale caught');
- if(mem.sight>H())out.push('Deadeye');
- if(mem.bolt>H())out.push('Overcharge');
- if(mem.ember>H())out.push('Kindled');
  if(mem.volleyUntil>H()){
-  if(mem.rapid)out.push('Rapid Fire');
   out.push(mem.volley===2?'Perfect shot ready':mem.volley?'Loose arrow 1/3':'Perfect shot')
  }
  return out.join(' · ')
@@ -64662,7 +64907,7 @@ const gather=second=>{
  if(r[8]&&dist(e,b)<80)stop(e,.8);if(r[13]&&dist(b,e)>85)fall(e,37,.65,1,.16,2)
  }
  if(second)return;
- mem.pl=min(r[3]?5:3,max(r[14]?1:0,hits.length)+(mem.until>H()?mem.pl:0));mem.until=H()+(r[10]?10:6);
+ mem.pl=min(r[3]?5:3,max(r[14]?1:0,hits.length)+(mem.until>H()?mem.pl:0));mem.platesSince26=H();mem.until=H()+(r[10]?10:6);
  if(mem.pl){if(r[5])healPct(2*mem.pl);if(r[9])brace(.39);if(r[12])stepCost(.22*mem.pl)}
  if(X){ring(b,101,3,.56,8,5,2,true);later(.55,()=>zone(b,98,2.4,3,-260,e=>stop(e,.55)))}
 };
@@ -64685,7 +64930,7 @@ later(.18,()=>{
  if(r[6]&&j<num)fall(mix(b,q,.59),50,1.13,5,.32+j*.06,2);
  if(r[12])later(.31,()=>shot(q,b,X?1.4:.66,3,2,16,6))
  }
- if(X)later(.63,()=>{zone(b,87,1.55,0,-180);mem.pl++;mem.until=H()+6})
+ if(X)later(.63,()=>{zone(b,87,1.55,0,-180);mem.pl++;mem.platesSince26=H();mem.until=H()+6})
 })
 break}
 case 6:{
@@ -64911,11 +65156,11 @@ break}
 case 8:{
  // A shot starts on press. Its own cadence survives other skills and releases.
  const beat=mem.volleyUntil>H()?mem.volley:0,win=beat===2;
- mem.volley=(beat+1)%3;mem.volleyUntil=H()+(r[2]?2.5:1.25);mem.rapid=r[7];
+ mem.volley=(beat+1)%3;mem.volleySince26=H();mem.volleyUntil=H()+(r[2]?2.5:1.25);mem.rapid=r[7];
  const dir=a,b=wear(),q=at(b,dir,r[4]&&win?430:325);
  if(r[14]&&win&&!hero.walk)guard(.65);
  if(r[10])shift(hero,dir+PI,17);
- if(win){mem.sight=H()+2;notice(X?d.name:'Perfect shot');icon(b,8,1,48,.19,dir,1,21)}
+ if(win){mem.sightSince26=H();mem.sight=H()+2;notice(X?d.name:'Perfect shot');icon(b,8,1,48,.19,dir,1,21)}
  const speed=win?950:!beat&&r[1]?1027.5:685;
  shot(b,q,win?(r[12]?2:1.72):1,win?1:t,1,7,win&&r[3]?4:1+s.sky.pierce,(e,j)=>{
   if(beat===1&&r[11])dot(e,.2);
@@ -64997,7 +65242,7 @@ if(r[6])guard(.52);
 shot(o,q,3.5,t,1,12,(r[12]?12:8)+s.sky.pierce,(e,j)=>{
  if(j<=2){stop(e,r[3]?1.68:.71);if(j===1||r[2])plant(e);
  if(j===1){if(r[8]){e.kx-=cos(a)*365;e.ky-=sin(a)*365}
- if(r[7])zone(copy(e),51,.88,7);if(r[11])mem.sight=H()+4}
+ if(r[7])zone(copy(e),51,.88,7);if(r[11]){mem.sightSince26=H();mem.sight=H()+4}}
  if(j===2&&r[4])zone(copy(e),64,.78,3,0,x=>stop(x,.64))}
  else if(r[5])dot(e,.27,3,5);
  if(r[10])for(let z of pins)if(!z.dead&&dist(z,e)<45){remove(z);zone(z,77,1.43,0)}
@@ -65116,7 +65361,7 @@ function snap(manual){
  if(r[3])zone(p,D,.44,t,-223);
  if(r[5])later(.41,()=>line(b,c,32,1.14,1,0,null,7));
  if(r[7]){zone(b,53,1.12,0);zone(c,53,1.12,0)}
- if(r[8]&&manual)refund(1.35);if(r[11]&&manual)mem.sight=H()+4;
+ if(r[8]&&manual)refund(1.35);if(r[11]&&manual){mem.sightSince26=H();mem.sight=H()+4}
  if(r[12])line(side(p,0,-54),side(p,0,54),12,.95,6,0,tag);
  if(r[14]&&dist(hero,p)<124)guard(.96);
  if(X){line(o,b,22,1.36,5,0,tag);line(o,c,22,1.36,5,0,tag)}
@@ -65528,7 +65773,7 @@ function impact(s,e){
  if(!s.triggered){if(s.hyNum&&s.hyId>1){spray(copy(e),s.hyColor,min(3,s.hyNum),26,s.hyShape,angle(hero,e),PI*1.23)}
  emit('touch',s.hyId,e,s)}
 }
-return {stage,activeArt,winter,pullToRim,frostWait:()=>max(0,(mem.frostCD||0)-H()),glyph,launch,route,reset,tick,afterPose,book,bindBooks,draw,incoming,down,up,clear,eventAt,recast,status,emit,impact,get busy(){return jobs.length>0},ward04(d){mem.ward04=H()+d},get metrics(){return [frame,jobs.length,used,nodes.length,signature]}}
+return {stage,activeArt,buffHud26,winter,pullToRim,frostWait:()=>max(0,(mem.frostCD||0)-H()),glyph,launch,route,reset,tick,afterPose,book,bindBooks,draw,incoming,down,up,clear,eventAt,recast,status,emit,impact,get busy(){return jobs.length>0},ward04(d){mem.wardSpan26=d;mem.ward04=H()+d},get metrics(){return [frame,jobs.length,used,nodes.length,signature]}}
 })();
 
 
