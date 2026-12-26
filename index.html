@@ -3201,7 +3201,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r35</small></div>
+</div><small>v0.80.29-r36</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9597,7 +9597,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r35</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r36</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -25933,6 +25933,7 @@ const spellDepth35=(()=>{
  function submit(e,g){
   for(let i=e.start;i<e.end;i++){
    const q=parts[i];
+   if(q.slot===-3){g.facet36(q);continue}
    if(q.slot===-2){if(!g.pixel(q.x,q.y,q.w,q.h,q.img))return 0;groundGPU.meter.dots++;continue}
    if(!(q.slot<0?g.pose(q.img,q.u,q.v,q.w,q.h,q.x,q.y,q.a,q.b,q.f,q.d,q.p):
         g.paintPose(q.slot,q.img,q.u,q.v,q.w,q.h,q.x,q.y,q.a,q.b,q.f,q.d,q.p)))return 0
@@ -25943,6 +25944,15 @@ const spellDepth35=(()=>{
   c.save();c.imageSmoothingEnabled=true;const t=c.getTransform();
   for(let i=e.start;i<e.end;i++){
    const q=parts[i];
+   if(q.slot===-3){
+    if(i===e.start||parts[i-1].slot!==-3){c.setTransform(t);c.globalAlpha=1;c.lineWidth=.7;c.lineJoin='round'}
+    const clip=q.u<max(q.y,q.b,q.d);
+    if(clip){c.save();c.beginPath();c.rect(viewL-4,viewT-4,W+8,max(0,q.u-viewT+4));c.clip()}
+    c.beginPath();c.moveTo(q.x,q.y);c.lineTo(q.a,q.b);c.lineTo(q.f,q.d);c.closePath();
+    c.fillStyle=c.strokeStyle=q.img.css;c.fill();c.stroke();
+    if(clip)c.restore();
+    continue
+   }
    if(q.slot===-2){c.setTransform(t);c.globalAlpha=1;c.fillStyle=q.img;c.fillRect(round(q.x),round(q.y),q.w,q.h);continue}
    c.setTransform(t.a*q.a+t.c*q.b,t.b*q.a+t.d*q.b,t.a*q.f+t.c*q.d,t.b*q.f+t.d*q.d,t.a*q.x+t.c*q.y+t.e,t.b*q.x+t.d*q.y+t.f);
    c.globalAlpha=q.p;c.drawImage(q.img,q.u,q.v,q.w,q.h,0,0,q.w,q.h)
@@ -37445,7 +37455,13 @@ const groundGPU=(()=>{
      return mix(.02,1.,clamp(.25*d+1.89*max(0.,d-.54),0.,1.));
     }
     void main(){
-     if(bounds.z<=-10000.){
+     if(bounds.z==-1.&&bounds.w==-36.){
+      if(uv.y>bounds.x)discard;
+      ivec2 texel=(ivec2(floor(uv))&ivec2(255))+ivec2(int(bounds.y)*256,384);
+      float grain=texelFetch(spellInk35,texel,0).r;
+      color=vec4(clamp(rgba.rgb*(.49+grain)+vec3(.06*(grain-.5)),0.,1.),1.);
+     }
+     else     if(bounds.z<=-10000.){
       vec4 paint=rgba;
       float a=coverage();
       if(paint.a>1.5){
@@ -37536,6 +37552,10 @@ const groundGPU=(()=>{
      vec2 p=rect.xy+rect.zw*a+shear*a.yx;
      bounds=region;uv=region.z<=-2.?rect.zw*a:region.xy+abs(region.zw)*a;rgba=tint;
      geometry=vec4(0.);
+     if(region.z==-1.&&region.w==-36.){
+      if(gl_VertexID==3)p=rect.xy+vec2(shear.x,rect.w);
+      uv=p-rect.xy;
+     }
      if(tint.r==-5.)uv=vec2(112.,96.)*a;
      if(region.z<=-10000.){
       geometry=rect;
@@ -37854,6 +37874,10 @@ const groundGPU=(()=>{
     const v=region(img,img,1);if(!v)return false;
     emit(x-48*k*flip+110*dx*k,y+110*dy*k,v.w*k*flip,-v.h*dy*k,v.x,v.y,v.w,-v.h,1,-v.h*dx*k);
     meter.casts++;return true
+   }
+   function facet36(q){
+    const k=q.img;
+    emit(q.x,q.y,q.a-q.x,q.d-q.y,q.u-q.y,q.v,-1,-36,1,q.f-q.x,q.b-q.y,k.r,k.g,k.b)
    }
    function pixel(x,y,w,h,k,a=1,scale=0,tx=0,ty=0){
     let rgba=palette.get(k);
@@ -38563,7 +38587,7 @@ const groundGPU=(()=>{
     return {begin,retain,draw,flush}
    }
    const shelter=makeShelterBatch();
-   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
+   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,facet36,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
   }
   function reserveLanes(layout,passes,bytes){
    for(const group of layout.lanes)for(let i=0;i<passes;i++){
@@ -53616,7 +53640,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r35  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r36  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -54099,7 +54123,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r35',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r36',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -63264,10 +63288,10 @@ function craftText04(g){
  return '<strong>'+z[1]+'</strong> · '+q[1]+' <small>'+names+' · '+power+'× initial hit · '+finale+' · '+q[3].length+' '+(q[2]?'attached ticks':'area pulses')+' over '+(grand?'3':'2.4')+'s. '+z[8]+'</small>'
 }
 const skillArt21=(()=>{
- // 24 small material brushes and two high-resolution reliefs. Baked once.
+ // Soft brushes and four seamless surface grain tiles, baked once.
  let ink35;
  function materials35(){
-  ink35=buffer(1024,896,()=>{
+  ink35=buffer(1024,640,()=>{
    const rng=seeded(35051),mix=(a,b,u)=>a+(b-a)*u;
    function stroke(a,b,x,y,k,w){c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()}
    function poly(col,...v){c.fillStyle=col;c.beginPath();c.moveTo(v[0],v[1]);for(let j=2;j<v.length;j+=2)c.lineTo(v[j],v[j+1]);c.closePath();c.fill()}
@@ -63314,64 +63338,21 @@ const skillArt21=(()=>{
     }
     c.restore()
    }
-   for(let stone=0;stone<2;stone++){
-    c.save();c.translate(stone*512,384);c.beginPath();c.rect(1,1,510,510);c.clip();
-    const ridge=stone?['#211d31','#30283d','#4c3b41','#664847','#8a5a4b','#bc8665','#ffd89a']:['#142963','#1f498f','#236fc3','#4db4e8','#80eaff','#c9fdff','#ffffff'];
-    // Fracture each face along an irregular ridge. Snow and veins stay
-    // attached to the rock through eruption and settlement.
-    function crag(left,right,top,apex,base){
-     const span=right-left,h=base-top,crest=span*(stone?.183:.031),cut=apex+span*(rng()-.5)*.22;
-     c.save();c.beginPath();c.moveTo(left,base);
-     for(let sign=-1;sign<2;sign+=2){
-      const a=sign<0?left:right,b=apex+sign*crest;
-      for(let j=0;j<=15;j++){
-       const l=sign<0?j/15:1-j/15;
-       c.lineTo(mix(a,b,l)+sin(l*PI)*span*(rng()-.5)*.09,mix(base,top,l)+sin(l*PI)*h*(rng()-.55)*.097+rng()*6)
-      }
-     }
-     c.closePath();c.clip();c.fillStyle=ridge[2];c.fillRect(left-31,top-4,span+62,h+8);
-     for(let sign=-1;sign<2;sign+=2){
-      const limit=sign<0?left:right;
-      let a=cut,b=apex;
-      for(let j=0;j<14;j++){
-       const f=(j+1)/14,l=mix(cut,limit,f),r=apex+sign*crest*f*1.3;
-       const k=sign<0?3+floor(rng()*3):floor(rng()*3);
-       poly(ridge[k],a-sign*2,base+2,l,base+2,r,top-5,b-sign*2,top-5);
-       const mid=.18+.64*rng(),u=mix(r,l,mid),v=top+h*mid;
-       poly(ridge[max(0,k-2)]+'bd',a,base,l,base,u,v);
-       poly(ridge[min(6,k+1)]+'bb',b,top,r,top,u,v);
-       if(stone){
-        const d=top+h*(.3+.084*sin(j*.87)),e=top+h*(.64+.081*cos(j*.54));
-        poly('#231e37a2',mix(b,a,.33),d,mix(r,l,.33),d+6,mix(r,l,.43),d+12,mix(b,a,.48),d+9);
-        stroke(mix(b,a,.68),e,mix(r,l,.65),e+3,'#ffbf8192',2.3)
-       }else poly('#f5ffffae',b,top,r,top,mix(b,a,.14+.22*rng()),top+h*(.09+.29*rng()));
-       for(let s=0;s<12;s++){
-        const t=rng(),m=rng(),x=mix(mix(b,r,m),mix(a,l,m),t),y=top+h*t;
-        stroke(x,y,x+(l-r)*.054+rng()*5,y+h*.071,ridge[rng()<.66?6:0]+'4f',rng()*2.25)
-       }
-       a=l;b=r
-      }
-     }
-     for(let j=0;j<8;j++){
-      let a=apex,b=top;
-      for(let s=0;s<10;s++){
-       const v=top+(s+1)*h*.1,u=mix(apex,cut,(s+1)*.1)+(j-3.4)*span*s*.009+(rng()-.5)*.074*span;
-       stroke(a,b,u,v,stone?'#ffca776b':'#d2ffffbd',1.4);a=u;b=v
-      }
-     }
-     c.restore()
-    }
-    crag(43,301,138,131,435);crag(181,484,104,392,446);crag(73,426,12,236,465);
-    crag(7,207,264,81,449);crag(298,505,202,426,439);
-    for(let j=0;j<14;j++){const a=24+j*31;crag(a,a+38+rng()*37,326+rng()*97,a+37,445+38*sin(j*.24))}
-    c.globalCompositeOperation='destination-in';
-    const mask=c.createLinearGradient(0,390,0,491);mask.addColorStop(0,'#000');mask.addColorStop(.56,'#000e');mask.addColorStop(1,'#0000');c.fillStyle=mask;c.fillRect(0,0,512,512);c.restore()
+   // Material grain is sampled in local coordinates as each face moves.
+   const surface=c.createImageData(1024,256),pixels=surface.data;
+   for(let y=0;y<256;y++)for(let x=0;x<1024;x++){
+    const k=x>>8,u=x*(TAU/256),v=y*(TAU/256),t=sin(4*u+v)+.4*sin(8*u-5*v);
+    const bands=k===0?sin(v*23+u*2+t*1.23):k===1?sin(21*u-4*v+sin(3*v+u)):k===2?sin((u+v)*6+.68*t):sin(7*u)*sin(7*v);
+    const s=(rng()-.5)*(k===0?53:25),vein=bands>.964?(k===1?41:k===0?-27:15):0;
+    const level=128+t*6+bands*9+s+vein,p=(1024*y+x)*4;
+    pixels[p]=pixels[p+1]=pixels[p+2]=level;pixels[p+3]=255
    }
+   c.putImageData(surface,0,384)
   });ink35.cwStatic=true
  }
  function flow35(i,x,y,w,h,a=0,alpha=1){
   if(!ink35||alpha<.012||abs(w)<.24||abs(h)<.24||!inView(x,y,abs(w)+abs(h)))return;
-  const d=i<24?128:512,u=i<24?(i%8)*128:(i-24)*512,v=i<24?floor(i/8)*128:384;
+  const d=128,u=(i%8)*128,v=floor(i/8)*128;
   const ca=cos(a),sa=sin(a),A=ca*w/d,B=sa*w/d,C=-sa*h/d,E=ca*h/d;
   const X=x-(A+C)*d*.5,Z=y-(B+E)*d*.5,m=min(1,alpha)*calm;
   if(G&&G.paintPose(2,ink35,u,v,d,d,X,Z,A,B,C,E,m))return;
@@ -64327,7 +64308,7 @@ function arc35(x,y,u,v,t,p,seed=0,ink=10,width=1,reach=1,foot=0){
  }
  flow35(19,u,v,16*width,13*width,0,p*reach)
 }
-const continuous35=new Set([1,2,3,4,5,7,9,10,11,12,13,16,17,18,20,21,23,24,25,27,28,29,30,32,34,35,38,39,43]);
+const continuous35=new Set([1,2,3,4,5,7,9,10,11,12,13,16,17,18,20,21,23,24,25,27,28,29,30,32,34,35,38,39,40,43]);
 function meteorSize35(m){return m.size*(m.alt===2?1.58:m.alt?1.48:1.42)}
 
 const hybrid=(()=>{
@@ -64693,6 +64674,125 @@ const fleck05=spells.map((s,i)=>'gem05'+i),sig05=spells.map((s,i)=>'sig05'+i);
 
 // One reusable draw context. All emission phases, shard angles and offsets
 // are functions of cast age, so pause, slow motion and replay stay aligned.
+// Rigid relief geometry. Topology and facets are made once, while displacement,
+// contact depth, tilt, fracture and the cut against the ground are per fragment.
+const geology36=new Set([3,4,12,20,21,25,29,34,35,40]);
+const mineral36=(()=>{
+ const rng=seeded(361914);
+ const tones=Object.create(null);
+ function palette(id,mat,hex){
+  const shades=hex.split(' ').map(code=>{
+   const k=parseInt(code,16);
+   return {r:(k>>16)/255,g:(k>>8&255)/255,b:(k&255)/255,css:'#'+code}
+  });
+  tones[id]={shades,mat}
+ }
+ palette(3,0,'201929 332737 553d42 775044 996849 bf8855 e5b870 ffdf97 fff1bd ff962c');
+ palette(4,1,'132349 194387 1974b6 30a7de 62d8fb 9deefe c3fcff ecffff ffffff 73e7ff');
+ palette(12,1,'111f49 173773 1b6199 267dbc 459dd1 6ec7f1 a6edff dcfcff ffffff 4be7ff');
+ palette(20,0,'211c29 372e3a 54413f 7e5942 936847 b99264 ddc182 f8d88f fffff1 68eee3');
+ palette(21,0,'232330 333649 504d5a 73616a 937c72 b3977a d6b792 eed9b4 fff4d6 ffa842');
+ palette(25,1,'111c46 21377e 355cba 618cdb 7ebce8 9ddfff bfefff e5fff8 ffffff 7bfaff');
+ palette(29,2,'25162f 393356 544174 836483 997688 b09290 e6bf8b ffe6a4 ffffff ffc65e');
+ palette(34,2,'0b091c 18152c 2e2144 43275a 694174 92578a b785ac efd5ef fff3e5 ff6844');
+ palette(35,2,'080e23 0e1a35 182954 213567 315481 4078a3 699fcd b6f2ff ffffff 56e8ff');
+ palette(40,3,'32213a 533441 7d4b34 9e6532 be893e e0af50 f7d982 ffedb4 fffff1 74fff9');
+ const banks={};
+ // Normalized points are local to a rigid slab, never scaled with its age.
+ function model(kind){
+  const vertices=[],faces=[];
+  function pt(a,b){vertices.push(a,b);return vertices.length/2-1}
+  function tri(a,b,d,k){faces.push(a,b,d,k)}
+  function quad(a,b,d,e,k,k2=k){tri(a,b,d,k);tri(d,e,a,k2)}
+  function interp(a,b,t){return pt(vertices[a*2]*(1-t)+vertices[b*2]*t,vertices[a*2+1]*(1-t)+vertices[b*2+1]*t)}
+  function edge(a,b,d,t,k){tri(a,b,interp(a,d,t),k)}
+  function panel(x,y,w,h,col,lit=col){quad(pt(x,y),pt(x+w,y),pt(x+w,y+h),pt(x,y+h),col,lit)}
+  if(kind==='tower'||kind==='lintel'){
+   const tower=kind==='tower';
+   panel(-.46,-.17,.92,1.05,1,2);panel(-.42,-.17,.61,1.05,3,4);
+   panel(-.44,-.11,.043,.94,6);panel(.17,-.14,.035,.91,5);
+   if(tower){
+    panel(-.26,.09,.29,.61,2);panel(-.21,.15,.18,.49,1);
+    panel(-.145,.22,.041,.35,8);
+    panel(-.54,-.08,1.08,.22,4,5);
+    panel(-.54,.12,1.08,.043,7);
+    panel(-.54,.69,1.08,.13,4,5);panel(-.56,.79,1.12,.044,7);
+    const peak=pt(-.04,1.1),a=pt(-.56,.84),b=pt(.15,.84),d=pt(.56,.84);
+    tri(peak,a,b,6);tri(peak,b,d,3);edge(peak,a,b,.14,8);
+    quad(pt(-.1,.93),pt(-.35,.81),pt(-.1,.68),pt(.15,.81),9,7)
+   }else{
+    panel(-.46,.65,.92,.15,6,7);panel(-.46,.08,.92,.1,5);
+    for(let i=0;i<3;i++)panel(-.44+i*.3,.81,.18,.24,4,6);
+    quad(pt(-.14,.42),pt(0,.64),pt(.14,.42),pt(0,.21),8,6)
+   }
+  }else if(kind==='chip'){
+   const a=pt(-.54,.17),b=pt(-.26,.85),d=pt(.19,.99),e=pt(.52,.42),f=pt(.17,-.07),g=pt(-.04,.5);
+   tri(a,b,g,4);tri(b,d,g,7);tri(d,e,g,3);tri(e,f,g,1);tri(f,a,g,2)
+  }else{
+   const ice=kind==='shard',needle=kind==='glass',rough=kind==='ridge',pillar=kind==='slab';
+   const rows=ice||needle?2:rough?4:3,cols=rough?6:4,topX=(rng()-.5)*.36;
+   const half=rough?.11:ice?.26:needle?.08:pillar?.42:.37;
+   const cut=rough?.74:ice?.76:needle?.86:.93;
+   const points=[];
+   for(let row=0;row<=rows;row++){
+    const u=row/rows,level=[],width=.54+(half-.54)*(rough?u**.74:u);
+    for(let col=0;col<=cols;col++){
+     const t=col/cols,l=col===0||col===cols;
+     const x=topX*u+(t*2-1)*width+(rng()-.5)*(l?.07:width*.37);
+     const z=(row===0?-.13:cut*u)+(.5-rng())*(row===rows?.065:ice?.044:.11)+.037*abs(t-.52);
+     level.push(pt(x,z))
+    }
+    if(row>0)for(let j=0;j<cols;j++){
+     const a=points[row-1][j],b=points[row-1][j+1],d=level[j+1],e=level[j];
+     const shade=j<cols*.5?4:1,levelK=shade+floor(rng()*2)-(row===1?1:0);
+     quad(a,b,d,e,levelK,min(7,levelK+1+floor(rng()*2)));
+     if(ice||needle||j===0||row===rows)edge(e,a,d,.05+.12*rng(),j===0||ice?8:6);
+     if(!(ice||needle)&&row!==rows){
+      // Small offset lips and dark recesses between broken strata.
+      const left=interp(e,a,.055),right=interp(d,b,.07);
+      quad(e,left,right,d,0,1);
+      if(j<cols*.55)edge(left,right,a,.07,6)
+     }
+     if((j+row)%3===0){
+      const mid=interp(a,d,.46),joint=interp(e,b,.41);
+      tri(e,mid,joint,ice?7:2)
+     }
+    }
+    points.push(level)
+   }
+   const top=pt(topX,1.02),rim=points[rows];
+   for(let j=0;j<cols;j++){
+    tri(top,rim[j],rim[j+1],j<cols/2?7:5);
+    if(j===0||j===cols/2)edge(top,rim[j],rim[j+1],.17,8)
+   }
+   if(rough){
+    for(let j=0;j<cols;j++){
+     const d=interp(points[rows][j],points[rows-1][j],.17+.68*rng());
+     tri(rim[j],rim[j+1],d,j<cols/2?7:5)
+    }
+   }
+  }
+  return {v:new Float32Array(vertices),tri:new Uint16Array(faces)}
+ }
+ for(const key of ['ridge','rock','slab','shard','glass','tower','lintel','chip'])banks[key]=Array.from({length:key==='chip'||key==='tower'||key==='lintel'?1:9},()=>model(key));
+ const xy=new Float64Array(max(...Object.values(banks).flat().map(mesh=>mesh.v.length)));
+ function draw(id,kind,key,x,y,w,h,theta,clip,foot){
+  if(!inView(x,y,abs(w)+abs(h))||abs(w)<.45||abs(h)<.45)return;
+  const choices=banks[kind],mesh=choices[abs(key|0)%choices.length],a=mesh.v,indices=mesh.tri;
+  const co=cos(theta),si=sin(theta),palette=tones[id],shades=palette.shades;
+  spellDepth35.anchor(foot);
+  for(let j=0;j<a.length;j+=2){
+   const dx=w*a[j],dz=h*a[j+1];
+   xy[j]=x+dx*co+dz*si;xy[j+1]=y+dx*si-dz*co
+  }
+  for(let j=0;j<indices.length;j+=4){
+   const l=indices[j]*2,m=indices[j+1]*2,n=indices[j+2]*2;
+   if(min(xy[l+1],xy[m+1],xy[n+1])>=clip)continue;
+   spellDepth35.quad(-3,shades[indices[j+3]],clip,palette.mat,1,1,xy[l],xy[l+1],xy[m],xy[m+1],xy[n],xy[n+1],1)
+  }
+ }
+ return {draw}
+})();
 const invocation04=(()=>{
  let x,y,R,U,T,A,B,W,seed,id,big,small,glint,sigil,v,f,scale,charge,burst,field;
  const F=printFx,pow= Math.pow,n=i=>scatter04(i+seed);
@@ -64917,56 +65017,167 @@ const invocation04=(()=>{
    ink(23,X,Z,W*.55,W*.21,0,K)
   }
  }
- function crags35(){
-  const earth=id===3||id===21||id===20||id===29||id===34,mountain=id===12,night=id===34||id===35,granite=id===21;
-  const thrust=charge?U**2*.18:1-(1-min(1,A/11))**4;
-  const decay=charge?1:1-clamp((U-.6)*2.46,0,1)**2;
-  const lift=thrust*decay*(charge?1:1+.077*sin(min(1,A/19)*PI));
-  if(charge){
-   for(let j=0;j<21;j++){
-    const a=j*2.4,d=R*(.31+.64*n(j))*(1-.58*U),p=(n(42+j)+T*.019)%1;
-    const X=x+cos(a)*d,Z=y+sin(a)*d*Y;
-    root(Z);F(earth?'rock':'fang',X,Z-W*U*p*.61,W*.093,W*(.12+.11*n(j+31)),a+p*4,f*sin(PI*p))
+ // Keep the world contact stable as each solid translates past the soil.
+ let formSeed36=0;
+ function seam36(){
+  if(burst)return;
+  const ice=id===12||id===4||id===25||id===35,gilt=id===40,night=id===34||id===35;
+  const progress=charge?U:min(1,A/8),k=night?10:ice?9:gilt?11:id===20?12:id===34?15:11;
+  const life=charge?f:clamp(1-(U-.74)*4,0,1);
+  const N=gilt?6:11;
+  for(let i=0;i<N;i++){
+   const a=i*TAU/N+(gilt?.52:n(i+formSeed36)*.28);
+   const d=R*(.51+.42*n(i+7))*progress;
+   let X=x,Z=y;
+   for(let j=0;j<4;j++){
+    const b=a+.44*(n(i*5+j+formSeed36)-.5),r=d*(j+1)*.25;
+    const u=x+r*cos(b),z=y+r*sin(b)*Y;
+    thread35(k,X,Z,u,z,(6-j)*min(2,R/87),life*(charge?.72:.86-.56*U));
+    X=u;Z=z
    }
-   root(y);mist35(earth?3:1,R*.73,W*.37,f*.66)
   }
-  if(mountain||earth&&!granite){
-   const h=W*lift*(mountain?2.42:id===29?.95:id===20?.5:1.29),w=W*(mountain?2.15:id===29?.65:1.32);
-   ink(4,x,y,w*1.35,w*.48,0,v*.86);
-   ink(earth?25:24,x,y-h*.39,w,h,0,v);
-   if(!earth)ink(1,x-W*.16,y-h*.48,w*.85,h*.99,0,v*.22)
+  ink(4,x,y,R*1.85,R*1.24,0,life*.66);
+  if(charge)return;
+  for(let j=0;j<9;j++){
+   const a=j*2.4,d=R*(.36+.44*n(j+11)),q=clamp((A-j*.33)/21,0,1);
+   const X=x+d*cos(a),Z=y+d*sin(a)*Y;
+   ink(4,X,Z,.58*R,.23*R,a*.08,life*.82);
+   if(q<1)ink(ice?1:gilt?7:3,X,Z,.79*R,.53*R,a,sin(PI*q)*.72)
   }
-  const N=id===29?5:mountain?11:14;
-  for(let j=0;j<N;j++){
-   const a=j*TAU/N+.25*n(j),r=R*(granite?.83:.33+.49*n(j+11)),X=x+r*cos(a),Z=y+r*sin(a)*Y;
-   const delay=field?clamp((A-r/R*8)/7,0,1):1;
-   const h=W*lift*(mountain?.64:granite?1.21:id===29?.35:id===20?.57:1.18)*(.43+.68*n(j+32))*(1-(1-delay)**3);
-   const w=W*(.24+n(j+41)*.34),lean=cos(a)*(granite?.1:id===25?-.46:.37),op=(charge?U:v);
-   if(h<1)continue;
-   root(Z);
-   ink(4,X,Z,w*1.57,w*.73,0,.88*op);
-   if(earth)ink(25,X+.4*h*sin(lean),Z-.38*h*cos(lean),j%2?w:-w,h,lean,op);
-   else F('fang',X+.35*h*sin(lean),Z-.36*h*cos(lean),w,h,lean,op);
-   if(night)ink(2,X,Z-h*.32,w*1.74,h*1.48,0,.84*op);
-   ink(earth?3:1,X,Z,w*1.6,w*.66,0,.26*op);
-   if(!earth)ink(night?23:20,X+h*.72*sin(lean),Z-h*.78*cos(lean),17,27,a+T*.041,op*(.56+.4*sin(T*.15+j)))
+ }
+ function raise36(kind,j,X,Z,w,h,lean,delay,duration){
+  const b=n(j*7+formSeed36),age=A-delay;
+  if(age<0)return;
+  const remaining=(1-U)*(big?180:144),breakAt=19+15*b;
+  const fall=clamp((breakAt-remaining)/14,0,1);
+  if(fall===1)return;
+  const up=clamp(age/duration,0,1),settle=clamp((age-duration)/7,0,1);
+  // Rise in 4–8 ticks, overshoot, settle, then fracture and drop back through
+  // the same ground plane. Width, height and all internal distances are fixed.
+  const tilt=lean+(.04+.065*b)*sin(PI*up)*(j%2?1:-1)+(b-.5)*fall*.83;
+  const travel=(1.24*(1-up)**2-.054*sin(PI*settle)+1.52*fall*fall)*h;
+  const X1=X-travel*sin(lean)*.52+fall*(b-.5)*w*.53;
+  if(!inView(X,Z,w+h))return;
+  root(Z);
+  ink(4,X,Z,w*1.61,w*.51,.04,.92*min(1,up*3,1-fall));
+  mineral36.draw(id,kind,formSeed36+7*j,X1,Z+travel,w,h,tilt,Z,Z);
+  if(up>.1&&age<18){
+   const q=age/18;
+   ink(id===12||id===4||id===25?0:id===35?1:id===34?2:id===40?7:3,X,Z-h*.05,w*(1.1+.61*q),w*.41,.07,sin(PI*q)*.49)
   }
-  root(y);
-  if(!charge){
-   const q=min(1,A/48),blast=1-(1-q)**2;
-   if(q<1)for(let i=0;i<36;i++){
-    const a=i*2.4,r=R*(.26+.95*n(i))*blast,h=sin(PI*q)*W*(.32+n(i+42)),w=W*(.033+.15*n(i+19));
-    const X=x+cos(a)*r,Z=y+sin(a)*r*Y;
-    root(Z);F(earth?'rock':'fang',X,Z-h,w,w*1.22,a+q*9,1-q**2);
-    if(i%2===0)ink(earth?3:0,X,Z-h*.17,W*(.46+q),W*.41,a,(1-q)*.84)
+  if((kind==='shard'||kind==='glass'||kind==='tower')&&up>=1&&!fall){
+   const flare=.5+.5*sin(T*.124+j*4);
+   ink(id===34?22:id===40?20:21,X+h*sin(tilt),Z-h*cos(tilt),18+11*flare,23+19*flare,T*.012,flare*.91)
+  }
+ }
+ function formation36(){
+  const r=R,offset=formSeed36;
+  // Each school has its own profile, order of rupture and material.
+  if(id===3||id===12){
+   const glacier=id===12;
+   for(let j=-2;j<=2;j++){
+    const i=j+2,d=abs(j),b=n(offset+i);
+    const h=W*(glacier?2.14:1.51)*(1-d*.24+(.5-b)*.18);
+    const X=x+j*.31*r,Z=y-d*r*.076+(b-.5)*r*.045;
+    raise36(glacier?'ridge':'rock',i,X,Z,W*(glacier?.96:.81)*(1-.085*d),h,.114*j+(b-.5)*.18,.16+1.32*d,glacier?6:5)
    }
-   root(y);mist35(earth?3:0,R*.81,W*.38,v*(.34+.27*(1-q)));
-   if(mountain)for(let i=0;i<55;i++){
-    const q=(n(i)+A*.012)%1,X=x+W*(n(i+51)-.5)*(1.24+.31*q);
-    ink(19,X,y-W*lift*(.18+1.9*(1-q))*.87,5,7,-.43,v*sin(PI*q))
+   for(let j=0;j<9;j++){
+    const a=.22+2.74*j/8,d=r*(.54+.24*n(offset+32+j)),X=x+d*cos(a),Z=y+d*sin(a)*.39;
+    const h=W*(.27+.51*n(j+offset+61)+.22*abs(cos(a)));
+    raise36(glacier?'shard':'slab',j+5,X,Z,W*(glacier?.23:.35),h,.41*cos(a)+.11*sin(j*13),2+.57*j,5)
+   }
+  }else if(id===20){
+   // Broken mudstone surfaces in a travelling surge, then sinks in its wake.
+   for(let j=0;j<11;j++){
+    const i=j+offset,a=j*2.4,d=r*sqrt(n(i+15))*.73,X=x+d*cos(a),Z=y+d*sin(a)*Y;
+    const h=W*(.21+.43*n(73+i)),b=sin(a)*.42;
+    raise36('rock',j,X,Z,W*(.36+.21*n(i+42)),h,b,1+j*1.85,6);
+    const q=(A-j*1.85)/31;
+    if(q>=0&&q<1){
+     root(Z+.1);
+     F('ripple05',X,Z,W*(.26+.63*q),W*(.23+.61*q),.13,v*sin(PI*q)*.89,true);
+     for(let k=0;k<3;k++){
+      const d=(k-1)*W*.34*q,H=4*q*(1-q)*h*(.72+n(k+i)*.77);
+      ink(21,X+d,Z-H,8,11,-d*.018,sin(PI*q))
+     }
+    }
+   }
+  }else if(id===21){
+   // Two staggered rows split open along a fault.
+   for(let j=0;j<12;j++){
+    const row=j%2,col=floor(j*.5),d=col-2.5,b=n(offset+j);
+    const X=x+d*r*.307+(row-.5)*r*.13,Z=y+r*(.11*d+row*.39-.15)*Y;
+    raise36('slab',j,X,Z,W*(.32+.097*b),W*(.76+.39*n(j+offset+47)-row*.39),.098*d+(b-.5)*.19,abs(d)*1.57+row*3,5)
+   }
+  }else if(id===29){
+   // A hollow, fused lightning root with branching glass forks.
+   raise36('glass',0,x,y,W*.43,W*1.17,-.05,0,4);
+   for(let j=0;j<9;j++){
+    const a=j*2.4,D=r*(.23+.42*n(j+offset)),X=x+D*cos(a),Z=y+D*sin(a)*Y;
+    const h=W*(.33+.64*n(15+j+offset)),k=.69*cos(a);
+    raise36('glass',j+1,X,Z,W*(.13+.12*n(j+51)),h,k,j*.78,4);
+    if(A>12&&U<.76&&j%2===0){
+     root(Z);
+     arc35(X,Z,X+h*sin(k),Z-h*cos(k),T,.65+.25*cos(T*.29+j),j+24,11,1.23)
+    }
+   }
+  }else if(id===40){
+   for(let i=0;i<6;i++){
+    const a=i*TAU/6+.52,d=.78*r,X=x+d*cos(a),Z=y+d*sin(a)*Y;
+    const dx=d*(cos(a+TAU/6)-cos(a)),dz=d*(sin(a+TAU/6)-sin(a))*Y;
+    const h=W*(.83+.17*(i%2));
+    raise36('tower',i,X,Z,.26*W,h,0,i*1.52,5);
+    for(let j=0;j<3;j++){
+     const q=(j+.5)/3;
+     raise36('lintel',6+3*i+j,X+q*dx,Z+q*dz,.33*abs(dx)+W*.04,W*(.25+.08*abs(j-1)),0,5+i*1.52+j*.72,4)
+    }
+    if(A>17&&U<.75){
+     root(Z);thread35(11,X,Z-h,X+dx,Z+dz-W*(1-.17*(i%2)),4.7,v*.72);
+     ink(20,X,Z-.86*h,.31*W,.36*W,T*.014,.68+.24*cos(i+T*.11))
+    }
+   }
+  }else{
+   const frozen=id===25,dark=id===34,black=id===35;
+   const count=dark?11:black?12:frozen?14:12;
+   for(let j=0;j<count;j++){
+    const a=j*TAU/count+n(j+offset)*.13,d=r*(frozen?.78:black?.68:dark?.27+.49*n(j+offset+1):.39+.44*n(j+offset));
+    const X=x+d*cos(a),Z=y+d*sin(a)*Y;
+    const h=W*(.59+.69*n(j+71+offset))*(dark?1.39:black?1.19:frozen?.88:1);
+    const tilt=(black?-.51:frozen?-.29:dark?.29:.48)*cos(a);
+    raise36(dark||black?'glass':'shard',j,X,Z,W*(.21+.22*n(j+offset+29)),h,tilt,dark?j*1.55:black?(j%6)*1.43:j*.67,5)
+   }
+   if(frozen)for(let j=0;j<6;j++){
+    const a=j*TAU/6;
+    raise36('slab',17+j,x+W*.35*cos(a),y+W*.22*sin(a),W*.34,W*(.38+.22*n(j+11)),.23*cos(a),j*.61,4)
    }
   }
  }
+ function eruption36(){
+  const cold=id===12||id===25||id===4||id===35,holy=id===40,black=id===35||id===34;
+  const N=charge?14:big?42:30;
+  if(!charge)formation36();
+  const timeLeft=(1-U)*(big?180:144);
+  for(let j=0;j<N;j++){
+   const seed=formSeed36+j,a=j*2.4+n(seed)*.46;
+   const dur=18+24*n(seed+34),fracture=!charge&&timeLeft<36;
+   const q=charge?(T*.019+n(seed+81))%1:fracture?(36-timeLeft-j*.25)/dur:(A-n(seed)*6)/dur;
+   if(q<0||q>=1)continue;
+   const d=R*(.25+.61*n(seed+15))*(charge?1-q*.51:fracture?.62+.24*q:.32+1-(1-q)**2);
+   const X=x+cos(a)*d,Z=y+sin(a)*d*Y;
+   const h=W*(charge?.21*U:fracture?.34:1)*(.41+.82*n(seed+71));
+   const Y1=Z-h*4*q*(1-q),w=clamp(W*(.038+.093*n(seed+3)),3,32)*(charge?.55:1);
+   mineral36.draw(id,'chip',j,X,Y1,w,w*(.63+.53*n(seed+18)),j+q*8,Z,Z);
+   root(Z);
+   if(j%3===0&&!charge)ink(black?2:cold?0:holy?7:3,X,Z-4,39+38*q,19+24*q,.1,sin(PI*q)*.47);
+   if(j%2===0)ink(black?23:cold?21:holy?20:22,X,Y1,8,13,a,sin(PI*q)*.91)
+  }
+  root(y);
+  if(!charge&&cold)for(let j=0;j<47;j++){
+   const q=(n(j)+A*(.009+.007*n(42+j)))%1,a=j*2.4,X=x+R*(n(j+33)-.5)*1.97+11*sin(T*.07+j);
+   ink(19,X,y-W*(id===12?1.83:1.1)*(1-q)+sin(a)*R*.39,5,9,a*.12,v*sin(PI*q))
+  }
+ }
+
  function wildfire35(floorPass){
   const grow=charge?.31+.69*U:1-.23*U,gust=sin(T*.077)*.21;
   for(let j=0;j<28;j++){
@@ -65035,9 +65246,9 @@ const invocation04=(()=>{
    }
    return
   }
-  if(id===1||id===16||id===20||id===23||id===32||id===38)water35();
+  if(id===1||id===16||id===23||id===32||id===38)water35();
   if(id===2||id===10||id===11||id===18||id===24||id===28)tempest35();
-  if(id===3||id===4||id===12||id===20||id===21||id===25||id===29||id===34||id===35)crags35();
+  if(id===3||id===4||id===12||id===20||id===21||id===25||id===29||id===34||id===35||id===40)eruption36();
   if(id===13||id===24)snow35();
   if(storm)storm35(false);
   if(id===7||id===39||id===43)wings35();
@@ -65305,15 +65516,6 @@ const invocation04=(()=>{
     if(burst)beam('spark',x,y,W*1.52,W*2.61,0,v);
     break
    }
-   case 40:{ // Gilded Bastion • a six-walled sanctuary seals shut
-    for(let j=0;j<6;j++){
-     const a=j*TAU/6+.52,b=a+TAU/6,X=x+span*cos(a),Z=y+span*sin(a)*Y;
-     F('spire05',X,Z-high*.48,high*.58,high*1.34,0,life);
-     const dx=(cos(b)-cos(a))*span,dy=(sin(b)-sin(a))*span*Y;
-     strip('spark',X,Z-high*.83,dx,dy,42,life);
-     F('aegis03',X+dx*.5,Z+dy*.5-high*.29,high*.63,high*.78,0,life*.88)
-    }break
-   }
    case 41:{ // Diamond Halo • an airborne prism throws a spectral fan
     const z=y-high*.78;
     F('prism05',x,z,high,high,phase*.4,life);
@@ -65338,6 +65540,7 @@ const invocation04=(()=>{
  }
  return function present(m,ground,clock,age,X,Z,time,alpha,ease){
   x=X;y=Z;T=clock;A=age;U=time;B=ease;id=m.rot;R=m.size;seed=id*37;
+  formSeed36=(m.t*17+floor(X*3)+floor(Z*5)+seed)&511;
   big=m.alt===2;small=m.alt===0;glint=fleck05[id];sigil=sig05[id];
   charge=m.shape==='summon04'||m.shape==='fall04';burst=m.shape==='burst04';field=!charge&&!burst;
   W=R*(big?.95:small?.88:.92);
@@ -65347,6 +65550,7 @@ const invocation04=(()=>{
    if(ground){
     if(charge)disk(sigil,R*(.76+.28*f),spin,.58*v);
     if(burst)disk('ripple05',R*(.14+1.09*B),spin,.83*(1-U)**2);
+    if(geology36.has(id))seam36();
     if(field&&(id===3||id===21||id===29))disk('scar05',R*1.03,.38,.71*v);
     if(field&&(id===4||id===12||id===23||id===25||id===35))disk('rime',R*1.08,.41,.55*v)
    }
