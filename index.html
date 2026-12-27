@@ -3310,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r53</small></div>
+</div><small>v0.80.29-r54</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9706,7 +9706,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r53</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r54</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -25562,46 +25562,70 @@ const passage49=(()=>{
   m.weight=q.drive;m.phase=ph;m.period=32;m.run=.24;
   m.pulse=cos(2*ph);m.reach=-sin(ph);m.lift=.65*(1+m.pulse)*q.drive;m.arm=m.weight*m.reach
  }
+ // Sample two independent fracture banks once per trip. The same cut
+ // travels to the arrival scene. Nothing here advances gameplay RNG.
+ let sequence=0;
+ function fracture(){
+  const rand=seeded(549376+413*++sequence),rows=[];
+  const left=[0,3,12,8,17,13,22,16,18,15,19,12,6,9,0];
+  const right=[0,2,5,10,9,17,15,21,15,12,6,10,6,1,0];
+  for(let i=0;i<left.length;i++){
+   const tip=i===0||i===left.length-1;
+   rows.push({axis:(rand()-.5)*5,west:left[i]*(.84+rand()*.29),east:right[i]*(.84+rand()*.32),s:tip?0:rand()})
+  }
+  return rows
+ }
  function draw(read,arr,front){
-  const t=arr?clamp(arr.age/.92,0,1):read.age/5;
-  const a=c.globalAlpha,open=arr?1-phase(t,.13,.78):phase(t,.49,.748),hit=arr?0:phase(t,.185,.231);
-  const x=arr?-17:19;
-  const root=arr?1-phase(t,.64,.99):hit,p=arr?t+1:t,flare=arr?1-t:sin(PI*phase(t,.202,.364));
+  const event=arr||read,t=arr?clamp(arr.age/.92,0,1):read.age/5;
+  const a=c.globalAlpha,open=arr?1-phase(t,.13,.78):phase(t,.49,.748);
+  const root=arr?1-phase(t,.64,.99):phase(t,.185,.231);
   if(root<=0)return;
-  const width=(.93+open*17)*root,high=-36-19*open,low=arr?6:high+(34+26*open)*phase(t,.219,.396);
-  const mid=(low+high)/2,span=(low-high)*.5;
-  const frequency=(data.calm?0:p)*TAU;
-  const rim=(s,j)=>x+s*width*(max(0,1-j*j)**.72)*(.88+.086*sin(7*j-6*frequency+s)+.071*cos(j*14+frequency*8))+.88*sin(11*j+frequency*4);
+  const rows=event.cut54??=fracture(),n=rows.length-1,x=arr?-17:19;
+  const cut=arr?1:phase(t,.219,.396),high=-36-21*open,len=(35+27*open)*cut;
+  const low=high+len,flow=data.calm?0:(arr?5+arr.age:read.age);
+  const flare=arr?0:sin(PI*phase(t,.202,.364));
+  // Opening and sealing change the span. During traversal only the
+  // star field and the wisps, interpolated between the banks, move.
+  function edge(i,d){
+   const q=rows[i],u=i/n;
+   return x+(9-19*u)*(.42+.58*open)+q.axis+(d<0?-q.west:q.east)*open+(i&&i<n?d*.72:0)
+  }
   if(!front){
-   lit(x,mid,65+open*28,'#8e4dff',root*(.32+flare*.36),.87);
-   oval(x,0,29*open,7*open,'#170b3055');lit(x,1,42,'#833cfc',.53*open,.32);
-   for(let j=0;j<27&&span>0;j++){
-    const u=j/13.5-1,v=u+2/27,z=mid+span*u,w=mid+span*v;
-    poly('#08051e',rim(-1,u),z,rim(1,u),z,rim(1,v),w+1,rim(-1,v),w+1)
+   lit(x,(high+low)*.5,54+open*25,'#643ae9',root*(.24+flare*.32),.86);
+   if(open>.01){oval(x,0,26*open,6*open,'#150b2d70');lit(x,1,41,'#6244e5',open*.38,.32)}
+   for(let i=0;i<n;i++){
+    const y=high+i*len/n,z=y+len/n+.7;
+    const l=edge(i,-1),r=edge(i,1),L=edge(i+1,-1),R=edge(i+1,1);
+    poly('#05071a',l,y,r,y,R,z,L,z);
+    if(open<.09)continue;
+    for(let j=0;j<3;j++){
+     const u=.42+.23*sin(i*.57+flow*1.42+j*.74),v=.42+.23*sin((i+1)*.57+flow*1.42+j*.74),w=.19-j*.052;
+     poly(['#141442','#24235b','#343177'][j],l+(r-l)*u,y,l+(r-l)*(u+w),y,L+(R-L)*(v+w),z,L+(R-L)*v,z)
+    }
    }
-   for(let j=0;j<41;j++){
-    const u=(j*.618+frequency*.12)%1,d=sin(j*9)*.85,Y=mid+span*d;
-    c.globalAlpha=a*root*sin(PI*u);box(x+cos(j*14+u*5)*width*(1-u)*.83,Y-(1-u)*4,1+j%2,1,j%3?'#d198ff':'#68deff')
+   if(open>.12)for(let j=0;j<46;j++){
+    const f=(j*.618034+flow*(.092+.019*(j%5)))%1,u=f*(n-2)+1,i=floor(u),v=u-i;
+    const l=edge(i,-1)*(1-v)+edge(i+1,-1)*v,r=edge(i,1)*(1-v)+edge(i+1,1)*v;
+    const X=l+(r-l)*(.5+.31*sin(j*19+flow*.75)),z=high+len*u/n;
+    c.globalAlpha=a*open*sin(f*PI);
+    if(r-l>10)box(X,z,1+(j%8===1),1,j%3?'#dedbff':'#5eedff')
    }
   }
-  for(let side=-1;side<=1;side+=2){
-   if(side===(arr?-1:1)?!front:front)continue;
-   let X=rim(side,-1),Z=high;
-   for(let j=1;j<=24;j++){
-    const u=j/12-1,Y=mid+span*u,B=rim(side,u);
-    c.globalAlpha=a*root*.33;line('#ab49ff',8,X,Z,B,Y);
-    c.globalAlpha=a*root;line('#ad66ff',3.7,X,Z,B,Y);line(j%5?'#f8eaff':'#75f3ff',1.55,X,Z,B,Y);
-    X=B;Z=Y
-   }
-   for(let j=0;j<16;j++){
-    const l=(j*.239+p*(1.7+j%3))%1,d=.89*cos(j*7.48+side),z=mid+span*d-l*13,X=rim(side,d)+side*l*(9+j%10);
-    c.globalAlpha=a*(1-l)*root;diamond(X,z,.7+1.5*(1-l),j%3?'#e3afff':'#74ecff')
+  const d=(front?1:-1)*(arr?-1:1);
+  for(let i=0;i<n;i++){
+   const l=edge(i,d),r=edge(i+1,d),y=high+i*len/n,z=y+len/n;
+   c.globalAlpha=a*root;
+   line('#593dce62',5,l,y,r,z);line(d<0?'#7382eb':'#a276fd',2.4,l,y,r,z);
+   line(i%4===0?'#63d9fe':'#e2e8ff',1,l,y,r,z);
+   if(rows[i].s>.56&&open>.04){
+    const m=l+(5+8*rows[i].s)*d*open;
+    line('#886bdf',1.3,l,y,m,y-5*open,m+3*d*open,y-4*open,m+6*d*open,y-7*open)
    }
   }
   c.globalAlpha=a;
-  if(front&&flare>0){lit(x,low,24,'#e8abff',flare);line('#fffdf5',1,x-17*flare,low,x+17*flare,low)}
+  if(front&&flare>.01){lit(x,low,21,'#c5caff',flare);line('#fffdf5',1,x-12*flare,low,x+12*flare,low)}
  }
- return {pose,stepPose,knife,draw}
+ return {pose,stepPose,knife,draw,fracture}
 })();
 function homeMagic(read,arrival,front){
  if(read||arrival)return passage49.draw(read,arrival,front);
@@ -29148,24 +29172,27 @@ function quarryPick50(){
  poly('#d1b697',-15,-9,-10,-13,1,-15,-4,-12);
  poly('#493949',4,-9,10,-12,14,-5,12,0,5,1);
  poly('#8f7773',-15,-7,-7,-6,-9,-1,-17,-2);
- // Ash handle and a wrapped leather grip.
- line('#38202a',5.8,-10,-23,15,-43);
- line('#9f5426',3.9,-10,-23,15,-43);
- line('#f6b963',1.65,-10,-24,15,-44);
- line('#582c2b',4,8,-37,15,-42.6);
- for(let i=0;i<4;i++)line(i===3?'#eab363':'#b96e3e',1.3,7.5+i*2,-38.5-i*1.6,10+i*2,-35.6-i*1.6);
- // The back fluke points left. The working point curves into the stone.
- poly('#202337',-23,-31,-17,-33,-10,-32,-4,-29,0,-24,2,-18,1,-11,-2,-11,-4,-18,-9,-24,-16,-28);
- poly('#8296aa',-22,-31,-16,-32,-10,-31,-5,-28,-1,-23,1,-18,0,-12,-3,-19,-8,-25,-15,-29);
- poly('#e3f4ee',-22,-31,-16,-32,-10,-31,-5,-28,0,-21,1,-17,-2,-22,-7,-27,-14,-30);
- poly('#453039',-12,-28,-7,-32,-2,-26,-7,-22);
- poly('#c48138',-11,-28,-7,-31,-3,-26,-7,-23);
- line('#ffe0a1',1.4,-10,-28,-7,-30,-5,-27);
- box(-8,-27,2,2,'#664351');
- poly('#302537',-6,-11,-2,-13,1,-14,5,-12,1,-11,-1,-10);
- poly('#cfb299',-5,-10,-1,-12,4,-12,1,-9);
- line('#483643',1,-1,-11,-4,-9,-3,-7,-9,-4);
- line('#4d3942',1,1,-12,5,-11,6,-9,9,-8);
+ // A shallow rising haft, with the cutting head curving back towards
+ // the grip. Bury the near end under a chipped lip of the rock.
+ line('#281e2a',5,-12,-24,16,-34.5);
+ line('#8a4024',3.6,-12,-24,16,-34.5);
+ line('#f4b959',1.5,-12,-25,16,-35.5);
+ line('#563032',4.2,8,-31.5,16,-34.5);
+ for(let i=0;i<5;i++)line(i===4?'#f8bf69':'#bc7541',1.2,7.5+i*2,-33.3-i*.75,9+i*2,-29.7-i*.75);
+ const steel=(ink,a,b,cx,cy,d,e,f,g,h,i,j,k)=>{
+  c.fillStyle=ink;c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(cx,cy,d,e);
+  c.quadraticCurveTo(f,g,h,i);c.quadraticCurveTo(j,k,a,b);c.fill()
+ };
+ steel('#232437',-8,-41,-21,-21,-1,-10,1,-10,1,-12,-11,-22);
+ steel('#9eafbf',-8.6,-38,-19,-22,-1,-11,-.5,-11,-.5,-12,-11,-22);
+ line('#e4faff',1.3,-9,-37,-12,-30,-12,-25,-11,-21,-8,-17,-2,-12);
+ poly('#302132',-14,-26,-10,-28,-7,-23,-12,-21);
+ poly('#d3974b',-13,-25,-10,-27,-8,-23,-11,-22);
+ box(-12,-25,2,2,'#ffe299');
+ poly('#302537',-6,-12,-3,-14,0,-14,4,-12,0,-10);
+ poly('#b79e89',-6,-10,-2,-12,3,-12,1,-9);
+ line('#483643',1,-2,-12,-5,-9,-4,-7,-9,-4);
+ line('#4d3942',1,0,-12,4,-11,6,-9,9,-8);
  rock(13,-1,1.35,'#d2b19a','#8c7267','#463848');
  rock(-16,1,.66,'#ce905e','#97532f','#56313a');
  rock(-10,3,.44,'#fde0ac','#b37a45','#58303b');
@@ -33241,7 +33268,7 @@ function travelKey(){if(run?.isle){log(run.isle.step===8?'Board the boat at Sout
  battleMotion.reset();hero.releasePose=null;
  if(run.inside)run.inside.destination=null;
  if(carry('homeScroll')>0){finishHomeSpell(true);return}
- run.homeReading={age:0,x:hero.x,y:hero.y,tide:true};
+ run.homeReading={age:0,x:hero.x,y:hero.y,tide:true,cut54:passage49.fracture()};
  tone(382,525,.055,.18,'sine');tone(784,784,.035,.28,'sine',.1);
 }
 function advanceReading(dt){
@@ -33257,6 +33284,7 @@ function advanceReading(dt){
 function finishHomeSpell(scroll){
  if(roostLocked())return;
  if(run.complete||hero.hp<=0)return;
+ const cut54=run.homeReading?.cut54||passage49.fracture();
  stopReading();
  if(mode)closeMenu();
  if(scroll)adjust('homeScroll',-1);
@@ -33264,7 +33292,7 @@ function finishHomeSpell(scroll){
  else bankTrip();
  // Keep the effect out of the encounter snapshot, even on a same-map recall.
  priorCam=null;
- run.homeArrival={age:0,x:hero.x,y:hero.y};
+ run.homeArrival={age:0,x:hero.x,y:hero.y,cut54};
  for(const [j,f] of [523,784,1047,1318].entries())tone(f*.97,f,.086-j*.015,.38,'sine',j*.052);
  if(scroll){save();updateDock(true)}
  hud(true)
@@ -36918,7 +36946,8 @@ function interiorFootprint(a){
  const front=round((a.front??(a.y+a.h))*Y),h=round(a.h*Y);
  let w=a.w,top=front-2*h,bottom=front;
  if(a.b&&a.depth!=null){
-  if(a.inn){w-=2;top=front-a.height+3}
+  if(a.plan){top=front-a.height;bottom+=4}
+  else if(a.inn){w-=2;top=front-a.height+3}
   else{w++;top=front-round(a.depth*Y)-27;bottom+=4}
  }else if(a.civic==='keep'){top-=52}
  else if(a.civic){w+=3;top-=44;bottom+=7}
@@ -55042,6 +55071,11 @@ function eveningSky(ox,oy,sky){
  if(!frameScene&&(!skyBuffer||skyBuffer.width!==w||skyBuffer.height!==h))skyBuffer=repaintBuffer(skyBuffer,w,h,()=>{});
  const fires=frameFires;fires.length=0;
  nightLayer.begin(ox,oy,sky?sky.nightColor:'#0d153b',pad);
+ const indoor54=run.inside||run.closing;
+ if(indoor54?.plan&&indoor54.roof<.5){
+  const e=interiorFootprint(indoor54);
+  nightLayer.add((e.left+ox)*.5,(e.top+oy)*.5,(e.right-e.left)*.5,(e.bottom-e.top)*.5,-1)
+ }
  const pool=(x,y,r,power,ys=1)=>{
   if(power<=0||x+ox< -r-132||x+ox>W+r+132||y+oy< -r*ys-132||y+oy>H+r*ys+132)return;
   const u=(x+ox-r)*.5,v=(y+oy-r*ys)*.5;
@@ -56524,7 +56558,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r53  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r54  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -57007,7 +57041,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r53',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r54',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -63855,6 +63889,7 @@ function crossDoor(q,id){
  run.station=null;run.inside=q;run.closing=null;
  if(id)prepareInn(q,id);else roomFurnish(q);
  if(walking)q.destination={x:q.x,y:id?q.front-54:max(q.front-48,q.walkTop+2)};
+ else if(q.plan&&hero.y>=q.front)q.destination={x:q.x,y:q.front-14};
  hud(true)
 }
 function openLocalInn(b,id){
@@ -63871,8 +63906,8 @@ function prepareInn(q,id){
  const {b,x,front,t}=q;
  q.inn=id;
  // The cutaway shares the lot's full width and depth.
- const w=q.w=b.w,h=q.height=t?round(b.deep*Y):round(2*b.h*Y)+23;
- q.depth=(h-26)/Y;q.top=front-q.depth;q.y=front-q.depth/2;
+ const w=q.w=b.w,h=q.height=t?q.height:round(2*b.h*Y)+23;
+ q.depth=t?b.deep:(h-26)/Y;q.top=front-q.depth;q.y=front-q.depth/2;
  const bar=44-h,stairs=w-18,landing=85-h,step=bar+64;
  const bay=(2*w-37)/3;
  q.layout={bar,stairs,landing,step,bay,stove:19-w,host:round(-.25*w),book:round(.08*w),board:w-42};
@@ -64032,12 +64067,12 @@ function tavernLamp(x,y){
 const innTiles=new WeakMap();
 function paintInnBackdrop(q){
  const {w,height:h}=q,r=q.colors[0],y=q.layout.bar,left=q.layout.stove+15,right=q.layout.board-11;
-  roomSurface(w-2,2-h,0,q.seed);
+  roomSurface(w-2,2-h,0,q.seed,!!q.plan?.stone);
   roomTrim25(w,29-h,0,q.colors[2],q.colors[3],q.seed);
-  planks31(4-w,4-h,2*w-8,30,'#80402e',7);
+  if(q.plan)wall54(q,34-h,true);else planks31(4-w,4-h,2*w-8,30,'#80402e',7);
   timber31(2-w,3-h,w-2,3-h,5);
   tavernRug(0,round((q.layout.bar+12)/2),min(24,w-55),round((-q.layout.bar-26)/2),r);
- roomShade(w-3,28-h,0);
+ roomShade(w-3,28-h,0,q.plan?.cold?'#c5e7ff':'#ffac4a',q.plan?round(w*.62):0);
  for(const s of [-1,1]){
   const x=s*(w-48);
   glow(x,-51,38,'#140d26',.82,.4);glow(s*(w-29),-8,29,'#1b122c',.7,.36);
@@ -64094,13 +64129,14 @@ function innBar(q){
 function paintLoft(q){
  const {w,height:h}=q,{landing:y,bay}=q.layout,[r,,g,f]=q.colors;
  const edge=y+24;
- roomSurface(w-4,4-h,edge,q.seed+5);
+ roomSurface(w-4,4-h,edge,q.seed+5,!!q.plan?.stone);
+ if(q.plan)wall54(q,34-h,true);
  roomShade(w-4,4-h,edge);
  for(let i=1;i<q.loft.length;i++)glow(q.loft[i].x-q.x,y-10,30,'#220d25',.65,.36);
  for(const n of q.loft.slice(1)){
   const x=round(n.x-q.x),i=n.suite;
   const l=round(x-bay/2);
-  timber31(l,4-h,l,y-3,4);
+  timber31(l,4-h,l,y-3,4,q.plan?.stone?stain(q.colors[1],-28):beam31);
   at(x,y-10,()=>roomBed(0,0,{colors:q.colors}),.91,.94);
   box(x-9,5-h,18,9,wardInk);box(x-8,6-h,16,7,r);
   for(let j=0;j<=i;j++)box(x-1-i*3+j*6,7-h,2,5,g);
@@ -64209,9 +64245,18 @@ function enterHouse(n){
   back:{x:hero.x,y:hero.y},seed:abs(round(b.x*51+b.y)),roof:run.closing?.b===b?run.closing.roof:1};
  for(const dy of [26,32,38,44,52,24,60])if(walkable(b.x,b.y+dy)){q.back={x:b.x,y:b.y+dy};break}
  q.w=b.w||({tent:53,tower:55,hut:60,hall:72,beacon:50})[b.cw]||58;
- q.depth=role==='I'?130:role==='D'?106:role==='G'||role==='L'?96:role==='C'?103:120;
+ q.plan=t&&b.cw==='facade'?wardPlan53(b):null;
+ q.depth=q.plan?b.deep:role==='L'?96:role==='C'?103:120;
+ if(q.plan){
+  q.wall54=role==='D'?27:34;
+  q.height=round(b.deep*Y)+q.wall54
+ }
  q.front=b.y;q.top=q.front-q.depth;q.y=q.front-q.depth/2;
  q.side=q.w-35;q.walkTop=q.top+56;q.walkBottom=q.front-6;
+ if(q.plan){
+  q.side=q.w-(q.plan.small?28:34);
+  q.walkTop=q.top+min(50,round(q.depth*.49))
+ }
  crossDoor(q,role==='I'?t.id:0)
 }
 function roomHud(q){
@@ -64570,9 +64615,9 @@ function roomFurnish(q){
  const add=(action,title,x,y,kind='post',source,desk=false)=>q.items.push({
   ...source,x:q.x+x,y,kind,action,title,indoor:true,desk,a,blockId:t?.id
  });
- const desk=(action,title,kind,src)=>add(action,title,0,q.top+23,kind,src,true);
- const side=(d,action,title,kind)=>add(action,title,d*right*(q.w-18),q.front-30,kind);
- const board=(d,title)=>add('news',title,d*right*(q.w-21),q.top+22);
+ const desk=(action,title,kind,src)=>add(action,title,0,q.top+(q.plan?16:23),kind,src,true);
+ const side=(d,action,title,kind)=>add(action,title,d*right*(q.w-(q.plan?20:18)),q.front-(q.plan?17:30),kind);
+ const board=(d,title)=>add('news',title,d*right*(q.w-21),q.top+18);
  add('exit','Leave '+q.name,0,q.front-1);
  if(role==='B'){
   desk('bank','Bank with '+visitorNames[t.id%visitorNames.length],'vault');
@@ -64675,7 +64720,120 @@ function roomCandle(x,y,g){
 
 
 // Reuse the town's timber, windows, craftspeople and stations at street scale.
+// Static joinery is baked per lot. People, forge fire, focus rings and
+// dropped items use the same doorway and projected contact points.
+const wardRooms54=new WeakMap();
+function wall54(q,y,inn=false){
+ const {w,plan:p}=q,[roof,wall,trim,cloth]=q.z.colors;
+ const top=-q.height,h=y-top,edge=stain(wall,-42);
+ const beam=p.stone?edge:'#6f402e';
+ box(-w,top,w*2,h+4,wardInk);
+ planks31(3-w,top+3,2*w-6,h-1,stain(wall,-13),7,p.stone);
+ for(let s=-1;s<=1;s+=2){
+  const x=(w-5)*s;
+  timber31(x,top+2,x,y+2,7,beam);
+  box(x-3,top+5,6,2,trim);
+  if(p.style==='pagoda'||p.style==='round')timber31(x,y-8,x-s*17,top+3,4);
+  if(inn){
+   const u=x-s*12;
+   box(u-7,top+4,14,h-7,wardInk);box(u-6,top+5,12,h-10,cloth);
+   diamond(u,y-15,5,trim);diamond(u,y-15,3,roof)
+  }
+ }
+ box(1-w,top,2*w-2,5,wardInk);box(2-w,top+1,2*w-4,2,beam);
+ box(3-w,top+1,2*w-6,1,trim);box(2-w,y,2*w-4,3,wardInk);box(3-w,y,2*w-6,1,trim);
+ const count=inn?7:3;
+ for(let i=-count;i<=count;i++){
+  const x=i*floor((w-9)/count);
+  if(p.style==='skep'){honeySeal(x,top+6,4,wardInk);honeySeal(x,top+6,2,trim)}
+  else if(p.style==='spire'||p.style==='cupola'){diamond(x,top+5,4,roof);diamond(x,top+5,2,trim)}
+  else if(p.industrial){box(x-4,top+2,8,4,wardInk);box(x-1,top+3,2,2,trim)}
+  else if(p.cold||p.wet)poly(cloth,x-4,top+2,x+4,top+2,x,top+9)
+ }
+}
+function wardFloor54(q){
+ const {w,role,plan:p,seed,z,flip}=q,h=round(q.depth*Y),top=-q.height;
+ const [roof,wall,trim,fabric]=z.colors,tone=p.cold?'#bde7ff':p.industrial?'#ff9e46':'#ffca79';
+ const stone=p.stone||role==='B'||role==='G',ink=wardInk;
+ const side=role==='S'?flip:-flip;
+ box(-w,top,2*w,q.height+4,ink);
+ roomSurface(w-3,-h,1,seed,stone);
+ wall54(q,-h);
+ const runner=role==='D'?14:p.small?13:20;
+ const len=round((h-16)/2);
+ box(-runner-1,-2*len-2,runner*2+2,2*len+2,ink);
+ box(-runner,-2*len-1,runner*2,2*len+1,stain(roof,-22));
+ box(3-runner,-2*len+2,runner*2-6,2*len-4,stain(fabric,-32));
+ for(let s=-1;s<=1;s+=2){
+  const a=s*(runner-2);
+  box(a,-len*2,1,2*len-1,trim);
+  for(let v=-len*2+4;v<-2;v+=7)box(a-s,v,1,2,trim)
+ }
+ diamond(0,-len,9,ink);diamond(0,-len,8,trim);diamond(0,-len,6,roof);diamond(0,-len,3,trim);
+ roomShade(w-3,-h+2,0,tone,round(w*.48));
+ for(let s=-1;s<=1;s+=2){
+  const x=s*(w-5),u=s*round(w*.45);
+  // Rear windows flank the keeper. Keep the working corners clear.
+  if(!p.small){
+   if(p.style==='cupola'||p.style==='round'||p.style==='spire')at(u,-h,()=>roomPane(0,0,tone),.73,.73);
+   else at(u,-h,()=>windowPane(0,0),.82,.82)
+  }
+  timber31(x,-h,x,1,7,p.stone?stain(wall,-32):beam31);
+  box(x-2,2-h,1,h-2,trim);
+  for(let v=-h+6;v<0;v+=19){box(x-4,v,9,4,ink);box(x-3,v+1,7,1,trim)}
+  if(p.garden)roseVine(x,top+6,22,s,seed);
+  at(x-s*4,top+17,()=>roomLantern(0,0,tone),.75,.75);
+  const a=s*(w-20);
+  oval(a,-10,14,5,'#23152e63');
+  if(role==='B'){
+   at(a,17-h,()=>shopShelf(0,0,0),.74,.74);
+   at(a,30-h,()=>chest(0,0),.46,.46)
+  }else if(role==='A'){
+   at(a,19-h,()=>roomShelf(0,0,35,z,seed+2+s,true),.61,.72)
+  }else if(role==='D'){
+   if(s===side)cottageBed(a,22-h,[ink,roof,wall,fabric,trim]);
+   else at(a,14-h,()=>roomShelf(0,0,34,z,seed,false),.53,.55)
+  }else if(role==='S'&&s===side){
+   at(a,14-h,()=>shopShelf(0,0,p.industrial?1:4),.71,.69)
+  }else if(role==='G'){
+   const xx=s*26;
+   box(xx-6,top+6,12,25,ink);box(xx-5,top+7,10,23,fabric);
+   poly(fabric,xx-5,top+29,xx+5,top+29,xx,top+35);
+   at(xx,top+17,()=>skullMark(0,0,trim),.57,.57)
+  }
+  timber31(x,0,s*16,0,6);box(s<0?-w:16,-3,w-16,2,trim);
+  box(x-4,-5,8,9,'#4e2923');box(x-3,-5,6,3,'#edb26b')
+ }
+ for(let j=0;j<2;j++){box(-16,1+j*4,32,5,wardInk);box(-15,1+j*4,30,3,j?'#976143':'#cc915e')}
+ line('#ffe399',1.5,-4,3,0,6,4,3)
+}
+function drawWard54(q){
+ const {w,height:h,b}=q;
+ let img=wardRooms54.get(b);
+ if(!img){
+  img=buffer(w*2+18,h+20,()=>at(w+9,h+7,()=>wardFloor54(q)));
+  wardRooms54.set(b,img)
+ }
+ at(q.x,q.front*Y,()=>{
+  oval(0,-2,w+7,13,'#27182059');
+  if(!nativeInk()?.imageAt(img,-w-9,-h-7))c.drawImage(img,-w-9,-h-7);
+  const focus=run.inside===q&&treePointer&&mouse.active&&!mode?roomHit(cursorPoint()):null;
+  for(const n of q.items){
+   if(n.action==='exit')continue;
+   const x=n.x-q.x,y=(n.y-q.front)*Y;
+   const size=n.desk?1:n.action==='furnace'||n.action==='anvil'?.54:q.plan.small?.47:.56;
+   at(x,y,()=>roomFixture(q,n),size,size);
+   if(n===focus){const v=max(7-h,y-(n.desk?46:29))+sin(time*3);diamond(x,v,4,wardInk);diamond(x,v,2,gold31)}
+  }
+  const tick=data.calm?0:time;
+  for(let side=-1;side<=1;side+=2)lit(side*(w-9),23-h,43,'#ffc176',.16+.028*sin(4*tick+side),1.14);
+  discardArt(q.floor,q.x,q.front*Y);
+  if(q.destination&&!q.destination.n)oval(q.destination.x-q.x,(q.destination.y-q.front)*Y,9,4,'#ffe29c',1)
+ })
+}
+
 function drawWalkIn(q){
+ if(q.plan)return drawWard54(q);
  const {w,z,role}=q,h=round(q.depth*Y),[roof,wall,trim,cloth]=z.colors;
  at(q.x,q.front*Y,()=>{
   oval(0,-2,w+7,13,'#27182059');
@@ -64744,7 +64902,9 @@ function roomFixture(q,n){
   return
  }
  const index=(seed+q.a.i)%115;
- if(k==='hunter')drawMaster(0,-2,q.a.old);
+ if(k==='hunter'&&q.plan){
+  keeper(masters[q.a.old||0],time);
+ }else if(k==='hunter')drawMaster(0,-2,q.a.old);
  else{
   const service=q.t?.places.find(p=>p.cw===k);
   const b=service||{index,uniform:k,blockId:q.t?.id,person:k==='bank'&&q.t?visitorNames[q.t.id%visitorNames.length]:q.n?.person,tint:f};
@@ -71512,7 +71672,7 @@ float gust48(vec2 p){
    const features=effectMask(gfx)
    const wet=weather.current?.wet||0
    const shade=weather.current?.transmit??1
-   const room=hero.room||run.inside?.b
+   const room=run.inside||run.closing||hero.room
    const still=data.calm,wind=weather.current?.breeze||0
    const shafts=gfx.rays&&gfx.shaftsOn?gfx.rayPower*.01*(.33+.67*shade)*(night>.64?.52:1):0
    const atmos=grp[3]&&controls.lighting.style!=='original'&&controls.lighting.strength>0?1:0
@@ -71536,7 +71696,10 @@ float gust48(vec2 p){
     g.uniform3f(u.grade,atmos,grp[4],grp[5])
     g.uniform3f(u.visual,grp[6],adjust,room?1:0)
     g.uniform1f(u.wetAir,wet);g.uniform1f(u.shaftPower,shafts)
-    if(room&&Number.isFinite(room.front))g.uniform4f(u.shelter,room.x-ax,room.front*Y-ay,room.w,2*room.h*Y)
+    if(room){
+     const edge=interiorFootprint(room);
+     if(edge)g.uniform4f(u.shelter,room.x-ax,edge.bottom-ay,(edge.right-edge.left)*.5,edge.bottom-edge.top)
+    }
     if(u===finish){
      prism34.uniforms(g,u.nWaves34,u['waves34[0]'])
      g.uniform2f(u.origin,ax,ay);g.uniform1f(u.waterTime,still||!gfx.flowing?0:time);g.uniform1i(u.features,features)
