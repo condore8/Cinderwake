@@ -3310,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r47</small></div>
+</div><small>v0.80.29-r48</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9713,7 +9713,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r47</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r48</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -17204,7 +17204,7 @@ function rebuildEstateArt(){
 }
 function drawLots(){
  const l=run.lot;
- box(-1800,-1300,3600,2600,'#183d33');drawSurface(l.ground,-900,-500);
+ box(-1800,-1300,3600,2600,'#183d33');drawSurface(l.ground,-900,-500);meadowOverlay48();
 
  for(const n of nodes)if(n.kind!=='wood'&&onScreen(n.x,n.y,130))stationArt(n);
  if(!indoorLot(data.journey.plan,round(hero.x/74),round(hero.y/82)))for(const r of l.roofs){
@@ -28529,17 +28529,17 @@ function coastArt43(s,solid){
    const x=R()*2070-1035,y=R()*1110-555;
    if(isleLand42(x,y/Y)>.89)continue;
    const f=sin(x*.023+y*.032)+.4*sin(x*.038-y*.066)+.62*cos(x*.018-y*.029);
-   if(j<6500)oval(x,y,R()*33+7,R()*15+4,f>.46?'#d5da513a':f<-.14?'#165c4145':'#80902a2c');
-   else{const h=1+R()*3;box(x,y,1,h,'#274d2c56');box(x-1,y-1,1,h,f>0?'#d4df6566':'#aacc4166');box(x+1,y,1,2,'#acc63a89')}
+   if(j<6500)oval(x,y,R()*25+4,R()*11+3,f>.46?'#d5da5128':f<-.14?'#165c4135':'#80902a22');
+   else{
+    const k=R(),w=1+k*4;
+    box(x,y,w,2,f>.67?'#d6eb5548':f<-.11?'#1438285b':'#9ad72d38');
+    box(x-1,y+2,w+1,1,k<.48?'#23382343':'#e4e86145')
+   }
   }
   for(let j=0;j<512;j++){
    const x=R()*2020-1010,y=R()*1040-520;
    if(isleLand42(x,y/Y)>.88)continue;
-   const col=pick(['#ffe683','#f99763','#fff7c7','#f2a393','#bea4fa']);
-   for(let i=0;i<23;i++){
-    const u=x+R()*44-22,v=y+R()*22-11;box(u,v,2,4,'#375d2e');box(u+2,v-2,1,4,'#c8cd43');
-    if(i%3===0){box(u-1,v-2,3,3,col);box(u,v-3,1,2,'#fff8c7')}
-   }
+   for(let i=0;i<47;i++)R();
   }
   trail([[-656,300],[-661,156],[-636,45],[-682,-45],[-616,-138],[-605,-200],[-519,-202],[-419,-286],[-332,-270],[-216,-315],[-124,-307],[-38,-368],[61,-343],[144,-370],[250,-305],[347,-317],[437,-239],[551,-162],[682,-120],[825,-84]]);
   trail([[552,-164],[502,-46],[515,48],[419,104],[374,221],[306,287],[275,413],[153,486],[-3,495],[-126,597],[-192,593],[-194,705]]);
@@ -28694,6 +28694,11 @@ function coastArt43(s,solid){
 }
 
 
+function meadowOverlay48(){
+ if(!controls.graphics.grass||leanVisuals()||!weather.current)return;
+ if(frameScene){frameScene.closePage();frameScene.plane();frameScene.grassOver();frameScene.sheet()}
+ else greenery.meadow()
+}
 function drawIsle42(){
  const s=run.isle,t=data.calm?0:time;
  if(!frameScene?.scenery(s.mine?'copperdeep43':'haven43',s.land,-s.mx,-s.my))drawSurface(s.land,-s.mx,-s.my);
@@ -28701,12 +28706,15 @@ function drawIsle42(){
   for(const p of s.lights)if(inView(p[0],p[1],144))glow(p[0],p[1],109+5*sin(5*t+p[0]),'#ff9429',.28+.03*sin(t*3+p[0]));
   return
  }
- // Glitter bands move tangentially to the shore, with a separate shoal at the end of the pier.
+ meadowOverlay48();
+ // Glitter bands move tangentially to the shore, // Glitter bands move tangentially to the shore, with a separate shoal at the end of the pier.
  for(let j=0;j<304;j++){
   let a=TAU*j/304,r=isleCoast42(a)*(1.027+.016*sin(1.5*t+j*.3)+.057*(j%5));
   const x=1030*cos(a)*r,y=770*Y*sin(a)*r;
   if(!inView(x,y,45)||x>780&&abs(y+60)<33||abs(x+194)<83&&y>402&&y<608)continue;
-  const w=8+6*sin(j*20+1.6*t);
+  const drift=controls.graphics.flowing&&!data.calm?weather.gust(x,y):0;
+  const w=6+abs(drift)*12+(4+abs(drift)*5)*sin(j*20+1.6*t);
+  if(abs(drift)>.26)box(x+10*drift,y+2+sin(2.9*t+j),w*.55,1,'#cffdff60');
   box(x,y,w,1,'#c9fdf788');box(x-3,y+1,w*.65,1,'#ccfffd55')
  }
  if(inView(1120,-64,150)){
@@ -38070,21 +38078,9 @@ const groundGPU=(()=>{
    '}'
   ].join('\n');
   const fragment='uniform highp sampler2DArray sheets;in vec2 uv;flat in int layer;out vec4 color;\n';
-  // Persistent roots and one byte per changing grass pose.
-  const field=program(fragment+'void main(){color=texelFetch(sheets,ivec3(ivec2(uv),layer),0);if(color.a==0.)discard;}',`
-   layout(location=0) in vec4 inst;
-   layout(location=1) in float pose;
-   uniform vec2 size,offset;
-   out vec2 uv;flat out int layer;
-   void main(){
-
-    vec2 pixel=vec2(gl_VertexID&1,gl_VertexID>>1)*vec2(24.,16.);
-    gl_Position=vec4((inst.xy+offset+pixel)*2./size-1.,0.,1.);
-    uv=pixel+vec2(24.*pose,16.*inst.w);
-    layer=int(inst.z);
-   }`);
+  const field=program("in vec3 pigment,glume;out vec4 color;\nvoid main(){\n float t=glume.x;\n vec3 value=pigment;\n if(glume.z>.5&&t>.66){\n  float q=(t-.66)*2.95;\n  if(glume.z<1.5){\n   vec2 p=vec2(glume.y*2.,(q-.59)*2.38);float s=length(p);\n   if(s>1.+.13*cos(5.*atan(p.y,p.x)))discard;\n   value=mix(vec3(.99,.51,.05),value,smoothstep(.18,.44,s));\n  }else{\n   if(abs(glume.y)*1.77>sin(q*3.14)+.13*sin(q*32.))discard;\n   value*=.91+.102*sin(q*26.+glume.y*4.);\n  }\n }\n color=vec4(value,1.);\n}\n","uniform vec3 air48;\n// Air travels in projected world units. Use the same pressure fronts on\n// both sides of the shore, regardless of camera motion or zoom.\nfloat gust48(vec2 p){\n float phase=air48.x;\n float front=sin(.016*p.x+.007*p.y-phase*.016)+.5*sin(.009*p.x-.012*p.y-.008*phase);\n float band=smoothstep(.38,1.45,front);\n return clamp(air48.y*(.785+.97*band+.106*sin(p.x*.051-p.y*.03-.036*phase)), -1.,1.);\n}\nlayout(location=0)in vec4 inst;\nuniform vec2 size,offset;\nuniform vec4 stride48;\nout vec3 pigment;\nout vec3 glume;\nfloat dice(vec2 p){\n vec3 x=fract(p.xyx*vec3(.1031,.1030,.0973));\n x+=dot(x,x.yzx+33.33);return fract((x.x+x.y)*x.z);\n}\nvoid main(){\n float j=float(gl_InstanceID%7);\n vec2 key=inst.xy+vec2(j*3.41,j*.351);\n float u=dice(key),salt=dice(key.yx+7.73);\n vec2 root=inst.xy+vec2((j-3.)*2.23+u*3.-1.5,salt*7.-3.5);\n int kind=int(inst.z)+1;\n float t=float(gl_VertexID>>1)/3.,sid=float(gl_VertexID&1)-.5;\n float s=.32+inst.w*.119;\n bool flower=kind==4&&u>.68,ear=kind==2&&u>.49,head=flower||ear;\n float scale=kind==1?12.5:kind==2?26.:kind==3?20.:flower?19.:12.;\n float height=scale*(.26+.179*inst.w)*(.63+.56*salt+.24*u);\n float w=(kind==1?2.35:kind==2?2.24:kind==3?3.13:2.02)*(.58+.7*salt);\n float drift=gust48(root);\n float flutter=sin(dot(root,vec2(.055,-.047))-.052*air48.x-air48.z*2.21+u*.8);\n float gust=drift*(1.+.31*flutter);\n float slope=(u-.5)*.95+gust*(kind==2?.96:.83);\n vec2 d=(root-stride48.xy)*vec2(1.,1.41);\n float l=length(d),weight=1.-smoothstep(3.,31.,l);\n vec2 push=d/max(l,1.)*weight;\n if(dot(stride48.zw,stride48.zw)>.01){\n  vec2 tr=stride48.zw;\n  vec2 a=d-tr*clamp(dot(d,tr)/max(dot(tr,tr),.01),0.,1.);\n  float k=(1.-smoothstep(2.,24.,length(a)))*.55;\n  push+=a/max(length(a),1.)*k;weight=max(weight,k);\n }\n float blade=head?mix(.55,flower?2.95:1.45,smoothstep(.53,.87,t)):1.1-t*.98;\n float lx=height*(slope*t*t+push.x*.91*t),ly=height*(-t*(1.-weight*.62-.17*abs(slope))+push.y*.61*t*t);\n vec2 p=root+offset+vec2(lx+w*sid*blade,ly);\n gl_Position=vec4(p/size*2.-1.,0.,1.);\n vec3 base=vec3(.104,.224,.115),top=vec3(.7,.84,.218);\n if(kind==3){top=vec3(.47,.79,.63);base=vec3(.065,.205,.218);}\n if(kind==2){top=vec3(.99,.77,.246);base=vec3(.31,.337,.087);}\n if(kind==4)top=vec3(.53,.815,.253);\n vec3 color=mix(base,top,t*(.49+.34*s+.33*u))*(.66+.59*s+.13*salt+sid*.115+.1*abs(gust));\n if(head&&t>.92){\n  vec3 fl=salt<.35?vec3(1,.83,.33):salt<.69?vec3(1.,.97,.81):salt<.87?vec3(.82,.58,1.):vec3(1.,.46,.28);\n  color=flower?fl:vec3(.99,.87,.49)*(.84+.23*u);\n }\n pigment=color;\n glume=vec3(t,sid,flower?1.:ear?2.:0.);\n}\n");
   let drawSerial=0;
-  const land=program(fragment+[
+  const land=program(fragment+"uniform vec3 air48;\n// Air travels in projected world units. Use the same pressure fronts on\n// both sides of the shore, regardless of camera motion or zoom.\nfloat gust48(vec2 p){\n float phase=air48.x;\n float front=sin(.016*p.x+.007*p.y-phase*.016)+.5*sin(.009*p.x-.012*p.y-.008*phase);\n float band=smoothstep(.38,1.45,front);\n return clamp(air48.y*(.785+.97*band+.106*sin(p.x*.051-p.y*.03-.036*phase)), -1.,1.);\n}\n"+[
    'uniform highp sampler2D coverage;uniform ivec2 wind;uniform bool grass;uniform vec2 size,ratio,offset;uniform float flow,waterLand;',
    'void main(){vec4 rock=texelFetch(sheets,ivec3(ivec2(uv),layer),0);',
    // The river is shaded within the existing terrain pass. World-space
@@ -38097,6 +38093,10 @@ const groundGPU=(()=>{
       vec2 b=a-vec2(2.7,1.6+14.8*stream)*flow;
       float p=sin(.058*b.x+.124*b.y+flow*.41)+.6*sin(.118*b.y-.08*b.x-flow*.77);
       float s=sin(b.y*.28+.052*b.x+1.36*p-flow*.7)+.67*sin(b.x*.114-b.y*.178+.41*p+flow);
+      float wind48=gust48(a);
+      float cap=sin(.084*(a.x-air48.x*.43)+.297*a.y+.69*p+.91*sin(.073*a.x-.034*a.y));
+      s+=abs(wind48)*(.94*cap+.49*sin(.22*a.x-.36*a.y-air48.x*.027));
+      rock.rgb+=vec3(.17,.24,.21)*smoothstep(.77,1.,cap)*abs(wind48)*smoothstep(-.16,1.1,p);
       float shore=smoothstep(.33,.72,rock.g);
       float light=smoothstep(1.46,1.67,s)*(.34+.36*sin(.047*a.y+.044*a.x+.5*flow));
       rock.rgb+=vec3(.009,.029,.034)*p+vec3(.017,.024,.022)*s+vec3(.18,.24,.23)*light*(.55+shore*.43);
@@ -38106,6 +38106,7 @@ const groundGPU=(()=>{
    ' color=vec4(rock.rgb,1.);}'
   ].join('\n'));
   gl.uniform1i(gl.getUniformLocation(land.p,'coverage'),1);
+  const riverWind48=gl.getUniformLocation(land.p,'air48');
   const landRatio=gl.getUniformLocation(land.p,'ratio'),waterClock=gl.getUniformLocation(land.p,'flow'),waterLand=gl.getUniformLocation(land.p,'waterLand');
   function texture(target,w,h,depth){
    const tex=keep('Texture',gl.createTexture());gl.bindTexture(target,tex);
@@ -38117,46 +38118,44 @@ const groundGPU=(()=>{
    return tex
   }
   const layerCount=96;
-  const tiles=texture(TEX,tileW,tileH,layerCount),tufts=texture(TEX,384,80,5);
+  const tiles=texture(TEX,tileW,tileH,layerCount);
   const wind=texture(FLAT),target=keep('Framebuffer',gl.createFramebuffer());
   const stream=keep('Buffer',gl.createBuffer());
   gl.disable(gl.DITHER);gl.disable(gl.BLEND);gl.bindBuffer(BUF,stream);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);gl.vertexAttribDivisor(0,1);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  const rootsBuffer=keep('Buffer',gl.createBuffer()),grassLanes=[];
-  function grassLane(){
-   const vao=keep('VertexArray',gl.createVertexArray()),buf=keep('Buffer',gl.createBuffer());
-   gl.bindVertexArray(vao);gl.bindBuffer(BUF,rootsBuffer);
-   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);gl.vertexAttribDivisor(0,1);
-   gl.bindBuffer(BUF,buf);gl.enableVertexAttribArray(1);
-   gl.vertexAttribPointer(1,1,gl.UNSIGNED_BYTE,false,1,0);gl.vertexAttribDivisor(1,1);
-   return {vao,buf,capacity:0}
-  }
-  let rootsID=-1,windID=-1;
+  // Seven bendable blades per root, with one shared static buffer. Moving
+  // the pressure front only changes uniforms, never the list of roots.
+  const rootsBuffer=keep('Buffer',gl.createBuffer()),rootsVAO=keep('VertexArray',gl.createVertexArray());
+  gl.bindVertexArray(rootsVAO);gl.bindBuffer(BUF,rootsBuffer);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);gl.vertexAttribDivisor(0,7);
+  gl.bindVertexArray(null);gl.bindBuffer(BUF,stream);
+  const wind48=gl.getUniformLocation(field.p,'air48'),stride48=gl.getUniformLocation(field.p,'stride48');
+  let rootsID=-1,windID=-1,grassCapacity=0;
   function grassBatch(f){
    gl.viewport(0,0,W+160,H+112);gl.useProgram(field.p);
-   gl.uniform2f(field.size,W+160,H+112);gl.uniform2f(field.offset,f.x+71,f.y+42);
-   const lane=grassLanes[drawSerial%3];
-   gl.bindVertexArray(lane.vao);gl.bindBuffer(BUF,lane.buf);
-   if(f.count>lane.capacity){
-    lane.capacity=f.bendColumns.length;
-    gl.bufferData(BUF,lane.capacity,gl.STREAM_DRAW);meter.realloc++
-   }
-   gl.bufferSubData(BUF,0,f.bendColumns,0,f.count);meter.meshBytes+=f.count;
-   gl.bindBuffer(BUF,stream);gl.bindTexture(TEX,tufts);
+   gl.uniform2f(field.size,W+160,H+112);gl.uniform2f(field.offset,f.x+80,f.y+56);
+   weather.setAir48(gl,wind48);
+   const trail=hero.walk||hero.dash>0?-22:0;
+   gl.uniform4f(stride48,hero.x,hero.y*Y,trail*cos(hero.moveAngle||0),trail*sin(hero.moveAngle||0));
+   gl.bindVertexArray(rootsVAO);
    if(rootsID!==f.roots){
     gl.bindBuffer(BUF,rootsBuffer);
-    gl.bufferData(BUF,f.instances,gl.STATIC_DRAW,0,f.count*4);
+    if(grassCapacity<f.count){
+     grassCapacity=max(65536,f.instances.length/4);
+     gl.bufferData(BUF,grassCapacity*16,gl.DYNAMIC_DRAW);meter.realloc++
+    }
+    gl.bufferSubData(BUF,0,f.instances,0,f.count*4);meter.meshBytes+=f.count*16;
     gl.bindBuffer(BUF,stream);rootsID=f.roots
    }
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-   drawInstances(gl.TRIANGLE_STRIP,0,4,f.count);gl.disable(gl.BLEND);
+   drawInstances(gl.TRIANGLE_STRIP,0,8,f.count*7);gl.disable(gl.BLEND);
    gl.bindVertexArray(null);windID=f.windID;batches++
   }
   const sprites=new Float32Array(layerCount*4),index=new WeakMap(),ring=new Array(layerCount);
   let coverageRun=null,firstX,firstY,lastX,lastY,coverageEpoch,haloX,haloY,haloW,haloH;
   gl.bufferData(BUF,layerCount*16,gl.DYNAMIC_DRAW);
-  let serial=0,last=null,lastGrass=null,w=0,h=0,prepared=false,stamp=0;
+  let serial=0,last=null,lastGrass=null,w=0,h=0,stamp=0;
   function check(){if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL resource error')}
   function push(tex,n,img){
    gl.bindTexture(TEX,tex);
@@ -38212,10 +38211,6 @@ const groundGPU=(()=>{
   }
   function updateMeadow(f){
    if(lastGrass!==f||windID!==f.windID){
-    if(!prepared){
-     for(let i=0;i<5;i++)push(tufts,i,greenery.blades(i));
-     check();prepared=true
-    }
     gl.bindFramebuffer(FB,target);
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     grassBatch(f);
@@ -38263,7 +38258,7 @@ const groundGPU=(()=>{
    const n=count;
    const ink=f&&f.count>0;
    if(ink)updateMeadow(f);
-   gl.useProgram(land.p);gl.uniform1f(waterClock,data.calm||!controls.graphics.flowing?0:time);gl.uniform1f(waterLand,run.land?0:1);gl.uniform2f(landRatio,W/viewPW,H/viewPH);gl.uniform1i(land.grass,ink?1:0);
+   gl.useProgram(land.p);weather.setAir48(gl,riverWind48,controls.graphics.flowing);gl.uniform1f(waterClock,data.calm||!controls.graphics.flowing?0:time);gl.uniform1f(waterLand,run.land?0:1);gl.uniform2f(landRatio,W/viewPW,H/viewPH);gl.uniform1i(land.grass,ink?1:0);
    if(ink)gl.uniform2i(land.wind,80+f.x-x,56+f.y-y);
    gl.clearColor(7/255,12/255,24/255,1);gl.clear(gl.COLOR_BUFFER_BIT);
    batch(land,tiles,sprites,n,x,y,W,H,-1,tileW,tileH);
@@ -40567,10 +40562,6 @@ const groundGPU=(()=>{
   reserveLanes(layerQuads,2,512);
   reserveLanes(softQuads,2,4096);
   reserveLanes(hot,1,8192);
-  for(let i=0;i<3;i++){
-   const lane=grassLane();lane.capacity=8192;
-   gl.bufferData(BUF,lane.capacity,gl.STREAM_DRAW);grassLanes.push(lane)
-  }
   gl.bindVertexArray(null);gl.bindBuffer(BUF,stream);
   const scene=makeCompositor();
   check();
@@ -41041,14 +41032,11 @@ const greenery=(()=>{
   for(let i=-1;i<=1;i++)oval(i*6-4,-73+sin(i)*3,5,5,'#a76728')
  }
 
- // A patch is sampled in world space once. Its blades are drawn from a
- // small atlas with fixed roots and increasingly bowed tips in each column.
  const colors=[
-  ['#253b26','#496526','#809833','#adbf50','#f5df7d'],
-  ['#183831','#2a592d','#4d853a','#87b642','#cdde75'],
-  ['#173732','#255b41','#488e57','#84bc66','#c4ed90'],
-  ['#4a3c26','#88662c','#b69139','#d7b551','#ffe7a0'],
-  ['#36433d','#546753','#729176','#a0b37a','#e5dfaf']
+  ['#213f29','#456a2b','#85a737','#b1d93b','#c4e256'],
+  ['#4b491a','#8f7526','#d8a342','#f5c555','#ffe99a'],
+  ['#183831','#306554','#4a9274','#77cab0','#bbf2cd'],
+  ['#243f22','#417229','#71aa37','#94d74a','#fff19d']
  ];
  const bladesByStyle=[];
  function blades(style){
@@ -41056,68 +41044,107 @@ const greenery=(()=>{
  }
  function makeBlades(style){
   const k=colors[style];
-  return buffer(24*16,16*5,()=>{
+  return buffer(40*16,32*5,()=>{
    for(let row=0;row<5;row++)for(let p=0;p<16;p++){
-    const r=seeded(row*913+17),x=p*24+9,y=row*16+14;
-    const lean=(p-4)/10;
-    oval(x,y,7,1.5,'#1f281c4d');
-    for(let i=0;i<8;i++){
-     const a=x-5+floor(r()*10),h=3+floor(r()*(row+1)*1.91),f=(a-x)*.52+lean*h*.65;
-     const length=round(h*(1-.21*abs(lean)));
-     for(let j=0;j<=length;j++){
-      const u=j/length,dx=a+round(f*(.23*u+.77*u*u));
-      const tone=clamp(floor(.35+u*2.7+(i%3-1)*.58),0,3);
-      box(dx,y-j,j<length*.68?2:1,1,k[tone]);
-      if(j===length&&row===4&&i%4===0){
-       box(dx-1,y-j-2,2,3,k[3]);box(dx,y-j-2,1,2,k[4])
-      }
+    const r=seeded(row*913+17),x=p*40+20,y=row*32+29,lean=(p-7)/9;
+    oval(x,y,8,1.5,'#1f281c4d');
+    for(let i=0;i<7;i++){
+     const a=x-6+floor(r()*12),h=round((.53+.47*r())*(.35+row*.155)*[13,26,20,16][style]);
+     const f=(a-x)*.54+lean*h*.55,L=h*(1.-.2*abs(lean));
+     for(let j=0;j<3;j++){
+      const u=j/3,v=(j+1)/3;
+      line(k[j+(i%3?0:1)],j===2?1.1:1.9,a+u*u*f,y-L*u,a+v*v*f,y-L*v)
      }
+     if(style===3&&r()>.65){
+      const p=['#fcdf56','#fff9df','#ff8053','#b691ff'][floor(4*r())];
+      box(a+f-2,y-L-1,5,3,p);box(a+f-1,y-L-2,3,5,p);box(a+f,y-L,1,1,'#e79d24')
+     }else if(style===1&&r()>.45)line('#f9d57b',2.4,a+.65*f,y-L*.73,a+f,y-L)
     }
    }
   })
  }
  let lastWorld,grassLimit=144;
  const grassCache=new Map(),gs=192;
+ // Four habitats, in atlas order: fine fescue, barley, blue oat, wildflowers.
+ // Keep the species at the root. Quality changes thin a stand in place.
+ function habitat(x,y,b,coast,edge,random){
+  const dry=b==='heath'||b==='autumn'||b==='badlands',cold=b==='crags'||b==='north';
+  const wet=b==='reef'||b==='fen'||b==='rain';
+  const shade=b==='grove'||b==='night'||b==='pines';
+  const low=landNoise(x/152+7,y/117-34),bloom=landNoise(x/79,y/86-16);
+  const damp=grade(184,10,coast)+low*.45+(wet?.34:0);
+  const open=!shade&&edge>23;
+  if(cold)return random<.69?2:0;
+  if(b==='blossom'&&bloom+random*.48>-.05)return 3;
+  if(edge<24)return 0;
+  if(damp+random*.34>.89)return wet&&random>.8?3:0;
+  if(open&&bloom+random*.46>(dry?.65:wet?.46:.51))return 3;
+  if(dry&&edge>24&&random<.71+.28*low)return 1;
+  if(!shade&&open&&!wet&&low-random*.31<-.42)return 1;
+  if(shade||wet)return bloom>.48&&random<.47?3:0;
+  if(low>.21&&random<.79||dry&&random<.52)return 2;
+  return 0
+ }
+ function islandEdge48(s,x,y){
+  if(hypot(x-308,y-324)<235||abs(x+605)<175&&y< -185&&y> -370||x< -837&&y>63&&y<271)return 0;
+  if(y>460&&abs(x+194)<87||x>720&&abs(y+84)<68||abs(x-543)<108&&abs(y+165)<72)return 0;
+  const f=s.frames[0],a=f.roadCells,k=cell(x,y);
+  if(solid[k]||a[k]||a[k-1]||a[k+1]||a[k-N]||a[k+N]||
+    a[k-N-1]||a[k-N+1]||a[k+N-1]||a[k+N+1])return 0;
+  for(const p of s.spots)if(abs(x-p.x)<45&&abs(y-p.y)<36)return 0;
+  return 80
+ }
  function patch(i,j){
-  const r=scatterSeed(i+1001,j+965),list=[],x0=i*gs,y0=j*gs;
-  for(let n=0;n<32;n++){
+  const r=scatterSeed(i+1001,j+965),list=[],x0=i*gs,y0=j*gs,island=run.isle;
+  const coverage=[0,0,0],rotation=((i+2*j)%3+3)%3;
+  for(let n=0;n<96;n++){
    const x=x0+floor(r()*gs),y=y0+floor(r()*gs),z=y/Y;
-   if(run.home){
+   let edge=80,coast=500;
+   if(island){
+    coast=730*(.89-isleLand42(x,z));
+    if(coast<9||!(edge=islandEdge48(island,x,z)))continue
+   }else if(run.home){
     if(abs(x)<431&&abs(y)<291||abs(x)>570||abs(y)>445)continue
    }else{
-    if(pathEdge(x,z,true)<16||coastDistance(x,z)<16||hypot(x,z)<167)continue;
+    edge=pathEdge(x,z,true);if(edge<14)continue;
+    coast=coastDistance(x,z);if(coast<16||hypot(x,z)<167)continue;
     if(run.lilyPool&&(abs(x-run.lilyPool.x)<136&&abs(z-run.lilyPool.y)<88||x>186&&x<444&&z>1250&&z<1860&&fields.some(p=>abs(p.x-x)<(p.wide?77:47)&&abs(p.y-z)<51)))continue;
     if(!run.land&&abs(x)<935&&z>1110&&z<1940&&x>96){
      if(x<370&&z<1320||x>574&&z<1175)continue
     }
    }
    const density=landNoise(x/112+35,z/108-12)*.68+landNoise(x/54,z/49)*.32;
-   const b=run.home?'grove':weather.regionAt(x,z);
-   if(['glacier','ash','dunes'].includes(b))continue;
+   const b=island?(z< -231?'grove':z>283?'heath':'meadow'):run.home?'grove':weather.regionAt(x,z);
+   if(b==='glacier'||b==='ash'||b==='dunes')continue;
    const dry=b==='badlands'||b==='crags'||b==='north';
-   if(density<-.38||dry&&r()>.27)continue;
-   if(!run.home&&z< -2310&&z> -3550&&abs(x)<2400)continue;
-   const high=clamp(floor(2.3+density*3+r()*1.3),1,dry?2:4);
-   const style=b==='north'||b==='crags'?4:
-    ['autumn','badlands','heath'].includes(b)?3:
-    ['rain','fen','reef'].includes(b)?2:
-    b==='meadow'&&x>1400&&hypot(x,z)<2860?3:b==='meadow'&&z>260&&z<3900?0:
-    ['grove','pines','night'].includes(b)?1:r()>.6?0:1;
-   const count=clamp(round(3+density*4+r()*2),2,dry?3:8);
+   if(density<-.47||dry&&r()>.27)continue;
+   if(!island&&!run.home&&z< -2310&&z> -3550&&abs(x)<2400)continue;
+   const high=clamp(floor(3.2+density*2.4+r()*1.3),1,dry||edge<26?2:4);
+   const style=habitat(x,z,b,coast,edge,r());
+   const count=clamp(round(4+density*4+r()*2),2,dry?3:9);
    const tufts=[];
    for(let h=0;h<count;h++){
-    const u=round((r()-.5)*41),v=round((r()-.5)*17);
-    if(!run.home&&(pathEdge(x+u,(y+v)/Y,true)<8||coastDistance(x+u,(y+v)/Y)<12))continue;
-    tufts.push([u,v,clamp(high-floor(r()*2.55),0,4)])
+    const u=round((r()-.5)*54),v=round((r()-.5)*34),X=x+u,Z=(y+v)/Y;
+    if(island){
+     if(isleLand42(X,Z)>.88||!islandEdge48(island,X,Z))continue
+    }else if(!run.home&&(edge<65&&pathEdge(X,Z,true)<9||coast<64&&coastDistance(X,Z)<12))continue;
+    tufts.push([u,v,clamp(high-floor(r()*2.41),0,4)])
    }
-   tufts.sort((a,b)=>a[1]-b[1]);list.push({x,y,style,tufts})
+   let t=rotation;
+   for(let k=1;k<3;k++){
+    const next=(rotation+k)%3;
+    if(coverage[next]<coverage[t])t=next
+   }
+   coverage[t]+=tufts.length;
+   const tier=t+1;
+   if(tufts.length){tufts.sort((a,b)=>a[1]-b[1]);list.push({x,y,style,tier,tufts})}
   }
   return list
  }
- // Stamp the same 400 animated glyphs used by WebGL. The back surface
+ // Canvas stamps the four grass families at the same roots. The back surface
  // follows small camera movements. Never upload a viewport of CPU pixels.
  let carpet,ink,backCarpet,grassFrame=null;
- const grassX=22,grassY=16;
+ const grassX=40,grassY=32;
  // One in-flight sheet, never a backlog. Travel beyond the margin,
  // renderer changes and the first frame always use synchronous stamps.
  function grassRaster(){
@@ -41132,8 +41159,8 @@ const greenery=(()=>{
    let stamps=0;
    for(let i=0,j=0;i<d.n;i++,j+=4){
     const x=roots[j]+d.x,y=roots[j+1]+d.y;
-    if(x<=-24||x>=d.w||y<=-16||y>=d.h)continue;
-    ink.drawImage(sheets[roots[j+2]],d.poses[i]*24,roots[j+3]*16,24,16,x,y,24,16);stamps++
+    if(x<=-40||x>=d.w||y<=-32||y>=d.h)continue;
+    ink.drawImage(sheets[roots[j+2]],d.poses[i]*40,roots[j+3]*32,40,32,x,y,40,32);stamps++
    }
    const sheet=canvas.transferToImageBitmap();
    self.postMessage({sheet,poses:d.poses,stamps},[sheet,d.poses.buffer])
@@ -41183,7 +41210,7 @@ const greenery=(()=>{
    };
    windWorker.postMessage({roots:windRoots===f.roots?null:instances.subarray(0,f.count*4),
     poses:windCopy,w:carpet.width,h:carpet.height,n:f.count,
-    x:f.x+grassX-9,y:f.y+grassY-14},[windCopy.buffer]);
+    x:f.x+grassX-20,y:f.y+grassY-29},[windCopy.buffer]);
    waitingForYield=true;queueMicrotask(windYielded);
    windRoots=f.roots;windOwner=f;windTime=time;windSentAt=performance.now();windBusy=true;return true
   }catch{stopWind();return false}
@@ -41192,17 +41219,22 @@ const greenery=(()=>{
   const alpha=c.globalAlpha;c.globalAlpha=.82;
   c.drawImage(windImage||carpet,-grassX-f.x,-grassY-f.y);c.globalAlpha=alpha
  }
- let instances=new Float32Array(8192);
+ let instances=new Float32Array(65536);
  let rootGeneration=0,bendColumns=new Uint8Array(2048);
  // The world index and root buffer change only at the padded viewport
  // boundary. Use the same double-precision gust for both backends.
  const clumps=[];
  function updateWind(f,q){
   f.t=time;f.still=!q.motion&&!q.breeze;
+  if(f.gpu){
+   const trail=hero.walk||hero.dash>0?hero.moveAngle||0:null;
+   if(!f.still||!f.wasStill||f.hx!==hero.x||f.hy!==hero.y||trail!==f.trail)f.windID++;
+   f.wasStill=f.still;f.hx=hero.x;f.hy=hero.y;f.trail=trail;return f
+  }
   let n=0,dirty=f.windID===0;
   for(let i=0;i<clumps.length;i++){
    const {x,y,tufts}=clumps[i],sway=weather.gust(x,y);
-   const bend=4+sway*8+q.motion*1.72*sin(x*.047-y*.061-q.t*3.88);
+   const bend=7+sway*8+.44*sway*sin(x*.047-y*.061-q.t*3.88);
    for(let j=0;j<tufts.length;j++){
     const k=clamp(round(bend+.087*tufts[j][0]*sway),0,15);
     if(bendColumns[n]!==k){bendColumns[n]=k;dirty=true}
@@ -41223,9 +41255,9 @@ const greenery=(()=>{
   // Cull only complete glyphs. Preserve painter order at overlaps.
   let stamps=0;
   for(let i=0,j=0;i<n;i++,j+=4){
-   const x=instances[j]+f.x+grassX-9,y=instances[j+1]+f.y+grassY-14;
-   if(x<=-24||x>=w||y<=-16||y>=h)continue;
-   ink.drawImage(bladesByStyle[instances[j+2]],bendColumns[i]*24,instances[j+3]*16,24,16,x,y,24,16);
+   const x=instances[j]+f.x+grassX-20,y=instances[j+1]+f.y+grassY-29;
+   if(x<=-40||x>=w||y<=-32||y>=h)continue;
+   ink.drawImage(bladesByStyle[instances[j+2]],bendColumns[i]*40,instances[j+3]*32,40,32,x,y,40,32);
    stamps++
   }
   if(frameLog.active)frameLog.count('grassStamps',stamps);
@@ -41235,19 +41267,19 @@ const greenery=(()=>{
   const q=weather.current;if(!q||leanVisuals()||!controls.graphics.grass)return;
   if(lastWorld!==run){lastWorld=run;grassCache.clear();grassFrame=null}
   const f=grassFrame;
-  if(f&&f.gpu===gpu&&f.w===W&&f.h===H&&f.mode===controls.weather&&time>=f.t&&
-     abs(q.ox-f.x)<20&&abs(q.oy-f.y)<14){
-   if(time-f.t>=.065&&(!f.still||q.motion||q.breeze))updateWind(f,q);
+  if(f&&f.density===controls.graphics.grass&&f.gpu===gpu&&f.w===W&&f.h===H&&f.mode===controls.weather&&time>=f.t&&
+     abs(q.ox-f.x)<(gpu?39:20)&&abs(q.oy-f.y)<(gpu?24:14)){
+   if(gpu||time-f.t>=.05&&(!f.still||q.motion||q.breeze))updateWind(f,q);
    if(gpu)return f;
    if(f.count)showGrass(f);
    return
   }
-  const left=floor((-q.ox-38)/gs),right=floor((W-q.ox+38)/gs),top=floor((-q.oy-27)/gs),bottom=floor((H-q.oy+27)/gs);
+  const left=floor((-q.ox-96)/gs),right=floor((W-q.ox+96)/gs),top=floor((-q.oy-80)/gs),bottom=floor((H-q.oy+80)/gs);
   const size=grassLimit=max(144,(right-left+4)*(bottom-top+4));
   let ptr=0;clumps.length=0;
   if(!gpu){
    if(windWorker===undefined){
-    for(let i=0;i<5;i++)blades(i);
+    for(let i=0;i<4;i++)blades(i);
     warmWind()
    }
    if(!carpet||carpet.width!==W+2*grassX||carpet.height!==H+2*grassY){
@@ -41265,10 +41297,11 @@ const greenery=(()=>{
    }
    grassCache.set(key,list);
    for(const p of list){
+    if(p.tier>controls.graphics.grass)continue;
     const {x,y,style}=p;
-    if(x+q.ox< -37||x+q.ox>W+37||y+q.oy< -26||y+q.oy>H+26)continue;
+    if(x+q.ox< -96||x+q.ox>W+96||y+q.oy< -80||y+q.oy>H+80)continue;
     if(!gpu)blades(style);
-    clumps.push(p);
+    if(!gpu)clumps.push(p);
     for(let k=0;k<p.tufts.length;k++){
      const tuft=p.tufts[k];
      if(ptr===instances.length){const next=new Float32Array(ptr*2);next.set(instances);instances=next}
@@ -41278,8 +41311,8 @@ const greenery=(()=>{
    }
   }
   discardWind();
-  if(bendColumns.length<ptr/4)bendColumns=new Uint8Array(instances.length/4);
-  grassFrame={w:W,h:H,mode:controls.weather,x:q.ox,y:q.oy,gpu,instances,count:ptr/4,bendColumns,roots:++rootGeneration,windID:0};
+  if(!gpu&&bendColumns.length<ptr/4)bendColumns=new Uint8Array(instances.length/4);
+  grassFrame={density:controls.graphics.grass,w:W,h:H,mode:controls.weather,x:q.ox,y:q.oy,gpu,instances,count:ptr/4,bendColumns,roots:++rootGeneration,windID:0};
   updateWind(grassFrame,q);
   if(gpu)return grassFrame;
   if(ptr)showGrass(grassFrame)
@@ -41378,8 +41411,8 @@ const greenery=(()=>{
  function preload(gpu){
   const jobs=[];
   if(controls.graphics.grass&&!leanVisuals()){
-   for(let i=0;i<5;i++)jobs.push(()=>blades(i));
-   if(!gpu)jobs.push(()=>{for(let i=0;i<5;i++)blades(i);warmWind()});
+   if(!gpu)for(let i=0;i<4;i++)jobs.push(()=>blades(i));
+   if(!gpu)jobs.push(warmWind);
    lastWorld=run;grassCache.clear();grassFrame=null
   }
   jobs.push(...(prepareMargins(true)||[]));
@@ -41422,7 +41455,7 @@ const greenery=(()=>{
   jobs.push(()=>meadow(gpu));
   return jobs
  }
- return {preload,prefetchOak,nearTrees,gpuOak,gpuPine,oak,pine,palm,meadow,blades,blocks,prepareMargins}
+ return {preload,prefetchOak,prefetchPine,nearTrees,gpuOak,gpuPine,oak,pine,palm,meadow,blades,blocks,prepareMargins}
 
 })();
 
@@ -46273,7 +46306,7 @@ const frameChoices=[0,30,45,60,75,90,100,120,144,165,180,240,360];
 const pixelChoices=[0,1080,1440,2160];
 const worldChoices=[
  ['shadows','Sun shadows',['Off','Soft','Full']],['rays','Sunbeams'],['dapple','Leaf shadows'],
- ['grass','Windblown grass'],['motes','Fireflies & dust'],['wideLOD','Reduce below 75% zoom'],
+ ['grass','Grass',['Off · 0%','Low · 50%','Normal · 100%','High · 150%']],['motes','Fireflies & dust'],['wideLOD','Reduce below 75% zoom'],
  ['fadeRoof','Fade roofs behind you'],['lootPillars','Rare loot beams'],['lootLight','Loot glow'],['spellLight','Spell & projectile light']
 ];
 const finishChoices=[
@@ -46294,7 +46327,7 @@ const effectChoices=[...worldChoices,['finish','Cinematic effects'],...finishCho
 const fxDefaults={finish:true,effectPower:82,rayPower:85};
 for(const [key] of finishChoices)fxDefaults[key]=true;
 for(const [key] of fineChoices)fxDefaults[key]=true;
-const worldFull={shadows:2,rays:true,dapple:true,grass:true,motes:true,wideLOD:false,fadeRoof:true,lootLight:true,lootPillars:true,spellLight:true};
+const worldFull={shadows:2,rays:true,dapple:true,grass:2,motes:true,wideLOD:false,fadeRoof:true,lootLight:true,lootPillars:true,spellLight:true};
 const qualityPresets={
  full:{...worldFull,...fxDefaults},
  balanced:{...worldFull,...fxDefaults,shadows:1,dapple:false,finish:false,wideLOD:true}
@@ -46333,7 +46366,7 @@ function fxControls(g,fast){
   row(finishChoices,blocked)+
   '<details id="fxFine"'+($('fxFine')?.open?' open':'')+'><summary>Fine adjustments</summary>'+
   finishChoices.slice(0,6).map(([key,title])=>'<h4>'+title+(!g[key]?' · group off':'')+'</h4>'+row(fineChoices.filter(v=>v[2]===key),blocked||!g[key])).join('')+
-  '<div class="gfxNote">God rays also need Sunbeams. Scenery follows the grass and firefly switches.</div></details>'
+  '<div class="gfxNote">God rays also need Sunbeams. Grass density cycles through four levels. Fireflies are independent.</div></details>'
 }
 document.addEventListener('input',e=>{
  const t=e.target,key=t.dataset?.fxSlider;
@@ -46346,7 +46379,8 @@ document.addEventListener('input',e=>{
 function readGraphics(v){
  const g={pixels:pixelChoices.includes(v?.pixels)?v.pixels:0,fps:frameChoices.includes(v?.fps)?v.fps:0,renderer:['webgl','canvas'].includes(v?.renderer)?v.renderer:'auto',...qualityPresets.full};
  for(const [key,desc,choices] of effectChoices){
-  if(choices?[0,1,2].includes(v?.[key]):typeof v?.[key]==='boolean')g[key]=v[key]
+  if(key==='grass'&&typeof v?.grass==='boolean')g.grass=v.grass?2:0;
+  else if(choices?Number.isInteger(v?.[key])&&v[key]>=0&&v[key]<choices.length:typeof v?.[key]==='boolean')g[key]=v[key]
  }
  if(Number.isFinite(v?.effectPower))g.effectPower=clamp(round(v.effectPower),0,100);
  if(Number.isFinite(v?.rayPower))g.rayPower=clamp(round(v.rayPower/5)*5,0,200);
@@ -46379,7 +46413,7 @@ function changeGraphics(key,el){
   controls.performanceMode=false;Object.assign(g,qualityPresets[id])
  }else if(id==='resetFx'){Object.assign(g,fxDefaults);g.rays=true;
  }else if(effectChoices.some(([k])=>k===id)){
-  g[id]=id==='shadows'?(g[id]+2)%3:!g[id]
+  g[id]=id==='grass'?(g[id]+1)%4:id==='shadows'?(g[id]+2)%3:!g[id]
  }else return;
  storeControls();
  if(typeof syncOptics==='function')syncOptics();
@@ -52370,7 +52404,8 @@ const weather=(()=>{
   return {cloud,wind,fog,rain,storm,snow,dust,ash,label}
  }
  function prepare(ox,oy){
-  if(!supported()){now=null;trial='';lastRun=null;soundscape(null);return}
+  const shore48=run.isle&&!run.isle.mine;
+  if(!supported()&&!shore48){now=null;trial='';lastRun=null;soundscape(null);return}
   const b=regionAt(hero.x,hero.y),date=(data.weatherDay||0)*1440+data.sunMinutes;
   if(mode!=='pause'||(!patterns[b][trial]&&trial!=='storm'&&trial!=='clear')||!controls.weather)trial='';
   const q=sample(hero.x,hero.y,date,controls.weather?trial:'clear');
@@ -52378,7 +52413,7 @@ const weather=(()=>{
   if(lastRun!==run||lastPreview!==trial){entry=time;lastPreview=trial;lastRun=run}
   const low=leanVisuals()||controls.weather===1,still=!controls.weather;
   q.b=b;q.ox=ox;q.oy=oy;q.t=still?0:time;
-  q.power=still?0:low?.52:1;
+  q.power=still||shore48?0:low?.52:1;
   q.wet=q.rain*q.power;
   q.fog*=1-.86*Math.min(1,q.rain*1.55);
   q.cover=q.cloud*q.power*(1-.69*Math.min(1,q.rain*1.47));
@@ -52392,11 +52427,15 @@ const weather=(()=>{
   q.indoor=q.room?clamp(1-(q.room.roof??0),0,1):0;
   q.focus=(active.length||hazards.length)?.52:1;
   q.motion=still?0:data.calm?.34:low?.65:1;
-  q.direction=clamp(1.72*sin(date*.0109)-.13*cos(.0021*date),-1,1);
-  q.breeze=q.direction*q.motion*(.19+.84*q.wind);
-  q.gust=.65+.22*sin(q.t*1.16)+.13*sin(q.t*2.38);
-  q.speed=q.direction*(12+q.wind*97)*q.gust;
-  phase+=dt*q.speed*q.motion;lastTime=time;q.drift=still?0:phase;
+  // The front maintains a signed displacement. Changing speed must never
+  // multiply an absolute clock or the whole field will jump on a wind change.
+  q.direction=clamp(2.15*sin(date*.0109)-.13*cos(.0021*date),-1,1);
+  const squall=sin(.446*q.t+.9)+.58*sin(.773*q.t-1.8)+.23*sin(1.78*q.t);
+  q.gust=.788+.13*sin(q.t*.194)+.96*grade(.32,1.58,squall);
+  q.breeze=q.direction*q.motion*(.188+.67*q.wind)*q.gust;
+  q.speed=108*q.breeze;
+  phase+=dt*q.speed;lastTime=time;q.drift=still?0:phase;
+  if(shore48){q.flash=0;now=q;soundscape(null);return}
   // One broad, dim pulse per distant strike. Sound follows by distance.
   const t=trial?time-entry+3.35:date,i=floor(t/13);
   const rng=seeded(985+679*i),age=t-i*13-(3.6+rng()*5);
@@ -52419,11 +52458,15 @@ const weather=(()=>{
  // then the branches, with high-frequency flutter only at the leaf tips.
  function gust(x,y,delay=0){
   if(!now?.breeze)return 0;
-  const t=now.t-delay;
-  const front=.54+.44*sin(.019*x+.009*y-t*2.65)+.18*sin(.008*x-.013*y-1.47*t);
-  return now.breeze*(.18+front*now.gust+.18*sin(.039*x-.023*y-t*3.9))
+  const p=now.drift-delay*now.speed;
+  const f=sin(.016*x+.007*y-p*.016)+.5*sin(.009*x-.012*y-.008*p);
+  return clamp(now.breeze*(.785+.97*grade(.38,1.45,f)+.106*sin(.051*x-.03*y-.036*p)),-1,1)
  }
-
+ function setAir48(g,loc,flow=true){
+  const q=now;
+  if(!q||!flow||!q.motion||data.calm)g.uniform3f(loc,0,0,0);
+  else g.uniform3f(loc,q.drift,q.breeze,q.t)
+ }
  function mask(q){
   const r=q.shelter;if(!r)return;
   c.beginPath();c.rect(-q.ox-5,-q.oy-5,W+10,H+10);c.rect(r.left,r.top,r.right-r.left,r.bottom-r.top);c.clip('evenodd')
@@ -52862,7 +52905,7 @@ const weather=(()=>{
    (['cloud','rain','storm','snow','squall'].includes(name)?'<path fill="#c4d8f0" d="M3 9Q-1 4 5 4Q9 -3 13 4Q18 4 16 9Z"/>':'')+
    (p?'<path d="'+p+'" stroke="'+(['storm','dust','sand','ash'].includes(name)?'#ffd58c':'#b2e8ff')+'" stroke-width="1.6" fill="none"/>':'')+'</svg>'
  }
- return {prepare,daylight,ground,air,mask,rainSeeds,sample,regionAt,gust,buttons,readout,change,reset,glyph,
+ return {prepare,daylight,ground,air,mask,rainSeeds,sample,regionAt,gust,setAir48,buttons,readout,change,reset,glyph,
   get current(){return now},quiet:()=>soundscape(null,true)}
 })();
 
@@ -55737,7 +55780,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r47  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r48  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -56220,7 +56263,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r47',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r48',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -64374,7 +64417,7 @@ async function prepareWorld(intro){
    if(data.sound&&controls.music)prepareTrack('explorationNewMelody');
    show(34,'Lighting the forge');await yieldFrame();
    combatArt.preload(atlas42);
-   if(driver42)atlas42.push(()=>combatArt.reside(driver42));
+   if(driver42)atlas42.push(()=>combatArt.reside(driver42),()=>greenery.prefetchPine(driver42,false,0));
    // Finish the shared sheets behind the curtain. No timer can compete
    // with the character creator or first playable frames on the beach.
    let deadline=performance.now()+36;
@@ -69808,6 +69851,15 @@ const studio=(()=>{
  uniform highp sampler2D src,low,eyes,materialMap;
  uniform vec2 size,ratio;
  uniform vec4 camera;
+uniform vec3 air48;
+// Air travels in projected world units. Use the same pressure fronts on
+// both sides of the shore, regardless of camera motion or zoom.
+float gust48(vec2 p){
+ float phase=air48.x;
+ float front=sin(.016*p.x+.007*p.y-phase*.016)+.5*sin(.009*p.x-.012*p.y-.008*phase);
+ float band=smoothstep(.38,1.45,front);
+ return clamp(air48.y*(.785+.97*band+.106*sin(p.x*.051-p.y*.03-.036*phase)), -1.,1.);
+}
  uniform vec3 tune,grade;uniform vec4 shelter;uniform float wetAir,shaftPower,waterTime;
  uniform vec2 origin;
  uniform vec3 seas;
@@ -69935,16 +69987,17 @@ const studio=(()=>{
       float clock=waterTime;
       // Current follows the river tangent. Choppy wind and rain break the reflection.
       vec2 axis=current>.5?vec2(-inward.y,inward.x)*sign(inward.x):vec2(.93,.32);
-      vec2 wash=wPos-axis*clock*(3.8+17.*current+1.8*seas.z);
+      float breeze48=gust48(wPos);
+      vec2 wash=wPos-axis*clock*(3.8+17.*current)-vec2(.064,.021)*air48.x;
       vec2 drift=textureLod(materialMap,wash*vec2(.0018,.0039),0.).ba-.5;
       vec2 swell=wash+drift*14.;
-      vec2 crossWave=wPos+vec2(3.2,-2.6)*clock;
+      vec2 crossWave=wPos+vec2(3.2,-2.6)*clock-vec2(.18,.054)*air48.x;
       vec2 a1=textureLod(materialMap,swell*vec2(.0031,.013),0.).rg-.5;
       vec2 a2=textureLod(materialMap,(crossWave+drift*8.)*vec2(.0062,.027),0.).gr-.5;
-      vec2 waves=(a1*.82+a2*.42)*(1.+.46*wetAir+.19*seas.z);
+      vec2 waves=(a1*.82+a2*(.36+.5*abs(breeze48)))*(.82+.46*wetAir+.65*abs(breeze48));
       float band=sin(.18*swell.y+.035*swell.x+drift.x*3.4-clock*1.12);
       float chop=sin(.382*swell.y-.129*swell.x+drift.y*4.6+clock*1.62);
-      waves.y+=.062*band+.036*chop;
+      waves.y+=.062*band+(.024+.094*abs(breeze48))*chop;
       vec2 offset=waves*vec2(14.,6.);
       vec2 reflected=site-inward*(2.*depth+6.);
       if(current<.5&&inward.y<-.21&&site.y-bank<125.)
@@ -70148,7 +70201,7 @@ const studio=(()=>{
    if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p))
    g.useProgram(p)
    let u={p}
-   for(let key of ['timeS','zone','size','ratio','night','amber','focus','camera','amount','tune','grade','visual','shelter','wetAir','shaftPower','origin','seas','nBanks','waterTime','features','banks[0]','decor','nWaves34','waves34[0]'])u[key]=g.getUniformLocation(p,key)
+   for(let key of ['timeS','zone','size','ratio','night','amber','focus','camera','amount','tune','grade','visual','shelter','wetAir','shaftPower','origin','seas','air48','nBanks','waterTime','features','banks[0]','decor','nWaves34','waves34[0]'])u[key]=g.getUniformLocation(p,key)
    for(let [i,key] of [[0,'src'],[3,'low'],[6,'eyes'],[14,'materialMap']])g.uniform1i(g.getUniformLocation(p,key),i)
    return u
   }
@@ -70247,6 +70300,7 @@ const studio=(()=>{
     if(u===finish){
      prism34.uniforms(g,u.nWaves34,u['waves34[0]'])
      g.uniform2f(u.origin,ax,ay);g.uniform1f(u.waterTime,still||!gfx.flowing?0:time);g.uniform1i(u.features,features)
+     weather.setAir48(g,u.air48,gfx.flowing);
      g.uniform3f(u.seas,hasRiver,hasSea,wind)
      g.uniform1i(u.nBanks,nb)
      if(nb)g.uniform4fv(u['banks[0]'],basins,0,nb*4)
@@ -70259,8 +70313,8 @@ const studio=(()=>{
    bind(14,map.tex)
    g.bindFramebuffer(F,null);g.viewport(0,0,w,h)
    use(finish);blit()
-   if(grp[6]&&mag>0&&!room&&!wideLOD()&&(gfx.grass||gfx.motes)&&!still){
-    use(plants);g.uniform2f(plants.decor,+!!gfx.grass,+!!gfx.motes);g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA)
+   if(grp[6]&&mag>0&&!room&&!wideLOD()&&gfx.motes&&!still){
+    use(plants);g.uniform2f(plants.decor,0,1);g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA)
     g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,1184);g.disable(g.BLEND)
    }
    g.bindVertexArray(null);g.activeTexture(g.TEXTURE0)
