@@ -3310,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r49</small></div>
+</div><small>v0.80.29-r50</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9713,7 +9713,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r49</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r50</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -29129,6 +29129,115 @@ function pit49(x,y,s,t){
   }
  },s,s)
 }
+// These three displays are static. Keep one small sprite per display and
+// let the normal actor pass place, light and depth-sort them.
+const campDisplays50=Object.create(null);
+function campDisplay50(kind){
+ let pic=campDisplays50[kind];
+ if(!pic){
+  pic=buffer(128,128,()=>{
+   c.scale(2,2);c.translate(32,55);
+   if(kind==='pick')quarryPick50();
+   else if(kind==='steels')swordStand50();
+   else coastProp43('cart',{prop49:'orecart'},0)
+  });
+  pic.cwStatic=true;campDisplays50[kind]=pic
+ }
+ if(!nativeInk()?.imageAt(pic,-32,-55,1,0,64,64))c.drawImage(pic,-32,-55,64,64)
+}
+function quarryPick50(){
+ // A socket cut into the crown of the boulder, with the steel buried
+ // behind the near facet. Only the free end of the haft is in the air.
+ poly('#312736',-19,0,-17,-8,-10,-14,1,-16,10,-13,15,-5,12,2,-5,4);
+ poly('#75616a',-18,-2,-16,-8,-9,-13,1,-15,10,-12,7,-6,-7,0);
+ poly('#ac9383',-16,-8,-9,-13,2,-15,10,-12,3,-10,-5,-7);
+ poly('#d1b697',-15,-9,-10,-13,1,-15,-4,-12);
+ poly('#493949',4,-9,10,-12,14,-5,12,0,5,1);
+ poly('#8f7773',-15,-7,-7,-6,-9,-1,-17,-2);
+ // Ash handle and a wrapped leather grip.
+ line('#38202a',5.8,-10,-23,15,-43);
+ line('#9f5426',3.9,-10,-23,15,-43);
+ line('#f6b963',1.65,-10,-24,15,-44);
+ line('#582c2b',4,8,-37,15,-42.6);
+ for(let i=0;i<4;i++)line(i===3?'#eab363':'#b96e3e',1.3,7.5+i*2,-38.5-i*1.6,10+i*2,-35.6-i*1.6);
+ // The back fluke points left. The working point curves into the stone.
+ poly('#202337',-23,-31,-17,-33,-10,-32,-4,-29,0,-24,2,-18,1,-11,-2,-11,-4,-18,-9,-24,-16,-28);
+ poly('#8296aa',-22,-31,-16,-32,-10,-31,-5,-28,-1,-23,1,-18,0,-12,-3,-19,-8,-25,-15,-29);
+ poly('#e3f4ee',-22,-31,-16,-32,-10,-31,-5,-28,0,-21,1,-17,-2,-22,-7,-27,-14,-30);
+ poly('#453039',-12,-28,-7,-32,-2,-26,-7,-22);
+ poly('#c48138',-11,-28,-7,-31,-3,-26,-7,-23);
+ line('#ffe0a1',1.4,-10,-28,-7,-30,-5,-27);
+ box(-8,-27,2,2,'#664351');
+ poly('#302537',-6,-11,-2,-13,1,-14,5,-12,1,-11,-1,-10);
+ poly('#cfb299',-5,-10,-1,-12,4,-12,1,-9);
+ line('#483643',1,-1,-11,-4,-9,-3,-7,-9,-4);
+ line('#4d3942',1,1,-12,5,-11,6,-9,9,-8);
+ rock(13,-1,1.35,'#d2b19a','#8c7267','#463848');
+ rock(-16,1,.66,'#ce905e','#97532f','#56313a');
+ rock(-10,3,.44,'#fde0ac','#b37a45','#58303b');
+ rock(5,2,.77,'#e1a061','#925838','#4e3041')
+}
+function looseOre50(){
+ const rng=seeded(715307);
+ const ore=[
+  ['#492738','#934328','#ce7237','#ffbc68'],
+  ['#303044','#556076','#91a3aa','#daede2'],
+  ['#4a2a32','#a95b34','#e6944f','#ffdb86'],
+  ['#322638','#665058','#967566','#dec095']
+ ];
+ function chunk(x,y,w,h,id){
+  const [base,side,top,edge]=ore[id];
+  const b=(rng()-.5)*w*.7,f=.46+rng()*.3;
+  at(x,y,()=>{
+   c.rotate((rng()-.5)*1.18);
+   poly(base,-w*.98,1,-w*.84,-h*.58,b,-h,w*.76,-h*f,w,0,w*.38,h*.4,-w*.49,h*.36);
+   poly(side,-w*.8,0,-w*.71,-h*.54,b,-h*.91,w*.66,-h*f,w*.81,-.5,w*.28,h*.21,-w*.35,h*.22);
+   poly(top,-w*.72,-h*.53,b,-h*.92,w*.63,-h*f,w*.13,-h*.24,-w*.54,-h*.13);
+   poly(edge,-w*.69,-h*.54,b,-h*.92,w*.26,-h*.73,b,-h*.62,-w*.51,-h*.4);
+   poly(base,w*.13,-h*.23,w*.63,-h*f,w*.8,-.6,w*.31,h*.26)
+  })
+ }
+ // Bury the small fragments in the gaps between larger stones. The
+ // load is biased to the left, with a low shoulder on the right.
+ poly('#322635',-20,-24,-19,-29,-12,-34,-6,-37,2,-35,7,-30,16,-32,20,-26,18,-23);
+ chunk(-14,-29,5.3,5,3);chunk(-7,-32,6.7,8,1);chunk(0,-31,5,5.7,0);
+ chunk(8,-28,4.7,5.1,3);chunk(15,-28,5.2,6.4,2);
+ for(let j=0;j<10;j++){
+  const x=rng()*34-17,y=-26-rng()*(4+max(0,5-abs(x+6)*.49));
+  chunk(x,y,1.6+rng()*2.7,1.8+rng()*3.2,floor(4*rng()))
+ }
+ chunk(-16,-25,4.5,4.8,1);chunk(-10,-27,5.4,7,2);
+ chunk(-3,-25,4.6,4.2,3);chunk(4,-26,5.6,5.7,1);chunk(13,-24,5.2,4,0);
+ for(let j=0;j<7;j++)chunk(-18+36*rng(),-24-rng()*2,1.2+rng()*1.4,1.6+rng()*2,floor(rng()*4));
+ box(-22,-25,44,3,'#493031');box(-21,-25,42,1,'#e6a05c');
+ for(let d of [-1,1]){box(d*19-2,-26,4,4,'#4a4045');box(d*19-1,-25,2,1,'#e7bd82')}
+}
+function swordStand50(){
+ for(let d of [-1,1]){
+  const x=d*22;
+  box(x-3,-31,6,33,'#3c2730');box(x-2,-30,4,30,'#8c4927');
+  box(x-2,-30,1,29,'#ed9853');box(x-3,-32,6,3,'#c6904b');
+  box(x-4,-2,9,4,'#432633');box(x-3,-2,7,1,'#d4863d')
+ }
+ for(let h of [-29,-14]){
+  box(-25,h,50,6,'#492834');box(-24,h+1,48,3,'#97522d');box(-23,h+1,46,1,'#e69652');
+  for(let d of [-1,1])box(d*22-1,h+2,2,2,'#4a2d2c')
+ }
+ // Render the actual held items broadside, with their tips clear of the base.
+ for(const [x,tier,scale,r,heavy] of [[-15,0,.79,-.06,false],[0,2,.71,0,true],[15,3,.79,.06,false]]){
+  const weapon=tierGear(0,tier,0,true,heavy?'greatsword':undefined);
+  // Each guard rests on two pegs. A slotted block steadies the tip.
+  for(const d of [-1,1]){
+   const u=x+4*d,v=heavy?-31:-26;
+   box(u-1,v,3,heavy?5:3,'#492a26');box(u-1,v,2,2,'#de9a54')
+  }
+  const z=x===0?0:x<0?-13:13;
+  box(z-4,-6,9,5,'#3c2430');box(z-3,-6,7,4,'#784123');
+  box(z-3,-6,2,1,'#e2a75a');box(z+2,-6,2,1,'#e2a75a');
+  at(x,heavy?-35:-30,()=>raiment11.blade({g:0,y:0,r:PI+r,projection:1},weapon,heavy),scale,scale)
+ }
+ box(-25,-2,50,4,'#432730');box(-24,-2,48,2,'#ad5f2f');box(-24,-2,48,1,'#ecae63')
+}
 function service49(p){
  const X=p.x,Z=p.y*Y,t=data.calm?0:time;
  if(p.prop49==='coal'){registerCamp37(p);pit49(X,Z,.79,t);return}
@@ -29151,27 +29260,7 @@ function service49(p){
    const q=breeze49.wind(X,Z-56)*4;
    poly('#ae3336',-12,-71,14+q,-69,9+q,-65,15+q,-62,-12,-63);
    diamond(-5,-67,3,'#fdd47d');glow(-13,-11,23,'#ff8c2c',.23+.043*sin(t*9));
-  }else if(k==='steels'){
-   for(let d of [-16,16]){box(d-2,-25,5,26,'#4e2a23');box(d-1,-23,2,22,'#be7544');box(d-4,-3,9,4,'#54322b')}
-   for(let h of [-21,-6]){box(-21,h,42,6,'#522d26');box(-20,h,40,3,'#c38b50')}
-   for(let i=-1;i<=1;i++){
-    const x=i*11,y=-25+i*3;
-    line('#241929',6,x+2,y,x,-3);line('#61738a',4,x+2,y,x,-3);line('#f3ffff',1.8,x+1,y,x-1,-3);
-    box(x,y-10,4,10,'#422435');box(x+1,y-11,3,3,'#ffdb87');box(x-4,y,12,3,'#694523');box(x-4,y,12,1.8,'#ffd876')
-   }
-  }else if(k==='pick'){
-   rock(-4,-2,2.43,'#afa59a','#736361','#392f40');rock(9,-1,1.63,'#d2b19a','#8c7267','#463848');
-   line('#47262b',6,-9,-12,7,-35);line('#de924c',3,-9,-13,7,-35);
-   poly('#263041',-14,-32,-5,-38,6,-36,17,-28,21,-17,11,-26,-2,-32);
-   line('#d3e4e3',2,-13,-33,-5,-36,5,-35,15,-27,20,-18);
-   box(1,-37,6,7,'#bf8340');box(2,-36,3,4,'#ffe6aa');
-   for(let i=0;i<4;i++)rock(-17+i*8,1+sin(i)*4,.59,'#d99d74','#ad663c','#523a32')
-  }else{
-   coastProp43('cart',p,t);
-   for(let j=0;j<8;j++)rock(-15+j*4,-25-5*sin(j*.48),1.07,j%3?'#f3b269':'#c9d5d8',j%3?'#ac6241':'#6f8087','#483840');
-   box(-22,-24,44,3,'#4b3a38');box(-21,-24,42,1,'#f8bb70');
-   for(let i=0;i<3;i++)box(-12+9*i,-29+i%2*3,2,2,'#ffde8c')
-  }
+  }else campDisplay50(k)
  })
 }
 function mineExit46(t){
@@ -29405,7 +29494,8 @@ function coastProp43(k,e,t){
   oval(0,1,25,7,'#0f13207a');poly('#332332',-23,-27,23,-27,16,-5,-17,-5);
   for(let j=0;j<4;j++){box(-20+j,-26+j*5,40-2*j,4,'#9d5b38');box(-19+j,-26+j*5,38-2*j,1,'#dd9353')}
   for(let d of [-1,1]){box(d*15-2,-27,4,21,'#54454a');oval(d*11,-4,6,6,'#2a2532');oval(d*11,-4,3,3,'#ab8b65')}
-  for(let j=0;j<6;j++)rock(j*6-14,-27-3*sin(j),1.12,'#deb28b','#907266','#483e49');
+  if(e.prop49==='orecart')looseOre50();
+  else for(let j=0;j<6;j++)rock(j*6-14,-27-3*sin(j),1.12,'#deb28b','#907266','#483e49');
   return
  }
  if(k==='strut'){
@@ -56250,7 +56340,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r49  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r50  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -56733,7 +56823,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r49',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r50',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
