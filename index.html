@@ -3151,6 +3151,46 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  #game #panel .petKit26 header{flex-wrap:wrap}
 }
 </style>
+<style>
+#game.shore42 #objective{min-width:9.8em;max-width:16em;border:none;border-right:2px solid #c59a52;background:linear-gradient(90deg,#07182300,#091522e8 44%);text-align:right;box-shadow:none}
+#game.shore42 #goal{line-height:1.2;margin:.22em 0 0}
+#game.shore42 #area{top:2.3em}
+#game.shore42 #boss:not([hidden])~#area,.shore42:has(#boss:not([hidden])) #area{opacity:0}
+#isleSky43,#isleCurtain43,#isleVoyage43{pointer-events:none;position:absolute;inset:0}
+#isleSky43{background:radial-gradient(ellipse at 47% 38%,transparent 58%,#1520362e),linear-gradient(112deg,#ffcb6511,transparent 45%);z-index:1}
+.mine43 #isleSky43{background:radial-gradient(ellipse,#af773407 18%,transparent 43%,#08091484 97%)}
+#isleGuide43{position:absolute;z-index:7;pointer-events:auto;left:clamp(12px,2vw,36px);bottom:clamp(114px,20.5vh,194px);width:clamp(268px,24vw,355px);text-shadow:none;font:clamp(13px,1.02vw,16px)/1.43 'Segoe UI',sans-serif;color:#e0e5e1;max-height:55vh;overflow:auto;scrollbar-width:thin}
+#isleGuide43 article,#isleGuide43.slim43>span{display:block;background:linear-gradient(122deg,#132f37f7,#081421f7 54%,#111524fc);border:1px solid #c29a5e;border-radius:3px;padding:1em 1.18em 1.04em;box-shadow:inset 0 0 0 3px #091720,inset 0 0 0 4px #8a77444a;animation:lesson43 .32s ease-out both}
+#isleGuide43 article:before{content:'';display:block;height:1px;width:55%;background:linear-gradient(90deg,#ffc461,transparent);margin-top:-1em;margin-bottom:.75em}
+#isleGuide43 header,#isleGuide43 footer,.arsenal43{display:flex;align-items:center;justify-content:space-between;gap:.42em}
+#isleGuide43 small,#isleVoyage43 small{font:700 .77em/1.3 'Segoe UI',sans-serif;text-transform:uppercase;letter-spacing:.17em;color:#95dfd2}
+#isleGuide43 h3{font:bold 1.39em/1.15 Georgia,serif;color:#ffdfa0;margin:.23em 0 .41em}
+#isleGuide43 p{margin:.6em 0 1em;font:inherit;line-height:1.43;color:#d9e5eb}
+#isleGuide43 button{font:bold 1em/1.18 Georgia,serif;color:#ecf3ec;cursor:pointer;border:1px solid #526064;border-radius:3px;padding:.54em .64em;background:linear-gradient(#1b3742,#12212f);min-height:0;text-shadow:0 1px 2px #01060a;margin:0}
+#isleGuide43 header button{padding:0 .1em;border:0;font-size:1.45em;background:none;line-height:1;color:#e6d7b6}
+#isleGuide43 button.bright43{color:#fff1c4;border-color:#bb9454;background:linear-gradient(#855935,#50301d)}
+#isleGuide43 button:hover,#isleGuide43 button:focus-visible{border-color:#ebcf92;color:#fff8c4;filter:brightness(1.18)}
+#isleGuide43 footer button:last-child,.arsenal43 button{flex:1}
+#isleGuide43.brief43{width:clamp(316px,30vw,414px)}
+#isleGuide43.brief43 footer{font-size:.94em}
+#isleGuide43 .arsenal43 button{display:grid;justify-items:center;gap:.2em;padding:.34em}
+#isleGuide43 .arsenal43 svg,#isleGuide43 .arsenal43 img{width:2.2em;height:2.2em}
+#isleGuide43 .manifest43{display:grid;gap:.16em;color:#ffedc6}
+#isleGuide43 .manifest43 span{display:flex;align-items:center;gap:.51em}
+#isleGuide43 .manifest43 svg,#isleGuide43 .manifest43 img{width:1.7em;height:1.7em}
+#isleGuide43.slim43{width:auto;font-size:13px;max-width:min(325px,36vw)}
+#isleGuide43.slim43>span{padding:.55em .9em;font-size:.96em}
+#isleCurtain43{z-index:11;background:#080d16;animation:iris43 .64s both}
+#game.sail43>:not(canvas):not(#isleVoyage43):not(#world):not(#worldGL):not(#worldStage){visibility:hidden!important}
+#game.sail43 #isleVoyage43{display:flex;align-items:center;justify-content:flex-end;flex-direction:column;padding-bottom:12vh;z-index:48;background:linear-gradient(#060d18 7%,transparent 7% 50%,#051524bb 85%,#050a15 93%);color:#fff1cc;text-align:center;font:clamp(14px,1.4vw,19px) Georgia,serif;animation:lesson43 .58s both;text-shadow:0 2px 5px #000}
+#isleVoyage43 strong{font:2.6em Georgia,serif;letter-spacing:.125em;text-transform:uppercase;margin:.2em auto}
+#isleGuide43[hidden],#isleCurtain43[hidden],#isleVoyage43[hidden]{display:none!important}
+@keyframes lesson43{from{opacity:.82;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes iris43{0%{opacity:1}100%{opacity:0}}
+@media(max-height:610px),(max-width:870px){#isleGuide43{font-size:12px;left:7px;bottom:18vh;max-height:56vh;width:min(257px,38vw)}#isleGuide43.brief43{width:min(312px,54vw)}#isleGuide43 article{padding:.9em}#isleGuide43 h3{font-size:1.24em}}
+@media(prefers-reduced-motion:reduce){#isleGuide43 article,#isleVoyage43,#isleCurtain43{animation:none!important}#isleCurtain43{opacity:0}}
+
+</style>
 </head>
 <body><div id="boot" role="status" aria-live="polite">
 <svg class="wake-scene" aria-hidden="true" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
@@ -3224,7 +3264,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r42</small></div>
+</div><small>v0.80.29-r43</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9625,7 +9665,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r42</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r43</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -12009,6 +12049,7 @@ const combatArt=(()=>{
  // world-space transforms, submitted to the existing combat batch in draw order.
  let motionSheet15;
  function warmMotion15(){
+  if(motionSheet15)return;
   motionSheet15=buffer(1728,768,()=>{
    for(let tone=0;tone<8;tone++)for(let shape=0;shape<18;shape++){
     const ink=tints15[tone];
@@ -12097,6 +12138,7 @@ const combatArt=(()=>{
  }
  let motionG15,motionRow15,motionF15;
  function stamp15(type,x,y,a,w,h,alpha){
+  if(!motionSheet15)warmMotion15();
   if(alpha<=.015||w<.75||h<.5)return;
   const ca=cos(a),sa=sin(a),xx=ca*w/96,xy=sa*w/96,yx=-sa*h/96,yy=ca*h/96;
   x-=48*(xx+yx);y-=48*(xy+yy);
@@ -12303,6 +12345,7 @@ const combatArt=(()=>{
  }
  function preload(jobs){
   if(ready)return;
+  if(run?.isle)jobs.push(warmMotion15,skillArt21.bake);
   creatureStudio.preload(jobs);
   jobs.push(()=>{
    flash=haloSheet('#ffce90');
@@ -12500,6 +12543,7 @@ const combatArt=(()=>{
    const trail=b.start?clamp(b.travel/(b.gale?136:32),0,1):1;
    const x=round(b.x+(b.start?.x||0)*pull),y=round(b.y*Y-14+(b.start?.y||0)*pull);
    const a=atan2(sin(b.a)*Y,cos(b.a)),ca=cos(a)*scale,sa=sin(a)*scale;
+   if(run.isle&&!ready)warmBolt(b.col);
    const img=arrows.get(b.col)?.[b.thorn?1:b.moon?2:b.skyLance?5:b.flight||b.echoShaft?4:b.bow?3:0];
    const l=b.gale?galeFrame15(b.travel):clamp(round(trail*4)-1,0,3)*88,t=b.bow||b.thorn||b.moon?0:round(time*32*12/TAU)%12*60;
    if(!back&&img){
@@ -26459,11 +26503,11 @@ function drawWorldLayers(){
  }
  visible.length=actors.length=seenCount;
  let h=hero,x=round(h.x+sx)-ox,y=round(h.y*Y+sy)-oy;
- if(!hero.vanish03)actors.push(hero);
+ if(!hero.vanish03&&!run.isle?.departing)actors.push(hero);
  if(petVisible())actors.push(petBody);
  if(realm.live)realm.place(actors,ox,oy);
  if(run.townGate&&onScreen(run.townGate.x,run.townGate.y,140))actors.push(run.townGate);
- if(run.isle)for(const prop of run.isle.props)if(inView(prop.x,prop.y*Y,120,172,58))actors.push(prop);
+ if(run.isle)for(const prop of run.isle.props)if(inView(prop.x,prop.y*Y,176,210,72))actors.push(prop);
  if(run.home)for(const n of nodes)if(n.model==='estate'&&onScreen(n.x,n.y,165))actors.push(n);
  if(run.home)for(const point of run.lot.water)if(fountainVisible(point))actors.push(point);
  if(run.reach)for(const o of (run.reach.cave||run.home?run.reach.near:reachVisible)){
@@ -27502,97 +27546,204 @@ function routeLeg(x,y,mapRoute){
  }
 }
 
-// Tutorial Island is a short private instance. Only its next task travels with the character.
+// A level-one character's route. Values 0..7 retain r42's save semantics.
+// Only the player boarding the ferry clears the island checkpoint.
 const isleStops42=[
- [-255,-30,'Mining','Mine copper','ore',0,'Click the copper rock to walk over.<br>Or use WASD and press E.'],
- [-195,-111,'Mining','Mine tin','ore',1,'Pick out the pale ore to the north.<br>Copper and tin make bronze.'],
- [-49,-158,'Smithing','Smelt a bronze bar','forge',0,'Use the furnace with E or click it.<br>One copper ore + one tin ore.'],
- [125,-122,'Woodcutting','Chop the pine','wood',0,'Cut a log for the campfire.<br>Match the Z and X marks as you swing.'],
- [195,0,'Firemaking','Light a log','hearth',0,'Use the tinderbox at the stone ring.<br>One log will light the cooking fire.'],
- [372,78,'Fishing','Net a silver minnow','fish',0,'Cast from the end of the pier.<br>Hold Z to pull. Release to ease off.'],
- [195,0,'Cooking','Cook your minnow','hearth',0,'Take the catch back to the fire.<br>Press F when hurt to eat cooked food.'],
- [38,127,'Combat','Defeat the thorn scarab','trial',0,'Step close and hold left click to attack.<br>Use Space to dash out of danger.']
+ [-312,48,'Mining','Mine the copper seam','ore',0], [276,-144,'Mining','Mine the tin seam','ore',1],
+ [-332,-302,'Smithing','Smelt a bronze bar','forge'], [152,-382,'Woodcutting','Fell the marked pine','wood'],
+ [556,-167,'Firemaking','Light a cooking fire','hearth'],[1052,-84,'Fishing','Net a silver minnow','fish'],
+ [556,-167,'Cooking','Cook your catch','hearth'],[308,278,'Combat','Visit the training ring','trial'],
+ [-194,798,'Departure','Board the ferry','boat']
 ];
-function isleCoast42(a){return 1+.045*sin(5*a+.41)+.033*cos(9*a)+.017*sin(13*a+1)}
-function isleLand42(x,y){const u=x/406,v=y/327;return hypot(u,v)/isleCoast42(atan2(v,u))}
+const isleGear43=[
+ {s:4,material:0,il:2,q:0,r:0,p:-1,name:'Wooden Bow',kit:1,traits:[[1,3],[3,3],[4,3]]},
+ {s:0,material:0,il:2,q:0,r:0,p:-1,name:'Ash Staff',weapon:'staff',kit:2,traits:[[2,3],[3,3],[4,3]]}
+];
+function isleCoast42(a){return 1-.162*Math.exp(-((a+.096)**2)/.026)+.057*sin(5*a+.41)+.038*cos(9*a)+.025*sin(13*a+1)+.013*cos(22*a)}
+function isleLand42(x,y){const u=x/1030,v=y/770;return hypot(u,v)/isleCoast42(atan2(v,u))}
+function isleNode43(x,y,label,kind,grade=0){
+ return {x,y,label,kind,grade,id:'coast'+x+'x'+y,islandSpot:true,waterX:x+64,waterY:y+13,fishId:1,treeName:'Shore pine',name:label}
+}
 function makeIsle42(){
  const step=data.island42||0;
- const s=run.isle={step,props:[],departure:0,foe:null,spots:[],mapStamp:''};
+ const s=run.isle={step,props:[],spots:[],mapStamp:-1,round:0,foe:null,arrival:0,
+  mouth:isleNode43(-605,-199,'Enter Copperdeep','mouth'),exit:isleNode43(0,286,'Return to daylight','exitMine'),
+  frames:[],landed:false,departing:false,view:'',route:''};
  pocket='';terrain=[];pits=[];nodes=[];lamps=[];terrainMap=null;run.hue='#81e2dc';run.sight=new Uint8Array(solid.length);run.sight.fill(1);
- solid.fill(1);
- for(let i=0;i<solid.length;i++){
-  const p=spot(i);
-  if(isleLand42(p.x,p.y)<.902||p.x>292&&p.x<=410&&abs(p.y-79)<35)solid[i]=0
- }
- for(const [x,y,skill,label,kind,grade] of isleStops42){
-  s.spots.push({x,y,skill,label,kind,grade,id:'coast'+s.spots.length,islandSpot:true,waterX:x+55,waterY:y+21,fishId:1,name:kind==='wood'?'Pine':label})
- }
- // Start within sight of the next task, even when resuming a partial trip.
- const at=step?s.spots[step-1]:{x:-219,y:62};
- hero.x=cam.x=at.x;hero.y=cam.y=at.y+28;hero.a=-1.75;
- s.land=islePainting42(s);
+ for(const [x,y,skill,label,kind,grade] of isleStops42)s.spots.push(isleNode43(x,y,label,kind,grade));
  $('game').classList.add('shore42');data.guide=false;setHidden($('guide'),true);
- prepareIsle42()
+ mountShore43();
+ loadIsle43(step<3&&!!data.underground43,true);
 }
-function isleGoal42(){return run.isle.step===7?run.isle.foe:run.isle.spots[run.isle.step]}
-function prepareIsle42(){
+function isleGoal42(){
  const s=run.isle;
- if(s.step===7&&!s.foe){
-  const e=s.foe=spawn(0,38,127,-1,'scarab');
-  e.speed=39;e.max=e.hp=62;e.delay=1.4;
-  active.push(e)
+ if(s.mine)return s.step<2?s.spots[s.step]:s.exit;
+ if(s.step<2)return s.mouth;
+ if(s.step===7&&s.foe?.hp>0)return s.foe;
+ return s.spots[s.step]
+}
+function nearIsle43(){
+ const s=run.isle,n=isleGoal42();
+ if(s.departing||s.fighting)return;
+ if(dist(hero,n)<48)return n;
+ if(s.mine&&dist(hero,s.exit)<48)return s.exit;
+ if(!s.mine&&s.step!==7&&dist(hero,s.mouth)<48)return s.mouth
+}
+const rooms43=[[-318,49,183,141],[276,-141,182,148],[-98,-211,150,105],[4,167,121,165],[-18,-8,153,119]];
+function tunnel43(x,y){
+ if(abs(x)<61&&y>0&&y<292||x<0&&x>-330&&abs(y+0.17*x)<65||x>0&&x<283&&abs(y+.52*x)<70||y<0&&y>-230&&abs(x-.46*y)<63)return true;
+ for(let i=0;i<rooms43.length;i++){
+  const r=rooms43[i],a=(x-r[0])/r[2],b=(y-r[1])/r[3];if(a*a+b*b<1+.055*sin(x*.052+y*.09))return true
  }
- run.guideBoss=isleGoal42();s.mapStamp=''
+ return false
+}
+function loadIsle43(mine,first=false){
+ const s=run.isle,i=s.step;
+ clearTarget();cancelWork();keys={};mouse.active=false;hero.dash=hero.spin=0;
+ if(!first){clearCasts();hazards=[];fx=[];effects=[];numbers=[];shots=[];hero.walk=false}
+ s.mine=mine;data.underground43=mine;s.mapStamp=-1;s.route='';s.view='';s.minimized=false;s.transition=0;
+ s.mx=mine?992:1576;s.my=mine?678:1030;
+ solid.fill(1);flowStart=-1;
+ for(let j=0;j<solid.length;j++){
+  const q=spot(j),x=q.x,y=q.y;
+  if(mine?tunnel43(x,y):isleLand42(x,y)<.905||abs(y+84)<40&&x>=745&&x<=1080||abs(x+194)<49&&y>=495&&y<820)solid[j]=0
+ }
+ const slot=mine?1:0;
+ if(!s.frames[slot])s.frames[slot]=coastArt43(s);
+ const frame=s.frames[slot];s.land=frame.image;s.props=frame.props;s.lights=frame.lights;
+ for(const b of frame.blocks)solid[b]=1;
+ s.ship=frame.ship;
+ let at;
+ if(mine)at=first&&i===1?[-280,73]:first&&i===2?[247,-111]:[0,127];
+ else if(!first)at=[-605,-123];
+ else at=[[-659,160],[-608,-117],[-608,-117],[-327,-231],[133,-330],[535,-137],[1015,-75],[341,165],[280,420]][i];
+ hero.x=cam.x=at[0];hero.y=cam.y=at[1];hero.a=mine?-PI/2:-1.18;
+ if(!first){save();sound('loot');s.transition=.65}
+ priorCam=null;poseCount=0;run.guideBoss=isleGoal42();
+ s.reveal=first&&!i&&!mine?1.9:0;
+ if(s.reveal&&!data.calm){cam.x=hero.x-152;cam.y=hero.y+120}
+}
+function isleCamera43(dt){
+ const s=run.isle;
+ if(s.reveal>0){
+  if(started)s.reveal=max(0,s.reveal-dt);
+  if(hero.walk||hero.dash||job||radarWalk||data.calm)s.reveal=0;
+  const v=(s.reveal/1.9)**2;
+  cam.x=hero.x-v*152;cam.y=hero.y+v*120
+ }
+ if(s.departing&&s.ship){cam.x=s.ship.x;cam.y=s.ship.y-55}
 }
 function nextIsle42(){
  const s=run.isle;
- if(++s.step===8){
-  // Mark graduation in the same save as the final hit, before any loading work.
-  delete data.island42;s.departure=1.65;
-  keys={};mouse.active=false;notice('Passage to Embercross');setHidden($('prompt'),true)
- }else data.island42=s.step;
- prepareIsle42();save();hud(true)
+ if(s.step>=8)return;
+ data.island42=++s.step;s.view='';s.minimized=false;s.route='';s.mapStamp=-1;s.confirm=false;
+ run.guideBoss=isleGoal42();save();hud(true)
+}
+function issueArms43(){
+ const s=run.isle;
+ if(data.receivedArms43)return true;
+ if(capacity25()-used()<2){log('Free two inventory slots for the bow and staff.');return false}
+ for(const g of isleGear43)data.bag.push(structuredClone(g));
+ packLayout();data.receivedArms43=true;accounts.record('isleArms43');save();updateDock(true);
+ return true
+}
+function enterArena43(){
+ if(!issueArms43())return;
+ const s=run.isle;skillArt21.bake();s.brief=true;s.minimized=false;s.view='';s.lesson=0;
+ clearTarget();keys={};mouse.active=false;sound('forge')
+}
+function isleStyle43(style){
+ const s=run.isle;
+ if(!s.brief||s.fighting||hero.spin)return;
+ const i=data.bag.findIndex(g=>slotFor(g)===0&&weaponStyle(g)===style);
+ if(i>=0&&weaponStyle(data.gear[0])!==style)equipFromPack(i);
+ s.view='';s.lesson=0;updateDock(true)
+}
+function round43(){
+ const s=run.isle;if(s.foe||s.step!==7||!s.brief||dist(hero,s.spots[7])>212)return;
+ if(!data.receivedArms43||!canSwitchTo(data.training.style))return;
+ const q=s.round,loc=[[245,333],[389,326],[312,410]][q];
+ s.foe=spawn(0,loc[0],loc[1],-1,'scarab');s.foe.label='Thorn scarab';s.foe.speed=44+q*5;s.foe.max=s.foe.hp=34+q*10;s.foe.delay=1.2;
+ s.fighting=true;s.view='';s.minimized=true;s.wait=0;active.push(s.foe);
+ clearTarget();keys={};mouse.active=false;run.guideBoss=s.foe;sound('level')
+}
+function finishRound43(){
+ const s=run.isle;
+ s.foe=null;s.view='';s.mapStamp=-1;s.round++;s.wait=.85;keys.Mouse0=false;
+ if(s.round===3){s.brief=s.fighting=false;s.wait=0;hero.hp=stats().hp;nextIsle42()}
 }
 function isleTick42(dt){
  const s=run.isle;
- if(s.step===7&&s.foe.hp>0){
+ if(s.departing){
+  s.sail+=dt;
+  const k=clamp(s.sail/3.35,0,1);
+  if(!data.calm){s.ship.x=-194+k*k*358;s.ship.y=919+122*k}
+  if(s.sail>=(data.calm?.7:3.35)&&!s.landing){
+   s.landing=true;
+   Promise.resolve(s.ready).then(()=>requestAnimationFrame(()=>{
+    if(run?.isle!==s||s.landed)return;
+    s.landed=true;const game=$('game');game.classList.remove('shore42','sail43','mine43');
+    s.card.remove();s.title.remove();s.sky.remove();s.voyage.remove();closeMenu();goHome();activate();setupHud();hud(true);gameClock.reset();save()
+   }))
+  }
+  return
+ }
+ if(s.transition>0)s.transition=max(0,s.transition-dt);
+ if(s.confirm&&dist(hero,s.spots[8])>=48){s.confirm=false;s.view=''}
+ if(s.step!==7)return;
+ if(s.fighting){
   const e=s.foe;
-  if(dist(hero,e)<150||e.hp<e.max){monsterTick(e,dt);}
-  if(hero.dashStep)dashContacts()
- }
- if(s.step===8&&!s.departing&&(s.departure-=dt)<=0){
-  s.departing=true;
-  // Let the last frame and title render before constructing the main world.
-  requestAnimationFrame(()=>requestAnimationFrame(async()=>{
-   await s.ready;
-   if(run?.isle!==s)return;
-   $('game').classList.remove('shore42');closeMenu();goHome();activate();setupHud();hud(true);gameClock.reset();save()
-  }))
- }
+  if(e?.hp>0){monsterTick(e,dt);if(hero.dashStep)dashContacts()}
+  else if(s.wait>0&&(s.wait-=dt)<=0){s.fighting=false;round43()}
+  if(dist(hero,s.spots[7])>310&&!s.foe&&s.wait<=0)s.fighting=false
+ }else if(s.brief&&dist(hero,s.spots[7])>212){s.brief=false;s.view='';s.minimized=false}
 }
-function isleClick42(p){
- const n=isleGoal42();if(!n)return false;
- const d=(n.y-p.y)*Y;
- if(abs(n.x-p.x)>(n.kind==='forge'?48:36)||d< -19||d>(n.kind==='wood'?98:n.kind==='forge'?79:58))return false;
- if(job?.n===n||job?.task)return true;
- if(job)cancelWork();
+function board43(){
+ const s=run.isle;if(s.step!==8||s.departing||!s.confirm||s.mine||dist(hero,s.spots[8])>=48||!data.receivedArms43)return;
+ if(data.sailed43)return;
+ const provisions43=[['food20',10],['arr1',100],['cast0',20]];
+ const slots=provisions43.reduce((v,[id])=>v+Number(!carry(id)),0);
+ if(capacity25()-used()<slots){log('Free '+slots+' spaces for the voyage supplies.');return}
+ for(const [id,amount] of provisions43)adjust(id,max(0,amount-carry(id)),data,true);
+ data.training.ammo=1;data.training.element=0;data.fletch.slot=-1;packLayout();
+ data.sailed43=true;delete data.underground43;delete data.island42;
+ accounts.record('isleSail43');s.departing=true;s.sail=0;clearTarget();cancelWork();clearCasts();keys={};mouse.active=false;
+ s.card.hidden=true;s.title.hidden=true;s.voyage.hidden=false;run.guideBoss=null;
+ $('game').classList.add('sail43');sound('level');save()
+}
+function walkIsle43(n=isleGoal42()){
+ const s=run.isle;
+ if(s.departing||s.fighting||job||!n)return;
  clearTarget();keys.Mouse0=false;
  if(dist(hero,n)<48)isleUse42(n);
- else{interacting=n;route(n.x,n.y);radarWalk=true}
- return true
+ else{interacting=n;route(n.x,n.y);radarWalk=!!pathTarget}
+}
+function isleClick42(p){
+ const s=run.isle;
+ if(s.fighting||s.departing)return false;
+ let n=isleGoal42();
+ if(s.mine&&dist(p,s.exit)<48)n=s.exit;
+ if(!s.mine&&s.step!==7&&dist(p,s.mouth)<49)n=s.mouth;
+ const d=(n.y-p.y)*Y;
+ if(n.kind==='boat'&&abs(p.x-n.x)<111&&d<76&&d>-109){walkIsle43(n);return true}
+ if(abs(n.x-p.x)>(n.kind==='mouth'?66:n.kind==='forge'?50:36)||d< -24||d>(n.kind==='wood'?107:n.kind==='mouth'?91:n.kind==='forge'?82:56))return false;
+ walkIsle43(n);return true
 }
 function isleUse42(n){
  const s=run.isle,i=s.step;
- if(job||!n||i>=7||n!==isleGoal42()||dist(hero,n)>=48)return;
+ if(job||!n||dist(hero,n)>=48||s.fighting||s.departing)return;
  clearTarget();
+ if(n===s.exit||n===s.mouth){loadIsle43(n===s.mouth);return}
+ if(n!==isleGoal42())return;
+ if(i===7){enterArena43();return}
+ if(i===8){s.confirm=true;s.minimized=false;s.view='';return}
  if(collecting(n)){startWork(n,n.kind);return}
  if(i===5){
   const f=fishBook[1];startWork(n,'fish',3.25,f.method);
   if(job){job.pool=[f];newCast(job)}return
  }
- // Rewind just the missing prerequisite if the player discarded an ingredient.
  const need=i===2?(!materialCount('m0')?0:!materialCount('m1')?1:-1):i===4&&!materialCount('l0')?3:i===6&&!materialCount(fishBook[1].id)?5:-1;
- if(need>=0){s.step=data.island42=need;prepareIsle42();save();log('Missing supplies · '+isleGoal42().label);return}
+ if(need>=0){s.step=data.island42=need;s.view='';s.minimized=false;save();log('Missing supplies · '+isleGoal42().label);return}
  startOrder('',n.label,i===4?1.4:2,1,()=>{
   if(run.isle!==s||s.step!==i)return false;
   if(i===2&&!smelt(0,1))return false;
@@ -27602,153 +27753,510 @@ function isleUse42(n){
  },i===2?'hammer':i===4?'kindle':'cook');
  if(job){hero.node=n;hero.face=n.x>=hero.x?1:-1}
 }
-function isleHud42(){
- const s=run.isle,i=s.step,a=isleStops42[i],n=isleGoal42();
- areaHud('Tutorial Island','The crossing to Embercross');
- setHidden($('guide'),true);setHidden($('meter'),true);setHidden($('boss'),i!==7);
- if(i===7){bossLabel('Thorn scarab');bar('#boss .hp',s.foe.hp,s.foe.max)}
- run.guideBoss=n;
- dom('task',a?max(1,i)+' / 7 &nbsp;·&nbsp; '+a[2]:'7 / 7 &nbsp;·&nbsp; Passage earned');
- const hint=job?.kind==='ore'?'Tap Space in the gold band for extra ore.':job?.kind==='wood'?'Follow the Z and X marks for a bonus.':job?.kind==='fish'?'Hold and release Z to stay in the band.':a?.[6];
- dom('goal',a?'<b>'+a[3]+'</b><br>'+hint:'The ferry is sailing to Embercross…')
+
+
+
+// The chapter lives in the scene. The task tracker stays compact, even at small widths.
+const isleChapters43=[
+ ['Copperdeep','Aim for the gold band','Press E at the orange seam to start mining. Tap Space as the marker reaches gold for bonus ore. A normal swing still yields copper.'],
+ ['Copperdeep','Find the silver seam','Follow the tracks east to the pale tin. Mining grants XP and unlocks richer ores. Check your pack with {pack} to see what you’ve gathered.'],
+ ['Cinderforge','Make your first alloy','The furnace consumes one copper and one tin to make bronze. In town, smelt ore at a furnace and shape the bars at an anvil.'],
+ ['Lanternwood','Read the grain','Use E at the marked pine. Press Z and X in the order shown to earn an extra log. Logs fuel fires and supply the bowyer.'],
+ ['Reedbank','Build a cooking fire','Use the stone ring to light a log with your tinderbox. Out in the world, select a log in your pack to light a fire on clear ground.'],
+ ['Glasswater Pier','Follow the shoal','The small net needs no bait. Hold Z to pull the marker right and release to drift left. Stay in the moving band for a bonus catch.'],
+ ['Reedbank','Cook your catch','Raw fish needs heat. Use the fire again to cook the minnow. When injured, press F to eat prepared food from your pack.'],
+ ['The proving ground','Pick up your weapons','Walk to the crossed banners. You’ll receive a bow and a staff to try alongside your blade. Each weapon has its own abilities.'],
+ ['South Quay','Choose when to leave','Your training is complete. Explore at your own pace or follow the gold marker to the ferry. Boarding is your last stop before Embercross.']
+];
+const isleStyleText43=[
+ ['Melee','Face your target at close range. Hold left click to swing. Dash with Space when a strike is about to land.'],
+ ['Ranged','Keep your distance and aim with the mouse. Hold left click to fire. The bow can shoot without ammunition. Equipped arrows add bonuses.'],
+ ['Magic','Aim your staff and hold left click to cast. Abilities use mana. Prepared spells such as Sunfall give you direct casts.']
+];
+function mountShore43(){
+ const s=run.isle;
+ function el(tag,name){
+  const a=document.createElement(tag);a.id=name;$('game').appendChild(a);return a
+ }
+ s.sky=el('div','isleSky43');s.title=el('div','isleCurtain43');s.title.hidden=true;
+ s.card=el('section','isleGuide43');s.card.hidden=true;s.card.setAttribute('aria-label','Island guide');
+ s.card.setAttribute('aria-live','polite');
+ s.voyage=el('div','isleVoyage43');s.voyage.innerHTML='<small>South Quay &nbsp; ✦ &nbsp; Outbound</small><strong>Embercross</strong><span>10 cooked minnows &nbsp; · &nbsp; 100 bronze arrows &nbsp; · &nbsp; 20 Sunfall spells</span>';
+ s.voyage.hidden=true;
+ for(const event of ['mousedown','pointerdown','wheel','dblclick'])s.card.addEventListener(event,e=>e.stopPropagation());
+ s.card.addEventListener('click',e=>{
+  e.stopPropagation();const a=e.target.closest('button');if(!a||s.departing||mode||itemMenu)return;
+  a.blur();const k=a.dataset.shore;activate();
+  if(k==='close')s.minimized=true;
+  if(k==='read')s.minimized=false;
+  if(k==='walk')walkIsle43();
+  if(k==='stay'){s.confirm=false;s.minimized=true}
+  if(k==='sail')board43();
+  if(k==='start')round43();
+  if(k==='next'){s.lesson=min(2,s.lesson+1);s.minimized=false}
+  if(k==='back')s.lesson=max(0,s.lesson-1);
+  if(k==='tree')menu('sky');
+  if(k==='bar')menu5();
+  if(/^style/.test(k))isleStyle43(+k.at(-1));
+  s.view='';hud(true)
+ })
 }
-function isleScale42(w,h){return min(w/948,h/710)*(.82+.18*radarScale())}
+function shoreKey43(k){return '<kbd>'+caps8[k]+'</kbd>'}
+function paintLesson43(s,n,near){
+ const guide=s.card;
+ guide.hidden=!!(s.departing||!data.look.created||tailorDraft||mode||itemMenu||run.complete);
+ if(guide.hidden)return;
+ const i=s.step,mini=s.minimized||!!job||s.fighting||radarWalk&&!s.brief;
+ const state=[i,s.mine,s.brief,s.lesson,s.confirm,mini,near,!!job,!!radarWalk,!!s.fighting,data.training.style,caps8.sky,caps8.abilities5,caps8.pack,innerWidth<740].join('/');
+ if(state===s.view)return;
+ s.view=state;
+ const B=(k,txt,highlight=false)=>'<button type="button" data-shore="'+k+'"'+(highlight?' class="bright43"':'')+'>'+txt+'</button>';
+ const a=isleChapters43[i];
+ let head=a[0],title=a[1],text=a[2].replace('{pack}',shoreKey43('pack')),actions='',extra='';
+ if(n===s.mouth){
+  head='West landing';title=i?'Back to the mine':'Welcome to Tutorial Island';
+  text='Move with WASD. Press E beside the timber arch to enter Copperdeep. You can also click the marked object or use the route button below.'
+ }else if(n===s.exit){
+  head='Copperdeep';title='Take the south tunnel';text=i===2?'You have both ores. Follow the lanterns to the mine exit, then take the road to the forge. Your materials travel with you.':'Follow the lanterns south to return to the surface.'
+ }
+ if(s.brief&&!s.fighting){
+  const style=data.training.style,t=isleStyleText43[style];
+  head='Combat training &nbsp; · &nbsp; '+(s.lesson+1)+' / 3';
+  if(s.lesson===0){
+   title='Try all three styles';
+   extra='<div class="arsenal43">'+[baseSlot(0),...isleGear43].map((g,j)=>B('style'+j,gearArt(g)+'<span>'+isleStyleText43[j][0]+'</span>',style===j)).join('')+'</div>';
+   text=t[1]+' Switch weapons here or in '+shoreKey43('pack')+'.';
+   actions=B('next','Skill tree &nbsp; ›',true)
+  }else if(s.lesson===1){
+   title='Spend your skill points';
+   text='Press '+shoreKey43('sky')+' to open the Skill Tree. You have '+starTree.remaining()+'. Click a star to plan a path. Right-click to refund. Choose <b>Accept</b> to save, then Esc to return. Gain more points as you level Hitpoints and combat skills.';
+   actions=B('back','‹')+B('tree','Open tree')+B('next','Abilities &nbsp; ›',true)
+  }else{
+   title='Set your action bar';
+   text='Press '+shoreKey43('abilities5')+' and choose a slot, or right-click a slot on the action bar. Pick an unlocked ability, review its runes, then choose <b>Equip</b> or <b>Swap</b>. Esc returns here.';
+   actions=B('back','‹')+B('bar','Assign abilities')+B('start','Begin fight',true)
+  }
+ }else if(s.confirm){
+  head='South Quay';title='Sail to Embercross?';
+  text='Your blade, bow, staff and training rewards travel with you. The crew will top up your supplies before you leave.';
+  extra='<div class="manifest43">'+[['food20','10 cooked minnows'],['arr1','100 bronze arrows'],['cast0','20 Sunfall spells']].map(([id,t])=>'<span>'+itemArt(id)+t+'</span>').join('')+'</div>';
+  actions=B('stay','Stay here')+B('sail','Set sail',true)
+ }else if(!s.fighting){
+  actions=B('walk',near?'E &nbsp; '+n.label:i===8&&!s.mine?'Walk to the ferry':'Follow the marker &nbsp; ›',true)
+ }
+ guide.classList.toggle('slim43',mini);
+ guide.classList.toggle('brief43',!!s.brief&&!s.fighting);
+ if(mini){
+  guide.innerHTML=job?'<span>✦ &nbsp; '+title+'</span>':s.fighting?'<span>Round '+(s.round+1)+' / 3 &nbsp; · &nbsp; Left click to attack &nbsp; · &nbsp; Space to dash</span>':radarWalk?'<span>◆ &nbsp; '+n.label+' &nbsp; · &nbsp; Walking</span>':B('read','✦ &nbsp; Show guide');
+ }else guide.innerHTML='<article><header><small>'+head+'</small>'+B('close','×')+'</header><h3>'+title+'</h3>'+extra+'<p>'+text+'</p><footer>'+actions+'</footer></article>'
+}
+function isleHud42(){
+ const s=run.isle,i=s.step,n=isleGoal42(),a=isleStops42[i];
+ $('game').classList.toggle('mine43',s.mine);
+ const x=hero.x,y=hero.y;
+ const title=s.mine?'Copperdeep Mine':x>825?'Glasswater Pier':y>520&&x<70?'South Quay':x>82&&y>96?'The proving ground':x>437?'Reedbank':x>-148&&y<-165?'Lanternwood':x>-452&&x<-148&&y<-160?'Cinderforge':'Tutorial Island';
+ if(!s.departing)areaHud(title,s.mine?'The lantern line':title==='Tutorial Island'?'West landing':'Tutorial Island');
+ const fighting=s.fighting&&s.foe?.hp>0;
+ setHidden($('guide'),true);setHidden($('meter'),true);setHidden($('boss'),!fighting);
+ if(fighting){bossLabel('Thorn scarab · '+(s.round+1)+' / 3');bar('#boss .hp',s.foe.hp,s.foe.max)}
+ run.guideBoss=s.departing?null:n;
+ dom('task',i===8?'Passage earned':max(1,i)+' / 7 &nbsp;·&nbsp; '+a[2]);
+ const hint=job?.kind==='ore'?'Space in the gold band':job?.kind==='wood'?'Match the Z / X sequence':job?.kind==='fish'?'Hold and release Z':s.brief&&!s.fighting?'Choose your style and skills':s.fighting?'Defeat three scarabs':s.confirm?'Choose Set sail to depart':n.label;
+ dom('goal',hint);
+ const on=s.transition>0;
+ if(on!==!s.title.hidden)s.title.hidden=!on;
+ paintLesson43(s,n,nearIsle43()===n)
+}
+function isleScale42(w,h,full=false){
+ return min(w/(run.isle.mine?1150:2390),h/(run.isle.mine?886:1910))*(full?1:.84+.16*radarScale())
+}
 function isleMap42(canvas,full){
- const s=run.isle,n=isleGoal42(),x=round(hero.x/4),y=round(hero.y/4),w=canvas.width,h=canvas.height;
- if(!full&&s.mapX===x&&s.mapY===y&&s.mapStamp===s.step&&s.zoom===controls.radar)return;
- if(!full){s.mapX=x;s.mapY=y;s.mapStamp=s.step;s.zoom=controls.radar}
- const g=canvas.getContext('2d'),v=full?min(w/948,h/710):isleScale42(w,h);
+ const s=run.isle,n=isleGoal42(),x=round(hero.x/5),y=round(hero.y/5),w=canvas.width,h=canvas.height;
+ if(!full&&s.mapX===x&&s.mapY===y&&s.mapStamp===s.step&&s.zoom===controls.radar&&s.mapN===n&&(!s.foe||dist(s.mapF,s.foe)<6))return;
+ if(!full){s.mapX=x;s.mapY=y;s.mapStamp=s.step;s.zoom=controls.radar;s.mapN=n;if(s.foe)s.mapF={x:n.x,y:n.y}}
+ const g=canvas.getContext('2d'),v=isleScale42(w,h,full);
  g.save();g.translate(w/2,h/2);g.scale(v,v);
- g.fillStyle='#125062';g.fillRect(-w/v,-h/v,2*w/v,2*h/v);
- g.drawImage(s.land,-740,-490/Y,1480,980/Y);
+ g.fillStyle=s.mine?'#101321':'#104762';g.fillRect(-w/v,-h/v,2*w/v,2*h/v);
+ g.drawImage(s.land,-s.mx,-s.my/Y,2*s.mx,2*s.my/Y);
  function point(p,b,r){g.beginPath();g.arc(p.x,p.y,r/v,0,TAU);g.fillStyle=b;g.fill();g.strokeStyle='#171529';g.lineWidth=1.4/v;g.stroke()}
- for(let i=0;i<7;i++)point(s.spots[i],'#a3d7cb',2);
- if(n)point(n,'#ffc755',full?7:5);point(hero,'#fffdf1',full?5:3.2);g.restore()
+ const list=s.mine?[...s.spots.slice(0,2),s.exit]:[s.mouth,...s.spots.slice(2)];
+ for(const p of list){point(p,'#c6e1d2',full?4:1.6);if(full&&p!==s.spots[6]){
+  g.font='bold '+12/v+'px Georgia';g.lineWidth=3/v;g.fillStyle='#ffe9b6';g.textAlign='center';
+  const t=p===s.mouth?'Copperdeep':p===s.exit?'Exit':p===s.spots[8]?'South Quay':p.label;
+  const u=clamp(p.x,(57-w/2)/v,(w/2-57)/v);g.strokeText(t,u,p.y-10/v);g.fillText(t,u,p.y-10/v)
+ }}
+ if(n)point(n,'#ffc755',full?7:4.5);point(hero,'#fffdf1',full?5:3.2);g.restore()
 }
 function isleRing42(){
- const n=isleGoal42();if(!n)return;
- const r=25+1.6*sin(time*3);
- glow(n.x,n.y*Y,r*1.7,'#ffd56e',.22,Y);oval(n.x,n.y*Y,r,r*Y,'#ffe082',1.4)
+ const n=isleGoal42();if(!n||run.isle.departing)return;
+ const r=25+1.6*sin(3*time);
+ glow(n.x,n.y*Y,r*1.85,'#ffd56e',.27,Y);oval(n.x,n.y*Y,r,r*Y,'#ffe082',1.2)
 }
 
 
-// One painted shore shared by the scene renderer and both maps. Shoreline and
-// collision use the same polar curve. Actors are sorted separately at their feet.
-function islePainting42(s){
- const R=seeded(504232),pick=a=>a[floor(R()*a.length)];
- const prop=(isleProp,x,y,z=1)=>s.props.push({isleProp,x,y,z,grade:0,scale:z,phase:R()*6});
- const img=buffer(1480,980,()=>{
-  c.translate(740,490);c.imageSmoothingEnabled=false;
-  box(-740,-490,1480,980,'#134965');
-  const pathPts=[[-239,139],[-240,27],[-183,-23],[-151,-108],[-33,-124],[43,-71],[115,-80],[155,-28],[172,39],[270,77],[382,83]];
-  function trail(points){
-   for(let j=1;j<points.length;j++){
-    let [x,y]=points[j-1],[a,b]=points[j];
-    for(let k=0;k<40;k++){
-     const t=k/40,u=x+(a-x)*t,v=(y+(b-y)*t)*Y;
-     oval(u,v,23+R()*8,16+R()*5,'#87814039');oval(u,v,17+R()*5,13+R()*3,'#c6a76c74')
-    }
-    for(let k=0;k<65;k++){
-     const t=R(),u=x+(a-x)*t+R()*46-23,v=(y+(b-y)*t)*Y+R()*27-13;
-     const w=2+R()*7;box(u,v,w,2,'#69432d42');box(u,v-1,w,1,'#ffe2ab89')
-    }
+// One resident backdrop per zone. Paths, wet sand, rails, masonry and
+// canopy shadows are painted once. Trees and props keep their foot depth.
+function coastArt43(s){
+ const R=seeded(s.mine?7713:24872),pick=a=>a[floor(R()*a.length)],props=[],blocks=[],lights=[];
+ const prop=(isleProp,x,y,z=1,grade=0)=>{
+  const p={isleProp,x,y,z,grade,scale:z,phase:R()*6};props.push(p);return p
+ };
+ let ship;
+ const posts=(x,y,w,h=18)=>{
+  box(x-4,y-h,8,h,'#432837');box(x-3,y-h,5,h-1,'#8a4e2b');box(x-2,y-h,1,h-1,'#d48b47');
+  for(let i of [5,8])box(x-4,y-h+i,8,2,'#cda366');
+  oval(x,y-h,4,2,'#e9ae67');oval(x,y-h,3,1,'#986040')
+ };
+ function fence(x,y,count){
+  for(let j=0;j<=count;j++){
+   if(j<count)for(let v of [4,12]){box(x+j*26,y-v-2,27,5,'#5d3629');box(x+j*26,y-v-2,27,2,'#c88341')}
+   posts(x+26*j,y)
+  }
+ }
+ function lamp(x,y){
+  prop('lantern',x,y);lights.push([x,y*Y-23]);oval(x,y*Y,15,6,'#21162d59')
+ }
+ function pier(x,y,w,h,vertical){
+  box(x-3,y+7,w+6,h+5,'#13253f80');box(x-2,y-1,w+4,h+4,'#432a2d');
+  for(let j=0;j<(vertical?h:w);j+=10){
+   const u=x+(vertical?0:j),v=y+(vertical?j:0),a=vertical?w:9,b=vertical?9:h;
+   box(u,v,a,b,pick(['#b8804d','#af7040','#bc8958','#aa7349']));box(u,v,a,1,'#f2c27a');box(u,v,1,b,'#dd9e58');
+   for(let k=0;k<15;k++)box(u+R()*(a-6),v+R()*(b-6),vertical?R()*8:1,vertical?1:R()*7,'#73342c4d');
+   for(const n of [5,(vertical?w:h)-6])box(u+(vertical?n:4),v+(vertical?4:n),2,2,'#4c3432')
+  }
+  for(let j=1;j<(vertical?h:w);j+=42)for(const d of [0,vertical?w:h])posts(x+(vertical?d:j),y+(vertical?j:d),0,21)
+ }
+ function trail(pts){
+  for(let i=1;i<pts.length;i++){
+   const [x,y]=pts[i-1],[a,b]=pts[i],length=hypot(a-x,b-y);
+   for(let j=0;j<=length;j+=3){
+    let u=x+(a-x)*j/length,v=Y*(y+(b-y)*j/length);
+    oval(u,v,38+R()*9,26+R()*5,'#63592b2a');oval(u,v,30+R()*6,22+R()*3,'#ab854f4d');
+    oval(u,v,23+R()*6,16+R()*4,'#d2b3756b')
    }
   }
-  function contour(scale,k){
+  for(let i=1;i<pts.length;i++){
+   const [x,y]=pts[i-1],[a,b]=pts[i],length=hypot(a-x,b-y);
+   for(let j=0;j<=length*2.7;j++){
+    let f=R(),u=x+(a-x)*f+R()*61-30,v=Y*(y+(b-y)*f)+R()*40-20;
+    let r=R()**4*7+1;box(u,v,r,2,'#65403540');box(u,v-1,r,1,'#f9e6ac70')
+   }
+  }
+ }
+ function forest(cx,cy,rx,ry,count){
+  for(let j=0;j<count;j++){
+   const a=R()*TAU,r=Math.sqrt(R()),x=round(cx+rx*r*cos(a)),y=round(cy+ry*r*sin(a)),z=.72+.51*R();
+   if(isleLand42(x,y)>.86||s.spots.some(n=>hypot(n.x-x,n.y-y)<93)||hypot(x+605,y+199)<112)continue;
+   const k=R()>.38?'pine':'oak';
+   prop(k,x,y,z,j%3);oval(x+13*z,y*Y+4,35*z,16*z,'#15372a46');oval(x+24*z,y*Y+9,32*z,11*z,'#18302833')
+  }
+ }
+ function shore(){
+  const contour=(scale,k)=>{
    c.beginPath();
-   for(let j=0;j<=580;j++){
-    const a=j*TAU/580,t=scale*isleCoast42(a);
-    c.lineTo(round(406*t*cos(a)),round(327*Y*t*sin(a)))
+   for(let j=0;j<=1330;j++){
+    const a=j*TAU/1330,t=scale*isleCoast42(a);
+    c.lineTo(round(1030*t*cos(a)),round(770*Y*t*sin(a)))
    }
    c.closePath();c.fillStyle=k;c.fill()
-  }
-  for(const [r,k] of [[1.72,'#16536d'],[1.47,'#175e76'],[1.33,'#186d80'],[1.21,'#1c8390'],[1.14,'#279599'],[1.09,'#38aaa1'],[1.056,'#60bfac'],[1.029,'#a1d6ba'],[1.011,'#e5efd1'],[1,'#c69e67'],[.98,'#edd197'],[.935,'#dabc7f'],[.917,'#9b974b'],[.9,'#7d963c'],[.87,'#799238']])contour(r,k);
-  for(let j=0;j<17400;j++){
-   const x=R()*1480-740,y=R()*980-490,d=isleLand42(x,y/Y);
+  };
+  box(-s.mx,-s.my,s.mx*2,s.my*2,'#10395a');
+  for(const [r,k] of [[1.73,'#114964'],[1.46,'#145368'],[1.31,'#18647b'],[1.25,'#177585'],[1.18,'#17888f'],[1.13,'#209996'],[1.08,'#3aaca5'],[1.05,'#5bbfb0'],[1.025,'#98d7bf'],[1.012,'#d5edd4'],[1,'#cda273'],[.99,'#f0cd91'],[.965,'#edd9a1'],[.945,'#d3ae74'],[.926,'#a3a04b'],[.907,'#879b39'],[.892,'#73933c']])contour(r,k);
+  for(let j=0;j<83400;j++){
+   const x=R()*3152-1576,y=R()*2060-1030,d=isleLand42(x,y/Y);
    if(d>1){
-    const b=sin(x*.027+y*.074)+sin(x*.018-y*.04)+.6*cos(y*.033);
-    box(x,y,1+R()*(5+2*b),1+R(),b>.94?'#9ce0c941':b<-.4?'#09295620':'#519db123')
-   }else if(d>.9)box(x,y,1+R()*5,1+R()*2,pick(['#fff6c052','#a9654a36','#a180524c']))
+    let f=sin(x*.033+y*.071)+sin(x*.021-y*.04)+.46*cos(y*.033),l=(.21+R())*(2.7+2*f);
+    if(j<4400)oval(x,y,8+R()*54,3+R()*14,f>0?'#8af0c70c':'#06195014');
+    box(x,y,l,1+R(),f>1?'#c1f6d550':f<-.65?'#132e5f32':'#5cadb533')
+   }else if(d>.89)box(x,y,1+R()*5,1+R()*2,pick(['#fff6c052','#a9654a36','#a180524c']))
   }
-  for(let j=0;j<11300;j++){
-   const x=R()*820-410,y=R()*470-235;
+  for(let j=0;j<78020;j++){
+   const x=R()*2070-1035,y=R()*1110-555;
    if(isleLand42(x,y/Y)>.89)continue;
-   if(j<1250)oval(x,y,6+R()*23,6+R()*14,sin(y*.074+x*.032)+.6*sin(x*.06)>.25?'#bfd2442b':'#165b4029');
-   else box(x,y,1+R()*4,1+R()*2,pick(['#a9ba434c','#41592a47','#d9de6073','#33854863']))
+   const f=sin(x*.023+y*.032)+.4*sin(x*.038-y*.066)+.62*cos(x*.018-y*.029);
+   if(j<6500)oval(x,y,R()*33+7,R()*15+4,f>.46?'#d5da513a':f<-.14?'#165c4145':'#80902a2c');
+   else{const h=1+R()*3;box(x,y,1,h,'#274d2c56');box(x-1,y-1,1,h,f>0?'#d4df6566':'#aacc4166');box(x+1,y,1,2,'#acc63a89')}
   }
-  trail(pathPts);trail([[172,39],[95,105],[41,133],[-61,125],[-159,75],[-240,27]]);
-  // Broken flagstones across the sparring green and the forge court.
-  for(const [x,y,r] of [[38,127,72],[-49,-159,63]]){
-   oval(x,y*Y,r,r*Y,'#81683d59');oval(x,y*Y,r-4,(r-4)*Y,'#bc925a7b');
-   for(let j=0;j<36;j++){
-    const a=j*TAU/36,u=x+(r-3)*cos(a),v=y*Y+(r-3)*Y*sin(a);
-    if(j%9<2)continue;
-    oval(u,v,6,4,'#66433196');oval(u,v-2,5,3,pick(['#dda968','#cba16b','#b19b7c']))
+  for(let j=0;j<512;j++){
+   const x=R()*2020-1010,y=R()*1040-520;
+   if(isleLand42(x,y/Y)>.88)continue;
+   const col=pick(['#ffe683','#f99763','#fff7c7','#f2a393','#bea4fa']);
+   for(let i=0;i<23;i++){
+    const u=x+R()*44-22,v=y+R()*22-11;box(u,v,2,4,'#375d2e');box(u+2,v-2,1,4,'#c8cd43');
+    if(i%3===0){box(u-1,v-2,3,3,col);box(u,v-3,1,2,'#fff8c7')}
    }
   }
-  // Light spills between planks. Two rows of piles carry the pier out to sea.
-  box(302,74,118,10,'#17193469');box(302,40,118,36,'#4c3430');
-  for(let i=0;i<15;i++){
-   const x=302+i*8,t=33+floor(R()*3);
-   box(x,t,7,41,pick(['#af7040','#b9834a','#bb8554','#a76f43']));box(x,t,1,40,'#eab774');
-   for(let j=0;j<6;j++)box(x+floor(R()*6),t+R()*36,1,3+R()*5,'#753b2a65');
-   for(let y of [39,70])box(x+3,y,1,2,'#443031')
+  trail([[-656,300],[-661,156],[-636,45],[-682,-45],[-616,-138],[-605,-200],[-519,-202],[-419,-286],[-332,-270],[-216,-315],[-124,-307],[-38,-368],[61,-343],[144,-370],[250,-305],[347,-317],[437,-239],[551,-162],[682,-120],[825,-84]]);
+  trail([[552,-164],[502,-46],[515,48],[419,104],[374,221],[306,287],[275,413],[153,486],[-3,495],[-126,597],[-192,593],[-194,705]]);
+  trail([[-639,120],[-470,171],[-342,132],[-188,165],[-83,134],[51,212],[295,288]]);
+  trail([[-190,593],[-346,453],[-421,285],[-469,170]]);
+  for(let j=0;j<290;j++){
+   const a=R()*TAU,r=(.944+R()*.18)*isleCoast42(a),x=cos(a)*r*1030,y=sin(a)*r*770;
+   if(abs(x+194)<154&&y>480||x>720&&abs(y+84)<114)continue;
+   rock(x,y*Y,1+R()**3*4.6,'#babeb0','#667d78','#364958')
   }
-  function post(x,y){
-   oval(x,y,6,3,'#321f2780');box(x-4,y-16,8,16,'#522c2d');box(x-3,y-16,2,15,'#a06239');
-   box(x-4,y-11,8,3,'#e2ae63');oval(x,y-16,4,3,'#faCA76');oval(x,y-16,3,2,'#99583b')
+  for(const t of [[-760,34,105,266,46],[-558,327,139,110,21],[-376,336,76,65,9],[-346,-37,143,126,34],[-58,-52,145,159,55],[-8,-489,245,101,67],[203,-511,215,103,68],[139,-189,132,89,27],[368,-132,111,85,30],[390,-416,160,67,28],[604,-348,156,123,36],[768,99,154,126,41],[595,291,68,128,22],[66,377,85,74,16],[-70,310,161,111,39],[-357,-425,108,61,21]])forest(...t);
+  // A stepped rock face and a strip of loose scree frame the mouth.
+  for(let j=0;j<184;j++){
+   const x=-605+R()*351-175,y=-233-R()*117;
+   rock(x,y*Y,1.7+R()*6.8,'#968d83','#5b5960','#3b3846')
   }
-  for(let i=0;i<4;i++)for(let y of [36,76])post(310+i*35,y);
-  for(const [x,y,w] of [[-332,4,2],[-264,-123,3],[12,-172,3],[-115,144,3],[90,169,4],[193,-69,3]]){
-   for(let j=0;j<=w;j++){
-    if(j<w){box(x+j*23,y-11,24,4,'#794326');box(x+j*23,y-11,24,1,'#ffc277')}
-    post(x+j*23,y)
+  for(let j=0;j<64;j++){
+   const x=-605+R()*280-140;if(abs(x+605)<49)continue;
+   rock(x,-147+R()*18,R()*2.9+.6,'#b4aa9c','#737075','#383646')
+  }
+  prop('arch',-605,-199);lamp(-672,-178);lamp(-540,-178);prop('cart',-510,-183);
+  for(let v=0;v<86;v+=7)box(-629,-146+v,45,3,'#694429');
+  for(let x of [-622,-594]){box(x,-148,4,87,'#493c3b');box(x,-148,2,87,'#a2a0a0')}
+  fence(-445,-246,7);fence(-415,-160,2);prop('forge',-332,-302);lamp(-270,-254);prop('cart',-422,-270);
+  for(let i=0;i<13;i++)rock(-366+R()*80,-174-R()*20,1.4,'#bb9d88','#8a695f','#553d3b');
+  prop('timber',152,-382,1.19);prop('torch',556,-167);prop('beacon',-765,245);lamp(-617,98);
+  prop('tent',597,-243);prop('tent',-531,283);prop('tent',-507,322);
+  for(const [x,y] of [[-138,-347],[201,-353],[698,-157],[-116,511],[483,139],[-274,590]])lamp(x,y);
+  for(let j=0;j<15;j++){let a=j*TAU/15;rock(556+21*cos(a),-118+12*sin(a),1.12,'#e5bf98','#977d76','#442f32')}
+  oval(556,-118,17,10,'#40282c');for(let d of [-1,1]){line('#201527',6,542,-118+d*6,570,-118-d*6);line('#bf7240',3,542,-119+d*6,570,-119-d*6)}
+  pier(804,-86,290,55,false);lamp(1004,-133);prop('basket',938,-57);prop('basket',958,-61);prop('tent',797,-173);
+  prop('skiff',995,4);prop('skiff',1070,-218);
+  line('#573e34',1,933,-36,951,-6,959,-6);
+  for(let j=0;j<3;j++)oval(908,-42,9-j*2,5-j,'#ebbe80',1.4);
+  for(const x of [855,923]){posts(x,-88,5,38);box(x-1,-132,2,8,'#b77546')}
+  for(let j=0;j<10;j++){
+   const x=855+6.8*j,y=-120+9*sin(j*PI/10);
+   line('#624837',1,x,y,x+6.8,-120+9*sin((j+1)*PI/10));oval(x,y,2,2,j%2?'#feac54':'#f5e0b8');
+   for(let i=0;i<4;i++){
+    const v=y+5*i;line('#faeaba91',1,x,v,x+6,v+6);
+    line('#c0e7ce96',1,x,v+6,x+6,v);
    }
   }
-  for(let j=0;j<76;j++){
-   let x=R()*750-375,y=R()*426-213;
-   if(isleLand42(x,y/Y)>.895||c.getImageData(round(x+740),round(y+490),1,1).data[0]>159)continue;
-   for(let f=0;f<18;f++){
-    let a=round(x+R()*25-12),b=round(y+R()*15-8);
-    box(a,b-2,1,4,'#47642a');box(a-1,b,1,2,'#c0c935');box(a+1,b-2,1,2,'#99ac36');
-    if(f%4===0){box(a-1,b-3,3,2,pick(['#f0a849','#fff7b0','#ffa786']));box(a,b-3,1,1,'#ffe274')}
+  for(let j=0;j<124;j++){
+   const x=830+R()*222,y=-153+R()*252;
+   if(y>-109&&y<3||abs(isleLand42(x,y/Y)-1.013)>.038)continue;
+   for(let k=0;k<8;k++){const dx=R()*9-4,h=7+R()*11;
+    line(k%2?'#a4bc49':'#5e8637',1.5,x+dx,y,x+2*dx,y-h);if(k===1)box(x+2*dx,y-h,2,5,'#b95523')
    }
   }
-  for(let j=0;j<73;j++){
-   const a=R()*TAU,r=(.98+R()*.16)*isleCoast42(a);
-   if(j%3===0||cos(a)>.88&&sin(a)>0)continue;
-   rock(cos(a)*r*406,sin(a)*r*327*Y,1+R()*2.3,'#b4b8a0','#68797a','#375064')
+  for(let j=0;j<37;j++){
+   let x=935+R()*145,y=R()*80-27;
+   if(isleLand42(x,y/Y)<1)continue;
+   oval(x,y,6,3,'#226653');oval(x,y-1,5,2,'#8eb84b');if(j%3===0)box(x-1,y-3,3,2,'#fff7ac')
   }
+  // The ruined ring has an open front and four gaps in the outer parapet.
+  for(let j=0;j<4;j++)oval(308,230,194-12*j,(194-12*j)*Y,['#594535','#9d886a','#594137','#c29a66'][j]);
+  for(let j=0;j<1650;j++){
+   const a=R()*TAU,r=Math.sqrt(R())*153;box(308+r*cos(a),230+r*sin(a)*Y,R()*6+1,1,pick(['#efd79a8b','#80423655','#e2cba682']))
+  }
+  for(let i=0;i<80;i++){
+   const a=i*TAU/80,x=308+179*cos(a),y=230+128*sin(a);
+   at(x,y,()=>{c.rotate(atan2(.71*cos(a),-sin(a)));box(-7,-10,14,21,'#7a6053');box(-7,-11,14,19,i%2?'#a38c75':'#b39f85');box(-7,-11,14,2,'#d7c69b')});
+   if(i%10===5){prop('column',x,y/Y);lamp(x+12,y/Y+6)}
+  }
+  for(const r of [61,66,144])oval(308,230,r,r*Y,'#f5d485b3',2);
+  for(let j=0;j<8;j++){
+   const a=j*TAU/8;diamond(308+54*cos(a),230+38*sin(a),5,'#ffe2a2')
+  }
+  for(const x of [242,374])prop('flag',x,196);
+  for(const x of [158,469])for(let j=0;j<2;j++)prop('dummy',x+(j?22:-20),218+j*78);
+  fence(172,98,10);fence(102,278,2);fence(455,277,2);
+  pier(-234,403,80,185,true);pier(-273,555,158,42,true);lamp(-232,692);lamp(-152,692);
+  prop('basket',-244,798);prop('basket',-256,787);prop('beacon',-331,653);prop('flag',-126,804);
+  ship=prop('ship',-194,919);prop('ship',-903,166,.66);
+ }
+ function quarry(){
+  box(-s.mx,-s.my,2*s.mx,2*s.my,'#0b1020');
+  for(let i=0;i<5000;i++)rock(R()*1580-790,R()*1030-515,1+R()*6,'#25273a','#1a1b2a','#12101c');
+  const floorCell=j=>!solid[j];
+  for(let i=0;i<solid.length;i++)if(floorCell(i)){
+   const q=spot(i),x=q.x,y=q.y*Y;
+   if(!floorCell(i-N)){
+    box(x-21,y-57,42,53,'#161524');
+    for(let j=0;j<12;j++)rock(x+R()*43-21,y-10-R()*39,1.5+R()*3.6,'#696077','#3f394e','#252234')
+   }
+  }
+  // Draw the playable floor as continuous rock, leaving rough beveled edges.
+  for(let layer=0;layer<3;layer++){
+   for(let i=0;i<solid.length;i++)if(floorCell(i)){
+    const q=spot(i),x=q.x,y=q.y*Y;
+    oval(x,y,[25,21,18][layer]+R()*3,[18,14,12][layer]+R()*2,['#251e30','#423745','#625158'][layer]);
+    if(layer===0&&solid[i+N])for(let j=0;j<6;j++)rock(x-13+R()*29,y+11+R()*12,1+R()*1.35,'#564761','#392f42','#211e32')
+   }
+  }
+  for(let j=0;j<4300;j++){
+   const x=R()*1000-500,y=R()*655-326;if(solid[cell(x,y)])continue;
+   const f=sin(.033*x+.044*y)+cos(.037*y-.013*x);
+   oval(x,y*Y,4+R()*19,3+R()*9,f>0?'#a1837620':'#2a21331c')
+  }
+  for(let j=0;j<9500;j++){
+   const x=R()*1000-500,y=R()*655-326;if(solid[cell(x,y)])continue;
+   box(x,y*Y,1+R()*7,1+R()*2,pick(['#99715f88','#c3a28569','#31263777']));
+   if(j%17===0)rock(x,y*Y,.6+R(),'#8f8281','#685354','#433039')
+  }
+  for(const sign of [-1,1]){
+   const start=sign<0?0:10;
+   for(let i=start;i<326;i+=9){
+    let u=i/326,x=sign*i*.86,y=Y*(181*(1-u)**3+(sign>0?-129:48)*u),a=atan2(Y*(-543*(1-u)**2+(sign>0?-129:48)),sign*280);
+    at(x,y,()=>{c.rotate(a);box(-2,-15,5,30,'#301d27');box(-2,-15,3,30,'#946442');
+     for(let d of [-9,9]){box(-6,d,12,4,'#332d38');box(-6,d,12,1,'#b49b83')}})
+   }
+  }
+  for(const [x,y] of [[-425,43],[-309,-49],[-159,74],[61,167],[189,-35],[351,-197],[29,-105],[-145,-225],[-45,282],[45,282]])lamp(x,y);
+  for(const [x,y] of [[-275,-21],[-107,28],[239,-229],[133,-86],[-56,140]])prop('strut',x,y);
+  for(const [x,y] of [[-228,82],[-43,50],[339,-71],[121,-39]])prop('cart',x,y);
   for(let j=0;j<29;j++){
-   const a=R()*PI,x=-237+78*cos(a),y=-44-61*sin(a);
-   rock(x,y,1.7+R()*2.8,'#bfaca0','#847670','#554854')
+   const x=j%2?-320:285,y=j%2?40:-136,a=R()*TAU;
+   prop('mineral',x+109*cos(a),y+74*sin(a),.73+R()*.4,j%2?0:1)
   }
-  for(let j=0;j<13;j++){const a=j*TAU/13;rock(195+18*cos(a),11*sin(a),.95,'#e4c8a8','#978981','#433638')}
-  oval(195,0,15,9,'#422526');
-  for(const d of [-1,1]){line('#22182a',5,183,d*5,207,-d*5);line('#aa5631',3,183,d*5-1,207,-d*5-1)}
+  for(let j=0;j<21;j++){
+   const x=-125+R()*132,y=-210+R()*90;crystal(x,y*Y,.48+R()*.84,'#63c7ce','#bbfbff','#29466a')
+  }
+  glow(-72,-152,84,'#1abfcc',.24);
+  prop('ore',-312,48,0);prop('ore',276,-144,1);prop('exitArch',0,286);
+  for(const [x,y] of lights)glow(x,y,115,'#ffae50',.25);
+ }
+ const image=buffer(2*s.mx,2*s.my,()=>{
+  c.translate(s.mx,s.my);
+  if(s.mine)quarry();else shore()
  });
- img.cwStatic=true;
- for(const [x,y,z] of [[-331,51,.74],[-312,96,.88],[-277,150,.68],[-125,201,.95],[-77,225,.63],[-111,-211,.72],[-156,-195,.85],[70,-204,1.03],[111,-233,.79],[162,-189,1.12],[202,-170,.88],[229,-121,.86],[290,-93,.99],[330,-55,.71],[248,170,.83],[211,206,.94],[187,181,.64],[125,-122,1.04]]){
-  prop(x===125?'timber':'pine',x,y,z)
+ for(const p of props){
+  const k=p.isleProp;
+  if(k==='pine'||k==='oak'||k==='column'||k==='beacon'||k==='cart'||k==='tent'||k==='strut'){
+   if(!s.mine&&hypot(p.x+659,p.y-160)<55)continue;
+   blocks.push(cell(p.x,p.y));
+   if(k==='tent'||k==='beacon')blocks.push(cell(p.x-23,p.y),cell(p.x+23,p.y))
+  }
  }
- for(let i=0;i<2;i++)prop('ore',s.spots[i].x,s.spots[i].y,i);
- prop('forge',-49,-158);prop('torch',195,0);prop('beacon',-328,-80);prop('ship',443,-52);
- prop('flag',-42,101);prop('flag',112,139);prop('basket',322,82);
- return img
+ if(!s.mine){
+  for(let x=-764;x<=-453;x+=20)for(let y=-344;y<-213;y+=20)blocks.push(cell(x,y));
+  for(let x=-362;x<=-305;x+=21)blocks.push(cell(x,-334))
+ }
+ image.cwStatic=true;return {image,props,blocks,lights,ship}
 }
+
+
 function drawIsle42(){
- const s=run.isle;
- if(!frameScene?.scenery('tutorial-island42',s.land,-740,-490))drawSurface(s.land,-740,-490);
- const t=data.calm?0:time;
- for(let j=0;j<88;j++){
-  let a=TAU*j/88,r=isleCoast42(a)*(1.036+.018*sin(1.4*t+j*.3)+.08*(j%4));
-  const x=406*cos(a)*r,y=327*Y*sin(a)*r;
-  if(!inView(x,y,40)||x>296&&y>30&&y<80)continue;
-  const w=7+5*sin(j*20+1.6*t);
-  box(x,y,w,1,'#d0fff68a');box(x-3,y+1,w*.6,1,'#bdfff04a')
+ const s=run.isle,t=data.calm?0:time;
+ if(!frameScene?.scenery(s.mine?'copperdeep43':'haven43',s.land,-s.mx,-s.my))drawSurface(s.land,-s.mx,-s.my);
+ if(s.mine){
+  for(const p of s.lights)if(inView(p[0],p[1],144))glow(p[0],p[1],109+5*sin(5*t+p[0]),'#ff9429',.28+.03*sin(t*3+p[0]));
+  return
  }
- for(let j=0;j<3;j++)oval(427,70,6+((t*7+j*6)%19),2+((t*2.7+j*2)%7),'#c4faf792',1)
+ // Glitter bands move tangentially to the shore, with a separate shoal at the end of the pier.
+ for(let j=0;j<304;j++){
+  let a=TAU*j/304,r=isleCoast42(a)*(1.027+.016*sin(1.5*t+j*.3)+.057*(j%5));
+  const x=1030*cos(a)*r,y=770*Y*sin(a)*r;
+  if(!inView(x,y,45)||x>780&&abs(y+60)<33||abs(x+194)<83&&y>402&&y<608)continue;
+  const w=8+6*sin(j*20+1.6*t);
+  box(x,y,w,1,'#c9fdf788');box(x-3,y+1,w*.65,1,'#ccfffd55')
+ }
+ if(inView(1120,-64,150)){
+  for(let i=0;i<18;i++){
+   let x=1159+53*sin(t*.6+i*11),y=-62+49*cos(t*.97+i*4),d=cos(t*.6+i*11);
+   oval(x,y,6*abs(d)+2,2,'#105566a6');line('#bceadd9e',1,x,y-1,x+d*4,y-1)
+  }
+  for(let j=0;j<4;j++){let v=(j/4+.26*t)%1;oval(1116,-51,4+29*v,2+12*v,'#dafff699',1)}
+ }
+ for(let i=0;i<6;i++){
+  let x=(t*29+i*173)%1600-800,y=111*sin(i+time*.28)+i*110-410;
+  if(inView(x,y,28)){let d=sin(t*4+i)*3;line('#ffffdc99',1.4,x-7,y-d,x,y+2,x+6,y-d)}
+ }
 }
+function coastProp43(k,e,t){
+ if(k==='mineral'){
+  const h=e.grade?'#accbd7':'#c8743d';
+  rock(0,0,2.6,'#988888','#524758','#362635');for(let j=0;j<4;j++)rock(-8+5*j,-4-4*sin(j),.96,e.grade?'#d7ffff':'#ffd19a',h,'#53373a');return
+ }
+ if(k==='lantern'){
+  oval(0,1,9,4,'#16132070');box(-3,-30,6,30,'#4c3032');box(-2,-27,2,25,'#aa773d');
+  box(-7,-31,14,4,'#4c3040');box(-6,-30,12,2,'#e9ab50');
+  fireLight(2,0,-30,t,e.x,50,.4,1.45);lit(0,-32,39,'#ffb443',.47);return
+ }
+ if(k==='oak'){oak(0,0,e.z,e.grade,false,e);return}
+ if(k==='skiff'){
+  c.translate(0,1.5*sin(t*1.8));c.rotate(.14);
+  oval(0,2,43,12,'#1135488f');oval(0,1,48+2*sin(t),14,'#acf4ec63',1);
+  poly('#482e33',-46,-11,41,-17,24,5,-32,5);poly('#92502d',-42,-9,37,-15,23,2,-30,2);
+  poly('#f2bd72',-47,-12,-32,-22,18,-24,43,-16,20,-6,-34,-5);
+  poly('#5d352b',-42,-12,-31,-20,18,-22,37,-16,19,-9,-31,-7);
+  for(let j of [-26,-4,14]){line('#ad713b',6,j,-18,j+1,-9);line('#f0b570',2,j-1,-18,j,-9)}
+  line('#703d28',4,-17,-29,24,-6);line('#ecbb76',2,-17,-30,24,-7);
+  poly('#be803f',-15,-27,-27,-30,-29,-36,-24,-37,-12,-30);return
+ }
+ if(k==='arch'||k==='exitArch'){
+  const inside=k==='exitArch';
+  oval(0,-26,47,53,inside?'#ffcf70':'#110f1b');box(-46,-37,92,40,inside?'#fff4b5':'#17131d');
+  for(let d of [-1,1]){
+   box(d*43-9,-79,18,85,'#301d26');box(d*43-7,-78,14,81,'#815334');box(d*43-4,-75,3,72,'#b88552');
+   for(let j of [-63,-24,-17,-6]){box(43*d-10,j,20,5,'#282332');box(43*d-9,j,18,2,'#8f7a6a')}
+   line('#472832',12,43*d,-44,10*d,-79);line('#b87440',7,43*d,-44,10*d,-79);
+   fireLight(2,d*43,-31,t,d*19,48,.44,1.55)
+  }
+  box(-61,-85,122,15,'#321f29');box(-59,-84,118,10,'#975d35');box(-60,-85,120,3,'#d39856');
+  for(let j=-4;j<5;j++)box(j*13,-83,2,7,'#71422d');
+  box(-18,-96,36,29,'#2f2021');box(-16,-94,32,25,'#744733');
+  for(let d of [-1,1]){line('#e9b15b',3,9*d,-74,-7*d,-89);line('#ddd2b6',3,-11*d,-86,-6*d,-90,0,-92)}
+  for(let i=0;i<7;i++)box(-22,-21+4*i,44,2,'#744731');
+  for(let d of [-1,1])line('#ae9982',3,d*13,-22,d*15,6);
+  if(inside)glow(0,-19,69,'#ffd475',.16);return
+ }
+ if(k==='cart'){
+  oval(0,1,25,7,'#0f13207a');poly('#332332',-23,-27,23,-27,16,-5,-17,-5);
+  for(let j=0;j<4;j++){box(-20+j,-26+j*5,40-2*j,4,'#9d5b38');box(-19+j,-26+j*5,38-2*j,1,'#dd9353')}
+  for(let d of [-1,1]){box(d*15-2,-27,4,21,'#54454a');oval(d*11,-4,6,6,'#2a2532');oval(d*11,-4,3,3,'#ab8b65')}
+  for(let j=0;j<6;j++)rock(j*6-14,-27-3*sin(j),1.12,'#deb28b','#907266','#483e49');
+  return
+ }
+ if(k==='strut'){
+  box(-6,-57,12,57,'#472934');box(-3,-55,6,54,'#815038');box(-3,-57,1,54,'#d49a5a');
+  for(let d of [-1,1])line('#603729',6,0,-34,22*d,-56);box(-26,-59,52,8,'#653729');box(-26,-59,52,2,'#c4854e');return
+ }
+ if(k==='tent'){
+  oval(0,0,56,13,'#131c2655');poly('#5a3841',-52,1,-32,-57,24,-60,55,1);
+  poly('#a45139',-49,-1,-31,-56,23,-57,49,-1);poly('#e0a769',-49,-3,-31,-55,-14,-3);
+  for(let i=0;i<6;i++)line('#fee3a86e',2,-30+i*10,-54,-10+i*12,-3);
+  poly('#352839',-44,0,-31,-44,-23,0);line('#6e3a26',4,20,-61,55,0);line('#e9aa64',2,20,-61,55,0);
+  for(let i of [-31,21]){line('#553631',3,i,-63,i+3,-54);line('#d79756',2,i,-63,i+3,-54)}return
+ }
+ if(k==='dummy'){
+  oval(0,1,18,6,'#1714287a');box(-3,-38,6,39,'#553328');box(-20,-35,40,5,'#b67335');
+  oval(0,-32,15,16,'#402d2b');for(let j=0;j<5;j++)oval(0,-33,14-3*j,15-3*j,j%2?'#b43424':'#e3c189');return
+ }
+ if(k==='column'){
+  oval(0,2,21,6,'#080d2682');box(-12,-52,24,53,'#68544c');
+  for(let i=0;i<6;i++){box(-11,-49+i*8,18,7,i%2?'#b19a7b':'#a3876b');box(-11,-49+i*8,4,7,'#cfb589')}
+  for(let y of [-56,-50,-7]){box(-16,y,32,6,'#66504b');box(-15,y,30,3,'#d9b47a')}return
+ }
+ if(k==='ship'){
+  const q=run.isle.departing&&e===run.isle.ship;
+  c.translate(0,2*sin(t*1.8));oval(0,5,108,21,'#0a334cb0');
+  for(let j=0;j<5;j++){let w=82+9*sin(t+j);oval(-4,1+j*3,w,10+j,'#caffed50',1)}
+  if(q)for(let j=0;j<12;j++)box(-93-(time*43+j*17)%121,8+8*sin(time*4+j),13,2,'#e5fff4a0');
+  poly('#472933',-111,-26,117,-34,86,1,55,14,-76,12);poly('#a25e37',-104,-25,109,-31,84,-1,56,10,-76,8);
+  for(let i=0;i<5;i++)line('#60342f',2,-99+i*4,-21+i*6,80,-22+i*6,109-i*5,-28+i*5);
+  poly('#cd9658',-99,-28,-65,-42,75,-42,108,-30,71,-18,-72,-18);
+  for(let i=0;i<6;i++)line('#9e6739',1,-75,-39+i*4,73,-39+i*4);
+  for(let x of [-68,-43,-18,7,32,57]){oval(x,-7,5,5,'#edb158');oval(x,-7,4,4,'#352032');box(x-2,-9,3,2,'#ffd36b')}
+  for(let x of [-30,44]){
+   const main=e===run.isle.ship,hoist=main?(q?min(1,run.isle.sail*1.52):0):1;
+   const v=(x<0?1:.68)*(.37+.63*hoist);
+   at(x,-34,()=>{
+    for(let side of [-1,1])line('#684030',1,0,-118,65*side,4);
+    box(-4,-141,8,145,'#553634');box(-3,-140,3,142,'#e2ab64');
+    line('#5f3630',5,-47,-110,47,-110);
+    for(let j=0;j<10;j++){
+     const a=j*8-39,b=(j+1)*8-39,h=-25-.006*a*a;
+     poly(j%2?'#e3c591':'#f5dda8',a,-108,b,-108,b+8,-64,b,h,a,h,a+8,-64);
+     line('#ba805158',1,a,-106,a+8,-64,a,h)
+    }
+    poly('#23666f',-9,-83,14,-83,14,-55,3,-46,-9,-55);
+    diamond(3,-66,8,'#efc577');diamond(3,-66,4,'#255363');
+    poly('#c84037',0,-138,43,-132+sin(t*2)*3,0,-121);diamond(0,-143,4,'#ffdc79')
+   },(x<0?1:.68),v)
+  }
+  if(q)at(4,-22,()=>knight(0,0,1,false,time,0,0,0,false,null,true),1,1);
+  line('#502b28',5,-108,-25,-77,-16,79,-16,114,-31);
+  line('#f9cc76',2,-108,-27,-77,-18,79,-18,114,-33);return
+ }
+}
+
 function isleProp42(e){
  const s=run.isle,x=e.x,y=round(e.y*Y),t=data.calm?0:time,k=e.isleProp;
  if(k==='ore'){const n=s.spots[e.z];n.spent=s.step>e.z;oreRock(n);return}
@@ -27757,19 +28265,14 @@ function isleProp42(e){
   return
  }
  const prior=c.globalAlpha;
- if(y>hero.y*Y+5&&y<hero.y*Y+105&&abs(x-hero.x)<(k==='forge'?42:23))c.globalAlpha*=.4;
+ if(k==='ship'&&!s.departing&&abs(hero.x-x)<104&&y-hero.y*Y<92)c.globalAlpha*=.43;
+ else if(k!=='ship'&&y>hero.y*Y+5&&y<hero.y*Y+105&&abs(x-hero.x)<(k==='forge'?42:23))c.globalAlpha*=.4;
  at(x,y,()=>{
   if(k==='pine'||k==='timber'){
    if(k==='timber'&&s.step>3){oak(0,0,.92,0,true,e);return}
    oval(0,1,26,8,'#1716274d');greenery.pine(e,false,0);return
   }
-  if(k==='ship'){
-   const u=sin(t*1.2)*2;c.translate(0,u);
-   oval(0,4,58,13,'#123d50a1');poly('#502f31',-59,-15,59,-15,31,6,-37,6);poly('#a95d35',-54,-13,52,-13,29,1,-36,1);
-   box(-56,-15,113,3,'#efb469');box(-12,-107,4,93,'#5c3729');box(-11,-107,1,94,'#edb660');
-   poly('#e9cf92',-6,-95,41,-25,-6,-26);poly('#fff1c2',-6,-95,28,-32,-6,-32);poly('#d39e61',-16,-84,-16,-28,-46,-23);
-   poly('#367982',-6,-83,4,-68,4,-37,-6,-37);poly('#ae3933',-10,-107,16,-103,-10,-98);return
-  }
+  if(k!=='flag'&&k!=='basket'&&k!=='beacon'&&k!=='forge')return coastProp43(k,e,t);
   if(k==='flag'){
    oval(0,0,10,3,'#16152470');box(-2,-54,4,54,'#5b3826');box(-2,-52,1,51,'#d6a465');box(-4,-54,22,2,'#5a3629');
    const a=sin(t*1.8+x)*2;
@@ -27809,12 +28312,13 @@ function isleProp42(e){
    poly('#29313e',14,-26,53,-26,50,-19,44,-18,48,-12,27,-12,31,-19,22,-20);
    box(14,-26,39,2,'#bed2c3');box(25,-22,24,2,'#586579');glow(0,-17,43,'#ffaa34',.35);return
   }
- },k==='pine'||k==='timber'?e.z:1,k==='pine'||k==='timber'?e.z:1);
+ },k==='pine'||k==='timber'||k==='ship'?e.z:1,k==='pine'||k==='timber'||k==='ship'?e.z:1);
  c.globalAlpha=prior
 }
 
+
 function begin(tier=1,world=false,zone=null,returning=false,shared=null,trial=null){ 
- if(run?.isle&&!run.isle.departing)return;
+ if(run?.isle&&!run.isle.landed)return;
  if(shared&&(world||zone!==null||shared.tier!==tier||!Number.isInteger(tier)||tier<1||tier>100||
      shared.gen!==1||!Number.isInteger(shared.seed)||shared.seed<0||shared.seed>0xffffffff))throw Error('Invalid party rift');
  if(typeof run!=='undefined'&&run?.nursery)leaveNursery();
@@ -27832,7 +28336,7 @@ function begin(tier=1,world=false,zone=null,returning=false,shared=null,trial=nu
  if(parked?.rites===rites)rites=[];
  clearCasts();combatPools.reset(parked);combatGrid.expire();recoverDrops();
  const home=zone==='home',instance=Number.isInteger(zone);
- job=null;pin=null;resizeGrid(zone==='island'?61:zone==='father'?31:zone==='millrace'?75:zone==='sinkhole'?(data.surveys.sites[data.land].mega?155:105):home?69:world?realms[data.land].N:instance?49:187);
+ job=null;pin=null;resizeGrid(zone==='island'?115:zone==='father'?31:zone==='millrace'?75:zone==='sinkhole'?(data.surveys.sites[data.land].mega?155:105):home?69:world?realms[data.land].N:instance?49:187);
  clearTimeout(guideTime);override=null;
  run={world,home,skyQueue:[],land:world&&!home?data.land:0,instance,engaged:new Set(),lair:instance?zone:-1,tier,theme:(tier-1)%3,kills:0,boons:[],gold:0,ore:0,items:0,elapsed:0,complete:false,won:false,essence:0,goal:essenceGoal(tier),summoned:false};
  hazards=[];active=[];hero={x:0,y:12,hp:stats().hp,mp:60,gait:0,eatCd:hero?.eatCd||0,balmCd:hero?.balmCd||0,siphon:0,face:1,a:0,walk:false,swing:0,cd:0,dash:0,dashCd:0,spin:0,specialEnds29:null,spinTick:0,combo:0,inv:0,ward:0,regen:0,chain:0,charge:0};
@@ -28108,7 +28612,7 @@ function mineTarget(p){
  const visible=n=>!n.spent&&caveHit(n,p);
  return nodes.find(n=>n.colossus&&visible(n))||nodes.find(visible)
 }
-function nearby(){if(run.isle){const n=isleGoal42();return n&&run.isle.step<7&&dist(hero,n)<48?n:null}
+function nearby(){if(run.isle)return nearIsle43();
  if(run.world)return nearStation();
  const gate=run.returnGate;
  if(gate&&dist(hero,gate)<46&&lineOpen(hero,gate))return gate;
@@ -29390,7 +29894,7 @@ function partyDefeat(e,source,focus,critical,secondary,shared28=false){
  if(run.isle&&e===run.isle.foe){
   if(run.isle.step===7){
    burst(e.x,e.y,'#ffd980',28,78,20);effect('smoke',e,.5,'#e9b260',23);sound('level');
-   run.kills++;active.length=0;clearTarget();nextIsle42()
+   run.kills++;active.length=0;clearTarget();finishRound43()
   }
   return true
  }
@@ -31165,7 +31669,7 @@ function tick(dt){
  if(started&&!run.complete&&hero.hp>0&&data.kennel.active>=0)petTick(dt);
  if(started&&hero.hp>0&&cached.regen>0)hero.hp=min(cached.hp,hero.hp+dt*cached.regen);
  if(run.isle){
-  if(started){run.elapsed+=dt;playerTick(dt);tickWork(dt);isleTick42(dt)}
+  if(started){run.elapsed+=dt;if(!run.isle.departing){playerTick(dt);tickWork(dt)}isleTick42(dt)}
  }else if(run.father){
   if(started&&!run.complete){
    const was=run;run.elapsed+=dt;playerTick(dt);if(run!==was||run.complete)return;
@@ -31255,6 +31759,7 @@ function tick(dt){
  const follow=1-Math.exp(-dt*9);
  cam.x+=(hero.x-cam.x)*follow;
  cam.y+=((started||run.world?hero.y:-3)-cam.y)*follow;
+ if(run.isle)isleCamera43(dt);
  shake=max(0,shake-dt*14);flash=max(0,flash-dt)
  if(run.homeReading)advanceReading(dt)
 }
@@ -31355,7 +31860,7 @@ function homeTravelLabel(){
 function stopReading(){
  if(run?.homeReading){run.homeReading=null;hero.walk=false}
 }
-function travelKey(){if(run?.isle){log('The ferry leaves after combat practice.');return}
+function travelKey(){if(run?.isle){log(run.isle.step===8?'Board the boat at South Quay.':'The ferry leaves after combat practice.');return}
  if(roostLocked())return;
  if(run.complete||hero.hp<=0){goHome(true);return}
  if(run.homeArrival||run.homeReading)return;
@@ -43244,7 +43749,7 @@ function setupHud(){
  $('portrait').setAttribute('aria-label',data.look.name||'Knight');
  portraitFrame(true);
  const activity=run.world?(run.home?hbtn('layout','Build'):hbtn('journal','Hunts')):'';
- const home=run.father?'':hbtn('teleport','Home teleport',run.world?'recall':'townReview');
+ const home=run.father||run.isle?'':hbtn('teleport','Home teleport',run.world?'recall':'townReview');
  dom('menus',hbtn('combat','Combat')+hbtn('abilities5','Combat Abilities')+hbtn('sky','Skill Tree')+
   hbtn('adventure25','Adventurer’s Guide','guide25')+activity+home);
  dom('options',hbtn('multiplayer','Multiplayer')+hbtn('map',run.home?'Build':'Map')+
@@ -43706,7 +44211,8 @@ function hudPass(force){
  const counter=foodNode,value=String(rations().n);if(counter.textContent!==value)counter.textContent=value;
  if(run.world){lootHud();return}
  if(run.isle){
-  const n=nearby();setHidden($('prompt'),!n||!!job);if(n&&!job)dom('prompt','<kbd>E</kbd> '+n.label);
+  const n=nearby(),show=n&&!job&&!run.isle.brief&&!run.isle.confirm;
+  setHidden($('prompt'),!show);dom('prompt',show?'<kbd>E</kbd> '+n.label:'');
   drawMap($('radar'));if(mode==='map'&&$('large'))drawMap($('large'),true);lootHud();return
  }
  const n=nearby();setHidden($('prompt'),!n||!!job||!!((n.kind==='ore'||run.mine)&&busyFighting()));
@@ -45073,7 +45579,7 @@ function pauseView(){
  if(run.world)return common+worldPause();
  if(run.father&&run.won)return common+'<h3>Henhouse cleared · Enrage '+run.trial29.rank+'</h3><p>Victories · '+data.south.fatherWins+' · Best unlocked enrage '+topRage29(3)+'</p>'+fatherActions38();
  if(run.father)return common+'<p>Watch the egg rings, dodge the volleys and move diagonally away from crossing lanes. The arena opens after victory or defeat.</p>';
- if(run.isle)return common+'<h3>Tutorial Island</h3><p>'+isleStops42[Math.min(7,run.isle.step)][3]+' · Finish all seven skills to sail to Embercross.</p><div class="actions">'+action('back','Resume',true,true)+'</div>'+saves();
+ if(run.isle)return common+'<h3>Tutorial Island</h3><p>'+isleGoal42().label+' · Board the ferry at South Quay when your training is complete.</p><div class="actions">'+action('back','Resume',true,true)+'</div>'+saves();
  if(run.race)return common+'<p>West · Defeat the gnawers. East · Shut off the water to bypass combat. Cross the spillway and search behind the bell.</p><div class="actions">'+action('back','Resume',true,true)+action('south-leave','Exit to mill')+action('travelKey',caps8.recall+' · '+innTitle())+'</div>'+saves();
  if(run.won&&run.instance)return common+'<h3>Lair cleared · Enrage '+run.trial29.rank+'</h3><p>'+run.kills+' defeated · '+fmt(run.gold)+' coins · '+(run.relics29||0)+' relics. The green portal takes you outside the lair. Use T to bank in town.</p><div class="actions">'+action('back','Keep exploring')+action('rematch',trialLabel29())+action('exitLair29','Outside lair',true,true)+'</div>'+saves();
  if(run.won)return common+'<h3>Portal open</h3><p>'+(run.mine?(unclaimedShrine()?'Take a Deepstone gift before leaving. ':'The surveyor has another assignment. '):'The fight is over. ')+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the blue seams and collect your gear. Press '+caps8.recall+' anywhere or use the green portal to return to town. Press V for nearby loot. The violet portal outside the inn brings you back. '+(inRift()?'Missed loot goes to the Shipping House when you leave.':'Ground loot expires after two minutes.')+'</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch',trialLabel29()):'')+action('exitHunt',caps8.recall+' · '+innTitle())+'</div>'+saves();
@@ -45095,7 +45601,7 @@ function familyGuide(){
   return '<div class="specimen"><img alt="" src="'+icons[id]+'"><div><b style="color:'+col+'">'+name+'</b><small>'+r[3]+'</small></div></div>'
  }).join('')+'</section>'
 }
-function mapView(){if(run.isle)return '<h2>Tutorial Island</h2><canvas id="large" width="560" height="400"></canvas><p class="hint">Gold marks your next stop. Your position is white.</p>';
+function mapView(){if(run.isle)return '<h2>'+(run.isle.mine?'Copperdeep Mine':'Tutorial Island')+'</h2><canvas id="large" width="560" height="400"></canvas><p class="hint">Gold marks your next stop. Your position is white.</p>';
  if(run.father)return '<h2>The Grand Henhouse</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Father Turducken · '+(run.won?'Exit open':'Sealed arena')+'</p>';
  if(run.race)return '<h2>The Millrace</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Gold · Mechanisms &nbsp; Red · Enemies<br>West · Gnawers &nbsp; East · Valves &nbsp; North · The bell</p>'+action('back','Close');
  if(run.world)return run.home?buildView():surveyView();
@@ -46165,6 +46671,7 @@ function pickChoice(k){
 }
 // Deliberately dropped goods stay on this map and never auto-collect.
 function dropPersonal({id,g,name},all){
+ if(run?.isle&&g&&slotFor(g)===0){feedback='Keep your training weapons until you reach Embercross.';if(!mode)log(feedback);return}
  if(g&&(g.lock||!data.bag.includes(g))||!g&&!carry(id))return;
  const n=all?carry(id):1;
  accounts.record('discard',g?{...g}:id,n);if(g){data.bag.splice(data.bag.indexOf(g),1);selection=0}else adjust(id,-n);
@@ -53779,7 +54286,7 @@ function radarMove(e){
  if(run.isle){
   const scale=isleScale42(w,h);
   const p={x:(u-w/2)/scale,y:(v-h/2)/scale};
-  activate();if(run.isle.step<7&&isleClick42(p))return;
+  activate();if(isleClick42(p))return;
   clearTarget();keys.Mouse0=false;if(job)cancelWork();route(p.x,p.y,true,null);radarWalk=!!pathTarget;return
  }
  const scale=run.home?.104:(run.world?.17:.181)*radarScale();
@@ -53935,7 +54442,7 @@ window.addEventListener('contextmenu',e=>{
  showChoices(k,e.clientX,e.clientY);
  const source=slotAt(e.target);if(itemMenu&&source)itemMenu.slot=+source.dataset.packSlot
 });
-function pressWorld(e){
+function pressWorld(e){if(run?.isle?.departing)return;
  if(run.nursery){if(!mode&&e.button===0){e.preventDefault();nurseryClick(e)}return}
  if(!mode&&!itemMenu&&run.homeReading)stopReading();
  if(run.inside&&!itemMenu&&!mode){e.preventDefault();mousePos(e);if(e.button===0)roomClick(cursorPoint());return}
@@ -53945,7 +54452,7 @@ function pressWorld(e){
 
  if(e.button===0&&!e.shiftKey&&!underMouse()){
   const p=cursorPoint(),gate=run.returnGate;
-  if(run.isle&&run.isle.step<7&&isleClick42(p))return;
+  if(run.isle&&isleClick42(p))return;
   if(e.altKey&&selectTimber(p))return;
 
   if(run.race){
@@ -54323,7 +54830,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r42  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r43  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -54806,7 +55313,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r42',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r43',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -62942,7 +63449,7 @@ async function prepareWorld(intro){
   show(4,'Unpacking the atlas');await yieldFrame();
   if(ironAtlas.decode)await ironAtlas.decode().catch(()=>{});
   if(ironAtlas.naturalWidth&&!ironReady)ironInstall();
-  const tutorial=!data.look.created||Number.isInteger(data.island42)&&data.island42>=0&&data.island42<8;
+  const tutorial=!data.look.created||Number.isInteger(data.island42)&&data.island42>=0&&data.island42<=8;
   show(14,tutorial?'Sailing to Tutorial Island':'Opening the gates of Embercross');await yieldFrame();
   resize();
   if(tutorial){
