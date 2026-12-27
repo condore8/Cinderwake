@@ -3310,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r46</small></div>
+</div><small>v0.80.29-r47</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9713,7 +9713,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r46</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r47</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -26610,6 +26610,13 @@ function drawWorldLayers(){
   surfaceDetails(quarryView);
   fieldMarks()
  }
+ if(run.isle&&!run.isle.mine&&run.isle.step>4&&inView(556,-118,102)){
+  if(frameScene&&!rendererTrial.classic){
+   frameScene.closePage();frameScene.plane();
+   frameScene.islandFlame47(ox+556,oy-118,data.calm?0:time);
+   frameScene.sheet()
+  }
+ }
  if(run.isle)isleRing42();
  if(run.father)roostGround(run.father);else if(run.south?.roost.boss)roostGround(run.south.roost);
  if(run.vortex)vortexArt(run.vortex);
@@ -27619,7 +27626,18 @@ function isleLand42(x,y){const u=x/1030,v=y/770;return hypot(u,v)/isleCoast42(at
 function isleNode43(x,y,label,kind,grade=0){
  return {x,y,label,kind,grade,id:'coast'+x+'x'+y,islandSpot:true,waterX:x+64,waterY:y+13,fishId:1,treeName:'Shore pine',name:label}
 }
+function starterMage47(){
+ if(combatLevel29(2)===1){
+  const bar=controls.bar29,j=bar.keys.indexOf('Mouse2'),layout=layout29(2);
+  if(j>=0&&layout[j]!==1&&!available29(layout[j],2)){
+   const prev=layout.indexOf(1);
+   if(prev>=0)layout[prev]=layout[j];
+   layout[j]=1;
+  }
+ }
+}
 function makeIsle42(){
+ starterMage47();
  let step=data.island42||0;
  if(step<=2&&data.isleWork45==null){
   data.isleWork45=0;
@@ -27856,6 +27874,7 @@ function nextIsle42(){
  run.guideBoss=isleGoal42();save();hud(true)
 }
 function issueArms43(){
+ if(!data.receivedArms43)starterMage47();
  const s=run.isle;
  if(data.receivedArms43)return true;
  if(data.isleWork45===5){
@@ -28266,7 +28285,7 @@ function shoreRecipe45(n){
 const isleStyleText43=[
  ['Melee','Face your target at close range. Hold left click to swing. Dash with Space when a strike is about to land.'],
  ['Ranged','Keep your distance and aim with the mouse. Hold left click to fire. The bow can shoot without ammunition. Equipped arrows add bonuses.'],
- ['Magic','Aim your staff and hold left click to cast. Abilities use mana. Prepared spells such as Sunfall give you direct casts.']
+ ['Magic','Hold left click to fire bolts. Right-click the ground to cast Invocation with your selected spell. Sunfall is free during training.']
 ];
 function mountShore43(){
  const s=run.isle;
@@ -28989,7 +29008,23 @@ function isleProp42(e){
  const s=run.isle,x=e.x,y=round(e.y*Y),t=data.calm?0:time,k=e.isleProp;
  if(k==='ore'){const n=s.spots[e.z];n.spent=s.step>e.z;oreRock(n);return}
  if(k==='torch'){
-  if(s.step>4){glow(x,y-8,57,'#ff9227',.39);fireLight(0,x,y+2,t,92,48,.26,.87)}
+  if(s.step>4){
+   glow(x,y-6,77,'#ff9227',.19+.024*sin(8.3*t)+.014*sin(13.7*t));
+   const opacity=c.globalAlpha,flat=!frameScene||rendererTrial.classic;
+   for(let j=0;j<(flat?69:18);j++){
+    const speed=.73+.28*sin(j*5.11),u=(t*speed+j*.6180339)%1;
+    const z=5.5*cos(j*2.39),r=13*sin(j*2.39),h=27+10*sin(j*11.28)+6*sin(t*4.4+j);
+    const U=x+r*(1-u*.42)+u*(2.4*sin(j+u*8)+3.),V=y+z-2-h*u;
+    if(j<18){
+     c.globalAlpha=opacity*(1-u);
+     line(u<.4?'#fff6b4':'#ffac2d',.84,U,V-u*26,U+.54,V-u*26-2.1)
+    }else{
+     c.globalAlpha=opacity*(1-u*u)*.8;
+     oval(U,V,3.4-u*2.6,6.3-u*4,u>.65?'#ff4c0e':u>.35?'#ffaf1a':'#fff19c')
+    }
+   }
+   c.globalAlpha=opacity
+  }
   return
  }
  const prior=c.globalAlpha;
@@ -38302,6 +38337,31 @@ const groundGPU=(()=>{
   function locations(p,...names){for(const key of names)p[key]=gl.getUniformLocation(p.p,key)}
   locations(compose,'rect','wash','mode','usedSize');
   const emptyVAO=keep('VertexArray',gl.createVertexArray());
+  // A short orthographic volume integrated from the near lip through the logs.
+  // Only the pit quad is shaded. The 2D noise slice is resident for this context.
+  let hearth47=null;
+  function islandFlame47(x,y,t){
+   gl.activeTexture(gl.TEXTURE0);
+   if(!hearth47){
+    const h=hearth47=program("uniform sampler2D noiseMap;\nuniform vec4 clock,spec;\nin vec2 pos;out vec4 color;\nfloat n3(vec3 p){\n vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);\n vec2 q=i.xy+vec2(23.,47.)*i.z+f.xy+.5;\n return mix(texture(noiseMap,q/256.).r,texture(noiseMap,(q+vec2(23.,47.))/256.).r,f.z);\n}\nfloat turbulence(vec3 p){\n return .57*n3(p)+.285*n3(p*2.19+7.3)+.145*n3(p*4.61-3.);\n}\nvoid main(){\n vec2 uv=pos;float tm=clock.x;\n float power=spec.x,wind=spec.y;\n if(power<.01){color=vec4(0);return;}\n float gust=sin(tm*3.2)+.5*sin(tm*5.49)+.4*cos(tm*11.8);\n float h=(.44+power*.81)*(.94+.064*gust),up=-uv.y/h;\n float glow=exp(-dot(vec2(uv.x,uv.y+13.)/vec2(38.,32.),vec2(uv.x,uv.y+13.)/vec2(38.,32.)))*.19*power*(.88+.1*gust);\n vec3 rgb=vec3(0);float alpha=0.,bright=0.;\n if(abs(uv.x)<46.&&uv.y<14.&&up<83.){\n  for(int i=0;i<23;i++){\n   float z=16.-float(i)*1.43;\n   float y=(z*.59-uv.y+2.)/h;\n   if(y<0.||y>75.)continue;\n   float rise=y/56.;\n   float x=uv.x-rise*wind*(6.+gust*6.)-4.*sin(.14*y-4.*tm+.19*z)*rise;\n   vec3 P=vec3(x*.087,y*.057-tm*2.54,z*.103);\n   float curl=turbulence(P*.84+vec3(0.,tm*.34,tm*.32));\n   vec2 q=vec2(x,z)+vec2(14.,9.)*(curl-.5);\n   float r=min(length(q-vec2(-12.,1.))*.87+.12*y,min(length(q-vec2(11.,-2.))*.84+.16*y,length(q)));\n   float noise=turbulence(P+vec3(curl*1.7,tm*-.41,curl*.91));\n   float d=1.-r*.107-rise*.86+(noise-.51)*2.25+(curl-.5)*.53;\n   float a=smoothstep(.156,.5,d)*(.29+.32*noise)*min(1.,power*1.4);\n   bright=max(bright,d);float b=clamp(1.14*d+.23-.25*rise,0.,1.);\n   vec3 flame=mix(vec3(1.,.074,.006),vec3(1.3,.47,.025),smoothstep(0.,.53,b));\n   flame=mix(flame,vec3(1.28,.94,.22),smoothstep(.47,.78,b));\n   flame=mix(flame,vec3(1.24,1.14,.89),smoothstep(.73,1.,b));\n   rgb+=flame*(1.-alpha)*a;alpha+=a*(1.-alpha);\n   if(alpha>.989&&bright>1.)break;\n  }\n }\n rgb=mix(rgb,vec3(1.25,1.12,.68)*alpha,smoothstep(.64,1.15,bright));color=vec4(rgb+vec3(1.,.31,.024)*glow,alpha+glow*.31*(1.-alpha));\n}\n","uniform vec4 view,boxed;\nout vec2 pos;\nvoid main(){\n vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1);\n pos=boxed.xy+corner*boxed.zw;\n gl_Position=vec4(((pos+view.xy)/view.zw*2.-1.)*vec2(1,-1),0,1);\n}\n");
+    locations(h,'boxed','noiseMap','view','clock','spec');
+    const vox=new Uint8Array(256*256),rand=seeded(414734);
+    for(let i=0;i<vox.length;i++)vox[i]=floor(rand()*256);
+    h.noise=keep('Texture',gl.createTexture());gl.bindTexture(FLAT,h.noise);
+    gl.texParameteri(FLAT,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(FLAT,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(FLAT,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(FLAT,gl.TEXTURE_WRAP_T,gl.REPEAT);
+    gl.texImage2D(FLAT,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,vox)
+   }
+   const h=hearth47,k=.72;
+   gl.bindFramebuffer(FB,worldTarget);gl.viewport(0,0,viewPW,viewPH);
+   gl.bindVertexArray(emptyVAO);gl.bindTexture(FLAT,h.noise);gl.useProgram(h.p);
+   gl.uniform1i(h.noiseMap,0);gl.uniform4f(h.view,x/k,y/k,W/k,H/k);
+   gl.uniform4f(h.clock,t,0,0,0);gl.uniform4f(h.spec,1.,.44,0,0);
+   gl.uniform4f(h.boxed,-82,-108,164,152);
+   blend();drawBatch(gl.TRIANGLE_STRIP,0,4);
+   gl.bindVertexArray(null);gl.bindTexture(FLAT,null);gl.disable(gl.BLEND)
+  }
+
   function blend(op){
    gl.enable(gl.BLEND);
    if(op==='grade')gl.blendFuncSeparate(gl.ONE,gl.CONSTANT_COLOR,gl.ZERO,gl.ONE);
@@ -40491,7 +40551,7 @@ const groundGPU=(()=>{
     return {begin,retain,draw,flush}
    }
    const shelter=makeShelterBatch();
-   return {gl,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,facet36,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
+   return {gl,islandFlame47,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,facet36,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
   }
   function reserveLanes(layout,passes,bytes){
    for(const group of layout.lanes)for(let i=0;i<passes;i++){
@@ -55677,7 +55737,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r46  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r47  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -56160,7 +56220,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r46',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r47',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -68478,7 +68538,8 @@ function launch(code){
  if(fail){if(!hero.cd){log(fail);hero.cd=.55}return}
  const el=data.training.element;
  if(v===2&&(id===18||id===21)&&lv(13)<spells[el][2]){notice('Requires Magic '+spells[el][2]);return}
- if(id===18&&carry('cast'+el)<1){notice('Need 1 × '+goods['cast'+el][0]);return}
+ const practice47=id===18&&el===0&&(run.isle?.step===7||run.isle?.step===8)&&data.receivedArms43;
+ if(id===18&&!practice47&&carry('cast'+el)<1){notice('Need 1 × '+goods['cast'+el][0]);return}
  const ground=groundSkills37.has(id),o=copy(hero),point=focusPoint(ground);
  if(!point&&g&&(v||id===34||id===35)){notice('Aim at visible ground.');return}
  const p=point||at(o,aim(),100),s=starTree.bind(cached,i,n),f=currentFocus(),a=angle(o,p),k=!g&&held[keys.main29||'Mouse0']?(keys.main29||'Mouse0'):pressKey;
@@ -69417,7 +69478,7 @@ break}
 case 18:{
 const delay=r[1]?.5:1,life=r[5]?9:5;
 if(r[7])for(let b of all('imprint'))if(dist(b,p)<80){remove(b);zone(b,86,1.18,b.ink)}
-ritual(p,delay,1.34,max(74,sp[6])*(r[2]?1.25:1),true,true);
+ritual(p,delay,1.34,max(74,sp[6])*(r[2]?1.25:1),!practice47,true);
 const riders06=()=>{
 if(r[4])line(o,p,13,.87,affinity);
 if(r[11])ritual(side(p,0,86),delay+.34,.36,sp[6]*.54);
