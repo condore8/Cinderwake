@@ -3310,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r51</small></div>
+</div><small>v0.80.29-r52</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9713,7 +9713,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r51</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r52</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -26911,6 +26911,9 @@ function drawWorldLayers(){
  for(const o of effects)if(inView(o.x,o.y*Y,2*(o.size||0)+48))battleMotion.ground(o);
  for(const o of rites)if(inView(o.x,o.y*Y,2*o.r+55))riteGround(o);
  regrowth49.layers(ox,oy,false);
+ const receivers52=actors.length;
+ spellDepth35.collect(actors,ox,oy);
+ combatLight33.commitFire(sky,actors,receivers52,ox,oy);
  const dense27=run.instance&&run.trial29.alive>=3;
  for(let h of hazards){
  if(dense27&&h.sigil!=null){
@@ -26991,7 +26994,6 @@ function drawWorldLayers(){
  }
  if(frameLog.active){frameLog.mark(4);frameLog.checkpoint()}
  if(diagnostic)frameProbe.section(2);
- spellDepth35.collect(actors,ox,oy);
  sortByFeet(actors,room);
  const scene=frameScene;
  const timeActors=frameLog.active;
@@ -27038,7 +27040,6 @@ function drawWorldLayers(){
  if(diagnostic)frameProbe.section(3);
  if(frameScene)frameScene.plane();
  if(frameLog.active)frameLog.checkpoint();
- combatLight33.commitFire();
  if(run.world||nightSpells51.count)eveningSky(ox,oy,sky);
  if(frameLog.active)frameLog.checkpoint(8);
  if(sky)worldLight.air(sky);
@@ -53752,7 +53753,7 @@ const prism34=(()=>{
     if(j===0){
      const h=height(m,y,age);
      warp(x+h*(m.alt?.204:.155),y-h,r+27,1.05);
-     if(combatLight33.enabled&&h<r*2.2)combatLight33.add(x,y-6,r+79,body[0],max(0,1-h/(2.2*r)),5)
+     if(combatLight33.enabled&&h<r*2.2)combatLight33.add(x,y-6,r+79,body[0],max(0,1-h/(2.2*r)),5,true)
     }else if(K===4)warp(x,y-21,r*1.14,u*.92);
     if(!m.alt)return;
     const pull=sin(PI*u)**.7;
@@ -53931,7 +53932,19 @@ const combatLight33=(()=>{
  // Pool the energy of nearby flames. Firelight comes from the occupied
  // area of the burn, independent of particle count and camera position.
  const embers=Array.from({length:16},()=>({x:0,y:0,r:0,p:0,mass:0}));
- let count=0,fireLimit=0;
+ let count=0,fireLimit=0,hotCount=0;
+ const hot=Array.from({length:24},()=>({x:0,y:0,r:0,p:0,bend:0,reach:1}));
+ function hotSpot(x,y,r,p,pulse){
+  if(hotCount===hot.length||!controls.graphics.shadows||p<=.012)return;
+  const f=hot[hotCount++];
+  f.x=x;f.y=y;f.r=clamp(r,36,211);f.p=p;
+  const sway=controls.graphics.flicker&&!data.calm;
+  f.bend=sway?.022*sin(4.7*time+x*.013+y*.026)+.19*(pulse-.97):0;
+  f.reach=sway?1+.63*(pulse-.97):1
+ }
+ function flutter52(x,y){
+  return controls.graphics.flicker&&!data.calm?.97+.042*sin(7*time+x*.051)+.029*sin(11*time+y*.076):1
+ }
  function fire(x,y,r,p){
   if(!api.enabled||!(p>.014)||!inView(x,y,r+12))return;
   let best=null,near=62*62;
@@ -53948,29 +53961,34 @@ const combatLight33=(()=>{
   best.x+=(x-best.x)*f;best.y+=(y-best.y)*f;
   best.r=max(best.r,r);best.p=max(best.p,p);best.mass+=p
  }
- function commitFire(){
-  if(!count||!api.enabled)return;
+ function commitFire(sky,actors,n,ox,oy){
+  if(!api.enabled||!(count||hotCount))return;
   limit+=count;
   const before=used;
-  const flutter=controls.graphics.flicker&&!data.calm;
   for(let i=0;i<count;i++){
    const e=embers[i];
    const strength=min(1.06,.79*e.p+.42*e.mass/(.8+e.mass));
-   const pulse=flutter?.97+.042*sin(7*time+e.x*.051)+.029*sin(11*time+e.y*.076):1;
+   const pulse=flutter52(e.x,e.y);
    const reach=min(207,e.r+min(36,8*e.mass));
    add(e.x,e.y-8,reach,'#ff983e',strength*pulse,13)
+   hotSpot(e.x,e.y,reach,strength*pulse,pulse)
   }
   // Retain the original slots for enemy shots and transient lights.
   limit-=count-(used-before)
+  worldLight.spellShadows52(sky,actors,n,hot,hotCount,ox,oy)
  }
 
  let used=0,limit=0,scale=0;
- function add(x,y,r,k,p=1,floor=14){
+ function add(x,y,r,k,p=1,floor=14,flame=false){
   if(used>=limit||!(p>.008)||!Number.isFinite(x+y+r)||r<=0)return;
   r=clamp(r,36,211);
   if(!inView(x,y,r,r,max(r,floor+r*.69)))return;
   const l=lights[used++];
-  l.x=x;l.y=y;l.r=r;l.k=k&&k[0]==='#'&&k.length===7?k:ice;l.p=p;l.floor=floor;l.load=0
+  l.x=x;l.y=y;l.r=r;l.k=k&&k[0]==='#'&&k.length===7?k:ice;l.p=p;l.floor=floor;l.load=0 
+  if(flame&&hotCount<hot.length-fireLimit){
+   const pulse=flutter52(x,y);
+   hotSpot(x,y+floor,r,p*pulse,pulse)
+  }
  }
  function beam(x,y,dx,dy,k,p){
   const n=clamp(Math.ceil(Math.hypot(dx,dy)/56),1,9);
@@ -53982,7 +54000,7 @@ const combatLight33=(()=>{
  // Read the same simulation positions and launch offsets as the sprites,
  // including the short part of an arrow's flight behind its archer.
  function begin(sky){
-  used=count=0;
+  used=count=hotCount=0;
   const g=controls.graphics,l=controls.lighting;
   api.enabled=!!(g.spellLight&&l.strength>0&&l.style!=='original');
   if(!api.enabled)return;
@@ -54053,7 +54071,7 @@ const combatLight33=(()=>{
      add(x,y-lift,s*(upper?1.12:.88)+37,tint,.73*life,min(28,.31*lift))
     }
     if(k==='burst04'||k==='field04'){
-     add(x,y-8,s+68,tint,v*(k==='burst04'?1:.63),9);break
+     add(x,y-8,s+68,tint,v*(k==='burst04'?1:.63),9,j===0);break
     }
     const strength=min(1,u*4.6);
     if(j===0){
@@ -54298,6 +54316,58 @@ const worldLight=(()=>{
    }
   })
  }
+ // The receiver stays fixed at the feet. Only the far end of the
+ // silhouette moves when the light sways. Reuse the cached camp masks.
+ function castFire52(o,wood,x,y,vx,vy,k,reach,alpha,gpu){
+  const kind=wood?(o.pine||o.cw==='pine'||o.model==='pine'||o.isleProp==='pine'||o.isleProp==='timber'?'pine':o.cw==='palm'?'palm':'oak'):
+   o===hero?'knight':o.radius<11?'hen':'beast';
+  const scale=wood?clamp((o.pine?o.s*.62:o.s||o.size||o.scale)||.94,.5,1.65):
+   o===hero?1:clamp(o.radius/(o.radius<11?9:17),.7,2.45);
+  const width=scale*(wood?.82:.96)*(o.face<0?-1:1);
+  const length=scale*(wood?.74:kind==='beast'?1.58:1.19)*(.82+.52*k)*reach;
+  const a=vy*width,b=-vx*width*Y,m=-vx*length,d=-vy*length*Y;
+  const left=x-48*a-110*m,top=y-48*b-110*d,mask=shapeFor(kind);
+  if(gpu&&gpu.pose(mask,0,0,96,112,left,top,a,b,m,d,alpha))return;
+  c.save();c.globalAlpha*=alpha;c.transform(a,b,m,d,left,top);c.drawImage(mask,0,0);c.restore()
+ }
+ // Resolve one soft direction at each receiver. A wall of flame must
+ // not paint one opaque silhouette per tongue of fire. Opposing lights
+ // cancel smoothly as the receiver crosses between them.
+ function spellShadows52(s,actors,n,lights,count,ox,oy){
+  if(!count||!controls.graphics.shadows)return;
+  const power=min(1.25,s?s.power:controls.lighting.strength/100);
+  const base=power*(s?.26+.36*s.night+.08*s.lamps:.46)*(data.calm?.74:1);
+  const gpu=frameScene;
+  let opened=false;
+  for(let j=0;j<n;j++){
+   const o=actors[j];
+   if(o.spent||o.room&&o!==hero&&o.room!==hero.room)continue;
+   const wood=tree(o)||o.cw==='oak'||o.cw==='pine'||o.cw==='palm'||
+     o.isleProp==='oak'||o.isleProp==='pine'||o.isleProp==='timber'&&run.isle&&!pineCut45(run.isle);
+   if(!wood&&o!==hero&&!(o.radius>0&&o.hp>0))continue;
+   if(wood&&(run.inside||hero.room))continue;
+   const x=o.x,y=o.y*Y;
+   let sum=0,vx=0,vy=0,length=0,reach=0;
+   for(let i=0;i<count;i++){
+    const f=lights[i],dx=x-f.x,dy=y-f.y;
+    if(abs(dx)>=f.r||abs(dy)>=f.r*Y)continue;
+    const z=dy/Y,rr=dx*dx+z*z;
+    if(rr<1||rr>=f.r*f.r)continue;
+    const dist=sqrt(rr),k=dist/f.r;
+    const w=f.p*smooth(dist/17)*smooth(1.35*(1-k));
+    const u=w/dist;
+    vx+=u*(dx-f.bend*z);vy+=u*(z+f.bend*dx);
+    sum+=w;length+=w*k;reach+=w*f.reach
+   }
+   if(sum<.01)continue;
+   const mag=sqrt(vx*vx+vy*vy);
+   const alpha=base*min(1.07,sum)*min(1,mag/sum);
+   if(alpha<.009)continue;
+   if(gpu&&!opened){gpu.begin(ox,oy);opened=true}
+   castFire52(o,wood,x,y,vx/mag,vy/mag,length/sum,reach/sum,alpha,gpu)
+  }
+  if(opened)gpu.queueEffects()
+ }
  function fireShadows38(s,actors){
   if(!campCount37||!controls.graphics.shadows||!s.outdoor||hero.room||run.inside)return;
   const gpu=frameScene,base=s.outdoor*min(s.power,1.25)*(.20+.34*s.night+.09*s.lamps);
@@ -54315,17 +54385,8 @@ const worldLight=(()=>{
     const dist=Math.sqrt(rr),k=dist/153;
     const alpha=base*f.pulse*smooth(min(1,dist/17))*smooth(min(1,1.35*(1-k)));
     if(alpha<.009)continue;
-    const kind=wood?(o.pine||o.cw==='pine'||o.model==='pine'?'pine':o.cw==='palm'?'palm':'oak'):
-     o===hero?'knight':o.radius<11?'hen':'beast';
-    const scale=wood?clamp((o.pine?o.s*.62:o.s||o.size||o.scale)||.94,.5,1.65):
-     o===hero?1:clamp(o.radius/(o.radius<11?9:17),.7,2.45);
     const vx=dx/dist-f.bend*dy/(dist*Y),vy=dy/(dist*Y)+f.bend*dx/dist;
-    const width=scale*(wood?.82:.96)*(o.face<0?-1:1);
-    const length=scale*(wood?.74:kind==='beast'?1.58:1.19)*(.82+.52*k)*f.reach;
-    const a=vy*width,b=-vx*width*Y,m=-vx*length,d=-vy*length*Y;
-    const left=x-48*a-110*m,top=y-48*b-110*d,mask=shapeFor(kind);
-    if(gpu&&gpu.pose(mask,0,0,96,112,left,top,a,b,m,d,alpha))continue;
-    c.save();c.globalAlpha*=alpha;c.transform(a,b,m,d,left,top);c.drawImage(mask,0,0);c.restore()
+    castFire52(o,wood,x,y,vx,vy,k,f.reach,alpha,gpu)
    }
   }
   if(gpu)gpu.commit()
@@ -54854,7 +54915,7 @@ const worldLight=(()=>{
   if(controls.graphics.dapple&&!leanVisuals()){mottling(false);mottling(true)}
   if(controls.graphics.shadows)for(const k of ['oak','pine','person','knight','beast','hen','well'])shapeFor(k)
  }
- return {shapeFor,rim,roofRim,refresh,preload,oakLayer,oakTile,currentSkyForOak:()=>currentSky&&priorRim>=0,current,ground,air,lightPools,enabled,edge,gateLight,midnight:power=>windowColor({power,warm:0,mist:0,lantern:1})}
+ return {shapeFor,spellShadows52,rim,roofRim,refresh,preload,oakLayer,oakTile,currentSkyForOak:()=>currentSky&&priorRim>=0,current,ground,air,lightPools,enabled,edge,gateLight,midnight:power=>windowColor({power,warm:0,mist:0,lantern:1})}
 })();
 
 function skyAt(m){
@@ -56460,7 +56521,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r51  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r52  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -56943,7 +57004,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r51',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r52',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -67934,8 +67995,8 @@ const mineral36=(()=>{
 // World-space effects. Only simulation time and fixed seeds control shape.
 // All decals go through the existing floor pass. Elevated objects set feet.
 const optics49=new Set([6,8,14,15,19,22,26,31,33,36,37,41]);
-function light49(x,y,r,hue,p,foot=8){
- if(combatLight33.enabled)combatLight33.add(x,y,r,hue,p,foot)
+function light49(x,y,r,hue,p,foot=8,flame=false){
+ if(combatLight33.enabled)combatLight33.add(x,y,r,hue,p,foot,flame)
 }
 function lip49(id,k,x,z,w,up,fall,age){
  const p=min(1,up*4,1-fall);
@@ -68106,7 +68167,7 @@ function render49(m,k,j,x,y,r,t,dt,u,v,g){
   }else{
    if(!fire)nightSpells51.put(x,y,r*2.2,r*1.5,p*.31);
    if(!charge&&u<.98)faults49(ice?22:fire?31:prism?29:6,x,y,r,t,.4+dt*.025,p*.93);
-   light49(x,y-16,r*1.3+43,hue,p*(.65+.21*sin(t*.15)));
+   light49(x,y-16,r*1.3+43,hue,p*(.65+.21*sin(t*.15)),8,fire&&charge);
    if(charge)prism34.warp(x,y-r*.43,r*.93,p*.81)
   }
   return true
