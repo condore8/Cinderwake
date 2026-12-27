@@ -3218,6 +3218,25 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #isleGuide43 .materials45 .ready45{color:#9affdf;border-color:#427365}
 #isleGuide43 .materials45 img,#isleGuide43 .materials45 svg{width:1.7em;height:1.7em}
 </style>
+<style>
+.picker29 footer:has(.skillText46){box-sizing:border-box;flex:0 0 auto;display:flex;gap:10px;align-items:stretch;height:clamp(94px,15vh,124px);min-height:0;overflow:hidden}
+.picker29 footer:has(.skillText46) #demo15{order:1;flex:none;align-self:center;margin:0}
+.picker29 .skillText46{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-color:#b79560 #111c29;scrollbar-width:thin;padding-right:5px;overflow-wrap:anywhere}
+@media(max-height:540px){.picker29 footer:has(.skillText46){height:79px}}
+#panel .lesson46{display:flex;gap:12px;align-items:center;background:linear-gradient(100deg,#103734,#172735);padding:10px 12px;border:1px solid #68958b;border-left:3px solid #a5e9cf;border-radius:3px;line-height:1.45;color:#e5f2ef;margin:0 0 12px;font-size:14px}
+.lesson46 strong{white-space:nowrap;color:#97ecdb;text-transform:uppercase;font-size:11px;letter-spacing:1px}
+.lesson46 b{color:#ffdb95}
+#panel button.next46{border-color:#ffda80;box-shadow:inset 0 0 0 1px #ffe5a5,inset 0 0 18px #e4a24630,0 0 9px #ffc25544;background-color:#4b3a23;color:#fff1cb;scroll-margin:14px}
+#panel button.next46:hover,#panel button.next46:focus-visible{background:#674722;box-shadow:inset 0 0 0 2px #ffe5a5,0 0 12px #ffd48b60}
+#panel:has(.lesson46) .benchTitle{margin-bottom:7px}
+#panel:has(.lesson46) button.entry:disabled{opacity:.76}
+#panel:has(.lesson46) .scrollBox{max-height:clamp(150px,36vh,380px)}
+#panel:has(.lesson46) #forgeMotion{display:none}
+#panel:has(.lesson46) .stockLine:has(.next46){margin:8px 0 16px}
+@media(max-height:610px){#panel .lesson46{position:sticky;top:0;z-index:4;font-size:12px;padding:6px}}
+#game #panel:has(.lesson46) button.next46{outline:2px solid #ffdc88;outline-offset:-2px;box-shadow:inset 0 0 16px #ecb55933,0 0 10px #f7b64a42}
+
+</style>
 </head>
 <body><div id="boot" role="status" aria-live="polite">
 <svg class="wake-scene" aria-hidden="true" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
@@ -3291,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r45</small></div>
+</div><small>v0.80.29-r46</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9694,7 +9713,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r45</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r46</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -12997,10 +13016,10 @@ function newEstate(){return {wood:0,fish:0,grain:0,tools:0,meal:-1,plots:{},rest
 // Shared world coordinates for stations, waypoints, scenery and the atlas.
 // Set the two verges individually since each capital has a different street plan.
 // Embercross shares a single north/south axis between the rift and the pool.
-const emberCourt={x:-36,y:168,rx:258,ry:231,gate:{x:-36,y:-126},surveyor:{x:151,y:93}};
+const emberCourt={x:-36,y:168,rx:258,ry:231,gate:{x:-36,y:-126},surveyor:{x:354,y:-88}};
 function riftSite(land){return land?{x:0,y:-63}:emberCourt.gate}
 const plazaSites=[
- {beacon:{x:-223,y:93},home:{x:-242,y:259},master:{x:170,y:259}},
+ {beacon:{x:24,y:528},home:{x:-336,y:460},master:{x:238,y:282}},
  {beacon:{x:-230,y:102},home:{x:-240,y:216},master:{x:218,y:68}},
  {beacon:{x:-125,y:127},home:{x:-120,y:234},master:{x:144,y:168}},
  {beacon:{x:-220,y:107},home:{x:-204,y:240},master:{x:225,y:78}},
@@ -16775,6 +16794,13 @@ function migrate(d){
     '-300,552':{x:-360,y:624},'0,-63':emberCourt.gate,'-336,-48':{x:-528,y:-72},'-336,336':{x:-552,y:360},'264,624':{x:336,y:672}};
    const moved=to[[f.x,f.y]];if(moved)Object.assign(f,moved)
   }
+ }
+ if(d.plazaVersion===2){
+  const p=plazaSites[0],old={'-223,93':p.beacon,'-242,259':p.home,'170,259':p.master,'151,93':emberCourt.surveyor};
+  for(const f of Array.isArray(d.flags)?d.flags:[])if(f?.land===0){
+   const dest=old[[f.x,f.y]];if(dest)Object.assign(f,dest)
+  }
+  d.plazaVersion=3
  }
  if(d.gatherBags&&typeof d.gatherBags==='object'&& !('gem' in d.gatherBags)&& !('gemLevel' in d.gatherBags)){d.gatherBags.gem=null;d.gatherBags.gemLevel=0}
  if(!('gatherBags' in d))d.gatherBags=newGatherBags();
@@ -20613,7 +20639,7 @@ function havenDecor(h,s){
  }
 }
 
-function fresh(){return {v:1,kennel:newKennel(),splicePouch:[],essences:[],sky:starTree.freshSky(),look:baseLook(),south:southSave(),guild:newGuild(),sunMinutes:630,weatherDay:0,fletch:newFletch(),lap:newLap(),arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:2,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
+function fresh(){return {v:1,kennel:newKennel(),splicePouch:[],essences:[],sky:starTree.freshSky(),look:baseLook(),south:southSave(),guild:newGuild(),sunMinutes:630,weatherDay:0,fletch:newFletch(),lap:newLap(),arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:3,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
  gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
  if(!validMail25(d?.riftMail25))return false;
@@ -26412,7 +26438,7 @@ function actorDetail(e,prepared){if(e.isleProp)return isleProp42(e);
  if(e.kind==='visitingPet'){at(round(e.x),round(e.y*Y),()=>c.drawImage(e.img,-15,-28),e.face,1);return}
  if(e.watchArt){drawWatch(e);return}
  if(e===run.townGate){drawInnGate(e);return}
- if(e.kind==='portal'){stationArt(e);return}
+ if(e.kind==='portal'||courtService46(e)){stationArt(e);return}
  if(room&&e!==hero&&e!==room.b&&abs(e.x-room.x)<room.w&&e.y>=room.top&&e.y<=room.front)return;
  if(e.cw){cwDraw(e);if(['facade','hall','hut','tower','tent','beacon'].includes(e.cw))behindRoof(e,x,y);return}
  if(e.scenic){wildArt.draw(e,visible);return}
@@ -27605,9 +27631,9 @@ function makeIsle42(){
   frames:[],landed:false,departing:false,view:'',route:''};
  pocket='';terrain=[];pits=[];nodes=[];lamps=[];terrainMap=null;run.hue='#81e2dc';run.sight=new Uint8Array(solid.length);run.sight.fill(1);
  for(const [x,y,skill,label,kind,grade] of isleStops42)s.spots.push(isleNode43(x,y,label,kind,grade));
- s.anvil=isleNode43(-294,-292,'Forge a Bronze Blade','anvil');
- s.bowBench=isleNode43(246,-311,'Make a Wooden Bow','bowBench');
- s.staffBench=isleNode43(363,-313,'Bind an Ash Staff','staffBench');
+ s.anvil=isleNode43(-246,-297,'Forge a Bronze Blade','anvil');
+ s.bowBench=isleNode43(547,-246,'Make a Wooden Bow','bowBench');
+ s.staffBench=isleNode43(689,-209,'Bind an Ash Staff','staffBench');
  if(data.isleWork45!=null){
   s.spots[2].label='Smelt two bronze bars';s.spots[3].label='Cut five logs'
  }
@@ -27642,21 +27668,30 @@ function tunnel43(x,y){
  }
  return false
 }
+// Prime both maps without swapping the active scene, touching the save
+// or moving the player. Reuse the same collision mask on every crossing.
+function primeIsland46(s,mine){
+ const slot=mine?1:0;
+ if(s.frames[slot])return s.frames[slot];
+ const cells=new Uint8Array(solid.length);cells.fill(1);
+ for(let j=0;j<cells.length;j++){
+  const q=spot(j),x=q.x,y=q.y;
+  if(mine?tunnel43(x,y):isleLand42(x,y)<.905||abs(y+84)<40&&x>=745&&x<=1080||abs(x+194)<49&&y>=495&&y<820)cells[j]=0
+ }
+ const mx=mine?992:1576,my=mine?678:1030;
+ const frame=coastArt43({...s,mine,mx,my},cells);
+ for(const b of frame.blocks)cells[b]=1;
+ frame.cells=cells;frame.mx=mx;frame.my=my;
+ return s.frames[slot]=frame
+}
 function loadIsle43(mine,first=false){
  const s=run.isle,i=s.step;
  clearTarget();cancelWork();keys={};mouse.active=false;hero.dash=hero.spin=0;
  if(!first){clearCasts();hazards=[];fx=[];effects=[];numbers=[];shots=[];hero.walk=false}
  s.trail=null;s.mine=mine;data.underground43=mine;s.mapStamp=-1;s.route='';s.view='';s.minimized=false;s.transition=0;
- s.mx=mine?992:1576;s.my=mine?678:1030;
- solid.fill(1);flowStart=-1;
- for(let j=0;j<solid.length;j++){
-  const q=spot(j),x=q.x,y=q.y;
-  if(mine?tunnel43(x,y):isleLand42(x,y)<.905||abs(y+84)<40&&x>=745&&x<=1080||abs(x+194)<49&&y>=495&&y<820)solid[j]=0
- }
- const slot=mine?1:0;
- if(!s.frames[slot])s.frames[slot]=coastArt43(s);
- const frame=s.frames[slot];s.land=frame.image;s.props=frame.props;s.lights=frame.lights;
- for(const b of frame.blocks)solid[b]=1;
+ const frame=primeIsland46(s,mine);
+ s.mx=frame.mx;s.my=frame.my;s.land=frame.image;s.props=frame.props;s.lights=frame.lights;
+ solid.set(frame.cells);flowStart=-1;
  s.ship=frame.ship;
  let at;
  if(mine)at=first&&i===1?[-63,23]:first&&i===2?[48,-8]:[0,127];
@@ -27698,6 +27733,84 @@ function advanceCraft45(s,phase){
  if(phase===2||phase===5){nextIsle42();return}
  run.guideBoss=isleGoal42();save();hud(true)
 }
+// The island uses the regular recipe lists. Restrict only the order being
+// placed, so browsing another tier cannot spend the supplies for a lesson.
+function openShoreLesson46(s,n){
+ if(s.lesson46)return;
+ const page=({forge:3,anvil:4,bowBench:5,staffBench:9})[n.kind];
+ const screen=page?'forge':s.step===4?'toolbelt':'cook';
+ const key=page===3?'pour0':page?'produce0':s.step===4?'ignite-l0':'dish'+cookbook.findIndex(r=>r.id===fishBook[1].food);
+ s.lesson46={n,page,screen,key,picked:false,prior:{batchLimit,customBatch,craft,tier:benchIndex[page],alloyChoice}};
+ batchLimit=1;customBatch=false;
+ if(page){
+  benchContext=({3:'furnace',4:'anvil',5:'fletcher',9:'arcane'})[page];
+  if(page===3)alloyChoice=0;else benchIndex[page]=0
+ }
+ menu(screen,-1,page??-1)
+}
+function endShoreLesson46(s){
+ const {prior,page}=s.lesson46;
+ batchLimit=prior.batchLimit;customBatch=prior.customBatch;
+ if(page){
+  if(page!==3)benchIndex[page]=prior.tier;
+  craft=prior.craft;alloyChoice=prior.alloyChoice;benchContext=''
+ }
+ delete s.lesson46;s.view=''
+}
+function shoreTarget46(l){
+ if(l.page&&!l.picked)return l.page===3?'metal0':'tier0';
+ if(l.page===3&&batchLimit!==Infinity)return 'batch2';
+ return l.key
+}
+function teachAction46(k){
+ const s=run.isle,l=s.lesson46;
+ if(k==='back'||mode!==l.screen)return false;
+ if(job||l.n!==isleGoal42()||dist(hero,l.n)>=48){closeMenu();return true}
+ const prefix=l.page===3?'metal':'tier';
+ if(l.page&&k.startsWith(prefix)&&/^\d+$/.test(k.slice(prefix.length))){
+  const i=Number(k.slice(prefix.length));
+  if(l.page===3)alloyChoice=i;else benchIndex[l.page]=i;
+  l.picked=i===0;renderMenu();return true
+ }
+ if(k!==shoreTarget46(l))return true;
+ if(k==='batch2'){batchLimit=Infinity;renderMenu();return true}
+ if(k===l.key){
+  if(l.page)islandProject45(s,l.n);else isleUse42(l.n,true)
+ }
+ return true
+}
+function showShoreLesson46(panel,l){
+ const {page,key,screen,picked}=l,goal=shoreTarget46(l);
+ const find=k=>panel.querySelector('[data-do="'+k+'"]');
+ const target=find(goal);
+ if(!target)return;
+ if(page===5)find('tier0').querySelector('b').textContent='Logs';
+ const names={3:metals[0][0],4:metals[0][0],5:'Logs',9:clothGrades[0]};
+ const count=page===3?3:page?2:1,step=goal===key?count:goal==='batch2'?2:1;
+ const directions=page&&!picked?'Choose <b>'+names[page]+'</b> in the material list. You can browse the other tiers first.':
+  goal==='batch2'?'Select <b>All</b> to use both pairs of ore. Each bar takes one copper and one tin.':
+  page===3?'Choose <b>Smelt × 2</b>. Take both bronze bars to the anvil on the right.':
+  page===4?'Select <b>Bronze Blade</b> to forge your sword. The recipe shows your bars and the cost.':
+  page===5?'Select <b>Wooden Bow</b> to use two logs. Save two for the staff and one for the fire.':
+  page===9?'Select <b>Ash Staff</b> to bind two logs with the cloth you received.':
+  screen==='toolbelt'?'Find the <b>Tinderbox</b> and choose <b>'+target.textContent+'</b>. One log lights the campfire.':
+  'Choose <b>Cook × 1</b> beside your minnow. Press F when injured to eat cooked food.';
+ const tip=document.createElement('div');tip.className='lesson46';tip.setAttribute('role','status');
+ tip.innerHTML='<strong>'+ (count>1?'Step '+step+' / '+count:screen==='cook'?'Cooking':'Firemaking')+'</strong><span>'+directions+'</span>';
+ panel.querySelector('.title-row').after(tip);
+ for(const b of panel.querySelectorAll('button[data-do]')){
+  const k=b.dataset.do;
+  if(k!=='back'&&k!==goal&&!(page&&/^(metal|tier)\d+$/.test(k)))b.disabled=true
+ }
+ if(goal==='ignite-l0')target.disabled=false;
+ target.classList.add('next46');
+ tip.id='lessonStep46';target.setAttribute('aria-describedby',tip.id);
+ if(screen==='toolbelt')panel.querySelector('.row').after(target.closest('.stockLine'));
+ if(screen==='cook')panel.querySelector('h3').after(target.closest('.card'));
+ if(goal==='produce0')$('recipes').scrollTop=0;
+ if(target.getBoundingClientRect().bottom>panel.getBoundingClientRect().bottom-12)target.scrollIntoView({block:'nearest'})
+}
+
 function islandProject45(s,n){
  const phase=data.isleWork45;
  const recipe=phase===1?recipesFor(4,0)[0]:phase===3?recipesFor(5,0)[0]:phase===4?recipesFor(9,0)[0]:null;
@@ -27774,14 +27887,14 @@ function isleTick42(dt){
  if(s.departing){
   s.sail+=dt;
   const k=clamp(s.sail/3.35,0,1);
-  if(!data.calm){s.ship.x=-194+k*k*358;s.ship.y=919+122*k}
+  if(!data.calm){s.ship.x=-194+k*k*358;s.ship.y=978+111*k}
   if(s.sail>=(data.calm?.7:3.35)&&!s.landing){
    s.landing=true;
-   Promise.resolve(s.ready).then(()=>requestAnimationFrame(()=>{
+   requestAnimationFrame(()=>{
     if(run?.isle!==s||s.landed)return;
     s.landed=true;const game=$('game');game.classList.remove('shore42','sail43','mine43');
     s.card.remove();s.title.remove();s.sky.remove();s.voyage.remove();closeMenu();goHome();activate();setupHud();hud(true);gameClock.reset();welcome44()
-   }))
+   })
   }
   return
  }
@@ -27823,11 +27936,11 @@ function isleClick42(p){
  if(s.mine&&dist(p,s.exit)<48)n=s.exit;
  if(!s.mine&&s.step!==7&&dist(p,s.mouth)<49)n=s.mouth;
  const d=(n.y-p.y)*Y;
- if(n.kind==='boat'&&abs(p.x-n.x)<111&&d<76&&d>-109){walkIsle43(n);return true}
- if(abs(n.x-p.x)>(n.kind==='mouth'?66:n.kind==='forge'||n.kind==='bell'||n.kind.endsWith('Bench')?50:36)||d< -24||d>(n.kind==='wood'?107:n.kind==='mouth'?91:n.kind==='bell'?125:n.kind==='forge'||n.kind.endsWith('Bench')?82:56))return false;
+ if(n.kind==='boat'&&abs(p.x-n.x)<160&&d<76&&d>-152){walkIsle43(n);return true}
+ if(abs(n.x-p.x)>(n.kind==='mouth'?66:n.kind==='forge'||n.kind==='bell'||n.kind.endsWith('Bench')?50:36)||d< -24||d>(n.kind==='wood'?107:n.kind==='mouth'?108:n.kind==='bell'?125:n.kind==='forge'||n.kind.endsWith('Bench')?82:56))return false;
  walkIsle43(n);return true
 }
-function isleUse42(n){
+function isleUse42(n,viaLesson=false){
  const s=run.isle,i=s.step;
  if(job||!n||dist(hero,n)>=48||s.fighting||s.departing)return;
  clearTarget();
@@ -27840,13 +27953,14 @@ function isleUse42(n){
  if(i===7){if(!s.brief)enterArena43();else if(s.lesson===3)ringBell44();else{s.minimized=false;s.lesson++;s.view=''}return}
  if(i===8){s.confirm=true;s.minimized=false;s.view='';return}
  if(collecting(n)){startWork(n,n.kind);return}
- if(data.isleWork45!=null&&(i===2||i===3)){islandProject45(s,n);return}
+ if(data.isleWork45!=null&&(i===2||i===3)){openShoreLesson46(s,n);return}
  if(i===5){
   const f=fishBook[1];startWork(n,'fish',3.25,f.method);
   if(job){job.pool=[f];newCast(job)}return
  }
  const need=i===2?(!materialCount('m0')?0:!materialCount('m1')?1:-1):i===4&&!materialCount('l0')?3:i===6&&!materialCount(fishBook[1].id)?5:-1;
  if(need>=0){s.step=data.island42=need;s.view='';s.minimized=false;save();log('Missing supplies · '+isleGoal42().label);return}
+ if(!viaLesson&&(i===4||i===6)){openShoreLesson46(s,n);return}
  startOrder('',n.label,i===4?1.4:2,1,()=>{
   if(run.isle!==s||s.step!==i)return false;
   if(i===2&&!smelt(0,1))return false;
@@ -28129,7 +28243,7 @@ const isleChapters43=[
  ['Copperdeep','Find the silver seam','Follow the tracks east to the pale tin. Mining grants XP and unlocks richer ores. Check your pack with {pack} to see what you’ve gathered.'],
  ['Cinderforge','Make your first alloy','The furnace consumes one copper and one tin to make bronze. In town, smelt ore at a furnace and shape the bars at an anvil.'],
  ['Lanternwood','Read the grain','Use E at the marked pine. Press Z and X in the order shown to earn an extra log. Logs fuel fires and supply the bowyer.'],
- ['Reedbank','Build a cooking fire','Use the stone ring to light a log with your tinderbox. Out in the world, select a log in your pack to light a fire on clear ground.'],
+ ['Reedbank','Build a cooking fire','Use the stone ring to open your toolbelt. Light a log with the tinderbox. Out in the world, select a log in your pack to light a fire on clear ground.'],
  ['Glasswater Pier','Follow the shoal','The small net needs no bait. Hold Z to pull the marker right and release to drift left. Stay in the moving band for a bonus catch.'],
  ['Reedbank','Cook your catch','Raw fish needs heat. Use the fire again to cook the minnow. When injured, press F to eat prepared food from your pack.'],
  ['The proving ground','Find the training bell','Follow the gold trail to the bell on the east side of the ring. Pick your weapons there, then ring the bell to face three enemies together.'],
@@ -28138,11 +28252,11 @@ const isleChapters43=[
 const shoreLessons45={
  copper:['Copperdeep · Mining','Mine two copper ore','Press E at the orange seam. Keep mining until you have two. Tap Space in the gold band to get a second ore faster.'],
  tin:['Copperdeep · Mining','Mine two tin ore','The pale seam is beside the copper. Mine two tin to match your copper. Each pair makes one bronze bar.'],
- forge:['Cinderforge · Smithing','Smelt two bronze bars','Use the furnace to melt two copper and two tin into two bronze bars. Next, take both bars to the anvil beside it.'],
- anvil:['Cinderforge · Smithing','Forge a Bronze Blade','Press E at the anvil to hammer both bars into a one-handed sword. You’ll equip the blade in place of your wooden practice weapon.'],
+ forge:['Cinderforge · Smithing','Smelt two bronze bars','Press E at the furnace to open Smelting. Choose Bronze, set the quantity to All, then smelt both bars.'],
+ anvil:['Cinderforge · Smithing','Forge a Bronze Blade','Open the anvil to the right. Select Bronze, then Bronze Blade. You’ll equip the blade in place of your wooden practice weapon.'],
  wood:['Lanternwood · Woodcutting','Cut five logs','Two logs make a bow, two make a staff, and one fuels the cooking fire. Match the Z and X prompts for extra logs.'],
- bowBench:['Lanternwood · Fletching','Make a Wooden Bow','Use two logs at the bowyer’s bench. Your bow can fire without arrows. Equip arrows later for bonus damage.'],
- staffBench:['Lanternwood · Arcanism','Bind an Ash Staff','The arcanist supplied one cloth. Bind it around two logs at the crystal bench. Keep the last log for your cooking fire.']
+ bowBench:['Reedbank · Fletching','Make a Wooden Bow','Open the bowyer’s bench by the tents and choose the Wooden Bow recipe. Your bow can fire without arrows. Equip arrows later for bonus damage.'],
+ staffBench:['Reedbank · Arcanism','Bind an Ash Staff','Choose the Ash Staff at the crystal bench to bind two logs with cloth. Keep the last log for your cooking fire.']
 };
 function shoreRecipe45(n){
  const parts=n.kind==='ore'?[[n.grade?'m1':'m0',2]]:n.kind==='wood'?[['l0',5]]:n.kind==='forge'?[['m0',2],['m1',2]]:n.kind==='anvil'?[['b0',2]]:n.kind==='bowBench'?[['l0',2]]:n.kind==='staffBench'?[['l0',2],['cloth',1]]:null;
@@ -28302,7 +28416,7 @@ function isleRing42(){
 
 // One resident backdrop per zone. Paths, wet sand, rails, masonry and
 // canopy shadows are painted once. Trees and props keep their foot depth.
-function coastArt43(s){
+function coastArt43(s,solid){
  const R=seeded(s.mine?7713:24872),pick=a=>a[floor(R()*a.length)],props=[],blocks=[],lights=[];
  const prop=(isleProp,x,y,z=1,grade=0)=>{
   const p={isleProp,x,y,z,grade,scale:z,phase:R()*6};props.push(p);return p
@@ -28369,7 +28483,7 @@ function coastArt43(s){
    const a=R()*TAU,r=Math.sqrt(R()),x=round(cx+rx*r*cos(a)),y=round(cy+ry*r*sin(a)),z=.72+.51*R();
    if(hypot(x-308,y-324)<261||isleLand42(x,y)>.86||s.spots.some(n=>hypot(n.x-x,n.y-y)<93)||hypot(x+605,y+199)<112)continue;
    const k=R()>.38?'pine':'oak';
-   if(onTrail(x,y,z)||[s.bowBench,s.staffBench].some(b=>abs(x-b.x)<43+32*z&&y>b.y-62&&y<b.y+152*z)){R();continue}
+   if(onTrail(x,y,z)||x>478&&x<813&&y>-371&&y< -73||abs(x+251)<69&&y> -331&&y< -185||x< -864&&y>73&&y<290||abs(x+605)<101&&y> -217&&y< -52){R();continue}
    prop(k,x,y,z,j%3);oval(x+13*z,y*Y+4,35*z,16*z,'#15372a46');oval(x+24*z,y*Y+9,32*z,11*z,'#18302833')
   }
  }
@@ -28415,7 +28529,7 @@ function coastArt43(s){
   for(let j=0;j<290;j++){
    const a=R()*TAU,r=(.944+R()*.18)*isleCoast42(a),x=cos(a)*r*1030,y=sin(a)*r*770;
    if(abs(x+194)<154&&y>480||x>720&&abs(y+84)<114)continue;
-   rock(x,y*Y,1+R()**3*4.6,'#babeb0','#667d78','#364958')
+   const size=1+R()**3*4.6;if(!(x< -867&&y>55&&y<262))rock(x,y*Y,size,'#babeb0','#667d78','#364958')
   }
   for(const t of [[-760,34,105,266,46],[-558,327,139,110,21],[-376,336,76,65,9],[-346,-37,143,126,34],[-58,-52,145,159,55],[-8,-489,245,101,67],[203,-511,215,103,68],[139,-189,132,89,27],[368,-132,111,85,30],[390,-416,160,67,28],[604,-348,156,123,36],[768,99,154,126,41],[595,291,68,128,22],[66,377,85,74,16],[-70,310,161,111,39],[-357,-425,108,61,21]])forest(...t);
   // A stepped rock face and a strip of loose scree frame the mouth.
@@ -28428,17 +28542,20 @@ function coastArt43(s){
    rock(x,-147+R()*18,R()*2.9+.6,'#b4aa9c','#737075','#383646')
   }
   prop('arch',-605,-199);lamp(-672,-178);lamp(-540,-178);prop('cart',-510,-183);
-  for(let v=0;v<86;v+=7)box(-629,-146+v,45,3,'#694429');
-  for(let x of [-622,-594]){box(x,-148,4,87,'#493c3b');box(x,-148,2,87,'#a2a0a0')}
-  fence(-445,-246,7);fence(-415,-160,2);prop('forge',-332,-302);lamp(-270,-254);prop('cart',-422,-270);
+  at(-605,round(-199*Y),cutMine46);
+  fence(-445,-246,7);fence(-415,-160,2);prop('forge',-332,-302);lamp(-292,-233);prop('cart',-422,-270);
   for(let i=0;i<13;i++)rock(-366+R()*80,-174-R()*20,1.4,'#bb9d88','#8a695f','#553d3b');
-  prop('bowBench',s.bowBench.x,s.bowBench.y);prop('staffBench',s.staffBench.x,s.staffBench.y);
+  at(-246,round(-297*Y),()=>forgePad46());prop('fieldAnvil',-246,-297);
+  for(const b of [s.bowBench,s.staffBench]){
+   at(b.x,round(b.y*Y),()=>campPad46(b===s.staffBench));
+   prop(b.kind,b.x,b.y)
+  }
   prop('timber',152,-382,1.19);prop('torch',556,-167);prop('beacon',-765,245);lamp(-617,98);
-  prop('tent',597,-243);prop('tent',-531,283);prop('tent',-507,322);
+  prop('tent',577,-321);prop('tent',-531,283);prop('tent',-507,322);
   for(const [x,y] of [[-138,-347],[201,-353],[698,-157],[-116,511],[483,139],[-274,590]])lamp(x,y);
   for(let j=0;j<15;j++){let a=j*TAU/15;rock(556+21*cos(a),-118+12*sin(a),1.12,'#e5bf98','#977d76','#442f32')}
   oval(556,-118,17,10,'#40282c');for(let d of [-1,1]){line('#201527',6,542,-118+d*6,570,-118-d*6);line('#bf7240',3,542,-119+d*6,570,-119-d*6)}
-  pier(804,-86,290,55,false);lamp(1004,-133);prop('basket',938,-57);prop('basket',958,-61);prop('tent',797,-173);
+  pier(804,-86,290,55,false);lamp(1004,-133);prop('basket',938,-57);prop('basket',958,-61);prop('tent',719,-282);
   prop('skiff',995,4);prop('skiff',1070,-218);
   line('#573e34',1,933,-36,951,-6,959,-6);
   for(let j=0;j<3;j++)oval(908,-42,9-j*2,5-j,'#ebbe80',1.4);
@@ -28483,7 +28600,9 @@ function coastArt43(s){
   fence(175,57,6);fence(76,285,2);fence(490,284,2);
   pier(-234,403,80,185,true);pier(-273,555,158,42,true);lamp(-232,692);lamp(-152,692);
   prop('basket',-244,798);prop('basket',-256,787);prop('beacon',-331,653);prop('flag',-126,804);
-  ship=prop('ship',-194,919);prop('ship',-903,166,.66);
+  ship=prop('ship',-194,978);
+  ship.hull=charterHull46();ship.sails=charterCloth46();
+  at(-999,119,wreck46);
  }
  function quarry(){
   box(-s.mx,-s.my,2*s.mx,2*s.my,'#0b1020');
@@ -28583,8 +28702,233 @@ function drawIsle42(){
   if(inView(x,y,28)){let d=sin(t*4+i)*3;line('#ffffdc99',1.4,x-7,y-d,x,y+2,x+6,y-d)}
  }
 }
+// Landmarks painted into the resident ground layer. All debris uses local seeds.
+function beam46(x,y,u,v,w,tint='#9e5b34',edge='#efb266'){
+ line('#362332',w+3,x,y,u,v);line(tint,w,x,y,u,v);
+ line(edge,1.5,x,y-1,u,v-1)
+}
+function forgePad46(){
+ oval(-9,2,50,14,'#49263833');
+ for(let i=-2;i<=1;i++)for(let j=0;j<3;j++){
+  const x=i*15+j%2*5,y=j*7-11;
+  box(x,y,15,8,'#4d393b');box(x+1,y,14,6,(i+j)%2?'#8e7564':'#ac8e73');box(x+2,y,12,1,'#dfbb96')
+ }
+}
+function shoreAnvil46(){
+ oval(1,1,30,7,'#30213180');
+ box(-14,-23,28,23,'#4a2930');box(-12,-22,23,21,'#945431');
+ for(const x of [-10,-4,3,7])box(x,-20,2,17,'#be7945');
+ for(const y of [-17,-5]){box(-15,y,30,4,'#312938');box(-14,y,28,1,'#a98b67')}
+ poly('#232135',-30,-37,23,-37,23,-27,11,-26,8,-22,17,-17,-19,-17,-10,-23,-12,-27,-22,-29);
+ poly('#596675',-27,-35,21,-35,21,-29,6,-28,4,-22,13,-19,-15,-19,-8,-23,-9,-29,-20,-30);
+ poly('#9bb0bc',-30,-38,-19,-41,19,-41,23,-37,-23,-35);box(-18,-37,40,2,'#ebd5af');
+ beam46(5,-42,19,-54,3);line('#202539',9,0,-46,8,-38);line('#acb3ae',4,0,-48,9,-40)
+}
+function campPad46(mage){
+ const R=seeded(mage?797:480);
+ for(let j=0;j<300;j++){
+  const a=R()*TAU,r=Math.sqrt(R()),x=13+75*r*cos(a),y=-15+46*r*sin(a);
+  oval(x,y,5+R()*9,3+R()*5,r>.86?'#a88a483b':'#b98e566e');
+  box(x,y,1+R()*5,1,j%2?'#ffe69563':'#6645286a')
+ }
+ const col=mage?'#675181':'#925038',trim=mage?'#ca9cba':'#d69857';
+ box(-40,-5,80,21,'#3b2736');box(-39,-4,78,19,col);
+ for(const y of [-3,11])box(-38,y,76,2,trim);
+ for(let j=-36;j<=36;j+=6){box(j,15,2,2+R()*3,trim);if(j%12===0)diamond(j,6,2,trim)}
+ for(let j=0;j<3;j++){
+  let x=42+j*4,y=-24+j*8;
+  if(!mage){beam46(x-5,y+3,x+16,y-4,6);oval(x-4,y+3,4,4,'#46283a');oval(x-4,y+2,3,3,'#d59c58')}
+  else{oval(x,y,9,5,'#342941');box(x-7,y-8,14,8,'#855c8c');oval(x,y-8,7,4,'#edd4a7');oval(x,y-8,3,2,'#513445')}
+ }
+}
+function cutMine46(){
+ const R=seeded(9203);
+ // Stepped outcrop and side rubble frame a flat threshold.
+ poly('#302934',-112,0,-95,-60,-55,-97,-14,-107,53,-102,92,-56,110,3,45,11,-49,11);
+ for(let d of [-1,1])for(let i=0;i<24;i++){
+  const x=d*(66+R()*40),y=-68+R()*68;
+  rock(x,y,2.3+R()*3.7,'#aa9881','#66595a','#413948')
+ }
+ for(let i=0;i<10;i++)rock(i*15-69,-76-11*sin(i*.34),3+R()*2.4,'#c0b299','#756563','#413749');
+ poly('#110f1c',-48,2,-48,-48,-28,-74,28,-74,48,-48,48,2);
+ for(const [w,h] of [[31,50],[18,38]]){
+  for(const d of [-1,1]){box(d*w-2,-h,4,h-13,'#412d2b');box(d*w-1,-h,1,h-13,'#6a4432')}
+  box(-w-2,-h,w*2+4,4,'#4b332f');box(-w+1,-h+4,w*2-2,2,'#261c24')
+ }
+ for(let i=0;i<12;i++)oval(0,10-i,53-i,19-i*.64,'#402b2527');
+ poly('#251d25',-43,4,-14,-25,14,-25,43,4);
+ for(let i=0;i<12;i++){
+  const y=i*i*.76-23,w=min(24,8+i*2.1);
+  box(-w,y,w*2,4,'#36212a');box(-w+1,y,w*2-2,2,i<4?'#624536':'#98603c')
+ }
+ for(const d of [-1,1]){
+  const x=d*46;
+  line('#362b31',5,5*d,-24,15*d,1,15*d,72);
+  line('#998474',3,5*d,-24,15*d,1,15*d,72);line('#d0b698',1,11*d,-10,14*d,1,14*d,72);
+  box(x-10,-77,20,79,'#261622');box(x-8,-76,16,75,'#87472b');box(x-7,-75,4,72,'#be7942');
+  beam46(x,-42,17*d,-73,8);
+  for(const y of [-68,-20,-8]){
+   box(x-10,y,20,7,'#272232');box(x-9,y,18,3,'#886352');
+   for(const dx of [-6,5])box(x+dx,y+2,2,2,'#eab775')
+  }
+  for(let i=0;i<29;i++)rock(d*(53+R()*53),R()*17-6,.4+R()*1.83,'#b6a992','#756967','#443947');
+  box(x-6,-32,12,6,'#362030');box(x-6,-32,12,2,'#fcaa48');
+  for(let j=0;j<8;j++)rock(d*(19+R()*9),54+R()*23,.43+R()*.6,'#b19a74','#877056','#5f493e')
+ }
+ box(-66,-86,132,16,'#341d26');box(-64,-85,128,11,'#955533');box(-64,-85,128,3,'#e6a362');
+ for(let i=-5;i<=5;i++){box(i*12,-81,3,7,'#633729');box(i*12,-82,2,2,'#edbe76')}
+ for(let i=0;i<11;i++)rock(i*12-60,-85,.8+R()*1.6,'#aca080','#806962','#453746');
+ box(-20,-99,40,33,'#30202a');box(-18,-97,36,29,'#cd8d48');box(-16,-95,32,25,'#5b3528');
+ for(const d of [-1,1]){
+  line('#f4b457',3,9*d,-73,-8*d,-89);line('#ffebc0',3,-12*d,-82,-8*d,-90,-2*d,-93);
+  box(d*14,-94,2,2,'#edc585')
+ }
+}
+function mineExit46(t){
+ poly('#fff2ab',-40,0,-40,-52,-22,-76,22,-76,40,-52,40,0);
+ for(const d of [-1,1]){beam46(44*d,0,44*d,-76,13);beam46(44*d,-44,15*d,-76,8)}
+ beam46(-58,-78,58,-78,12);
+ for(let j=0;j<5;j++)box(-22,-16+j*4,44,3,'#986443');
+ for(const d of [-1,1])line('#645143',3,12*d,-17,15*d,4);
+ glow(0,-29,73,'#ffcf68',.24)
+}
+function wreck46(){
+ const R=seeded(606);
+ // Scoured sand, snapped yard and sail tangled on the beach.
+ for(let i=0;i<145;i++){
+  const a=R()*TAU,r=R(),x=80*r*cos(a),y=33*r*sin(a)+x*.13;
+  oval(x,y,3+R()*13,2+R()*4,i%2?'#70433829':'#d9b66644')
+ }
+ for(let j=0;j<29;j++){
+  const x=R()*178-74,y=R()*68+7;
+  if(j<12)beam46(x,y,x+R()*28-16,y+R()*13-7,1+R()*2,'#965b33','#e8af64');
+  else rock(x,y,.6+R(),'#d8bc91','#99724f','#573845')
+ }
+ line('#3d2927',2,-80,-21,-60,-32,-36,-47,-12,-51,21,-64,61,-31,84,1);
+ beam46(-54,-18,25,-66,5);
+ poly('#784b32',-43,-27,-12,-57,20,-57,42,-34,33,-38,37,-28,15,-30,9,-17,-4,-26,-15,-14,-20,-22);
+ poly('#f2cc84',-42,-29,-11,-56,18,-56,39,-35,25,-41,33,-31,12,-32,7,-21,-4,-30,-16,-17,-20,-25);
+ poly('#276b6a',-21,-49,-10,-57,1,-57,13,-34,6,-23,-3,-31);diamond(-4,-43,5,'#f4be66');
+ line('#9a693e',2,-29,-42,-16,-32,-14,-23);line('#fff3bb',2,-25,-43,-13,-37,-9,-29);
+ beam46(-24,-4,-2,-65,6);poly('#9e3432',-2,-64,23,-70,17,-63,28,-61,-4,-55);
+ for(const dir of [-1,1])at(dir<0?-43:40,dir<0?-3:14,()=>{
+  c.rotate(dir<0?.21:-.19);
+  oval(0,6,48,9,'#41212b75');
+  poly('#391d28',-51,-30,-14,-25,32,-29,24,-15,34,-10,19,-4,35,3,-15,7,-35,0);
+  poly('#77402a',-44,-29,24,-26,19,-17,-32,-12);
+  for(let i=0;i<5;i++){
+   let x=-25+i*13;beam46(x,-4,x-7,-23-R()*16,4,'#724627','#d3954b')
+  }
+  for(let j=0;j<5;j++){
+   let y=-18+j*5,a=-42+4*j,b=16+R()*25;
+   poly('#38242c',a,y,b,y+3,b-10,y+5,b-3,y+7,a+3,y+5);
+   poly(j%2?'#864324':'#aa6131',a+1,y,b-2,y+3,b-15,y+5,a+3,y+4);
+   line(j===0?'#ffd079':'#db8540',1,a,y,b-5,y+3)
+  }
+  for(const x of [-25,-10,5]){oval(x,-9,5,5,'#422536');oval(x,-9,4,4,'#dc9850');oval(x,-9,3,3,'#211a2a')}
+  beam46(-37,-7,-48,-31,4);line('#f5b45c',2,-36,-2,-11,3,14,3)
+ },dir<0?1:-.86,dir<0?1:.84);
+ for(let i=0;i<7;i++)rock(-16+R()*45,11+R()*12,.65+R()*.86,'#e1bf9a','#96613b','#614035');
+ for(const [x,y] of [[64,48],[-28,35],[83,1]]){
+  box(x-7,y-13,14,13,'#432130');box(x-6,y-12,12,11,'#9d5c2d');
+  for(const i of [-11,-4])box(x-7,y+i,14,2,'#49434a');oval(x,y-13,7,3,'#e4ae68');oval(x,y-13,5,2,'#784627')
+ }
+}
+function charterHull46(){
+ const im=buffer(336,132,()=>at(158,122,()=>{
+  poly('#2d1c2c',-136,-68,-100,-67,-73,-53,96,-51,145,-75,128,-44,109,-13,87,-1,-92,0,-118,-14);
+  for(let i=0;i<8;i++){
+   let y=-53+i*6,l=-129+3*i,r=135-i*5;
+   poly(['#995335','#86432c','#a65a31','#643340','#174354','#246068','#74332b','#512435'][i],l,y-6,-75,y,79,y,r,y-9,r-4,y-3,79,y+5,-75,y+5,l+3,y-1);
+   line(i===0||i===4||i===6?'#ffcf72':'#c17d47',i===4?3:1,l,y-6,-75,y,79,y,r,y-9)
+  }
+  for(let x=-99;x<=96;x+=21){
+   const y=-40-max(0,(abs(x)-70)*.14);
+   oval(x,y,6,6,'#44242a');oval(x,y,5,5,'#f9c06a');oval(x,y,3.6,3.6,'#231f33');box(x-2,y-2,3,1,'#73b1b8')
+  }
+  poly('#542d28',-135,-69,-100,-89,82,-83,145,-75,104,-52,-82,-49);
+  poly('#c97c46',-131,-68,-98,-86,81,-81,138,-74,100,-55,-79,-51);
+  for(let j=0;j<6;j++)line('#efaf64',2,-109+j*6,-80+5*j,110-j*4,-79+4*j);
+  for(let x=-100;x<106;x+=12){box(x,-93,3,14,'#53302a');box(x,-93,1,13,'#d5a054')}
+  beam46(-102,-94,99,-94,2);
+  // Raised aft passenger cabin, gold lantern windows and teal tiled roof.
+  box(-129,-104,63,44,'#352332');box(-126,-102,58,38,'#8f4b2a');
+  for(let x=-123;x< -72;x+=13){
+   box(x,-95,11,21,'#301f2a');box(x+1,-93,9,16,'#eb9638');box(x+2,-92,7,10,'#ffefaa');
+   box(x+5,-94,1,17,'#81452e');box(x,-86,10,2,'#8b432c')
+  }
+  poly('#233142',-140,-99,-122,-116,-72,-117,-58,-99);
+  for(let j=0;j<4;j++)box(-121-4*j,-116+j*4,48+8*j,4,j%2?'#23616b':'#347b80');
+  for(const y of [-101,-72,-66])box(-132,y,69,3,'#fbc466');
+  beam46(103,-57,162,-92,5);line('#f7b24e',3,108,-51,140,-67,151,-85);
+  for(const x of [-49,59]){box(x-5,-103,10,43,'#392233');box(x-3,-103,6,42,'#ab622e');box(x-3,-103,2,42,'#edaf57')}
+  for(let i=0;i<3;i++){const x=72+i*10;box(x,-75,12,15,'#623329');box(x+1,-73,10,11,'#bb7242');box(x,-66,12,2,'#654938')}
+  line('#f4b751',3,-134,-68,-72,-52,88,-53,145,-74);
+  for(let x=-65;x<=103;x+=14){box(x,-62,3,12,'#56342a');box(x,-62,1,12,'#dc934b')}
+  beam46(-66,-62,103,-63,2)
+ }));
+ im.cwStatic=true;return im
+}
+function charterCloth46(){
+ // A full-size luff with a bowed leech and stitched panels. Reef by
+ // rolling the foot up, retaining the scale of the cloth and insignia.
+ const art=buffer(106,100,()=>at(54,4,()=>{
+  for(let i=0;i<84;i++){
+   const a=i/84,u=round(8*sin(PI*a)+a*3),w=round(39+6*a);
+   box(u-w-1,i,2*w+2,1,'#704034');
+   for(let j=0;j<9;j++){
+    let x=u-w+round(j*w*2/9),z=u-w+round((j+1)*w*2/9);
+    box(x,i,z-x,1,['#d39458','#efd18b','#fff3c9','#236775','#19586a','#266c71','#fbe7b4','#e5b976','#c28a55'][j])
+   }
+   if(i<3||i>79)box(u-w,i,2*w,1,'#b47a42')
+  }
+  diamond(8,42,15,'#0e4054');diamond(8,42,12,'#ffc561');diamond(8,42,8,'#165166');diamond(8,42,4,'#fff4c1')
+ }));art.cwStatic=true;return art
+}
+function sail46(e,t){
+ const s=run.isle,off=s.departing,p=off?clamp(s.sail/1.3,0,1):0;
+ const swell=sin(t*1.6),chop=sin(t*2.8+.6);
+ oval(-5,0,141,21,'#05243393');
+ for(let i=0;i<14;i++){
+  const x=-115+(i*91)%202+4*sin(i+t),y=4+i*1.6;
+  box(x,y,18+14*sin(i+t),2,i%3?'#13445599':'#e8b15c69')
+ }
+ for(const d of [-1,1])for(let i=0;i<14;i++){
+  const a=(i/14+t*.13)%1;
+  box(d*(105+a*34),-11+19*a+sin(i+t)*2,6+cos(i+t)*4,1.6,'#baffeeac')
+ }
+ if(off)for(let i=0;i<39;i++){
+  let f=(i*.217+t*.83)%1;
+  box(-107-f*155,2+(i%2?1:-1)*(4+f*(17+i%18))+4*sin(t+i),6+13*f,2,i%4?'#c7fff4a5':'#72dacf97')
+ }
+ c.translate(0,1.8*swell+.6*chop);c.rotate(.009*swell);
+ if(!off){line('#543329',2,-117,-70,-69,-97, -49,-120);line('#6e432c',2,126,-72,92,-90,86,-120)}
+ if(!nativeInk()?.imageAt(e.hull,-158,-122))c.drawImage(e.hull,-158,-122);
+ if(off)at(1,-55,()=>knight(0,0,1,false,time,0,0,0,false,null,true));
+ for(const [x,top,z] of [[-49,-210,1],[59,-186,.8]]){
+  beam46(x,-95,x,top,5);
+  for(const d of [-1,1])line('#52362f',1.3,x,top+15,x+d*51,-67);
+  beam46(x-44*z,top+26,x+44*z,top+26,3);
+  const h=round(51+33*p),y=top+26;
+  at(x,y,()=>{
+   c.transform(1,0,.026*sin(t*2+x),1,0,0);
+   if(!nativeInk()?.imageAt(e.sails,-54,0,1,0,106,h,0,4,106,h))c.drawImage(e.sails,0,4,106,h,-54,0,106,h);
+   for(let i=0;i<3;i++)line(i===1?'#eed09a':'#b97b42',3,-39,h+i*2,-11,h+4+i*2,16,h+5+i*2,45,h+i*2)
+  },z,z);
+  const wave=sin(4*t+x)*3;
+  poly('#962938',x,top+1,x+17,top-2,x+40,top+wave,x+30,top+7+wave,x+42,top+14+wave,x+16,top+12,x,top+15);
+  diamond(x+11,top+7,4,'#f7c363');oval(x,top,3,3,'#ffd173')
+ }
+ line('#5b382b',1.3,-49,-197,59,-179,162,-92);
+ poly('#e0bb85',110,-134,150,-95,110,-105);poly('#fff0bc',112,-130,143,-99,116,-106);
+ for(const x of [-121,108]){
+  box(x-4,-69,9,10,'#573626');box(x-3,-68,6,7,'#fff3ad');glow(x,-65,26,'#ffb536',.29+.04*chop)
+ }
+}
+
 function coastProp43(k,e,t){
- if(k==='bowBench'||k==='staffBench')return shoreBench45(k==='staffBench',t);
+ if(k==='fieldAnvil')return shoreAnvil46();
+ if(k==='bowBench'||k==='staffBench')return at(0,0,()=>shoreBench45(k==='staffBench',t),.87,.87);
  if(k==='bell')return drawTrainingBell44(t);
  if(k==='mineral'){
   const h=e.grade?'#accbd7':'#c8743d';
@@ -28606,23 +28950,11 @@ function coastProp43(k,e,t){
   line('#703d28',4,-17,-29,24,-6);line('#ecbb76',2,-17,-30,24,-7);
   poly('#be803f',-15,-27,-27,-30,-29,-36,-24,-37,-12,-30);return
  }
- if(k==='arch'||k==='exitArch'){
-  const inside=k==='exitArch';
-  oval(0,-26,47,53,inside?'#ffcf70':'#110f1b');box(-46,-37,92,40,inside?'#fff4b5':'#17131d');
-  for(let d of [-1,1]){
-   box(d*43-9,-79,18,85,'#301d26');box(d*43-7,-78,14,81,'#815334');box(d*43-4,-75,3,72,'#b88552');
-   for(let j of [-63,-24,-17,-6]){box(43*d-10,j,20,5,'#282332');box(43*d-9,j,18,2,'#8f7a6a')}
-   line('#472832',12,43*d,-44,10*d,-79);line('#b87440',7,43*d,-44,10*d,-79);
-   fireLight(2,d*43,-31,t,d*19,48,.44,1.55)
-  }
-  box(-61,-85,122,15,'#321f29');box(-59,-84,118,10,'#975d35');box(-60,-85,120,3,'#d39856');
-  for(let j=-4;j<5;j++)box(j*13,-83,2,7,'#71422d');
-  box(-18,-96,36,29,'#2f2021');box(-16,-94,32,25,'#744733');
-  for(let d of [-1,1]){line('#e9b15b',3,9*d,-74,-7*d,-89);line('#ddd2b6',3,-11*d,-86,-6*d,-90,0,-92)}
-  for(let i=0;i<7;i++)box(-22,-21+4*i,44,2,'#744731');
-  for(let d of [-1,1])line('#ae9982',3,d*13,-22,d*15,6);
-  if(inside)glow(0,-19,69,'#ffd475',.16);return
+ if(k==='arch'){
+  for(const d of [-1,1]){glow(46*d,-34,43,'#ffad49',.24+.035*sin(4*t+d));fireLight(2,d*46,-34,t,d*19,38,.34,1.1)}
+  return
  }
+ if(k==='exitArch'){mineExit46(t);return}
  if(k==='cart'){
   oval(0,1,25,7,'#0f13207a');poly('#332332',-23,-27,23,-27,16,-5,-17,-5);
   for(let j=0;j<4;j++){box(-20+j,-26+j*5,40-2*j,4,'#9d5b38');box(-19+j,-26+j*5,38-2*j,1,'#dd9353')}
@@ -28650,37 +28982,7 @@ function coastProp43(k,e,t){
   for(let i=0;i<6;i++){box(-11,-49+i*8,18,7,i%2?'#b19a7b':'#a3876b');box(-11,-49+i*8,4,7,'#cfb589')}
   for(let y of [-56,-50,-7]){box(-16,y,32,6,'#66504b');box(-15,y,30,3,'#d9b47a')}return
  }
- if(k==='ship'){
-  const q=run.isle.departing&&e===run.isle.ship;
-  c.translate(0,2*sin(t*1.8));oval(0,5,108,21,'#0a334cb0');
-  for(let j=0;j<5;j++){let w=82+9*sin(t+j);oval(-4,1+j*3,w,10+j,'#caffed50',1)}
-  if(q)for(let j=0;j<12;j++)box(-93-(time*43+j*17)%121,8+8*sin(time*4+j),13,2,'#e5fff4a0');
-  poly('#472933',-111,-26,117,-34,86,1,55,14,-76,12);poly('#a25e37',-104,-25,109,-31,84,-1,56,10,-76,8);
-  for(let i=0;i<5;i++)line('#60342f',2,-99+i*4,-21+i*6,80,-22+i*6,109-i*5,-28+i*5);
-  poly('#cd9658',-99,-28,-65,-42,75,-42,108,-30,71,-18,-72,-18);
-  for(let i=0;i<6;i++)line('#9e6739',1,-75,-39+i*4,73,-39+i*4);
-  for(let x of [-68,-43,-18,7,32,57]){oval(x,-7,5,5,'#edb158');oval(x,-7,4,4,'#352032');box(x-2,-9,3,2,'#ffd36b')}
-  for(let x of [-30,44]){
-   const main=e===run.isle.ship,hoist=main?(q?min(1,run.isle.sail*1.52):0):1;
-   const v=(x<0?1:.68)*(.37+.63*hoist);
-   at(x,-34,()=>{
-    for(let side of [-1,1])line('#684030',1,0,-118,65*side,4);
-    box(-4,-141,8,145,'#553634');box(-3,-140,3,142,'#e2ab64');
-    line('#5f3630',5,-47,-110,47,-110);
-    for(let j=0;j<10;j++){
-     const a=j*8-39,b=(j+1)*8-39,h=-25-.006*a*a;
-     poly(j%2?'#e3c591':'#f5dda8',a,-108,b,-108,b+8,-64,b,h,a,h,a+8,-64);
-     line('#ba805158',1,a,-106,a+8,-64,a,h)
-    }
-    poly('#23666f',-9,-83,14,-83,14,-55,3,-46,-9,-55);
-    diamond(3,-66,8,'#efc577');diamond(3,-66,4,'#255363');
-    poly('#c84037',0,-138,43,-132+sin(t*2)*3,0,-121);diamond(0,-143,4,'#ffdc79')
-   },(x<0?1:.68),v)
-  }
-  if(q)at(4,-22,()=>knight(0,0,1,false,time,0,0,0,false,null,true),1,1);
-  line('#502b28',5,-108,-25,-77,-16,79,-16,114,-31);
-  line('#f9cc76',2,-108,-27,-77,-18,79,-18,114,-33);return
- }
+ if(k==='ship')return sail46(e,t);
 }
 
 function isleProp42(e){
@@ -28692,7 +28994,7 @@ function isleProp42(e){
  }
  const prior=c.globalAlpha;
  if(k==='oak'||k==='pine'||k==='timber')c.globalAlpha*=islandCover44(e,k);
- else if(k==='ship'&&!s.departing&&abs(hero.x-x)<104&&y-hero.y*Y<92)c.globalAlpha*=.43;
+ else if(k==='ship'&&!s.departing&&abs(hero.x-x)<145&&y-hero.y*Y<110)c.globalAlpha*=.55;
  else if(k!=='ship'&&y>hero.y*Y+5&&y<hero.y*Y+105&&abs(x-hero.x)<(k==='forge'?42:k==='bell'?41:25))c.globalAlpha*=k==='bell'?.18:.4;
  at(x,y,()=>{
   if(k==='pine'||k==='timber'){
@@ -28735,9 +29037,7 @@ function isleProp42(e){
    box(-17,-94,34,6,'#533936');box(-16,-94,32,2,'#de9961');box(-36,-7,72,8,'#4b3335');
    oval(0,-18,20,18,'#432330');box(-20,-19,40,15,'#432330');oval(0,-16,16,15,'#c6481b');box(-16,-17,32,11,'#c6481b');
    fireLight(0,0,-6,t,19,54,.42,.82);box(-26,-9,52,7,'#563838');box(-26,-9,52,2,'#faad55');
-   box(28,-13,20,15,'#55372c');box(31,-12,8,12,'#9f6541');
-   poly('#29313e',14,-26,53,-26,50,-19,44,-18,48,-12,27,-12,31,-19,22,-20);
-   box(14,-26,39,2,'#bed2c3');box(25,-22,24,2,'#586579');glow(0,-17,43,'#ffaa34',.35);return
+   glow(0,-17,43,'#ffaa34',.35);return
   }
  },k==='pine'||k==='timber'||k==='ship'?e.z:1,k==='pine'||k==='timber'||k==='ship'?e.z:1);
  c.globalAlpha=prior
@@ -33062,7 +33362,7 @@ function makeBorough(){
  }
  // A canopy extends north from the trunk. Reserve the sight line and the
  // walk-up lane before building the collision grid, including at the waystone.
- const gates=[plaza.beacon,plaza.master,...nodes.filter(n=>n.kind==='portal'||n.kind==='deed')];
+ const gates=[plaza.beacon,plaza.master,...(!run.land?[emberCourt.surveyor]:[]),...nodes.filter(n=>n.kind==='portal'||n.kind==='deed')];
  const obscuresGate=p=>gates.some(g=>abs(g.x-p.x)<96&&p.y>g.y-76&&p.y<g.y+218);
  const nearDoor=p=>run.structures.some(b=>{
   const ahead=p.y-(b.y+b.h);
@@ -41243,11 +41543,19 @@ function fishingSpot(n,base){
 }
 let townGateMasonry;
 function waystoneAt(n){travelArt(n,n.x,n.y*Y)}
+// Embercross services share the foreground and depth ordering of the crowd.
+function courtService46(n){
+ return !run.land&&run.world&&!run.home&&(n.kind==='surveyor'||n.kind==='slayer'||n.kind==='waystone'||n.kind==='deed')
+}
 function stationArt(n,camera){
  if(n.secondary)return;
  if(n.cw)return;
  if(n.south)return;
  let x=n.x,y=n.y*Y,k=n.kind;
+ if(courtService46(n)){
+  const magic=k==='deed'||k==='waystone';
+  glow(x,y-17,magic?56:40,k==='deed'?'#c398ff':k==='waystone'?'#94ffcf':'#ffcb73',magic?.21:.14,.86)
+ }
  // Stage only source-over details. Leave the surveyor on the main
  // canvas so the helmet light uses the additive glow pass.
  if(c===ctx&&frameScene){
@@ -41260,7 +41568,7 @@ function stationArt(n,camera){
  if(k==='ship'||k==='waystone'){travelArt(n,x,y);return}
  if(k==='fire'){drawBench(x,y,'fire');return}
  if(k==='vault'){chest(x,y);return}
- if(k==='deed'||k==='return'){doorway(x,y,'#cc8aff',.77);return}
+ if(k==='deed'||k==='return'){doorway(x,y,courtService46(n)?'#e5adff':'#cc8aff',.77);return}
  if(k==='lair'){doorway(x,y,bosses[n.boss].tint,1.42);return}
  if(k==='wood'){
  oak(x,y,n.size||(.88+n.grade*.045),n.grade,n.spent,n,camera)
@@ -41305,7 +41613,7 @@ function stationSprites(){
  if(stationView?.all===nodes&&stationView.count===nodes.length)return stationView;
  const floor=[],flames=[],gates=[];
  for(const n of nodes){
-  if(n.kind!=='wood'&&!n.hall&&!n.host&&!n.secondary&&!n.cw&&!n.south)(n.kind==='portal'?gates:floor).push(n);
+  if(n.kind!=='wood'&&!n.hall&&!n.host&&!n.secondary&&!n.cw&&!n.south)(n.kind==='portal'||courtService46(n)?gates:floor).push(n);
   if(n.kind==='fire'||n.kind==='return')flames.push(n)
  }
  return stationView={all:nodes,count:nodes.length,floor,flames,gates}
@@ -42108,6 +42416,8 @@ function meatMenu(){
  return '<h3>Butcher’s cuts</h3>'+ids.filter(has).map(dish).join('')+'<details><summary>Other cuts by Cooking level</summary>'+ids.filter(i=>!has(i)).map(dish).join('')+'</details>'
 }
 function cookView(){
+ if(run?.isle?.lesson46)return '<h2>Campfire</h2>'+skillMeter(cookbook[13].skill)+batchButtons()+'<h3>Fish, game and grain</h3>'+recipeList(cookbook.slice(13,butcher.first),'dish',13);
+
  return '<h2>'+(run.station?.kind==='fire'?'Campfire':run.home?'Kitchen':'Kitchen range')+'</h2>'+walletTown()+'<p class="hint">Cook directly from your fishing bag. For noted ingredients, deposit them at the bank and withdraw Items before cooking. Press F to eat once every 2.4 seconds. Potions grant temporary bonuses.</p>'+batchButtons()+meatMenu()+'<h3>Fish, game and grain</h3>'+recipeList(cookbook.slice(13,butcher.first),'dish',13)+'<h3>Garden recipes</h3>'+recipeList(cookbook.slice(0,13),'dish')
 }
 function portalView(){
@@ -42228,7 +42538,7 @@ function stockView(){
  return html
 }
 function foundryView(){
- const s=data.stock,i=alloyChoice,r=metals[i],qty=barCount(i),fits=smeltLimit(i,qty),open=lv(2)>=r[1],have=materialCount('b'+i);
+ const s=data.stock,i=alloyChoice,r=metals[i],qty=barCount(i),fits=smeltLimit(i,run.isle?.lesson46?min(2,qty):qty),open=lv(2)>=r[1],have=materialCount('b'+i);
  return '<div class="columns foundry"><div><h3>Smelting · Smithing '+lv(2)+'</h3>'+
  metals.map(([name,l],j)=>'<button class="entry '+(i===j?'chosen':'')+'" data-do="metal'+j+'">'+metalIcon(j)+'<span><b>'+name+'</b><small>Level '+l+(lv(2)<l?' · Locked':barCount(j)?' · Can make '+barCount(j):'')+'</small></span><span class="end">'+materialCount('b'+j)+' bars</span></button>').join('')+
  '</div><div><h3 style="color:'+r[5]+'">'+r[0]+' bar</h3><p class="subtle">Loose ore → notes → ore bag → furnace storage<br>2.4s per bar · Smithing '+r[1]+' · +'+r[3]+' XP per bar</p>'+
@@ -44536,7 +44846,7 @@ function openSkills29(slot,hub5=false,position=null){
  if(hub5)$('abilities5').setAttribute('aria-expanded','true');
  el.innerHTML='<section role="dialog" aria-label="'+(hub5?'Combat Abilities':'Choose a skill for '+key)+'">'+
   '<header><kbd>'+key+'</kbd><div><h3>'+(hub5?'Combat Abilities':'Choose a skill')+'</h3><small>'+styles[v]+' · '+schoolName29(v)+' '+L+' · 12 unique skills  /  9 shared</small></div><button type="button" class="toCombos15" data-do="ctx-combos15">Combos</button><button type="button" class="dismiss29" data-do="ctx-cancel" aria-label="Close skill menu">×</button></header>'+
-  (hub5?barStrip5(slot):'')+'<div class="rows29">'+rows+'</div><footer><canvas width="240" height="120" aria-label="Skill effect preview" id="demo15"></canvas><div id="effect29"></div><div id="swap29"></div></footer></section>';
+  (hub5?barStrip5(slot):'')+'<div class="rows29">'+rows+'</div><footer><canvas width="240" height="120" aria-label="Skill effect preview" id="demo15"></canvas><div class="skillText46" tabindex="0" aria-label="Ability description"><div id="effect29"></div><div id="swap29"></div></div></footer></section>';
  el.hidden=false;el.scrollTop=0;
  const start=list.findIndex(q=>barCode29(q.id,q.n)===current);
  const b=el.querySelector('[data-choice29="'+start+'"]');
@@ -44548,6 +44858,7 @@ function openSkills29(slot,hub5=false,position=null){
 function previewSkill29(index){
  const menu=itemMenu,q=menu?.list?.[index];if(!menu?.skillPicker||!q||menu.preview===index)return;
  menu.preview=index;
+ $('effect29').parentElement.scrollTop=0;
  menu.demo15=$('demo15');menu.start15=performance.now();menu.paint15=0;
  menu.art15=weaponFamily29(q.id)?runeIndex29(q.id,q.n,menu.style):q.id+19;
  combatArt.demonstrate15(menu.demo15,menu.art15,.51);
@@ -44813,6 +45124,7 @@ function keepWorldAction(){
  return !run?.complete&&(!!tracking||!!pathTarget&&(!interacting||collecting(interacting)))
 }
 function menu(m,skillId=-1,recipePage=-1){
+ if(run?.isle?.lesson46&&m!==run.isle.lesson46.screen)endShoreLesson46(run.isle);
  if(mode!==m)journal10=mode==='library'&&['guildBook','notebook','gemnotes','flJournal','workshop','gemwork','bowyer'].includes(m);
  listen29=-1;listenMenu8='';menuMessage8='';if(m==='pause'&&mode!=='pause'&&mode!=='lootFilter')tab29=0;
  if(m!==mode)bagsTab28=false;
@@ -44856,6 +45168,7 @@ function menu(m,skillId=-1,recipePage=-1){
  mode=m;confirmAction='';feedback='';$('tip').hidden=true;$('modal').hidden=false;renderMenu()
 }
 function closeMenu(){
+ if(run?.isle?.lesson46)endShoreLesson46(run.isle);
  if(run?.welcome44)run.welcome44=false;
  if(mode==='pause'&&$('panel').contains(document.activeElement))document.activeElement.blur();
  if(mode==='junker15')junker15.reset();
@@ -44980,7 +45293,8 @@ function renderPage8(){
   const list=document.querySelector('.scrollBox'),on=list?.querySelector('.chosen');
   if(on?.offsetTop&&on.offsetTop+on.offsetHeight>list.clientHeight)list.scrollTop=on.offsetTop-70
  }
- panel.scrollTop=0
+ panel.scrollTop=0;
+ if(run?.isle?.lesson46)showShoreLesson46(panel,run.isle.lesson46)
 }
 function qualityName(g){if(crownMotif(g))return 'Mythical';return g.commission!=null?'Trophy craft':g.hunt!=null?'Hunt mythic':g.guild?guildRank(g.guild):g.outfitter?'Starter':g.stave?flRanks[flItem(g).grade]:g.design?lapNames[lapItem(g).grade]:itemFinish(g)?finishRanks[itemFinish(g).grade]:g.art!=null?artRanks[artSpec(g.art).rank]:g.starter?'Starter':g.material!=null||g.gem!=null?'Crafted':qualities[g.q]}
 function nameOf(g){const motif=crownMotif(g);return (motif?g.motifs.ids.map(id=>motifs[g.motifs.p-4][id]).filter(m=>m.rank===2).map(m=>m.title).join(' + ')+' · ':'')+forgedName(g)+(armorFamily(g)&&g.material==null&&g.kit!=null?kitTitles[g.kit]+' ':'')+(g.s===0&&itemFinish(g)?.form?metals[g.material][0]:g.name)+(g.r?' +'+temperRank(g):'')}
@@ -45764,6 +46078,8 @@ function guideCommand(k){
 }
 
 function forgeView(){
+ if(run?.isle?.lesson46)return stationTabs()+'<canvas id="forgeMotion" width="246" height="54" aria-hidden="true"></canvas>'+(craft===3?foundryView():batchButtons()+benchView());
+
  let g=data.gear[forging],[gold,ore]=temperCost(g),limit=min(temperCap(g),2+lv(2)),dust=lv(3)>=25?1:3;
  let body;
  if(!craft&&g.empty){
@@ -46149,6 +46465,7 @@ function shrineView(){
  ${blessings.map(([t,d],i)=>!run.shrine.choices.includes(i)?'':`<button class="option" data-do="boon${i}">${iconRune(i%4)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}`
 }
 function act(k){
+ if(run?.isle?.lesson46&&teachAction46(k))return;
  if(k==='petKit26'){menu('petKit26');return}
  if(mode==='petKit26'&&/^kit26-(wear|strip)[0-9]+$/.test(k)){
   const p=activePet28();if(p)kitManage(p,k.slice(6),Number(k.match(/[0-9]+$/)[0]));return
@@ -47597,7 +47914,7 @@ function travelArt(n,x,y){
    brazier(23,-21,time)
   });return
  }
- const k=realms[run.land].hue;
+ const k=courtService46(n)?'#68ffd2':realms[run.land].hue;
  oval(x,y+1,23,11,'#1e2131a0');oval(x,y-3,19,10,'#34495b');oval(x,y-5,17,8,'#ad955e',2);
  glow(x,y-26,36,k,.43);const h=y-29+sin(time*2)*3;
  poly('#212e47',x,h-27,x+13,h,x,h+19,x-13,h);
@@ -47693,6 +48010,7 @@ function flagName(f){
  if(matches(...harborSpots[f.land]))return 'Port';
  const rift=riftSite(f.land);if(matches(rift.x,rift.y))return 'Rift gate';
  const {home,master,beacon}=plazaSites[f.land];
+ if(!f.land&&matches(emberCourt.surveyor.x,emberCourt.surveyor.y))return 'Mine Surveyor';
  if(matches(beacon.x,beacon.y))return 'Waystone';
  if(matches(home.x,home.y))return 'Home';
  if(matches(master.x,master.y))return masters[f.land].name+' · Mercenary';
@@ -54160,7 +54478,7 @@ function overStall(f,p){
 // Reserve extra space beyond the actual footprints for the width of the
 // cobbled paths, their curved corners, and a full approach to each counter.
 function courtReserve(x,y){
- if(abs(x)>380||y>545||y< -228)return false;
+ if(abs(x)>430||y>590||y< -228)return false;
  if(abs(x-emberCourt.x)<105&&abs(y-emberCourt.gate.y)<61)return true;
  if(courtDistance(x,y)<82)return true;
  for(const p of [...Object.values(plazaSites[0]),emberCourt.surveyor])
@@ -54305,21 +54623,6 @@ function rotundaFloor(){
    })
   }
   sill(-252,17,1.5,5);sill(251,10,-1.52,5);sill(0,224,0,5);
-  for(const p of [...Object.values(plazaSites[0]),emberCourt.surveyor]){
-   const a=p.x-x,b=(p.y-y)*Y;
-   at(a,b,()=>{
-    oval(0,1,44,27,'#59473b');oval(0,0,43,25,'#dcc391');oval(0,0,39,22,'#6b543d');
-    oval(0,0,37,20,'#597138');
-    for(let i=0;i<15;i++){
-     const t=i*TAU/15;
-     line('#775f4c',1,39*cos(t),22*sin(t),44*cos(t),26*sin(t))
-    }
-    for(let i=0;i<90;i++){
-     const t=R()*TAU,r=sqrt(R());box(35*r*cos(t),19*r*sin(t),2+R()*2,2,i%3?'#819337':'#3e643c')
-    }
-    for(const s of [-1,1])for(let j=0;j<5;j++)courtRose(s*(23+R()*11),R()*15-7,j,R)
-   })
-  }
   // Low crescent beds on the unused shoulders of the ring. Flowers sit
   // below the actors and leave every entrance and counter clear.
   for(const s of [-1,1])for(const [a,b] of [[-.78,-.54],[.46,.61],[1.04,1.19],[-1.33,-1.18]]){
@@ -55374,7 +55677,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r45  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r46  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -55857,7 +56160,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r45',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r46',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -64004,23 +64307,27 @@ async function prepareWorld(intro){
   show(14,tutorial?'Sailing to Tutorial Island':'Opening the gates of Embercross');await yieldFrame();
   resize();
   if(tutorial){
-   begin(1,false,'island');const atlas42=[],driver42=groundGPU.scene();combatArt.preload(atlas42);if(driver42)atlas42.push(()=>combatArt.reside(driver42));show(84,'Lighting the forge');
-   const island=run.isle;
-   island.ready=new Promise((resolve,reject)=>{
-    let i=0;
-    function warm(){
-     try{
-      const until=performance.now()+6;
-      while(i<atlas42.length){
-       atlas42[i++]();
-       if(performance.now()>=until){setTimeout(warm,8);return}
-      }
-      resolve()
-     }catch(error){reject(error)}
-    }
-    setTimeout(warm,15)
-   });
-   paint();show(100,'Landfall');await yieldFrame();
+   begin(1,false,'island');
+   const atlas42=[],driver42=groundGPU.scene();
+   show(24,'Preparing Copperdeep');await yieldFrame();
+   primeIsland46(run.isle,!run.isle.mine);
+   if(data.sound&&controls.music)prepareTrack('explorationNewMelody');
+   show(34,'Lighting the forge');await yieldFrame();
+   combatArt.preload(atlas42);
+   if(driver42)atlas42.push(()=>combatArt.reside(driver42));
+   // Finish the shared sheets behind the curtain. No timer can compete
+   // with the character creator or first playable frames on the beach.
+   let deadline=performance.now()+36;
+   for(let i=0;i<atlas42.length;i++){
+    atlas42[i]();
+    if(performance.now()<deadline)continue;
+    const part=(i+1)/atlas42.length;
+    show(36+floor(57*part),part<.66?'Preparing creatures and training partners':'Preparing weapons and spells');
+    await new Promise(ok=>setTimeout(ok,0));deadline=performance.now()+36
+   }
+   show(95,'Drawing the island');await yieldFrame();
+   paint();await yieldFrame();paint();
+   show(100,'Landfall');await yieldFrame();
    intro.remove();$('game').inert=false;enterWorld();return true
   }
   goHome();
