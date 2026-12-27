@@ -1271,7 +1271,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 @media(max-width:750px){#panel .preferences.camera38{grid-template-columns:minmax(0,1fr);gap:9px}#panel .camera38 .range38{flex-wrap:wrap;gap:6px}}
 #panel .preferences .zoomMinus{display:inline-block;width:10px;height:2px;vertical-align:middle;background:currentColor}
 #creator{color:#efe6cf;background:linear-gradient(135deg,#213344,#111c2b 69%,#192639);color-scheme:dark;position:fixed;inset:0;margin:auto;width:min(812px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;padding:0;border:1px solid #be9659;box-shadow:0 0 0 4px #0c111b,0 0 0 5px #775839,0 22px 80px #000c, inset 0 0 70px #0409176b;border-radius:7px;overflow:auto;font:15px Georgia,serif}
-#creator::backdrop{background:#030913bb;backdrop-filter:blur(4px)}
+#creator::backdrop{background:#030913bb;backdrop-filter:blur(4px)}body:has(#boot) #creator::backdrop{background:#060e1a;backdrop-filter:none}
 #creator *{box-sizing:border-box}
 #creator .maker{padding:22px 25px 19px}
 #creator .makerHead{text-align:center;color:#f6dfaf;margin-bottom:17px}
@@ -3137,7 +3137,18 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
  #game #panel .petKit26 header{flex-wrap:wrap}
 }
 </style>
-</head>
+<style>
+#game #coach41{position:absolute;left:50%;transform:translateX(-50%);bottom:max(6em,11%);max-width:min(88vw,37em);width:max-content;text-align:center;pointer-events:none;border:1px solid #b99b5e90;border-radius:5px;padding:.42em .95em;font:600 13px/1.32 'Segoe UI',sans-serif;color:#fff2c8;background:linear-gradient(100deg,#0d1c27ec,#152630ee);box-shadow:0 2px 9px #04091055}
+#game #coach41[hidden]{display:none}
+#game #coach41 strong{color:#87f3d6}
+#game #buffRail #dropStack{padding-bottom:2.7em}
+#game #goal{white-space:normal;line-height:1.4}
+#game .step41{background:#101f2d;border:1px solid #54645f;color:#e9e2c9;border-radius:4px;padding:.7em .9em;margin:.7em 0;line-height:1.45}
+#game .step41 b{color:#85ebd0}
+#game .loot41{font:13px/1.3 'Segoe UI',sans-serif;padding:.38em .6em;color:#ffe6a6;overflow-wrap:anywhere}
+#creator output#travelerName{display:block;font-weight:600;background:transparent;box-shadow:none;color:#ffe5aa;border:none;padding:.2rem 0;font-size:1.05em}
+@media(max-height:580px){#game #coach41{bottom:5.3em;font-size:11px}}
+</style></head>
 <body><div id="boot" role="status" aria-live="polite">
 <svg class="wake-scene" aria-hidden="true" viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
 <defs>
@@ -3208,7 +3219,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r40</small></div>
+</div><small>v0.80.29-r41</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -3233,7 +3244,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
   <div id="villageLabels" hidden></div>
   <div id="gather" hidden></div>
   <div id="work" hidden><span id="workName"></span><div class="track"><i id="workFill"></i></div></div>
-  <div id="guide"></div>
+  <div id="coach41" hidden role="status"></div><div id="guide"></div>
   <div id="notice"></div><div id="eggFind" role="status" hidden></div>
   <div id="xpDrops"></div><div id="buffRail"><section id="hero" data-tip="Knight">
     <div id="portrait"><canvas id="face" width="112" height="112"></canvas><b id="level">1</b></div>
@@ -6047,7 +6058,7 @@ function consumeFresh(id){
  const dish=cookbook.find(r=>r.id===id),potion=tonics.find(r=>r.id===id);
  if(dish&&hero.hp<stats().hp){
   if(hero.eatCd>0){explainItem(remedyWait('food'));return false}
-  const hp=hero.hp;heal(round(stats().hp*dish.heal/100));hero.eatCd=2.4;
+  const hp=hero.hp;heal(round(stats().hp*dish.heal/100));hero.eatCd=2.4;if(run.race)run.race.ate41=true;
   floating(hero,'+'+round(hero.hp-hp),'#98ffad')
  }
  else if(potion)data.buffs[id]=Date.now()+(potion.minutes||10)*60000;
@@ -6071,12 +6082,12 @@ function rations(){
 function eat(){
  if(hero.hp>=stats().hp){log('Life is full');return}
  const dish=rations().best;
- if(!dish){log('No food · Cook fish or meat at a fire or range.');return}
+ if(!dish){log('No food · Bake grain into stonebread at an inn or cook fish or meat.');return}
  consumeFresh(dish.id)
 }
 function foodHint(){
  const {n,best}=rations();
- return (best?n+' portions · '+goods[best.id][0]+' restores '+best.heal+'% life':'Bring cooked fish or meat')+' · F to eat · 2.4 s cooldown'
+ return (best?n+' portions · '+goods[best.id][0]+' restores '+round(stats().hp*best.heal/100)+' HP':'Bring stonebread, cooked fish or meat')+' · F to eat · 2.4 s cooldown'
 }
 function spoilNotes(e,roll){
  if(roll>=.045)return;
@@ -6852,10 +6863,11 @@ function paintDirection(ox,oy){
   const task=data.slayer.task;
   const sameHunt=task&&pin?.kind==='hunt'&&pin.s===task.target&&task.master===run.land;
   if(pin&&!sameHunt){
+   if(run.inside&&run.lead41)return;
    if(job||busyFighting())return;
-   target=pin
+   target=aroundInn41()||pin
   }else{
-   target=slayerDestination();
+   target=focusSurvey41()?null:slayerDestination();
    quarry=!!target;
    if(!target&&!hero.room&&!job&&!pin){target=run.roadGuide;road=true}
   }
@@ -6863,7 +6875,7 @@ function paintDirection(ox,oy){
  if(!target||target.hp<=0||target.spent)return;
  if(road&&target.roadStep){
   const [x,y,h]=southAnchors.wheel;
-  if(directionMarker({x,y},ox,oy,h).visible)return
+  if(directionMarker({x,y},ox,oy,h).visible&&hero.y>=2260)return
  }
  if(!quarry&&!road&&dist(hero,target)<38)return;
  let p=target,lift=quarry?(p.kind==='slayer'?82:p.type===2?65:56)+(p.lift||0):p.kind==='exit'?78:p.kind==='wood'?68:p.type===3?75:44;
@@ -6878,7 +6890,10 @@ function paintDirection(ox,oy){
  const k=quarry?slayerColor(target):'#ffe08e';
  const m=directionMarker(p,ox,oy,lift);
  if(m.visible){
-  if(road&&target.roadStep)return;
+  if(road&&target.roadStep){
+   if(dist(hero,target)>55){glow(m.x,m.y,15,k,.32);taskChevron(m.x,m.y,angle(hero,target),k,.92)}
+   return
+  }
   if(road&&dist(hero,target)<42)return;
   if(quarry&&target.kind!=='slayer')oval(p.x+ox,p.y*Y+oy+1,(p.radius||12)+5,8,k,1.4);
   glow(m.x,m.y,18,k,.36);taskChevron(m.x,m.y,m.a,k,1);return
@@ -6890,7 +6905,7 @@ function paintDirection(ox,oy){
 
 function slayerTracker(){
  const t=data.slayer.task;
- if(!t||pin&&pin.kind!=='hunt')return;
+ if(!t||focusSurvey41()||pin&&pin.kind!=='hunt')return;
  if(t.vortex&&t.done===0){
   const dest=slayerDestination();
   dom('task','Mercenary · Monster vortex');
@@ -6918,13 +6933,13 @@ function assignmentCard(){
  '<div class="actions compact">'+(here?(ready&&masterNearby()?action('claimHunt','Collect rewards',true,true):action(ready?'masterRoute':'taskRoute',ready?'Find '+masters[cwMaster()].name:waiting?quarryStatus(t.target):'Track '+r[1],!waiting,true)):run.world&&!run.home?action('atlas','Travel atlas'):'')+'</div></div>'
 }
 const standardCancelFee=20;
-function cancelFee(t){return t.vortex?0:standardCancelFee}
+function cancelFee(t){return t.vortex||(firstHunt41(t.master)&&t.count===8)?0:standardCancelFee}
 function cancelTaskView(t){
  if(t.done===t.count)return '';
  const fee=cancelFee(t),marks=data.slayer.marks;
  const price=fee?fee+' Mercenary marks':'Free';
  if(confirmAction==='abandon'){
-  return '<div class="info">'+(fee?'You’ll lose assignment progress and keep earned XP.':'The vortex will stay open. You’ll keep all your marks.')+' <b>Canceling resets your task streak.</b>'+
+  return '<div class="info">'+(fee?'You’ll lose assignment progress and keep earned XP.':t.vortex?'The vortex will stay open. You’ll keep all your marks.':'You’ll keep earned XP and lose hunt progress.')+' <b>Canceling resets your task streak.</b>'+
    '<div class="actions compact">'+action('keepTask','Keep assignment')+action('confirmLeave','Confirm cancellation · '+price,marks>=fee)+'</div></div>'
  }
  return action('leaveTask','Cancel assignment · '+price,marks>=fee)+
@@ -6939,6 +6954,29 @@ function vortexOfferView(){
   '<small>Declining keeps your streak. Canceling an accepted task resets it without a mark fee.</small><div class="actions compact">'+
   action('acceptVortex','Accept assignment',true,true)+action('declineVortex','Decline · Free')+'</div></div>'
 }
+
+function firstHunt41(rank){return rank===0&&!data.slayer.completed}
+function offerBody41(t){
+ const r=species[t.target],pay=slayerRewards(t),free=cancelFee(t)===0;
+ let near41=Infinity;
+ for(const e of enemies)if(e.wild===t.target&&attackable(e)&&e.king==null&&(!wildPacks[e.pack-1]?.rover||dist(e,hero)<=435))near41=min(near41,dist(e,hero));
+ const risk=huntLevel(r[4])>battleLevel()?'Above your level':free?'Pack fight · Approach from the edge':'Pack hunt';
+ return '<div class="contract"><h3>'+t.count+' × '+r[0]+' · Lv '+huntLevel(r[4])+'</h3>'+
+ '<p>'+r[1]+' · '+(near41<Infinity?round(near41/10)+' m':realms[t.master].name)+' · '+risk+'<br>'+(free?'Introductory hunt · Free to cancel':'Cancel for '+standardCancelFee+' marks')+'</p>'+
+ '<small>Reward · '+pay.gold+' gold · '+pay.bonus+' XP · '+pay.marks+' marks · Rare gear</small>'+
+ (run.hole?'<p>Accept to track this hunt. Your survey stays in the journal ('+caps8.journal+').</p>':'')+
+ '<div class="actions">'+action('starter41-accept','Accept and track',true,true)+action('starter41-decline','Decline · Free')+'</div></div>'
+}
+function contract41(k){
+ const t=run.offer41,s=data.slayer;
+ if(!t||mode!=='slayer'||s.task||cwMaster()!==t.master||!masterNearby()||lv(16)<masters[t.master].level)return;
+ if(k==='accept'&&validSlayer({...s,task:t})){
+  s.task=t;s.last=t.target;pin=null;run.focusMine41=false;followedShaft41=null;run.lead41=null;
+  feedback='Tracking '+species[t.target][0]+(run.hole?' · Survey kept · '+caps8.journal+' to switch':' · Follow gold to the hunt');
+  sound('click');save()
+ }
+ run.offer41=null;renderMenu()
+}
 function slayerView(){
  const m=masters[cwMaster()],s=data.slayer,t=s.task,access=lv(16)>=m.level;
  const atHome=!!t&&t.master===cwMaster();
@@ -6946,8 +6984,10 @@ function slayerView(){
  (!t?contractPreview(cwMaster()):'')+
  (t?(atHome&&!t.vortex?huntPortrait(recordId(t.target)):'')+assignmentCard()+cancelTaskView(t):
  confirmAction==='vortexOffer'?vortexOfferView():
- '<p>'+ (access?'Hunt local monsters for rare gear and Mercenary marks. Canceling a regular assignment costs '+standardCancelFee+' Mercenary marks. Vortex assignments are optional and free to cancel.':'Reach Mercenary '+m.level+' to take my assignments. Visit a lower-level master first.')+'</p>'+action('takeTask','Request assignment',access,true))+
- '</section><section><h3>Mercenary Masters</h3>'+masters.map((a,i)=>'<div class="masterRow '+(i===cwMaster()?'current':'')+'"><span style="color:'+a.tint+'">'+a.name+'<small>'+realms[i].city+' · '+slayerRange(i).join('–')+' kills · '+contractBase(i)+' marks</small></span><b class="'+(lv(16)>=a.level?'positive':'subtle')+'">Lv '+a.level+'</b></div>').join('')+
+ run.offer41?.master===cwMaster()?offerBody41(run.offer41):
+ firstHunt41(cwMaster())?'<p>Try an eight-kill hunt in Orchard Run. You can stop for free.</p>'+action('takeTask','Preview first hunt',access,true):
+ '<p>'+ (access?'Hunt local monsters for rare gear and Mercenary marks. Canceling a regular assignment costs '+standardCancelFee+' Mercenary marks. Vortex assignments are optional and free to cancel.':'Reach Mercenary '+m.level+' to take my assignments. Visit a lower-level master first.')+'</p>'+action('takeTask','Preview assignment',access,true))+
+ '</section><section><h3>Mercenary Masters</h3>'+masters.map((a,i)=>'<div class="masterRow '+(i===cwMaster()?'current':'')+'"><span style="color:'+a.tint+'">'+a.name+'<small>'+realms[i].city+' · '+(firstHunt41(i)?'8 starter':slayerRange(i).join('–'))+' kills · '+contractBase(i)+' marks</small></span><b class="'+(lv(16)>=a.level?'positive':'subtle')+'">Lv '+a.level+'</b></div>').join('')+
  '<p class="hint">Gold arrows mark living targets. If the camp is empty, watch the respawn timer. A green arrow points to the local master. Turn in anywhere for the assigning master’s rate. Every 10th task pays 5× marks and every 100th pays 25× instead. Canceling resets your streak.</p><p class="hint">'+s.completed+' completed · '+s.marks+' marks held · L opens your journal.</p></section></div>'
 }
 function slayerCommand(k){
@@ -6960,7 +7000,9 @@ function slayerCommand(k){
   }
   const target=data.slayer.task.target;
   const dest=slayerDestination();
-  if(dest){closeMenu();activate();clearTarget();pin={x:dest.x,y:dest.y,s:target,kind:'hunt',preyId:dest.id};if(mouseMoves())route(pin.x,pin.y)}
+  if(dest){closeMenu();activate();clearTarget();run.focusMine41=false;followedShaft41=null;
+   if(run.hole)notice('Tracking '+species[target][0]+' · Survey saved in '+caps8.journal);
+   pin={x:dest.x,y:dest.y,s:target,kind:'hunt',preyId:dest.id};if(mouseMoves())route(pin.x,pin.y)}
   return true
  }
  if(!['claimHunt','leaveTask','confirmLeave','keepTask','takeTask','acceptVortex','declineVortex'].includes(k)||!masterNearby())return false;
@@ -6970,14 +7012,14 @@ function slayerCommand(k){
   if(k!=='acceptVortex')return true;
   if(!openVortex()){feedback='No clearing is available. Try again or decline for free.';renderMenu();return true}
   s.task={master:id,target:residents(id)[id?4:3],count:1,done:0,vortex:true};
-  confirmAction='';feedback='';pin=null;sound('boss')
+  confirmAction='';feedback='';pin=null;sound('boss');run.focusMine41=false;followedShaft41=null;run.offer41=null
  }else if(k==='takeTask'&&mode==='slayer'&&!t&&lv(16)>=masters[id].level){
   feedback='';
-  if(Math.random()<.05){confirmAction='vortexOffer';sound('click');renderMenu();return true}
+  if(!firstHunt41(id)&&Math.random()<.05){confirmAction='vortexOffer';sound('click');renderMenu();return true}
   const choices=residents(id).filter(j=>j!==s.last&&(id||species[j][4]<=1+floor(lv(16)/3)));
   const target=choices.length?pick(choices):0;
   const [low,high]=slayerRange(id);
-  s.task={master:id,target,count:low+floor(Math.random()*(high-low+1)),done:0};s.last=target;pin=null;
+  run.offer41=firstHunt41(id)?{master:id,target:0,count:8,done:0}:{master:id,target,count:low+floor(Math.random()*(high-low+1)),done:0};
   sound('click')
  }else if(['leaveTask','keepTask','confirmLeave'].includes(k)&&mode==='slayer'&&t&&t.done<t.count){
   const fee=cancelFee(t);
@@ -6985,7 +7027,7 @@ function slayerCommand(k){
   if(k==='leaveTask'){confirmAction='abandon';renderMenu();return true}
   if(confirmAction!=='abandon')return true;
   s.marks-=fee;s.streak=0;s.task=null;pin=null;confirmAction='';
-  feedback=fee?'Assignment canceled · −'+fee+' Mercenary marks':'Vortex assignment canceled for free.'
+  feedback=fee?'Assignment canceled · −'+fee+' Mercenary marks':'Assignment canceled for free.'
  }else if(k==='claimHunt'&&t&&t.done===t.count){
   const r=slayerRewards(t);
   s.task=null;s.completed++;s.streak++;s.marks+=r.marks;
@@ -9604,7 +9646,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r40</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r41</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -26631,6 +26673,10 @@ function drawWorldLayers(){
  if(frameScene)frameScene.resolveColour(sky);
  if(scene)scene.sheet();
  if(run.south||run.race)southSigns();
+ if(run.lesson41&&!hero.room&&onScreen(run.lesson41.x,run.lesson41.y,65))southLabel(run.lesson41.x,run.lesson41.y*Y-36,'Practice copper','#e7d693');
+ if(run.race&&run.hoverSpin41&&!mode&&!$('tip').hidden){
+  const rad=61*cached.area;oval(hero.x,hero.y*Y,rad,rad*Y,'#8fdffc',1.4)
+ }
  if(h.frost>0)circleArt(x,y,20,'#84efff',.9,-time,Y);
 
  combatArt.drawBolts(false,scene,ox,oy,matrix);
@@ -26666,7 +26712,10 @@ function drawWorldLayers(){
     at(x-9,y-9,()=>drawEquipmentIcon(['Blade','Bow','Staff'][style],4),.45,.45)
    }
    const npc=run.surveyor;
-   if(npc&&onScreen(npc.x,npc.y,100))surveySignal(npc.x,npc.y*Y-62)
+   if(npc&&onScreen(npc.x,npc.y,100)){
+    surveySignal(npc.x,npc.y*Y-45);
+    if((run.hole||run.lead41==='talla'||dist(hero,npc)<78)&&(!opening41()||data.south.stage>0))southLabel(npc.x,npc.y*Y-69,npc.name+' · Mining','#abffdb')
+   }
   }
  }
 }
@@ -26678,7 +26727,7 @@ function dungeonRadarChanged(can,scale){
  function put(x){if(last[at]!==x){dirty=true;last[at]=x}at++}
  function track(p){put(p);if(p){put(p.x);put(p.y)}}
  put(run);put(realm.rev);put(can.width);put(can.height);put(scale);
- put(run.summoned);put(run.won);if(run.view39)put(run.view39.rev);track(hero);put(hero.a);
+ put(run.summoned);put(run.won);if(run.race){put(run.race.open);put(run.race.dry);put(run.race.done)}if(run.view39)put(run.view39.rev);track(hero);put(hero.a);
  track(run.returnGate);track(run.crew?.[0]);track(radarWalk?pathTarget:null);
  for(const n of nodes)if(!n.spent&&mapInView(n,7)){
   track(n);put(n.kind);put(n.grade);put(n.colossus);put(n.open);put(n.rank)
@@ -26720,6 +26769,11 @@ function drawMap(canvas,full=false){
  const x=(i-row*N-center)*grid,y=(row-center)*grid;
  box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,f&&!f.seen[i]?'#162330':run.waterCells?.[i]?'#216480':solid[i-1]||solid[i+1]||solid[i-N]||solid[i+N]?'#4e6476':'#243545')
  }
+ }
+ if(run.race){
+  box(-82*s,-263*s,164*s,157*s,run.race.dry?'#56ae86':'#3589b1');
+  line(run.race.open?'#8affe6':'#f68c65',3,-80*s,-48*s,80*s,-48*s);
+  if(full){southLabel(65,-166*s,'Spillway');southLabel(62,-43*s,run.race.open?'Open gate':'Gate')}
  }
  for(let n of nodes)if(!n.spent&&inside(n))diamond(n.x*s,n.y*s,full?4.5:3.6,run.mine?caveMark(n):n.kind==='ore'?'#47d9ff':'#ffcf74');
  if(!run.father&&!run.race&&!run.mine&&!run.won&&!run.instance&&(!f||f.seen[cell(0,-96)]||full))oval(0,-96*s,4,4,'#42d9df',1.5);
@@ -27826,7 +27880,7 @@ const traits=[
 ];
 function favored(e){return e.type!==2?pick([0,3,4,...armorSlots]):[3,pick(armorSlots),pick([0,0,4])][e.region]}
 function warningAt(origin,rad,delay,k,damage,damageType='magic'){
- const h=combatPools.warnings.take();
+ const h=combatPools.warnings.take();h.source41=attacker41;
  h.x=origin.x;h.y=origin.y;h.rad=rad;h.d=h.t=delay;h.k=k;h.damage=damage;h.damageType=damageType;
  h.element=h.hatch=h.sigil=h.vortex=h.volley=h.speed=undefined;
  hazards[hazards.length]=h
@@ -28042,6 +28096,7 @@ function tickDrops(dt){
 }
 function groundName(o){return o.item?nameOf(o.item):o.name}
 function takeGround(items){
+ const example41=run.race&&items.length===1?items[0]:null;
  if(run.complete||hero.hp<=0)return;
  let total=0;
  for(const o of items){
@@ -28065,6 +28120,12 @@ function takeGround(items){
  }
  if(total){
   if(!items.some(o=>o.item))sound('loot');
+  if(example41)log('Picked up '+groundName(example41)+' × '+total+(example41.id==='grub'?' · Use for rod bait':example41.id==='rag'?' · 1 scrap + 1 bloom → Bloodroot at Apothecary':''),'#a9f6de');
+  if(run.race){
+   const material=items.find(o=>o.id==='grub'||o.id==='rag'||o.id==='hide'||o.id==='cloth'||o.id==='sinew');
+   if(material&&!run.race.recipe41){run.race.recipe41=material.id;notice(caps8.pack+' · Inventory   / · '+groundName(material)+' recipes');run.race.loot41=true}
+   else if(!run.race.loot41){run.race.loot41=true;notice(caps8.pack+' · Open inventory to inspect your loot')}
+  }
 
   if(job&&((collecting(job)||job.kind==='fish')&&!canGather(job)||job.task&&orderBlocked(job.task)||job.kind==='harvest'&&used()>=capacity25()))cancelWork();
   save();updateDock(true)
@@ -28116,7 +28177,8 @@ function lootHud(){
  const pager=pages>1?'<button data-do="loot-prev" aria-label="Previous drops">‹</button>'+(page+1)+' / '+pages+'<button data-do="loot-next" aria-label="Next drops">›</button>':rows.length;
  const header='<div class="lootHead"><span>Nearby loot</span><small>'+pager+'</small></div>';
  const visible=run.lootRows=rows.slice(page*size,page*size+size);
- const html=header+'<div class="dropGrid">'+visible.map(({o,g,n,token,t})=>{
+ const single41=rows.length===1?rows[0]:null;
+ const html=header+(single41?'<div class="loot41">'+groundName(single41.o)+' × '+single41.n+'</div>':'')+'<div class="dropGrid">'+visible.map(({o,g,n,token,t})=>{
   const tint=o.essence16?provisions.cards[o.essence16.hunt].tint:g?dropTints[dropRank(g)]:'transparent';
   return '<button type="button" data-do="loot-row-'+token+'" class="dropCell'+(autoLoot(o)?'':' manual')+(t<=15?' fading':'')+'" aria-label="Take '+groundName(o)+' × '+n+'" style="--tier:'+tint+'">'+(o.essence16?packIcon(o):packIcon(g?{g}:{id:o.id}))+(n>1?'<b>'+fmt(n)+'</b>':'')+'</button>'
  }).join('')+'</div><div class="lootFoot"><button data-do="loot-bulk"><kbd>V</kbd>'+(controls.loot.length?'Loot selected':'Loot all')+'</button>'+(used()>=capacity25()?'<b>Pack full</b>':!$('prompt').hidden||job?.strike>0?'':'<span><kbd>E</kbd>Nearest</span>')+'</div>';
@@ -28823,7 +28885,7 @@ function clearCombatLayers(){
  spareShots.clear(shots);combatPools.warnings.clear(hazards);combatPools.effects.clear(effects)
 }
 function spawnShot(x,y,a,speed,t,damage,col,vortex,damageType='magic'){
- const o=spareShots.take();o.arrow17=false;
+ const o=spareShots.take();o.arrow17=false;o.source41=attacker41;
  o.x=x;o.y=y;o.a=a;o.speed=speed;o.t=t;o.damage=damage;o.col=col;o.vortex=vortex;o.damageType=damageType;
  o.dirX=cos(a);o.dirY=sin(a);shots[shots.length]=o
 }
@@ -28946,7 +29008,7 @@ function incomingFeedback(loss){
 }
 // Direct weapon strikes and body contact are physical. Ranged attacks
 // carry their type on their pooled record from release through impact.
-function hurt(n,pen=false,damageType='physical'){
+function hurt(n,pen=false,damageType='physical',origin41=attacker41){
  if(hero.respawnWard||hero.inv>0||hero.hp<=0||run.won||run.world&&!run.home&&!pen&&protectedFromWildlife())return;
  n=hybrid.incoming(n);if(!n)return;
  let s=stats();
@@ -28972,8 +29034,12 @@ function hurt(n,pen=false,damageType='physical'){
  }
  hero.winceUntil=time+.32;battleFace(1.4);
  if(challenge&&s.sky.brace&&!braced)hero.bracedUntil=time+.7;
- hero.hp=max(0,hero.hp-loss);if(!challenge)hero.inv=.52;
+ hero.hp=max(0,hero.hp-loss);if(!hero.hp&&(run.world||run.mine)){
+  const who=origin41?.wild!=null?species[origin41.wild]:null;
+  run.lastCause41=(run.mine?(origin41?.type===3?run.bossName:'Golem · Lv '+huntLevel(run.tier)):who?who[0]+' · Lv '+huntLevel(origin41.eventTier??who[4]):damageType==='magic'?'Magic attack':damageType==='elemental'?'Ground effect':'Physical attack')+' · '+round(loss)+' damage'
+ }if(!challenge)hero.inv=.52;
  incomingFeedback(loss);
+ if(run.race&&loss>0)run.race.gotHit41=true;
  if(loss>0&&hero.hp>0&&auraOn29())respond5(s,'H',hero,hero.a);
  if(hero.hp<=0){finish();return}
  if(s.jewels[4]&&time>=(hero.iceAt||0)){
@@ -30657,8 +30723,9 @@ const field17=(()=>{
  }
  return {profile,member,plans,init,field,range,rally,observe,arrange,tick,warn,wind,meleeWind}
 })();
+let attacker41=null;
 function monsterTick(e,dt){
- stepMonster(e,dt);
+ attacker41=e;stepMonster(e,dt);attacker41=null;
  // A rush or blink can cross a cell before another actor tests this lane.
  if(combatGrid.valid)combatGrid.relocate(e)
 }
@@ -30838,6 +30905,19 @@ function tick(dt){
  reveal();flood(cell(hero.x,hero.y));
  // An alerted pack keeps following the player through the corridor network.
  const alarm=run.engaged;
+ if(run.firstMine41&&!run.summoned){
+  if(!run.readyMine41&&(alarm.size||hero.x*hero.x+(hero.y-12)**2>36**2))run.readyMine41=true;
+  if(run.readyMine41){
+   let closest=null,limit=136*136;
+   for(const e of enemies){
+    if(e.hp<=0)continue;
+    if(e.awake||alarm.has(e.pack)){closest=null;break}
+    const d=d2Combat(e,hero);
+    if(d<limit&&(run.waterCells?projectileLine(e,hero):lineOpen(e,hero))){limit=d;closest=e}
+   }
+   if(closest)alarm.add(closest.pack)
+  }
+ }else
  for(let e of enemies)if(!e.awake&&!alarm.has(e.pack)&&abs(e.x-hero.x)<278&&abs(e.y-hero.y)<278&&d2Combat(e,hero)<278*278&&(run.waterCells?projectileLine(e,hero):lineOpen(e,hero)))alarm.add(e.pack);
  let awakeCount=0;
  for(let e of enemies){
@@ -30850,7 +30930,7 @@ function tick(dt){
  if(e.remoteStep27)e.remoteStep27=false;
  if(!e.awake&&!alarm.has(e.pack)&&(abs(e.x-hero.x)>520||abs(e.y-hero.y)>520))continue;
  if(alarm.has(e.pack))e.awake=true;
- if(e.awake){active[awakeCount++]=e;if(e.rank)packTick(e,dt);else if(e.type===2&&e.hp>0)eliteTick(e,dt)}else roam(e,dt)
+ if(e.awake){active[awakeCount++]=e;if(e.rank)packTick(e,dt);else if(e.type===2&&e.hp>0)eliteTick(e,dt)}else if(!run.firstMine41)roam(e,dt)
  }
  active.length=awakeCount;groupByPosition(enemies);
  if(hero.dashStep)dashContacts();
@@ -30863,7 +30943,7 @@ function tick(dt){
  if(o.t<=0)continue;
  o.x+=dt*(o.dirX??cos(o.a))*o.speed;o.y+=dt*(o.dirY??sin(o.a))*o.speed;
  if(!walkable(o.x,o.y)){prism34.impact(o.x,o.y,o.a,o.arrow17?1:prism34.tint(o.col),36,10);o.t=0;continue}
- if(d2Combat(o,hero)<169&&lineOpen(o,hero)){if(hero.dash&&cached.signs)patternCombat.dodge(cached);hurt(o.damage,false,o.damageType);prism34.impact(o.x,o.y,o.a,o.arrow17?1:prism34.tint(o.col),31,10);o.t=0;if(run.complete)return}
+ if(d2Combat(o,hero)<169&&lineOpen(o,hero)){if(hero.dash&&cached.signs)patternCombat.dodge(cached);hurt(o.damage,false,o.damageType,o.source41);prism34.impact(o.x,o.y,o.a,o.arrow17?1:prism34.tint(o.col),31,10);o.t=0;if(run.complete)return}
  o.t-=dt
  }
  retainLive(shots,spareShots);
@@ -30872,7 +30952,7 @@ function tick(dt){
   if(h.hatch)releaseBrood(h);
   if(h.volley)vortexVolley(h);
   if(d2Combat(hero,h)<(h.rad+3)**2&&lineOpen(h,hero)){
-   const hp=hero.hp;hurt(h.damage,false,h.element==null?h.damageType:'elemental');
+   const hp=hero.hp;hurt(h.damage,false,h.element==null?h.damageType:'elemental',h.source41);
    if(h.element===1&&hp>hero.hp&&!cached.prize(1))hero.frost=1.65
   }
   if(run.complete)return;
@@ -31241,7 +31321,7 @@ function refreshStations(){
  }
 }
 function growing(n){return (data.estate.plots[n.id]||0)>worldTime}
-function stationRange(n){if(n.kind==='court')return n.name?46:42;if(n.kind==='keep')return 128;if(n.hall?.civic)return n.hall.h+10;return n.deck!=null?(n.action==='exit'?18:n.action==='suite'?24:32):n.indoor?(n.action==='exit'?23:n.action==='suite'?24:44):n.door?52:n.cw==='townsfolk'?40:n.cw&&n.kind==='post'?63:n.south?54:n.hall?52:['forge','cook','market','portal','deed','vault','return','lair'].includes(n.kind)?54:n.kind==='farm'?(n.wide?56:39):47}
+function stationRange(n){if(n.south==='gate'&&data.south.stage>=2)return 94;if(n.south==='post'||n.south==='wheel')return 68;if(n.kind==='court')return n.name?46:42;if(n.kind==='keep')return 128;if(n.hall?.civic)return n.hall.h+10;return n.deck!=null?(n.action==='exit'?18:n.action==='suite'?24:32):n.indoor?(n.action==='exit'?23:n.action==='suite'?24:44):n.door?52:n.cw==='townsfolk'?40:n.cw&&n.kind==='post'?63:n.south?54:n.hall?52:['forge','cook','market','portal','deed','vault','return','lair'].includes(n.kind)?54:n.kind==='farm'?(n.wide?56:39):47}
 function stationName(n){
  if(run.home&&n.kind==='gem')return 'Gem bench';
  if(run.home&&localCraft[n.kind])return localCraft[n.kind][0];
@@ -31256,6 +31336,7 @@ function stationName(n){
  if(n.cw&&n.kind==="post")return cwTitle(n);
  if(n.south)return southName(n);
  if(n.stall)return 'Trade · '+n.merchant.title;
+ if(n.practice41)return 'Practice copper · Mine';
  if(n.kind==='surveyor')return n.name+' · '+surveyStatus();
  if(n.kind==='sinkhole')return 'Descend · '+surfaceName(n);
  if(n.kind==='citizen')return n.name+' · '+n.role;
@@ -31279,7 +31360,72 @@ function stationName(n){
 function innPassage(n){
  return !!(n&&(n.innDoor||n.door&&n.role==='I'||n.action==='exit'&&run.inside?.inn))
 }
+
+// Resolve the current interaction once by range. Pointer clicks still select a specific service.
+
+function besideTalla41(){
+ const a=run.surveyor;
+ return run.south&&!hero.room&&!run.inside&&!job&&a&&dist(hero,a)<stationRange(a)&&lineOpen(hero,a)
+}
+function otherContact41(){
+ if(!besideTalla41())return;
+ for(const n of run.stalls||[])if(dist(hero,n)<stationRange(n)&&inFrontOfStall(n.stall,hero))return n;
+ for(const n of run.folk)if(n.kind==='citizen'&&!n.room&&n.activity!=='sleep'&&dist(hero,n)<39&&lineOpen(hero,n))return n
+}
+function nextContact41(){
+ if(!besideTalla41()||!otherContact41())return false;
+ const a=[run.surveyor];
+ for(const n of run.stalls||[])if(dist(hero,n)<stationRange(n)&&inFrontOfStall(n.stall,hero))a.push(n);
+ for(const n of run.folk)if(n.kind==='citizen'&&!n.room&&n.activity!=='sleep'&&dist(hero,n)<39&&lineOpen(hero,n))a.push(n);
+ run.pickContact41=a[(a.indexOf(nearStation())+1)%a.length];
+ hud(true);return true
+}
+function priority41(){
+ if(!run.world||!run.south||hero.room||run.inside||job)return null;
+ const contact=run.pickContact41;
+ if(contact){
+  if(besideTalla41()&&dist(hero,contact)<(contact.kind==='citizen'?39:stationRange(contact))&&(contact.stall?inFrontOfStall(contact.stall,hero):lineOpen(hero,contact)))return contact;
+  run.pickContact41=null
+ }
+ const m=run.south.marks,q=data.south.stage;
+ if(pin&&(pin===run.surveyor||pin.kind==='slayer'||pin.practice41||pin===run.hole)&&dist(hero,pin)<stationRange(pin)&&lineOpen(hero,pin))return pin;
+ const n=q===0||q===4&&!pin?m.post:q===1?m.wheel:q===2?m.gate:q===3?m.cart:null;
+ if(n&&dist(n,hero)<stationRange(n)&&hfReach(n))return n;
+ if(q===4&&!pin&&run.lesson41&&dist(hero,run.lesson41)<stationRange(run.lesson41)&&lineOpen(hero,run.lesson41))return run.lesson41;
+ const a=run.surveyor;
+ if(a&&dist(hero,a)<min(47,stationRange(a))&&(!pin||pin===a)&&lineOpen(hero,a))return a;
+ return null
+}
+function walkHint41(){
+ return mouseMoves()?'Click the ground to move':'WASD to move'
+}
+function opening41(){
+ return run.south&&!run.land&&data.south.stage<4&&!run.reach?.cave&&!run.home
+}
+function questPoint41(){
+ if(!opening41())return null;
+ const m=run.south.marks;
+ return [m.post,m.wheel,m.gate,m.cart][data.south.stage]
+}
+function place41(){
+ return ['Fountain board','Honeyfields Mill','Millrace arch','Maris · Copper Hearth'][data.south.stage]
+}
+function millStep41(m){
+ const {x,y}=hero;
+ if(y<460)return [-72,472,'Leave through the south gate ↓'];
+ if(y<858&&x<350)return [-72,879,'Past the guards to the fork ↓'];
+ if(x<410&&y<906)return [460,879,'Turn east between the walls →'];
+ if(x<410&&y<1140)return [min(x,152),879,'North of the cottage, then east ↑'];
+ if(y<1690&&x<335)return [486,max(1190,y),'East to the fenced cattle road →'];
+ if(y<1160)return [511,1210,'Follow the farm road south ↓'];
+ if(y<1700)return [510,1740,'South past the cattle ↓'];
+ if(y<1880)return [southLane(y+180),y+180,'Follow the pond to the mill'];
+ if(y<2260&&x>305)return [713,2312,x<682?'Go right around the mill →':'South to the mill steps ↓'];
+ if(y>2460)return [548,2328,'Back north to the mill ↑'];
+ return [m.wheel.x,m.wheel.y,'Brass brake · Left of the door']
+}
 function nearStation(){
+ const chosen=priority41();if(chosen)return chosen;
  const person=roomFocus(hero,false);if(person)return person;
  if(run.inside)return roomNearest();
  const gate=run.townGate;
@@ -31290,7 +31436,7 @@ function nearStation(){
  }
  let best,low=Infinity;
  for(let n of nodes){
-  if((abs(hero.x-n.x)>63||abs(hero.y-n.y)>63)&&!n.hall?.civic||n.secondary||innPassage(n)||n.kind==='wood'&&hero.room||!withinShop(n)||n.south&&!hfReach(n))continue;
+  if((n.south==='wheel'&&data.south.stage>=2)||(abs(hero.x-n.x)>63||abs(hero.y-n.y)>63)&&!n.hall?.civic||n.secondary||innPassage(n)||n.kind==='wood'&&hero.room||!withinShop(n)||n.south&&!hfReach(n))continue;
   const d=dist(hero,n);if(d>=stationRange(n))continue;
   const score=d+(n.spent||growing(n)?16:0)+(trained(n)?0:12)-(pin===n?21:0);
   if(score<low){low=score;best=n}
@@ -31299,7 +31445,7 @@ function nearStation(){
   const d=dist(hero,n);
   if(d<stationRange(n)&&d<low&&inFrontOfStall(n.stall,hero)){best=n;low=d}
  }
- if(!best&&run.world&&!run.home)for(const p of run.folk){
+ if(!best&&run.world&&!run.home&&!(opening41()&&!hero.room&&!data.south.stage&&dist(hero,run.south.marks.post)<165))for(const p of run.folk){
   if(p.activity==='sleep'||(p.room||null)!==(hero.room||null))continue;
   const d=dist(hero,p);if(d<39&&d<low&&(p.room||lineOpen(hero,p))){best=p;low=d}
  }
@@ -31314,7 +31460,7 @@ function stationUnder(p){
  const marker=southUnder(p);if(marker)return marker;
  if(!hero.room&&!run.home){
   const npc=run.surveyor;
-  if(npc&&hypot(p.x-npc.x,(p.y-npc.y)*Y+62)<21)return npc;
+  if(npc&&hypot(p.x-npc.x,(p.y-npc.y)*Y+45)<24)return npc;
   for(const n of run.stalls||[])if((n.merchant.specialty!=null||n.merchant.angler)&&hypot(p.x-n.stall.x,(p.y-n.stall.y)*Y+76)<15)return n
  }
  if(!hero.room)for(const n of run.stalls||[]){
@@ -31392,6 +31538,11 @@ function recall(){
  burst(0,32,'#91ffe4',26);sound('loot');if(mode)closeMenu()
 }
 function useStation(n){
+ run.pickContact41=null;
+ if(n?.south==='wheel'&&data.south.stage>=2){
+  const g=run.south?.marks.gate;
+  if(g&&dist(hero,g)<stationRange(g)&&hfReach(g))n=g;else{notice('The arch is open · Walk south to the blue steps');return}
+ }
  if(n?.kind==='court'){courtUse(n);return}
  stopReading();
  if(n?.door||n?.cw==='beacon'){
@@ -31421,7 +31572,7 @@ function useStation(n){
  if(run.home&&(localCraft[n.kind]||n.kind==='gem')){run.station=n;if(n.kind==='gem'){benchContext='gem';openWorkshop(7)}else openStation(n.kind);return}
  if(n.stall){run.station=n;menu(n.merchant.index===2?'market':'store');return}
  if(n.kind==='citizen'){if(n.activity==='sleep'||(n.room||null)!==(hero.room||null))return;run.station=n;menu('citizen');return}
- if(n===run.surveyor){menu('mineDesk');return}
+ if(n===run.surveyor){run.lead41=null;menu('mineDesk');return}
  if(n===run.hole){menu('mouth');return}
  if(n.kind==='slayer'){menu('slayer');return}
  if(n.kind==='waystone'||n.kind==='ship'){menu('atlas');return}
@@ -40658,18 +40809,18 @@ function townHud(){
  if(run.inside){roomHud(run.inside);drawMap($('radar'));return}
  const here=interior();
  areaHud(run.home?'Willowgate':here?.title||district(hero.x,hero.y),
-  run.home?'Private estate &nbsp; ✦ &nbsp; '+caps8.trainer+' to build':(run.reach&&cwOuter(hero.x,hero.y)?'Caldris':realms[run.land].name)+' &nbsp; ✦ &nbsp; '+caps8.atlas+' · Atlas');
+  run.home?'Private estate &nbsp; ✦ &nbsp; '+caps8.trainer+' to build':(run.reach&&cwOuter(hero.x,hero.y)?'Caldris':realms[run.land].name)+' &nbsp; ✦ &nbsp; '+(opening41()&&data.south.stage===1?caps8.map+' · Find the mill':caps8.atlas+' · Atlas'));
  if(pin?.kind==='cityGate'&&dist(hero,pin)<60){notice(pin.title);pin=null}
  if(pin?.kind==='court'&&!inCourt(pin))pin=null;
  if(pin?.preyId!=null){const prey=slayerDestination();if(prey){pin.x=prey.x;pin.y=prey.y;pin.preyId=prey.id}else pin=null}
  const n=busyFighting()?null:nearStation(),d=pin?round(dist(hero,pin)/10):0;
  setHidden($('boss'),true);setHidden($('meter'),true);
  dom('task',pin?(pin.kind==='cityGate'||pin.kind==='court'?pin.title:pin.south||pin.stall||pin.cw?stationName(pin):pin.kind==='fish'?schoolName(pin):collecting(pin)?resourceName(pin):stations[pin.kind]):mineHere()||realms[run.land].city);
- dom('goal',pin?(dist(hero,pin)>=stationRange(pin)?d+' m away · see map':(!trained(pin)||pin.spent)?stationName(pin):'Press E to interact'):hypot(hero.x,hero.y)<245?'Rift gate · north of plaza':'Inn · '+innTitle()+' · '+(carry('homeScroll')?'Instant × '+carry('homeScroll'):'5s'));
+ dom('goal',pin?(dist(hero,pin)>=stationRange(pin)?d+' m away · see map':(!trained(pin)||pin.spent)?stationName(pin):'Press E to interact'):hypot(hero.x,hero.y)<245?'Rift gate · north of plaza':caps8.recall+' · '+innTitle()+' · '+(carry('homeScroll')?'Instant × '+carry('homeScroll'):'5s'));
  setHidden($('prompt'),!!job||!n);
  if(n&&!job){
   setHidden($('guide'),true);
-  dom('prompt',(n.spent||growing(n)||!trained(n)?'':'<kbd>E</kbd> ')+stationName(n)+(n.rich&&n.kind!=='fish'?' · Rich':''))
+  dom('prompt',(n.spent||growing(n)||!trained(n)?'':'<kbd>E</kbd> ')+stationName(n)+(run.south&&otherContact41()?' · Shift+E next':'')+(n.rich&&n.kind!=='fish'?' · Rich':''))
  }
  if(run.home){dom('task','Your home');dom('goal',caps8.trainer+' · Build &nbsp; '+caps8.recall+' · Home teleport')}
  else if(here?.civic==='keep'&&!pin){
@@ -40677,7 +40828,21 @@ function townHud(){
  }else if(here?.house&&!pin){dom('task',here.title);dom('goal',here.zone?run.hamlets[here.zone-1].name:realms[run.land].city)}else if(here&&!pin){dom('task',here.name+' · '+here.role);dom('goal','E · Talk at the counter')}else wildHud();
  if(run.reach&&!pin&&!here&&!job)cwHud();
  run.roadGuide=null;
- if(run.south)southHud();
+ if(run.south){southHud();if(opening41()&&!$('guide').hidden)setHidden($('guide'),true)}
+ if(run.south&&!here&&!job&&!run.south.roost.boss&&!run.reach?.cave&&!active.length&&data.south.stage===4){
+  if(pin&&run.lead41&&((run.lead41==='lesson'&&pin.practice41)||(run.lead41==='mara'&&pin.kind==='slayer')||(run.lead41==='wheat'&&pin.south==='grain')||(run.lead41==='talla'&&pin===run.surveyor))){
+   dom('task',leadTitle41());dom('goal',dist(hero,pin)<stationRange(pin)?'E · '+stationName(pin):aroundInn41()?'Go west around the inn ←':'Follow gold · '+d+' m')
+  }else if(!pin&&run.lesson41&&!run.lesson41.spent&&dist(hero,run.lesson41)<stationRange(run.lesson41)){
+   dom('task','Practice copper');dom('goal','E · Mine · Space on gold')
+  }else if(!pin&&!data.flags.length&&!data.slayer.completed&&!data.slayer.task&&!data.surveys.clears&&run.lead41!=='free'&&hypot(hero.x,hero.y)<720){
+   dom('task','Fountain noticeboard');dom('goal','Choose a local job');run.roadGuide=run.south.marks.post
+  }
+ }
+ if(run.world&&!run.home&&!hero.room){
+  mineGuide41();
+  if(job?.n?.practice41){dom('task','Practice copper');dom('goal','Space on gold · Backspace stops')}
+ }
+
  drawMap($('radar'))
 }
 function jobHud(){
@@ -40747,7 +40912,7 @@ function worldPause(){
 }
 function worldCommand(k){
  if(materialsCommand(k))return true;
- if(k==='home'&&run.complete){goHome(true);return true}
+ if(k==='home'&&run.complete){if(run.mine&&!run.won&&data.flags[0]?.shaft===run.mine.seed)followedShaft41=run.mine.seed;goHome(true);return true}
  if(!run.world)return false;
  if(k==='recall'){travelKey();return true}
  if(k.startsWith('seek')||k.startsWith('place')){
@@ -41013,7 +41178,7 @@ function packView(){
  if(g)desc=itemRow(g)+power(g)+action('seeGear'+id.slice(4),'Compare and equip');
  else if(goods[id]&&carry(id))desc='<h3>'+goods[id][0]+' · '+fmt(carry(id))+'</h3><p>'+goods[id][3]+'</p>'+(action('useItem-'+id,/^(brew|balm|spark)/.test(id)?'Drink':id.startsWith('food')?'Eat':'Use',!run.complete,true)+(/^l\d$/.test(id)?action('light-'+id,'Light log',run.world):''));
  const list=items=>Object.entries(items).map(([id,n])=>n+' '+goods[id][0].toLowerCase()).join(' + ');
- return '<div class="columns packLayout"><div><h3>Backpack · '+used()+' / '+capacity25()+'</h3>'+packGrid()+coinFooter()+bagSummary()+'</div><section><div class="info">'+desc+'</div><div class="workbar">'+action('fb-show-hide','Item guide',true,true)+action('fb-show-sinew','Materials')+action('openTonics','Apothecary')+action('openCuts','Cut gems')+action('bench7','Jewelry')+'</div><h3>Field recipes</h3>'+batchButtons()+
+ return '<div class="columns packLayout"><div><h3>Backpack · '+used()+' / '+capacity25()+'</h3>'+packGrid()+coinFooter()+bagSummary()+'</div><section><div class="info">'+desc+'</div><div class="workbar">'+action('fb-show-'+(run.race?.recipe41||'hide'),run.race?.recipe41?'Loot recipes':'Item guide',true,true)+action('fb-show-sinew','Materials')+action('openTonics','Apothecary')+action('openCuts','Cut gems')+action('bench7','Jewelry')+'</div><h3>Field recipes</h3>'+batchButtons()+
  recipeBook.map(([name,req,out],i)=>'<div class="card"><div class="flex"><b>'+name+'</b><small>'+list(req)+' → '+list(out)+'</small></div>'+action('mix'+i,'Make'+(fieldCapacity(i)?batchLabel(fieldCapacity(i)):''),fieldCapacity(i)>0)+'</div>').join('')+
  '<p class="subtle">Right-click logs to light a campfire. Sell notes directly to shops that buy the item. Furnaces and anvils accept metal notes directly. Tool upgrades accept noted logs and bars.</p></section></div>'
 }
@@ -42086,8 +42251,8 @@ function wildHud(){
  }
  if(pin?.kind==='hunt'||pin?.kind==='lair'){
   dom('task',pin.kind==='hunt'?species[pin.s][0]:bosses[pin.boss].place);
-  dom('goal',dist(hero,pin)>50?round(dist(hero,pin)/10)+' m · see map':pin.kind==='hunt'?'J · Strike   R · Vortex':'E · Enter lair')
- }else if(target&&(!pin||fieldTarget(pin))){dom('task','Wilderness');dom('goal','J · Strike &nbsp; R · Vortex &nbsp; F · Eat')}
+  dom('goal',dist(hero,pin)>50?round(dist(hero,pin)/10)+' m · see map':pin.kind==='hunt'?combatHint41():'E · Enter lair')
+ }else if(target&&(!pin||fieldTarget(pin))){dom('task','Wilderness');dom('goal',combatHint41()+' · F · Eat')}
  else if(!pin&&dist(hero,{x:0,y:0})<245)dom('goal',caps8.journal+' · Hunts   / · Item guide');
  slayerTracker();vortexTracker()
  if(pin?.kind==='hunt'&&dist(hero,pin)<88)pin=null
@@ -42112,7 +42277,7 @@ function journalView(){
  const details=s>=0?'<h3 style="color:'+r[7]+'">'+r[0]+'</h3><p>'+r[1]+' · Level '+huntLevel(r[4])+' · '+fmt(round(wildLife(s)*(cwHomes.get(s)?.first+4===s?2.3:1)))+' life</p><p>'+(s>=cwStart?tactics[riftBreeds[r[8]][7]]:speciesTips[r[8]]||tactics[enemies.find(e=>e.wild===s)?.tactic||'bite'])+'</p>'+(counterHint(s)?'<p class="hint">'+counterHint(s)+'</p>':'')+crown+'<div class="card">' +gearArt({name:r[9],s:speciesSlots[s],il:r[4],q:2,p:-1})+'<div><b>'+r[9]+'</b><small>Tier '+r[4]+' rare · '+num(r[10]*100)+'% per kill</small></div></div>'+
  provisions.journal(provisions.fields[s])+gemRecord(r[4])+r[11].map(([k,p])=>'<div class="card">'+itemArt(k)+'<span class="flex">'+goods[k][0]+'</span>'+round(p*100)+'%</div>').join('')+'<p class="subtle">'+(r[4]+2+(s===feastLord?105:0))+' coins guaranteed. Each listed drop rolls separately.</p><p>Defeated · '+fmt(data.journey.records[i])+'</p>':bossPanel(i-9);
  const lairs=run.land?'':'<h3>Private lairs</h3>'+bosses.map((m,j)=>'<button data-do="read'+(9+j)+'" class="record '+(i===j+9?'selected':'')+'"><span style="color:'+m.tint+'">✦</span> '+m.place+'<small>Lv '+huntLevel(m.tier)+'</small></button>').join('');
- return assignmentCard()+'<div class="columns journal"><section><h3>'+(cwHomes.get(s)?.name||realms[run.land].name)+'</h3>'+action('atlas','Regional bestiary')+action('fb-show-chase0','Hunt essences')+action('fb-show-hide','Item guide')+'<p>Combat level '+power+'</p>'+sidebar+lairs+'<div class="actions">'+action('atlas','World atlas')+action('dens','Hunt map')+action('masterRoute','Find Mercenary Master')+'</div></section><section>'+huntPortrait(i)+details+'<div class="actions">'+action('routeHunt'+i,mouseMoves()?'Travel to '+(s>=0?'habitat':'lair'):'Mark on map',true,true)+'</div><p class="hint">Red levels mean tougher defenses. Train your active combat style and equip better gear. Press '+caps8.recall+' to recall.</p></section></div>'
+ return mineJournal41()+assignmentCard()+'<div class="columns journal"><section><h3>'+(cwHomes.get(s)?.name||realms[run.land].name)+'</h3>'+action('atlas','Regional bestiary')+action('fb-show-chase0','Hunt essences')+action('fb-show-hide','Item guide')+'<p>Combat level '+power+'</p>'+sidebar+lairs+'<div class="actions">'+action('atlas','World atlas')+action('dens','Hunt map')+action('masterRoute','Find Mercenary Master')+'</div></section><section>'+huntPortrait(i)+details+'<div class="actions">'+action('routeHunt'+i,mouseMoves()?'Travel to '+(s>=0?'habitat':'lair'):'Mark on map',true,true)+'</div><p class="hint">Red levels mean tougher defenses. Train your active combat style and equip better gear. Press '+caps8.recall+' to recall.</p></section></div>'
 }
 function huntCommand(k){
  if(lairCommand29(k))return true;
@@ -42136,7 +42301,7 @@ function expeditionResults(){
  return '<h2>'+(run.world?'Rescued in the wild':run.won?b.name+' defeated':'Hunt ended')+'</h2>'+
  (run.instance?'<p class="center">'+b.place+' · '+data.journey.records[9+i]+' victories · '+data.journey.finds[i]+' relics</p>':'')+
  (run.prize?'<div class="info center positive">Exclusive relic · '+b.prize+'<br>'+b.effect+'</div>':'')+
- '<p class="center">'+(run.won?'Received an ember and two cores.':'All your gear and supplies are safe.')+'</p>'+
+ '<p class="center">'+(run.won?'Received an ember and two cores.':'All your gear and supplies are safe.')+'</p>'+rescue41()+
  '<div class="actions">'+(run.instance?action('rematch',trialLabel29(),true,true):'')+action('home',returnLabel())+action('pack','Backpack')+'</div>'
 }
 
@@ -42393,7 +42558,7 @@ function currentBar(){
 function skillTile(i,variant){
  const t=data.training;
  if(i===5)return itemArt('balm');
- if(i===4)return itemArt('food13');
+ if(i===4)return itemArt(rations().best?.id||'food13');
  if(i!==2&&(variant??starTree.row(t.style,i)[0]))return starTree.art(t.style,i,variant);
  if(!t.style||i===2)return icon(i);
  if(t.style===1)return icon(['shot','fan','','rain'][i],loaded5()?t.ammo:0);
@@ -43204,7 +43369,7 @@ function bindings29(){
   return '<button data-do="bar29-pick-'+id+'" aria-pressed="'+(skill===id)+'" '+(locked?'disabled ':'')+'title="'+skillAccess29(id)+'">'+artIcon29(id)+'<span>'+name29(id)+'</span><small>Lv '+level+(!locked&&a.skills.includes(id)?' · '+labelKey29(id):'')+'</small></button>'
  }).join('');
  return '<section class="bindings29"><div class="row"><h3>Action bar</h3>'+action('abilities5','Combat Abilities')+action('bar29-reset','Reset defaults')+'</div>'+
- '<p id="bindHint29" role="status">'+(listen29<0?'Choose any skill for any slot. Right-click the bar in play to fit runes. Click a key to rebind it.':'Press a key or mouse button for '+name29(a.skills[listen29])+'. Esc cancels.')+'</p>'+
+ '<p id="bindHint29" role="status">'+(listen29<0?'Click a key to rebind. Right-click the bar to fit runes.'+(['KeyJ','KeyR','KeyQ'].filter(k=>input29(k)>=0&&!a.keys.includes(k)&&!mapped8[k]).map(k=>' · '+cap29(k)+' also uses '+name29(input29(k))).join(''))+'':'Press a key or mouse button for '+name29(a.skills[listen29])+'. Esc cancels.')+'</p>'+
  '<div class="pair29"><div>'+rows+'</div><div class="book29">'+library+'<div class="fixedDash29">'+skillTile(2)+'<span>Dash</span><small>Lv 1 · Space · Fixed</small></div></div></div>'+
  '<div class="info"><b>'+name29(skill)+' · '+labelKey29(skill)+' · '+skillAccess29(skill)+'</b><p>'+desc29(skill)+'</p></div>'+
  '<p class="hint">Space always dashes in combat. Bind skills to 1–9, the number pad, Q, R, J, punctuation or a mouse button. F eats food and G uses Bloodroot. Alt + 1–5 marks resources. Shift + 1–6 changes your build.</p></section>'
@@ -43273,6 +43438,7 @@ let foodNode=null,balmNode=null;
 function hud(force=false){
  if(run?.nursery){nurseryHUD();return}
  if(buildingHud)return hudPass(force);
+ coach41();
  pendingVis.clear();buildingHud=true;
  pendingBossLabel=pendingBossHP=pendingGoal=pendingTask=undefined;
  try{hudPass(force)}finally{buildingHud=false}
@@ -43348,7 +43514,13 @@ function hudPass(force){
  if(!balmNode?.isConnected)balmNode=$('a7').querySelector('.count');
  const stock=String(carry('balm'));if(balmNode.textContent!==stock)balmNode.textContent=stock;
  if(!foodNode?.isConnected)foodNode=$('a6').querySelector('.count');
- const counter=foodNode,value=String(rations().n);if(counter.textContent!==value)counter.textContent=value;
+ const meal41=rations(),counter=foodNode,value=String(meal41.n);
+ const food41=counter.parentNode,item41=meal41.best?.id||'food13';
+ if(food41._meal41!==item41){
+  if(food41._meal41){const old=food41.firstElementChild;if(old&&!old.classList.contains('cd'))old.outerHTML=itemArt(item41)}
+  food41._meal41=item41;food41.setAttribute('aria-label',ration41(meal41.best))
+ }
+ if(counter.textContent!==value)counter.textContent=value;
  if(run.world){lootHud();return}
  const n=nearby();setHidden($('prompt'),!n||!!job||!!((n.kind==='ore'||run.mine)&&busyFighting()));
  if(n&&!job){setHidden($('guide'),true);dom('prompt',(trained(n)?'<kbd>E</kbd> ':'')+((run.race?southName(n):'')||caveHint(n)||(n.kind==='miner'?(run.hired?'Talk to foreman':'Prospect with foreman'):n.kind==='exit'?(run.instance?'Return to '+bosses[run.lair].place+' entrance':'Return to town'):n.kind==='ore'?resourceHint(n):run.boons.length?'All blessings active':'Choose a blessing')))}
@@ -43405,8 +43577,9 @@ function showTip(e){
  const k=e.target?.closest?.('[data-tip]')?.dataset?.tip,el=$('tip');
  if(!k||mode){el.hidden=true;return}
  const button=e.target?.closest?.('#skills [data-do]'),slot=button?Number(button.dataset.do[1]):-1;
- el.hidden=false;el.innerHTML='<strong>'+(k==='Knight'&&data.look.name?data.look.name:k)+'</strong>'+(slot>=0&&slot<6?skillAccess29(controls.bar29.skills[slot])+' · '+desc29(controls.bar29.skills[slot])+runeHint29(controls.bar29.skills[slot])+' · Right-click for skills and runes':button?.id==='dash29'?tooltip(k)+runeHint29(2)+' · Right-click for runes':tooltip(k));
- el.style.left=clamp(e.clientX-115,9,innerWidth-el.offsetWidth-10)+'px';
+ if(run?.race)run.hoverSpin41=slot>=0&&slot<6&&runeIndex29(skillBase29(controls.bar29.skills[slot]),method29(controls.bar29.skills[slot]),data.training.style)===2;
+ el.hidden=false;el.innerHTML='<strong>'+(k==='Knight'&&data.look.name?data.look.name:k)+'</strong>'+(slot>=0&&slot<6?(run.race&&slot<2?'Hold '+cap29(controls.bar29.keys[0])+' to attack nearby enemies. '+(run.hoverSpin41?cap29(controls.bar29.keys[1])+' spins around you.':'')+' Space to dodge.<br>':'')+skillAccess29(controls.bar29.skills[slot])+' · '+desc29(controls.bar29.skills[slot])+runeHint29(controls.bar29.skills[slot])+' · Right-click for skills and runes':button?.id==='dash29'?tooltip(k)+runeHint29(2)+' · Right-click for runes':tooltip(k));
+ el.style.left=clamp(run?.race&&slot>=0&&slot<2?innerWidth*.5+135:e.clientX-115,9,innerWidth-el.offsetWidth-10)+'px';
  el.style.top=(e.clientY>innerHeight*.5?e.clientY-el.offsetHeight-25:e.clientY+26)+'px'
 }
 let selection=0,wornIndex=-1,discipline=-1,craft=0,forging=0,feedback='',confirmAction='';
@@ -43572,7 +43745,7 @@ function renderPage8(){
  let body=({junker15:junker15.view,routing28:sendView28,rack28:rackView28,relic28:shrineView28,guide25:guide25,catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,petKit26:petKitView26,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
  const teller=workingShop();
  if(teller&&mode===teller.kind&&mode!=='vault')body=merchantCard(teller,!!teller.store)+body;
- panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',mode==='junker15'?'Back to smithy':journal10?'Back to archives':mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='catalog22'||mode==='records22'||mode==='traceBook'?'Return':run.complete?'Back to results':run.home?'Return to estate':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
+ panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide?`<div class="actions">${action('back',mode==='junker15'?'Back to smithy':journal10?'Back to archives':mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='catalog22'||mode==='records22'||mode==='traceBook'?'Return':run.complete?'Back to results':run.home?'Return to estate':run.world?(mode==='atlas'?'Close atlas':'Return to world'):run.instance?'Return to fight':'Return to rift')}</div>`:'');
  if(mode==='vault')filterVault27(true);
  if(mode==='catalog22')bindCatalog();if(mode==='records22')bindRecords();
  if(mode==='build')bindPlotter();
@@ -44185,7 +44358,7 @@ function guideChapters(d){
   add('Practice',tiers(7).filter(r=>r.practice).map(make),btn('bench7','Open crafting'))
  }
  if(d===15)add('Potions',tonics.map(make),btn('openTonics','Brew potions'));
- if(d===16)add('Masters',masters.map((m,i)=>row(m.level,m.name,m.city+' · '+slayerRange(i).join('–')+' kills · '+contractBase(i)+' marks',keeperIcon(m))),route('masterRoute','Find local master'),'Marks held · '+fmt(data.slayer.marks)+' &nbsp; · &nbsp; Streak · '+fmt(data.slayer.streak),assignmentCard());
+ if(d===16)add('Masters',masters.map((m,i)=>row(m.level,m.name,m.city+' · '+(firstHunt41(i)?'8 starter':slayerRange(i).join('–'))+' kills · '+contractBase(i)+' marks',keeperIcon(m))),route('masterRoute','Find local master'),'Marks held · '+fmt(data.slayer.marks)+' &nbsp; · &nbsp; Streak · '+fmt(data.slayer.streak),assignmentCard());
  if(d===17){
   add('Studies',points(),btn('trace-list','Research leads')+btn('codex-open-0','Pattern catalog')+(run.library?btn('art-route','Find library'):''));
   add('Libraries',archives.map(([title,keeper],i)=>row(1,title,realms[i].city+' · '+keeper+(data.guild.notes&(1<<i)?' · Field notes studied':''),skillBadge(17))),run.library?btn('art-route','Find library'):'');
@@ -44402,7 +44575,7 @@ function iconRune(i){return '<div style="width:38px;height:38px">'+icon([0,1,2,3
 function resultsView(){
  if(run.father)return fatherResults();
  if(run.race)return '<h2>Washed ashore</h2><p>Perrin found you in the millpond. Your training and supplies are safe.</p><div class="actions">'+action('south-retry','Retry the Millrace',true,true)+action('home',returnLabel())+'</div>';
- if(run.mine)return '<h2>'+holeName(run.mine)+'</h2><p>The entrance remains open. Return to retry the excavation. You keep earned XP and loot.</p>'+action('home',returnLabel(),true,true);
+ if(run.mine)return '<h2>'+holeName(run.mine)+'</h2>'+(run.lastCause41?'<div class="step41">Last hit · '+run.lastCause41+'<br>Defeated '+run.kills+' / '+run.goal+' golems · '+(run.firstMine41?'Approach one group at a time.':'Watch for marked ground.')+'</div>':'')+'<p>The entrance stays open. Golems reset on retry. You keep earned XP and loot.</p>'+action('home',returnLabel(),true,true);
  if(run.instance||run.world)return expeditionResults();
  return `<h2>${run.won?'Rift sealed':hero.hp<=0?'The knight falls':'Rift ended'}</h2>
  <p class="center">${run.won?'The warden fell. You earned gear and '+(run.tier%5===0?'two seals.':'one seal.'):'You kept your gear, resources and skill XP.'}</p>
@@ -44736,7 +44909,7 @@ function familyGuide(){
 }
 function mapView(){
  if(run.father)return '<h2>The Grand Henhouse</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Father Turducken · '+(run.won?'Exit open':'Sealed arena')+'</p>';
- if(run.race)return '<h2>The Millrace</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Gold · Mechanisms &nbsp; Red · Enemies<br>West · Gnawers &nbsp; East · Valves &nbsp; North · The bell</p>'+action('back','Close');
+ if(run.race)return '<h2>The Millrace</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Blue · Spillway &nbsp; Gold · Mechanisms &nbsp; Red · Enemies<br>'+(run.race.done?'Take the north stair to Maris.':run.race.open?'Return to the center. Head north through the open gate.':'Choose west for combat or east to drain the channel. Then head north.')+'</p><details><summary>Valve hint</summary>Sheaf I → Wheel II → Sickle III</details>'+action('back','Close');
  if(run.world)return run.home?buildView():surveyView();
  const title=run.mine?holeName(run.mine):run.instance?bosses[run.lair].place:riftShapes[run.layout];
  const hint=run.mine?'Mint · Ore &nbsp; / &nbsp; Blue · Fish &nbsp; / &nbsp; Green · Herbs &nbsp; / &nbsp; Tan · Timber'+(run.won?'<br>Pink · Colossus deposit &nbsp; / &nbsp; Gold · '+(unclaimedShrine()?'Shrine and crew':'Crew')+' &nbsp; / &nbsp; Green ring · Exit':''):(run.won?(run.crew?'Gold ◆ Foreman &nbsp; / &nbsp; ':'')+'Green ring · Town portal &nbsp; / &nbsp; Blue · Ore &nbsp; / &nbsp; Colored diamonds · Gear':
@@ -44754,6 +44927,9 @@ function shrineView(){
  ${blessings.map(([t,d],i)=>!run.shrine.choices.includes(i)?'':`<button class="option" data-do="boon${i}">${iconRune(i%4)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}`
 }
 function act(k){
+ if(k==='focus41'&&mode==='map'&&questPoint41()){const p=questPoint41();focusSurvey(0,(p.x+hero.x)/2,(p.y+hero.y)/2,clamp(375/(mapRatio(0)*max(1,dist(p,hero))),1,23));return}
+ if(k.startsWith('starter41-')){startAction41(k.slice(10));return}
+
  if(k==='petKit26'){menu('petKit26');return}
  if(mode==='petKit26'&&/^kit26-(wear|strip)[0-9]+$/.test(k)){
   const p=activePet28();if(p)kitManage(p,k.slice(6),Number(k.match(/[0-9]+$/)[0]));return
@@ -44882,7 +45058,7 @@ const bodyMap=[
  [9,1,5],[6,2,5],[10,3,5],[2,2,6]
 ];
 const dockCells=new Map(),artTiles=new Map();
-let pocket='pack',dockStamp='',dockEntries=[];
+let pocket='',dockStamp='',dockEntries=[];
 // Keep focused or pressed buttons in place while a shipment timer ticks.
 // The live status text inside crewReader changes independently of the buttons.
 let tabMarkup='',sheetMarkup='';
@@ -46286,7 +46462,7 @@ function zoomSurvey(factor,x=360,y=250){
 }
 function flagName(f){
  if(run.reach&&cwOuter(f.x,f.y)){const name=cwSpotName(f);if(name&&name!==cwZone(f.x,f.y).town)return name}
- if(f.shaft!=null)return 'Sinkhole';
+ if(f.shaft!=null)return run.hole?.seed===f.shaft?surfaceName(run.hole):'Sinkhole';
  if(f.vortex!=null)return 'Monster vortex';
  const matches=(x,y)=>x===f.x&&y===f.y;
  const mine=mineSites.find(([,x,y])=>matches(x,y));
@@ -46310,8 +46486,8 @@ function surveyView(){
  '<div class="navGrid"><section><canvas id="survey" width="1440" height="1000" aria-label="World map. Drag to pan, scroll to zoom, click land to mark a waypoint."></canvas>'+
  '<div id="surveyHint" class="hint">Drag to pan · Wheel to zoom · Click land to move your flag</div></section>'+
  '<aside><div class="legendNav"><span style="color:#ffe29c">◆ Town</span><span style="color:#f6a6ff">◆ Den</span><span style="color:#ffac7d">◆ Site</span><span style="color:#ffdc86">◆ Beacon</span><span style="color:#c9f097">◆ Resource</span><span style="color:#99eeef">◆ Service</span>'+(realm.live?'<span style="color:#59bdff">● Player</span><span style="color:#63ff8b">◆ Party</span>':'')+'</div>'+
- '<h3>Waypoint · '+data.flags.length+' / 1</h3>'+(flags||'<p class="hint">Zoom in for paths and landmarks. Click a destination to mark it on your minimap.</p>')+
- '<h3>Post roads</h3><div class="regionKeys">'+cwProvinces.slice(0,5).map(a=>'<button data-do="cw-focus-'+a.i+'">'+a.town+'</button>').join('')+'</div><div class="actions compact">'+action('resources','Local sites')+action('waters','Fishing')+action('journal','Hunts')+'</div></aside></div>'
+ (questPoint41()?action('focus41','◆ '+place41(),true,true):'')+'<h3>Waypoint · '+data.flags.length+' / 1</h3>'+(flags||'<p class="hint">Zoom in for paths and landmarks. Click a destination to mark it on your minimap.</p>')+
+ '<h3>Post roads</h3><div class="regionKeys">'+cwProvinces.slice(0,5).map(a=>'<button data-do="cw-focus-'+a.i+'">'+a.town+'</button>').join('')+'</div><div class="actions compact">'+action('resources','Gathering sites')+action('waters','Fishing')+action('journal','Hunts')+'</div></aside></div>'
 }
 function mapAction(k){
  if(!run.world||run.home)return false;
@@ -47238,13 +47414,15 @@ function placeHole(p){
 function createHole(grade,wild=false,seed=floor(Math.random()*4294967296)){
  if(run.hole||!run.world||run.home||!minerals[grade]||!trained({kind:'ore',grade}))return false;
  let p;
- for(let i=0;i<6;i++){
+ const starter=!wild&&starterSurvey41(grade);
+ if(starter)p=townSurvey41(seed);
+ else for(let i=0;i<6;i++){
   p=vortexSite(seed+i);
   if(p&&(!run.vortex||dist(p,run.vortex)>640))break;
   p=null
  }
  if(!p)return false;
- const site={x:p.x,y:p.y,grade,wild,seed,mega:seeded(seed^0x553869)()<.04};
+ const site={x:p.x,y:p.y,grade,wild,seed,mega:!starter&&seeded(seed^0x553869)()<.04};
  data.surveys.sites[run.land]=site;placeHole(site);save();
  return true
 }
@@ -47341,28 +47519,150 @@ function bossBand28(grade){return grade<4?[100,200]:grade<7?[40,80]:[10,30]}
 function colossusYield28(grade,roll=Math.random()){
  const [lo,hi]=bossBand28(grade);return lo+floor(roll*(hi-lo+1))
 }
+// Local lessons use the normal mining interaction and item ledger.
+function lesson41(){
+ if(!run.south||run.land)return;
+ clearTarget();let n=run.lesson41;
+ if(!n){
+  for(const [x,y] of [[64,478],[50,484],[36,480],[-202,510],[-200,488]]){
+   const p={x,y};
+   if(!walkable(x,y,26)||!inSafeZone(p)||nodes.some(o=>dist(o,p)<65)||run.stalls?.some(s=>dist(s.stall,p)<95))continue;
+   n=run.lesson41={kind:'ore',grade:0,id:'n41000',practice41:true,x,y};nodes.push(n);break
+  }
+ }
+ if(!n){notice('Ask Talla for a protected survey');pin=run.surveyor;return}
+ run.lead41='lesson';run.focusMine41=false;followedShaft41=null;pin=n;
+ notice(hero.room?'Exit south · Follow gold to the practice rock':'Town practice · E at the rock, Space on gold');
+ hud(true)
+}
+function homeMine41(p){return p&&run.south&&!run.land&&p.grade!=null&&p.grade<=1&&!p.wild&&inSafeZone(p)}
+function starterSurvey41(grade){return !run.land&&run.south&&grade<2&&(!data.surveys.clears||battleLevel()<10)}
+// Check both approaches only on assignment. Reject a link that exits sanctuary,
+// clips a wall, or enters a stronger pack's detection area. Never reroll the reward.
+function townSurvey41(seed){
+ if(!run.south||run.land)return null;
+ const bad=[],level=battleLevel();
+ for(const e of enemies){
+  if(e.wild==null||e.hp<=0||e.southMob||!species[e.wild]||huntLevel(e.eventTier??species[e.wild][4])<=level)continue;
+  const radius=detectionRange(e)+54;
+  if(abs(e.x)<900+radius&&abs(e.y)<880+radius)bad.push({x:e.x,y:e.y,r:radius})
+ }
+ const sites=[[252,300],[-300,330],[265,305],[-310,354],[261,315],[-294,361]];
+ const safe=[];
+ for(let i=0;i<sites.length;i++){
+  const [x,y]=sites[(i+(seed>>>0))%sites.length],p={x,y};
+  if(!walkable(x,y,28)||!inSafeZone(p)||nodes.some(o=>o!==run.hole&&dist(o,p)<76))continue;
+  safe.push(p)
+ }
+ for(const from of [run.surveyor,{x:-72,y:408},{x:0,y:32}]){
+  const a=cell(from.x,from.y);flood(a);
+  for(let i=safe.length-1;i>=0;i--){
+   let j=cell(safe[i].x,safe[i].y),ok=false;
+   for(let step=0;step<75&&j>=0;step++){
+    const q=spot(j);
+    if(!inSafeZone(q)||bad.some(b=>dist(b,q)<b.r))break;
+    if(j===a){ok=true;break}
+    j=flow[j]
+   }
+   if(!ok)safe.splice(i,1)
+  }
+  if(!safe.length)break
+ }
+ return safe[0]||null
+}
+function canMove41(){
+ const p=data.surveys.sites[run.land];
+ return !!(run.south&&run.hole&&p&&!p.wild&&p.target28&&p.grade<=1&&!p.explored&&!homeMine41(run.hole))
+}
+let followedShaft41=null;
+function focusSurvey41(){
+ const h=run.hole;
+ return h&&!run.home&&!run.land&&data.flags[0]?.shaft===h.seed&&(run.focusMine41||followedShaft41===h.seed||!data.slayer.task)&&!pin
+}
+function tradeSurvey41(){
+ if(!canMove41())return false;
+ const site=data.surveys.sites[0],p=townSurvey41(site.seed);if(!p)return false;
+ Object.assign(site,p);Object.assign(run.hole,p);run.minePath41=null;surveyFlag();return true
+}
+function mineAction41(k){
+ if(k==='rescue'&&mode==='results'&&run.world&&run.complete){
+  const b=data.slayer.task,hunt=b&&!focusSurvey41()&&!b.vortex&&b.master===0&&b.count===8;
+  goHome(true);if(!run.south)return;
+  if(hunt){run.focusMine41=false;followedShaft41=null;activate();hud(true);return}
+  if(canMove41()&&tradeSurvey41())return;
+  if(run.hole){surveyFlag();return}
+  lesson41();return
+ }
+ if(k==='track'&&mode==='journal'&&run.world&&!run.home&&run.hole){surveyFlag();return}
+ if(mode!=='mineDesk'||!run.surveyor||dist(hero,run.surveyor)>=stationRange(run.surveyor))return;
+ if(k==='lesson'){closeMenu();activate();lesson41()}
+ if(k==='move'&&!tradeSurvey41()){feedback='Your survey is saved. Try the practice seam instead.';renderMenu()}
+}
+function service41(){
+ if(!run.south)return '';
+ return '<div class="step41"><b>Start in Embercross</b> · Practice on copper before a combat survey.'+
+ '<div class="actions">'+action('starter41-lesson','Practice mining · No combat')+(canMove41()?action('starter41-move','Move this survey into town · Free',true,true):'')+'</div>'+
+ (canMove41()?'Moving keeps your ore and rewards. The old entrance closes.':run.hole?'Practice keeps your current survey.':'')+'</div>'
+}
+function minePath41(h){
+ const c0=cell(hero.x,hero.y);
+ let a=run.minePath41;
+ if(a&&a.from===c0&&a.dest===h)return a;
+ a=run.minePath41={dest:h,from:c0,points:[],step:h};
+ if(!homeMine41(h)||abs(hero.x)>900||abs(hero.y)>900)return a;
+ flood(c0);
+ let j=cell(h.x,h.y);
+ for(let i=0;i<95&&j>=0&&j!==c0;i++,j=flow[j])a.points.push(spot(j));
+ if(j!==c0)a.points.length=0;
+ for(const p of a.points)if(lineOpen(hero,p)&&dist(hero,p)>35){a.step=p;break}
+ return a
+}
+function mineGuide41(){
+ if(!focusSurvey41()||job||run.reach?.cave||run.complete)return;
+ const h=run.hole,d=dist(hero,h),local=homeMine41(h);
+ dom('task',surfaceName(h));
+ const threat=active.length?near(active):null;
+ const danger=threat?.wild!=null&&huntLevel(threat.eventTier??species[threat.wild][4])>battleLevel();
+ dom('goal',d<stationRange(h)?'E · Inspect entrance':round(d/10)+' m · '+vortexBearing(h)+(danger?'<br>Danger · Retreat to town':local?' · In town':canMove41()?' · Talla can move it':' · '+caps8.map+' map'));
+ run.roadGuide=minePath41(h).step
+}
+function rescue41(){
+ if(!run.world||run.won)return '';
+ const t=run.lastCause41,h=run.hole,b=data.slayer.task;
+ const hunt=b&&!focusSurvey41()&&!b.vortex&&b.master===0&&b.count===8;
+ const advice=hunt?(b.done>=b.count?'Ready to collect · Return to Mara at the fountain.':'Start at the edge of the pack. Use '+combatHint41()+', then dash back with Space.'):canMove41()?'Talla can move your survey without resetting it.':'Practice in town or reopen your survey in the journal.';
+ const resume=hunt?(b.done>=b.count?'Find Mara':'Track '+species[b.target][0]):canMove41()?'Move survey into town':h?'Track survey':'Practice in town';
+ return '<div class="step41"><b>Last hit · '+(t||'Wilderness hazard')+'</b>'+
+ (h?'<br>Survey kept · '+surfaceName(h):'')+(data.slayer.task?'<br>Hunt kept · '+(b.vortex?'Monster vortex':species[b.target][0])+' · '+b.done+' / '+b.count:'')+
+ (run.south?'<p>'+advice+'</p>'+action('starter41-rescue','Respawn + '+resume,true,true):'')+'</div>'
+}
+function mineJournal41(){
+ if(!run.world||run.home||!run.hole)return '';
+ return '<div class="step41">Survey · <b>'+surfaceName(run.hole)+'</b> · '+round(dist(hero,run.hole)/10)+' m '+(focusSurvey41()?' · Tracking':'')+' '+(focusSurvey41()?'':action('starter41-track','Track survey'))+'</div>'
+}
 function surveyOptions28(){
  const unlocked=trained({kind:'ore',grade:7});
- return '<h3>Choose a seam</h3><p>Break the packs, then mine the fallen Colossus. Each clear has a 1 in 6 chance of a Deepstone shrine.</p><div class="surveyRows28">'+
+ return service41()+'<h3>Combat surveys</h3><p>Fight packs, then mine the fallen Colossus. A Deepstone shrine appears about once in six clears.</p><div class="surveyRows28">'+
  minerals.slice(0,7).map(([name,l],grade)=>{
   const n={kind:'ore',grade},req=toolLabel28(n),allowed=trained(n);
-  return '<button class="entry" data-do="holeTarget28-'+grade+'" '+(allowed?'':'disabled')+'>'+itemArt('m'+grade)+'<span><b>'+name+' · '+bossBand28(grade).join('–')+'</b><small>Lv '+l+' · '+req+'</small></span></button>'
+  return '<button class="entry" data-do="holeTarget28-'+grade+'" '+(allowed?'':'disabled')+'>'+itemArt('m'+grade)+'<span><b>'+name+' · '+bossBand28(grade).join('–')+'</b><small>Mining '+l+' · '+req+'<br>Combat '+huntLevel(holeTier({grade}))+'+ · '+(starterSurvey41(grade)?'Travel in town':'Wilderness travel')+'</small></span></button>'
  }).join('')+'</div><div class="info"><h3>Uncharted sinkhole</h3><p>Favors your best available ore. Only an untargeted survey can find Starstone. '+(unlocked?'1% chance · 10–30 ore':'Requires Mining 85 and an Orichalcum pickaxe or better.')+'</p>'+action('holeAssign','Random ore',true,true)+'</div>'+(data.flags.length?'<p class="subtle">Accepting replaces your waypoint.</p>':'')
 }
 function surfaceName(h){
  return h.grade==null?'Unexplored sinkhole':holeName(h)
 }
 function surveyFlag(){
- const h=run.hole;
+ run.focusMine41=true;run.lead41=null;
+ const h=run.hole;followedShaft41=h.seed;
  data.flags=[{land:run.land,x:h.x,y:h.y,shaft:h.seed}];pin=null;
- save();closeMenu();activate();notice(surfaceName(h)+' marked · '+vortexBearing(h)+' of '+realms[run.land].city)
+ save();closeMenu();activate();notice(surfaceName(h)+' marked · '+(homeMine41(h)?'Sheltered route in town':vortexBearing(h)+' of '+realms[run.land].city)+(data.slayer.task?' · Hunt kept in journal':''))
 }
 function surveyViewMine(){
  const npc=run.surveyor,h=run.hole,city=realms[run.land].city;
  const title='<div class="mineContact">'+keeperIcon(npc)+'<div><h3>'+npc.name+'</h3>Mine Surveyor · '+city+'</div><b>Mining '+lv(1)+'</b></div>';
 
  if(!h)return title+surveyOptions28();
- return title+'<p><strong>'+surfaceName(h)+'</strong> · '+round(dist(hero,h)/10)+' m '+vortexBearing(h)+' of town</p>'+
+ return title+service41()+'<p><strong>'+surfaceName(h)+'</strong> · '+round(dist(hero,h)/10)+' m '+vortexBearing(h)+(homeMine41(h)?' · In town':' · Wilderness')+'</p>'+
   action('holeMark',data.flags.length&&data.flags[0].shaft!==h.seed?'Replace waypoint with sinkhole':'Mark on minimap',true,true)
 }
 function holeEntry(){
@@ -47381,9 +47681,9 @@ function surveyCommand(k){
   if(!run.hole&&(k==='holeAssign'||target28)){
    const grade=target28?+target28[1]:assignedGrade(lv(1));
    if(!trained({kind:'ore',grade}))return true;
-   if(createHole(grade)&&target28){data.surveys.sites[run.land].target28=true;run.hole.grade=grade;run.hole.mega=data.surveys.sites[run.land].mega}
+   if(createHole(grade)&&(target28||starterSurvey41(grade))){data.surveys.sites[run.land].target28=true;run.hole.grade=grade;run.hole.mega=data.surveys.sites[run.land].mega}
   }
-  if(run.hole)surveyFlag();else{feedback='No available survey at this level.';renderMenu()}
+  if(run.hole)surveyFlag();else{feedback='No suitable route found. Practice on the town seam or check back later.';renderMenu()}
   return true
  }
  if(k==='descendMine'){
@@ -47718,6 +48018,9 @@ function buildSinkhole(){
  const h=run.mine=data.surveys.sites[data.land],rng=seeded(h.seed),m=minerals[h.grade];
  run.land=data.land;run.layout=h.grade%6;run.angle=rng()*TAU;run.seed=h.seed;run.hue=m[3];
  run.king=[7,1,2,3,5,4,0,7][h.grade];run.bossName=m[0]+' Colossus';
+ run.firstMine41=!!(!h.wild&&!h.mega&&h.grade<2&&!data.land&&h.target28&&!data.surveys.clears&&!realm.party);
+ run.readyMine41=!run.firstMine41;
+
  terrain=[];terrainMap=null;lamps=[];pits=[];nodes=[];
  const anchors=carveSurvey(h);
  const breeds=['titan','shard','flint','shard','fault','coreling','shard','flint'];
@@ -47847,6 +48150,7 @@ function mineHud(){
  dom('task',run.won?'Sinkhole cleared':run.summoned?run.bossName:'Break the golems');
  dom('goal',run.won?(unclaimedShrine()?'Shrine · ':'')+(run.hired?'':'Foreman · ')+'Green exit':run.summoned?'Return to the central pit':(run.goal-run.essence)+' left · '+fmt(holeXP(h))+' Mining XP');
  if(!run.summoned&&!run.won){
+  if(run.firstMine41&&!run.readyMine41){dom('goal','Safe at center · Move or attack<br>Approach one pack at a time');return}
   const nearest=near();
   if(nearest)dom('goal',(run.goal-run.essence)+' left · '+vortexBearing(nearest,hero)+' · '+round(dist(hero,nearest)/10)+' m')
  }
@@ -47861,6 +48165,7 @@ function surveyBadge(x,y){
 function surveySignal(x,y,mini=false){
  const active=run.hole&&!run.hole.wild;
  const color=active?'#81dfff':'#82ffba';
+ if(!mini&&!active&&opening41()&&data.south.stage===0&&dist(hero,run.surveyor)>68)return;
  if(!mini&&!active)lit(x,y,23,color,.28+.08*sin(time*3));
  at(x,y,()=>surveyBadge(0,0),mini?.52:1,mini?.52:1);
  const u=x+(mini?5:10),v=y-(mini?5:9);
@@ -53682,7 +53987,7 @@ window.addEventListener('keydown',e=>{
  if(!mode&&!itemMenu&&!run.complete&&run.world&&!e.ctrlKey&&!e.metaKey&&e.altKey&&!e.repeat&&/^Digit[1-5]$/.test(e.code)&&e.target.tagName!=='INPUT'){
   e.preventDefault();worldCommand('seek'+(Number(e.code.at(-1))-1));return
  }
- if(!mode&&!itemMenu&&!run.complete&&e.code==='Slash'&&e.target.tagName!=='INPUT'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){e.preventDefault();provisions.show('hide');$('fbSearch')?.focus();return}
+ if(!mode&&!itemMenu&&!run.complete&&e.code==='Slash'&&e.target.tagName!=='INPUT'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.repeat){e.preventDefault();provisions.show(run.race?.recipe41||'hide');if(!run.race?.recipe41)$('fbSearch')?.focus();return}
  if(mode==='lootFilter'){if(e.code==='Escape'){e.preventDefault();back()}return}
  if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='INPUT')return;
  if((mode==='skill'||mode==='sky')&&['Tab','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;
@@ -53760,9 +54065,15 @@ window.addEventListener('keydown',e=>{
  else if(!['KeyF','KeyE','ShiftLeft','ShiftRight'].includes(k))return;
  keys[k]=true;activate();
  if(k==='KeyE'&&!takeStrike()){
+  if(e.shiftKey&&e.repeat&&besideTalla41())return;
+  if(e.shiftKey&&run.south&&!e.repeat&&nextContact41()){e.preventDefault();return}
+  const aimed41=priority41();if(aimed41){interact(aimed41);return}
   const hovered=treePointer&&mouse.active&&!job;
   const choice=hovered&&(run.inside?roomHit(cursorPoint()):innGateAt(cursorPoint())||run.reach&&!hero.room&&!run.reach.cave&&thresholdAt(cursorPoint()));
   if(choice&&dist(hero,choice)<stationRange(choice)){if(!innPassage(choice))interact(choice);return}
+  if(opening41()&&!data.south.stage&&!hero.room&&dist(hero,run.south.marks.post)<165&&nearby()?.kind==='citizen'){
+   notice('Walk to the gold marker by the fountain, then press E');return
+  }
   const target=hovered?treeUnder(cursorPoint()):null;
   const selected=target&&!target.secondary&&!target.spent&&dist(hero,target)<(run.world?stationRange(target):44);
   interact(selected?target:nearby())
@@ -53946,7 +54257,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r40  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r41  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -54429,7 +54740,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r40',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r41',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -55330,11 +55641,11 @@ function southName(n){
  const q=data.south;
  switch(n.south){
  case 'gate':return q.stage<2?'Inspect the sealed arch':'Enter the Millrace';
- case 'wheel':return q.stage<2?'Stop the mill wheel':'Listen to the seventh bell';
+ case 'wheel':return q.stage<2?'Pull the brass brake':'Brake released';
  case 'hatch':return q.stage>=3?'Use the cellar stairs':'Cellar · Locked from below';
  case 'post':return q.stage===3?'Read the notice · Return to Maris':'Read the noticeboard';
  case 'cart':return q.stage===3?'Maris · Deliver the seal':'Examine the flour sacks';
- case 'seal':return !run.race?.done?'The seal is guarded':run.race?.claimed?'Climb to the Copper Hearth':'Take the Lowbell seal';
+ case 'seal':return !run.race?.done?'The seal is guarded':run.race?.claimed?'Climb to Maris · Copper Hearth':'Take the seal + stonebread';
  case 'valve':return 'Turn '+n.label+' · '+n.rank+' marks';
  default:return n.label
  }
@@ -55342,6 +55653,7 @@ function southName(n){
 function hfReach(n){
  if(n.host)return hero.room===n.host;
  if(hero.room)return false;
+ if(n.south==='gate'&&data.south.stage>=2&&abs(hero.x-n.x)<56&&hero.y>=2299)return true;
  return lineOpen(hero,n)
 }
 function southUnder(p){
@@ -55439,12 +55751,22 @@ function southView(){
   '“Past the hens, then the cattle. Look beside the millpond for a great wooden wheel. Mind the wolves west of the wheat.”',
   '“A bell under the mill? Look inside that arch. If you find who sent that sack, bring me something with their mark.”',
   '“Lowbell. My father said they drowned that town before I was born. Look at the date on the seal. It was stamped this morning.”',
-  '“Six sacks arrived today. When I opened the cellar, the seventh was already there.”'][q.stage];
+  '“A letter from a drowned town. I’ll keep the cellar open for you. Mara needs a hand at the fountain, and Talla can show you how to mine.”'][q.stage];
   if(q.stage===3&&who==='post')copy='The innkeeper wants to see the seal. Maris works inside the Copper Hearth south of the market.';
-  if(q.stage===3&&who!=='post')buttons+=choice('turn','Give Maris the seal · 75 gold',true);
-  else if(q.stage<3)buttons+=choice('accept',offer?'Take the job':'Follow the farm road',true);
+  if(q.stage===3&&who!=='post')buttons+=choice('turn','Hand in seal · Receive 75 gold + 1 loaf',true);
+  else if(q.stage<3)buttons+=choice('accept',offer?'Take the job + stonebread':q.stage===2?'Find the arch':'Find the mill',true);
   hint=who==='post'?'North · Smithy & quarry<br>West · Alderwood & the bank<br>East · Stillwater<br>South · Copper Hearth & Honeyfields':'Cook your raw game on the range to the left of the counter.';
-  if(q.stage>=3&&who!=='post')buttons+=choice('shortcut','Cellar stair to Honeyfields',q.stage===4);
+  if(offer)hint='Maris · Investigate Honeyfields Mill south of town.<br>Fight or solve a puzzle. Take a loaf now, then earn 75 gold and another loaf from Maris.';
+  if(q.stage===1)hint='Take the east fork after the south gate. Follow the cattle road south to Honeyfields Mill.';
+  if(q.stage===4){
+   const board=who==='post',hunt=data.slayer.task;
+   if(board){name='Work near the fountain';copy='Choose a local job. The short hunt and the practice seam are both open to beginners.'}
+   hint=board?'Honeyfields · Gather wheat by the pond whenever it regrows.<br>History · One Sack Too Many ✓':'The cellar now leads directly to the mill. You can return here to rest.';
+   buttons+=choice('mara',hunt?'Visit Mara · Current assignment':!data.slayer.completed?'Find Mara · 8 kills':'Find Mara · Hunts',true)+choice('lesson','Practice mining · In town')+choice('talla','Visit Talla · Surveys');
+   if(board)buttons+=choice('wheat','Gather wheat · Repeatable');
+   buttons+=choice('free','Explore on my own')
+  }
+  if(q.stage>=3&&who!=='post')buttons+=choice('shortcut','Cellar stair to Honeyfields',false);
   if(who==='maris')buttons+=choice('shop','Trade with Maris')+innButton(39)+roomDirections();
   break;
  case 'supplies':
@@ -55477,7 +55799,7 @@ function southView(){
   name=who==='perrin'?'Perrin • Honeyfields Mill':who==='gate'?'The Millrace':'The silent wheel';
   copy=q.stage<2?'The seventh sack catches on an iron tooth. There is a bell stamped on the brass brake. Its handle is still warm.':'The old wheel hangs motionless. Beneath the water, a bell tolls. Light pools in the arch on the southern bank.';
   if(q.stage<2)buttons+=choice('brake','Pull the brass brake',true);
-  else if(who==='gate'){buttons+=choice('enter','Descend into the Millrace',true);hint='West for combat or east for a valve puzzle. The stair back is always open.'}
+  else if(who==='gate'){buttons+=choice('enter','Descend into the Millrace',true);copy='Choose one route through the floodgate.';hint='← West · Fight three gnawers and the Tollkeeper<br>East → Turn three valves to avoid combat<br>Return by these stairs anytime.'}
   else hint='Follow the stone channel south of the wheel to the arch.';
   if(who==='perrin')buttons+=choice('shop','Trade with Perrin');
   if(who==='gate'&&q.stage>=3)buttons+=choice('up','Old stair to the inn');
@@ -55485,7 +55807,7 @@ function southView(){
  case 'hatch':name='The cellar grate';copy=q.stage<3?'A rusty bar holds it shut from below. Cold air smells of river mud.':'A brass key now turns in the grate. Beyond it, the maintenance stair leads to the mill.';if(q.stage>=3)buttons+=choice('shortcut','Walk to the mill',true);break
  }
  const main=['maris','perrin','wheel','post','cart','hatch','gate'].includes(who);
- const chapter=main?(q.stage===4?'One Sack Too Many · Complete':'One Sack Too Many'):'Honeyfields • Farm work';
+ const chapter=main?(q.stage===4?(who==='post'?'Embercross · Noticeboard':'One Sack Too Many · Complete'):'One Sack Too Many'):'Honeyfields • Farm work';
  return '<p class="hint">✦ &nbsp; '+chapter+'</p><h2>'+name+'</h2><p>'+copy+'</p><p class="subtle">'+hint+'</p><div class="actions">'+buttons+action('back','Close')+'</div>'
 }
 function southMove(x,y,room=null){
@@ -55509,17 +55831,29 @@ function southCommand(cmd){
   if(cmd==='leave'&&(mode==='pause'||run.complete))southExit(false);
   return
  }
- if(mode!=='south'||!run.south||!run.station||dist(hero,run.station)>56||!withinShop(run.station))return;
+ if(mode!=='south'||!run.south||!run.station||dist(hero,run.station)>max(56,stationRange(run.station))||!withinShop(run.station))return;
  const f=run.south,q=data.south,who=southRole();
  if(cmd==='father'&&who==='henhouse'&&q.henhouse&&run.station===f.marks.henhouse){
   if(roostLocked())return;
   run.pick29=trial29(3);menu('challenge');return
  }
  closeMenu();
+ if(q.stage===4&&['mara','lesson','talla','wheat','free'].includes(cmd)){
+  run.lead41=cmd;pin=null;
+  if(cmd==='lesson')lesson41();
+  else if(cmd==='mara'||cmd==='talla'||cmd==='wheat'){
+   const dest=cmd==='mara'?nodes.find(n=>n.kind==='slayer'):cmd==='talla'?run.surveyor:f.marks.grain;
+   if(dest)pin=dest;
+   notice(hero.room?'Walk south out of the inn · Follow the gold arrow':cmd==='wheat'?'Follow the cattle road south to the wheat field':'Follow the gold arrow to the fountain')
+  }else notice('Return to the fountain board for work');
+  activate();hud(true);return
+ }
  if(cmd==='eggs'&&who==='coop')return hfHarvest(f.marks.coop);
  if((cmd==='harvest'||cmd==='trade')&&used()>=capacity25())return packStop();
  if(cmd==='shop'){menu('store');return}
- if(cmd==='accept'){q.stage=max(1,q.stage);notice(q.stage===2?'Enter the arch just south of the mill wheel.':'Follow the farm road past the cattle to the mill.')}
+ if(cmd==='accept'){
+  if(q.stage===0){accounts.record('supplies','food14',1,'south');lootGood('food14',1);run.bread41=true}
+  q.stage=max(1,q.stage);notice(q.stage===2?'Enter the arch just south of the mill wheel.':'Follow the farm road past the cattle to the mill.')}
  if(cmd==='herd'&&q.hen<=Date.now()&&!f.herd){
   f.herd=true;f.dairy=false;
   for(const p of f.chicks){p.roost=false;p.follows=false;p.farm.aim=null;p.farm.wait=1.5}
@@ -55531,16 +55865,25 @@ function southCommand(cmd){
  if(cmd==='trade'&&who==='pasture'&&f.pail&&q.milk<=Date.now()){
   f.pail=f.dairy=false;q.milk=Date.now()+90000;accounts.record('supplies','hide',1,'farm');lootGood('hide',1);xp(6,40);notice('Milk delivered · 1 wild hide')
  }
- if(cmd==='brake'&&q.stage<2){
+ if(cmd==='brake'&&q.stage<2&&['gate','perrin','wheel'].includes(who)){
+  if(!q.stage){accounts.record('supplies','food14',1,'south');lootGood('food14',1)}
   q.stage=2;southBell(220);effect('wave',f.marks.gate,1,'#6ffff0',103);notice('The seventh bell · Enter the blue arch beside the pond.')
  }
  if(cmd==='enter'&&q.stage>=2&&who==='gate'){save();begin(1,false,'millrace');activate();return}
  if(cmd==='turn'&&q.stage===3&&['cart','maris'].includes(who)){
-  q.stage=4;awardGold(75,'south');accounts.record('supplies','food14',2,'south');lootGood('food14',2);sound('level');notice('One Sack Too Many · 75 gold and two loaves');log('The cellar now connects the inn to the mill.','#aef6d7')
+  q.stage=4;awardGold(75,'south');accounts.record('supplies','food14',1,'south');lootGood('food14',1);sound('level');notice('One Sack Too Many · +75 gold and stonebread');log('The cellar now connects the inn to the mill.','#aef6d7');run.lead41='choose';save();hud(true);menu('south');return
  }
  if(cmd==='shortcut'&&q.stage>=3)southMove(470,2400);
  if(cmd==='up'&&q.stage>=3)southMove(336,564,buildings[3]);
  save();hud(true)
+}
+
+function aroundInn41(){
+ if(!run.lead41||!pin||run.inside||hero.y<560||hero.x<152||hero.x>580||hero.y>790||pin.y>540||!(pin.practice41||pin===run.surveyor||pin.kind==='slayer'))return null;
+ return {x:110,y:694}
+}
+function leadTitle41(){
+ return ({mara:'Mara · Mercenary',lesson:'Practice copper',talla:'Talla · Mining',wheat:'Honeyfields · Wheat'})[run.lead41]||'Local work'
 }
 function southHud(){
  const q=data.south,f=run.south,m=f.marks,r=f.roost;
@@ -55564,10 +55907,12 @@ function southHud(){
   hint=f.chicks.filter(p=>p.roost).length+' / 3 home · '+(dest===m.coop?'Lead to red coop':'Approach yellow chicks')
  }else if(f.dairy&&dist(hero,m.pasture)<465){
   title='Russet Pasture';dest=f.pail?m.pasture:hfMilkTarget();hint=f.pail?'Return milk to Tobin':'Milk the spotted cow'
- }else if(q.stage===0&&hypot(hero.x,hero.y)<290){dest=m.post;hint='E · Noticeboard by the fountain'}
- else if(q.stage===1){
-  dest=hero.y<460?{x:-72,y:472}:hero.y<840?{x:-72,y:864}:hero.y<910&&hero.x<366?{x:384,y:864}:hero.y<1010?{x:505,y:1120}:hero.y<1400?{x:510,y:1512}:hero.y<1790?{x:527,y:1810}:hero.y<2100?{x:southLane(hero.y+160),y:hero.y+160}:hero.y<2275&&hero.x>496?{x:702,y:2312}:m.wheel;hint=hero.y>2150?'Wheel · Left of the mill door':'Follow the farm road south'
- }else if(q.stage===2){dest=m.gate;hint='South of the wheel · Arch'}
+ }else if(q.stage===0&&hypot(hero.x,hero.y)<370){
+  dest=m.post;hint=priority41()===m.post?'E · Read the noticeboard':'Fountain board · '+round(dist(hero,m.post)/10)+' m'
+ }else if(q.stage===1){
+  const [x,y,step]=millStep41(m);dest=x===m.wheel.x&&y===m.wheel.y?m.wheel:{x,y};
+  title='Honeyfields Mill';hint=step;
+ }else if(q.stage===2){dest=m.gate;hint=priority41()===m.gate?'E · Descend into the Millrace':'Blue arch south of the wheel ↓'}
  else if(q.stage===3){dest=hero.room===buildings[3]?buildings[3]:m.cart;hint='Return the seal to Maris'}
  else return;
  dom('task',title);dom('goal',hint);
@@ -56060,7 +56405,7 @@ function southKill(e){
   run.south.respawn.push({id:e.southMob,variant:e.farm.variant,...e.anchor,at:run.elapsed+(cow?14:9)})
  }else if(run.race){
   if(e===run.race.boss){
-   run.race.done=true;combatPools.warnings.clear(hazards);southBell(196);notice('The Tollkeeper falls. Search the arch to the north.')
+   run.race.done=true;combatPools.warnings.clear(hazards);southBell(196);notice('Tollkeeper defeated · Seal and food at the north arch')
   }else{
    awardGold(2);run.race.left--;if(!run.race.open&&run.race.left===0)southLift(false)
   }
@@ -56116,7 +56461,7 @@ function southExit(inn){
  if(inn)southMove(336,564,buildings[3]);else southMove(470,2400)
 }
 function southLift(dry){
- const r=run.race;r.open=true;r.dry=dry;
+ const r=run.race;r.open=true;r.dry=dry;r.phase=0;
  for(let i=-3;i<=3;i++)solid[cell(i*24,-48)]=0;
  run.lastSightX=null;flowStart=-1;
  burst(0,-48,'#5cdccf',38);southBell(330);reveal();
@@ -56124,7 +56469,7 @@ function southLift(dry){
   r.done=true;combatPools.mobs.clear(enemies);active.length=0;tracking=null;combatPools.warnings.clear(hazards);
   nodes.push({kind:'south',id:'race-keeper',south:'keeper',x:-110,y:-515,label:'Listen to the Tollkeeper'});
   notice('The current stills. The Tollkeeper kneels.')
- }else notice('Portcullis raised · Wait for a gap in the water.')
+ }else notice('Gate open · Return east, then north to the spillway')
 }
 function southUse(n){
  const r=run.race,q=data.south;if(!r||!nodes.includes(n)||run.complete)return;
@@ -56134,8 +56479,8 @@ function southUse(n){
   log('“Tell Maris the road still leads to Lowbell. Send more flour.”','#98f7ec');return
  }
  if(n.south==='tablet'){
-  notice('“First the seed. Then the wheel. Last the harvest.”');
-  log('East valves · Sheaf I, Wheel II, Sickle III.','#80f1df');
+  notice('“First the sheaf. Then the wheel. Last the sickle.”');
+  log('East · Follow the carving, or open the map for a hint.','#80f1df');
   log('West walk · Three gnawers are chewing at the gate chain.');southBell();return
  }
  if(n.south==='valve'){
@@ -56156,7 +56501,8 @@ function southUse(n){
   r.claimed=true;q.clears++;q.stage=max(q.stage,3);
   const gold=q.clears===1?30:10;awardGold(gold,'south');accounts.record('supplies','cloth',1,'south');lootGood('cloth',1);accounts.record('supplies','food14',1,'south');lootGood('food14',1);
   southBell(196);burst(n.x,n.y,'#ffe182',24);save();
-  notice('Lowbell seal · '+gold+' gold, cloth and stonebread');
+  notice('Seal · +'+gold+' gold, cloth and stonebread · '+ration41(rations().best));
+  if(!data.calm)$('a6')?.animate([{filter:'brightness(1)'},{filter:'brightness(2.1)',outline:'2px solid #ffde83'},{filter:'brightness(1)'}],{duration:780,iterations:2});
   log('Cellar shortcut unlocked · E to climb into the Copper Hearth.','#ffe29f')
  }
 }
@@ -56198,20 +56544,58 @@ function southRaceTick(dt){
    tone(85,206,.2,.34,'triangle')
   }
   if(e.delay<=0&&d<(boss?76:35)&&lineOpen(e,hero)){
-   e.rad=boss?91:41;e.warn=e.wind=boss?1.08:.81
+   const teach=!boss&&!r.warned41&&!data.south.clears;
+   e.rad=boss?91:41;e.warn=e.wind=boss?1.08:teach?1.6:.81;
+   if(teach){r.warned41=true;r.warn41=run.elapsed+2.25}
   }else if(d>(boss?42:23)){
    const z=angle(e,lineOpen(e,hero)?hero:nextStep(e));move(e,cos(z)*dt*(boss?67:80),sin(z)*dt*(boss?67:80))
   }
  }
  groupByPosition(enemies)
 }
+
+function combatHint41(){
+ const b=controls.bar29;
+ return cap29(b.keys[0])+' · '+name29(b.skills[0])+' &nbsp; '+cap29(b.keys[1])+' · '+name29(b.skills[1])
+}
+function ration41(best){
+ return best?'F · '+goods[best.id][0]+' · +'+round(stats().hp*best.heal/100)+' HP':'F · Eat bread, fish or meat'
+}
+function coach41(){
+ const el=$('coach41');if(!el)return;
+ let msg='';
+ const r=run.race;
+ if(!mode&&!job&&!run.complete&&!hero.room&&!run.home&&!run.nursery){
+  if(run.firstMine41&&!run.readyMine41)msg=combatHint41()+' · Space to dash';
+  else if(run.south&&data.slayer.task?.count===8&&data.slayer.task.master===0&&!focusSurvey41()&&active.length&&active.some(e=>e.wild===data.slayer.task.target)){
+   msg=hero.hp<stats().hp*.6&&rations().best?ration41(rations().best):data.slayer.task.done===8?'Hunt complete · Dash away before returning':'Fight the edge of the pack · '+combatHint41()+' · Space to dash'
+  }
+  if(run.south&&run.hole&&canMove41()&&!pin&&focusSurvey41()&&!active.length)msg='Wilderness route · Speak to Talla to move this survey into town';
+  if(run.south&&data.south.stage===0&&!run.firstStep41&&hypot(hero.x,hero.y-32)<14)msg='<strong>'+walkHint41()+'</strong> · Find the gold marker by the fountain';
+  else if(run.south&&data.south.stage===0)run.firstStep41=true;
+  else if(run.south&&run.bread41&&hero.y<340&&data.south.stage===1)msg='Packed a loaf · '+ration41(rations().best)+' when hurt';
+  else if(r&&data.south.clears<=1){
+   const food=rations().best;
+   if(r.claimed&&food&&hero.hp<stats().hp)msg=ration41(food);
+   else if(!r.done&&r.open&&abs(hero.x)<110&&hero.y<10&&hero.y>=-266)msg=r.phase<1.42||r.phase>=3.08?'<strong>Cross now ↑</strong> · Keep moving north':'Wait on the bank until the surge passes';
+   else if(!r.done&&r.warn41>run.elapsed&&active.some(e=>e.hp>0&&e.warn>0))msg='<strong>Step out of red</strong> · Space to dash';
+   else if(food&&hero.hp<=stats().hp*.86&&!r.ate41&&hero.hp>0)msg=ration41(food);
+   else if(!r.done&&!r.open&&hero.x< -55&&!r.gotHit41&&r.left===3)msg='Aim close · '+combatHint41()+' · Space to dash';
+   else if(r.open&&!r.done&&hero.y< -266)msg='Leave the circle before it closes · Space to dash';
+  }
+ }
+ if(!msg){if(!el.hidden)el.hidden=true;return}
+ if(el._msg41!==msg){el.innerHTML=msg;el._msg41=msg}
+ if(el.hidden)el.hidden=false
+}
 function southRaceHud(){
  const r=run.race,b=r.boss,show=!r.dry&&b.hp>0&&b.awake;
  areaHud('The Millrace',r.dry?'The drowned road · Low water':'Honeyfields · Beneath the wheel');
  setHidden($('meter'),true);setHidden($('boss'),!show);
  if(show){bossLabel('The Tollkeeper');bar('#boss .hp',b.hp,b.max)}
- dom('task',r.claimed?'Cellar stair unlocked':r.done?'The drowned road':r.open?'Cross the spillway':'Open the floodgate');
- dom('goal',r.claimed?'E · Climb back to Maris':r.done?'Take the seal at the north arch':r.open?(hero.y< -266?'Dodge the bell shockwave':'Cross after the blue surge'):hero.x>177?'Turn I → II → III · '+r.sequence.length+' / 3':hero.x< -145?'Gnawers left · '+r.left:'West · Fight     East · Valves')
+ const atWater=hero.y<=5&&abs(hero.x)<110,atBoss=hero.y< -266||show;
+ dom('task',r.claimed?'Cellar stair unlocked':r.done?'The drowned road':r.open?(atBoss?'Defeat the Tollkeeper':'Cross the spillway'):'Open the floodgate');
+ dom('goal',r.claimed?'E · Return to Maris at the inn':r.done?'North arch · Seal + food':r.open?(atBoss?'Dodge the bell shockwave':!atWater?(hero.x< -100?'East to the center →':hero.x>100?'West to the center ←':'North to the gate ↑'):r.phase>1.42&&r.phase<3.08?'Wait for the water to pass':'Cross now ↑'):hero.x>177?'Turn I → II → III · '+r.sequence.length+' / 3':hero.x< -145?'Gnawers left · '+r.left:'Choose one<br>← West · Fight 3 gnawers<br>East · 3 valves, no combat →')
 }
 
 
@@ -56816,6 +57200,12 @@ function southSigns(){
  if(run.south){
   if(hero.room)return;
   const f=run.south,q=data.south,m=f.marks;
+  if(!mode&&!pin&&!q.stage&&onScreen(m.post.x,m.post.y)&&dist(hero,m.post)>65){
+   southLabel(m.post.x,m.post.y*Y-73,'Start here','#ffdc8e');
+   if(!data.calm)oval(m.post.x,m.post.y*Y+1,20+sin(time*3)*2,9,'#ffde83',1.2)
+  }
+  if(!mode&&!pin&&q.stage===1&&hero.y>1820&&hero.y<2220&&onScreen(677,2085))southLabel(677,2085*Y,'Mill entrance ↓');
+  if(!mode&&!pin&&q.stage===1&&onScreen(m.wheel.x,m.wheel.y))lit(m.wheel.x,m.wheel.y*Y-19,14,'#ffbc44',.55);
   let n=[m.post,m.wheel,m.gate,m.cart][q.stage];
   if(f.dairy&&dist(hero,m.pasture)<430)n=f.pail?m.pasture:hfMilkTarget();
   if(f.herd&&dist(hero,m.yard)<440)n=f.chicks.find(p=>!p.follows)||m.coop;
@@ -56828,11 +57218,22 @@ function southSigns(){
 
 
  }else{
+  if(run.race&&!run.race.done){
+   let danger41=false;
+   for(const e of active)if(e.warn>0&&e.wind&&e.hp>0){
+    danger41=true;const r=e.rad;
+    oval(e.x,e.y*Y,r,r*Y,'#ff784b',1.8);
+    const w=r*clamp(e.warn/e.wind,0,1);oval(e.x,e.y*Y,w,w*Y,'#ffca82',1.35)
+   }
+   if(danger41||run.race.boss?.awake){
+    oval(hero.x,hero.y*Y,10,6,'#171b26',3);oval(hero.x,hero.y*Y,10,6,'#f6ffe2',1.45)
+   }
+  }
   for(const n of nodes){
    if(n.spent||!onScreen(n.x,n.y))continue;
    const y=n.y*Y-(n.rank?48:n.south==='tablet'?39:70);
    if(abs(hero.x-n.x)<55&&abs(hero.y*Y-18-y)<33)continue;
-   southLabel(n.x,y,n.rank?n.label+' '+roman(n.rank):n.south==='tablet'?'Carving':n.south==='keeper'?'Tollkeeper':n.south==='out'?'To Honeyfields':run.race.claimed?'Old stair':'Lowbell',n.rank?'#acebe5':'#ffe19b')
+   southLabel(n.x,y,n.rank?n.label+' '+roman(n.rank):n.south==='tablet'?'Carving':n.south==='keeper'?'Tollkeeper':n.south==='out'?'To Honeyfields':run.race.claimed?'Maris · Inn':run.race.done?'Lowbell seal + food':'Lowbell',n.rank?'#acebe5':'#ffe19b')
   }
  }
 }
@@ -56961,6 +57362,11 @@ function southFloor(){
   for(let i=0;i<16;i++)if(!r.dry){
    const x=-83+(time*(surge?330:44)+i*57)%148,y=-180+i*6.7;
    box(x,y,16,surge?3:1,'#92fff3aa')
+  }
+  if(r.open&&!r.dry&&!r.done){
+   const available=!danger,bar=available?(r.phase>=3.08?3.65-r.phase+1.42:1.42-r.phase)/1.99:(3.08-r.phase)/1.66;
+   box(-48,-69,96,4,'#091522');box(-47,-68,94*clamp(bar,0,1),2,available?'#88ffe4':'#ffc475');
+   if(available)southLabel(0,-130,'Cross now ↑','#9fffd6')
   }
   if(danger){line('#ffab52',2,-83,-186,83,-186,83,-75,-83,-75,-83,-186);southLabel(0,-130,surge?'Surge!':'Flood incoming','#ffca84')}
  }
@@ -59271,11 +59677,11 @@ function cwAtlas(){
   cwPage==='host'?'“'+a.tale+'”<br>Search '+a.site+' for a clue to the stone ring.':a.tale;
  const trails=i?'<div class="cwSites">'+b('camp',(m.lore.includes(i)?'✓ ':'')+a.site)+b('cave',(m.seals.includes(i)?'✓ ':'')+a.den)+(i>=13?b('light',(m.lights.includes(i)?'✓ ':'')+run.reach.lights.find(p=>p.a===a).name):'')+'</div><p class="hint">'+(m.echoes.includes(i)?'✦ Hidden stone found':m.lore.includes(i)?'Stone ring · '+clue+' of '+a.site:'Find the marked relic at '+a.site+' for a clue.')+'</p>':
  '<p class="hint">Start west for goblins, north for robbers, east for lost knights or south for the Honeycomb Fair.</p>';
- return '<div class="cwTitle"><h3>Caldris &nbsp;·&nbsp; Post roads</h3><span>'+m.open.length+'/24 towns &nbsp; · &nbsp; '+m.seals.length+'/24 fragments &nbsp; · &nbsp; '+m.echoes.length+'/24 echoes &nbsp; · &nbsp; '+m.lights.length+'/12 beacons</span></div>'+
+ return '<div class="cwTitle"><h3>Caldris &nbsp;·&nbsp; Post roads</h3><span>'+m.open.length+'/24 towns discovered &nbsp; · &nbsp; '+m.seals.length+'/24 fragments &nbsp; · &nbsp; '+m.echoes.length+'/24 echoes &nbsp; · &nbsp; '+m.lights.length+'/12 beacons</span></div>'+
  '<div class="cwAtlas"><div class="cwList">'+dir+'</div><section><canvas id="cwMap" width="960" height="960" aria-label="Choose a town in Caldris"></canvas><p class="hint">◆ Open route &nbsp; ◇ Visit to unlock &nbsp; ✦ Den cleared</p></section>'+
  '<section class="cwDetails"><small style="color:'+a.cl[3]+'">'+a.name+' &nbsp; · &nbsp; Lv '+huntLevel(a.t)+'+</small><h2>'+a.town+'</h2><div class="cwLore">'+(cwPage==='host'?'<b>'+a.host+'</b><br>':'')+intro+(a.old>0?'<p class="hint">Archive and Mercenary Master in town. Fishery to the southeast.</p>':'')+(i>=13?'<p class="hint">Each coastal beacon gives +2% road speed outside combat.</p>':'')+'</div>'+
- '<div class="cwSites">'+action('ward-ways','Waystones')+(i?action('ward-book-'+i,'Town guide'):'')+action('ward-routes','Shipping contracts')+(unlocked?b('travel',i?'Travel to '+a.town:'Return to town',true):b('mark','Mark town on map',true))+b('focus','View region')+b('book','Open bestiary')+'</div>'+trails+(i?cwQuest(a):'')+'</section></div>'+
- '<div class="cwFoot">'+(m.seals.length===24?'✦ Keeper of the Sun Bell · All 24 fragments recovered.':'Recover the Sun Bell, one fragment from each den. The first four mail routes are free. Every town you reach opens a permanent route.')+'</div>'
+ '<div class="cwSites">'+action('ward-ways','Waystones')+(i?action('ward-book-'+i,'Town guide'):'')+action('ward-routes','Shipping contracts')+(unlocked?b('travel','Travel to '+a.town,true):b('mark','Mark town on map',true))+b('focus','View region')+b('book','Open bestiary')+'</div>'+trails+(i?cwQuest(a):'')+'</section></div>'+
+ '<div class="cwFoot">'+(opening41()?action('map',caps8.map+' · Find '+place41(),true,true):m.seals.length===24?'✦ Keeper of the Sun Bell · All 24 fragments recovered.':'Recover the Sun Bell, one fragment from each den. The first four mail routes are free. Every town you reach opens a permanent route.')+'</div>'
 }
 function cwAtlasBase(){
  if(cwBase)return cwBase;
@@ -59401,6 +59807,29 @@ function cwMapPaint(mid,k,w,h,mini){
  if(!mini){
   for(const f of data.flags){const pos=proj(f);flagGlyph(pos.x,pos.y,0)}
   if(pin){const pos=proj(pin);oval(pos.x,pos.y,9,9,'#ffe77e',2)}
+ }
+ if(!mini&&run.hole&&focusSurvey41()){
+  const a=minePath41(run.hole),z=proj(run.hole);
+  if(a.points.length){
+   c.save();c.beginPath();c.moveTo(u+hero.x*k,v+hero.y*k);
+   for(let j=a.points.length-1;j>=0;j--)c.lineTo(u+a.points[j].x*k,v+a.points[j].y*k);
+   c.strokeStyle='#8effe0';c.lineWidth=2;c.stroke();c.restore()
+  }
+  label(z.x,z.y-20,surfaceName(run.hole),'#99fff1',13)
+ }
+ if(!mini&&questPoint41()){
+  const dest=questPoint41(),p=proj(dest);
+  if(data.south.stage===1&&k>=.01){
+   const route41=[[0,0],[-72,480],[-72,879],[460,879],[509,1180],[510,1680],[southLane(1870),1870],[695,2090],[710,2330],[473,2285]];
+   c.save();c.setLineDash([4,4]);c.strokeStyle='#ffdb91';c.lineWidth=2;c.beginPath();
+   for(const [x,y] of route41)c.lineTo(u+x*k,v+y*k);
+   c.stroke();c.restore()
+  }
+  if(p.x>0&&p.x<w&&p.y>0&&p.y<h){
+   diamond(p.x,p.y,8,'#171526');diamond(p.x,p.y,5,'#ffe57d');
+   const tx=clamp(p.x,82,w-82),ty=p.y<48||k>.045&&p.y<h-40?p.y+25:p.y-19;
+   box(tx-78,ty-15,156,21,'#101e2eee');label(tx,ty,place41(),'#ffdf8a',13)
+  }
  }
  if(realm.live)realm.markers(k,mid,w,h,true,u,v);
  const player=proj(r.cave?.a.mouth||hero);
@@ -61130,8 +61559,25 @@ function prepareInn(q,id){
  add('down','Downstairs · Common room',stairs,landing,'post',{},1);
  for(let j=0;j<3;j++)add('suite',roomNames[j]+' room · Stay overnight',round(5-w+(j+.5)*bay),landing-6,'post',{suite:j},1);
 }
+
+function sleep41(where){
+ if(data.gold<5)return;
+ data.gold-=5;restSky(465);run.gossip=null;settleDay();hero.hp=stats().hp;hero.mp=100;
+ if(parked?.hero){parked.hero.hp=hero.hp;parked.hero.mp=100}
+ closeMenu();save();sound('loot');notice('Rested at '+where+' · HP and mana restored');hud(true)
+}
+function startAction41(k){
+ if(k==='rest'){
+  const q=run.inside,n=roomNearestSafe41();
+  if(q?.inn&&!q.level&&n&&((mode==='south'&&n.action==='maris'&&run.station===n)||(mode==='district'&&['bed','host'].includes(n.action))))sleep41(q.name);
+  return
+ }
+ if(k==='preview'||k==='accept'||k==='decline'){contract41(k);return}
+ mineAction41(k)
+}
+function roomNearestSafe41(){return run.inside&&roomNearest()}
 function roomDirections(){
- return run.inside?.inn&&!run.inside.level?action('findRooms','Walk upstairs · 5 coins per night'):''
+ return run.inside?.inn&&!run.inside.level?action('starter41-rest','Rest until morning · Full HP + mana · 5 coins',data.gold>=5,true)+action('findRooms','Walk upstairs · Free'):''
 }
 function innUse(q,n){
  const a=n.action,id=q.inn;
@@ -61433,7 +61879,8 @@ function clearHouse(){
 }
 function leaveHouse(walkOn){
  const q=run.inside;if(!q)return;
- q.destination=null;clearHouse();hero.room=null;run.closing=q;clearTarget();
+ const follow41=q.inn===39&&run.lead41&&pin&&(pin===run.surveyor||pin.practice41||pin.kind==='slayer'||pin.south==='grain')?pin:null;
+ q.destination=null;clearHouse();hero.room=null;run.closing=q;clearTarget();if(follow41)pin=follow41;
  if(walkOn){route(q.back.x,q.back.y);radarWalk=!!pathTarget}
  hud(true)
 }
@@ -61454,6 +61901,15 @@ function roomHud(q){
  const n=roomNearest();
  setHidden($('boss'),true);setHidden($('meter'),true);setHidden($('guide'),true);
  dom('task',q.level?'Guest rooms':q.name);dom('goal',q.level?'Stairs on the right':q.inn?'Rooms upstairs · Exit south':'Walk south to leave');
+ if(q.inn===39&&!q.level){
+  if(data.south.stage===3){dom('task','Deliver the seal');dom('goal',n?.action==='maris'?'E · Give Maris the seal':'Find Maris at the counter')}
+  else if(pin&&run.lead41){dom('task',leadTitle41());dom('goal','Leave by the south door ↓')}
+  else if(data.south.stage===4&&!data.slayer.completed&&!data.slayer.task&&run.lead41!=='free'){
+   dom('task','Next · Local work');dom('goal','Talk to Maris or visit the board')
+  }
+ }
+ if(q.inn&&q.climb)dom('goal',q.level?'Going downstairs':'Going upstairs ↑')
+
  setHidden($('prompt'),!!job||!n);
  if(n&&!job)dom('prompt','<kbd>E</kbd> '+n.title)
 }
@@ -61812,10 +62268,7 @@ function visitorAction(key){
  }
  if(central)return false;
  if(cmd==='night'&&page==='suite'&&q?.level===1&&q.items.includes(n)&&n.action==='suite'&&data.gold>=5){
-  data.gold-=5;restSky(465);run.gossip=null;settleDay();
-  hero.hp=stats().hp;hero.mp=100;
-  if(parked?.hero){parked.hero.hp=hero.hp;parked.hero.mp=100}
-  closeMenu();save();sound('loot');notice('A restful night in the '+roomNames[n.suite]+' room');hud(true);return true
+  sleep41('the '+roomNames[n.suite]+' room');return true
  }
  if(cmd==='rest'&&(n.localInn||n.action==='bed')&&Number.isInteger(id)&&id>=0&&id<4){
   restSky([465,780,1170,0][id]);run.gossip=null;settleDay();closeMenu();save();hud(true);return true
@@ -62413,6 +62866,7 @@ document.addEventListener('scroll',hideGearPeek,true);
 
 
 // Isolate the fitting room from the live save until the player confirms.
+let plazaLoading41=false,queuedEntry41=false;
 const characterStudio=(()=>{
  let angleIndex=2,stage;
  const ui=$('creator'),directions=['East','Southeast','South','Southwest','West','Northwest','North','Northeast'];
@@ -62493,12 +62947,12 @@ const characterStudio=(()=>{
   ui.innerHTML='<div class="maker"><div class="makerHead"><small>Cinderwake</small><h2 id="makerTitle">'+(first?'Create your character':'Character appearance')+'</h2></div>'+
    '<div class="makerBody"><div class="makerLeft"><div class="vista"><canvas id="makerScene" width="300" height="400" aria-label="Character preview"></canvas><div class="turns"><button data-turn="-1" aria-label="Rotate left">‹</button><span id="makerHeading"></span><button data-turn="1" aria-label="Rotate right">›</button></div></div>'+
    '<label class="helmOption"><input type="checkbox" id="hideHelmet"> Hide equipped headgear</label></div>'+
-   '<div class="makerFields"><div><label for="travelerName">Name</label><input id="travelerName" type="text" autocomplete="off" placeholder="Adventurer" maxlength="20"></div>'+
+   '<div class="makerFields"><div><label for="travelerName">'+(accounts.online?'Account name · Locked':'Studio preview name')+'</label><output id="travelerName"></output></div>'+
    '<div><div class="makerLabel">Gender</div><div role="group" aria-label="Gender" class="makerOptions">'+looks.gender.map((g,i)=>'<button data-pick="gender" data-i="'+i+'">'+g+'</button>').join('')+'</div></div>'+
    swatches('skin','Skin tone')+'<div class="cutChoices"><div><div class="makerLabel">Hairstyle</div><div class="cycle"><button data-style="-1" aria-label="Previous hairstyle">‹</button><span id="makerStyle" aria-live="polite"></span><button data-style="1" aria-label="Next hairstyle">›</button></div></div></div>'+
    swatches('hair','Hair color')+swatches('eye','Eye color')+swatches('scarf','Scarf color')+'</div></div>'+
    '<div class="makerActions"><span>Change your look anytime in Settings.</span><button id="makerRoll">Randomize</button>'+(first?'':'<button id="makerCancel">Cancel</button>')+'<button class="confirm" id="makerDone">'+(first?'Enter Embercross':'Save changes')+'</button></div></div>';
-  $('travelerName').value=data.look.name;$('travelerName').readOnly=true;
+  $('travelerName').textContent=accounts.player||data.look.name||'Adventurer';
   $('hideHelmet').checked=data.look.hide;
   $('hideHelmet').onchange=e=>{tailorDraft.hide=e.target.checked;update()};
   ui.oncancel=e=>{e.preventDefault();if(!first)dismiss()};
@@ -62516,13 +62970,14 @@ const characterStudio=(()=>{
    }
    else if(b.id==='makerCancel'){dismiss();return}
    else if(b.id==='makerDone'){
+    if(plazaLoading41){queuedEntry41=true;b.disabled=true;b.textContent='Entering when ready…';return}
     a.name=accounts.player;
     a.created=true;if(!validLook(a))return;
     data.look={...a};save();dismiss();setupHud();realm.mount();unlock();sound('level');return
    }
    update()
   };
-  ui.showModal();update();if(innerWidth>680)$('travelerName').focus({preventScroll:true})
+  ui.showModal();update();if(innerWidth>680)ui.querySelector('[data-pick=gender]')?.focus({preventScroll:true})
  }
  function dismiss(){ui.close();tailorDraft=null;keys={};mouse.active=false}
  return {open,preview,direction:()=>angleIndex}
@@ -62535,15 +62990,19 @@ function enterWorld(){
 
  gameClock.reset();requestAnimationFrame(frame);
  if(data.look.created)realm.mount();
- if(!data.look.created&&$('creator').tagName==='DIALOG')characterStudio.open()
+ if(!data.look.created&&$('creator').tagName==='DIALOG'){
+  if(!$('creator').open)characterStudio.open();
+  if(queuedEntry41){queuedEntry41=false;$('makerDone').disabled=false;queueMicrotask(()=>$('makerDone').click())}
+ }
 }
 async function prepareWorld(intro){
  const text=$('wakeText'),fill=$('wakeFill'),pct=$('wakePct');
  const yieldFrame=()=>new Promise(ok=>document.hidden?setTimeout(ok,1):requestAnimationFrame(()=>setTimeout(ok,0)));
  function show(n,label){
   text.textContent=label;fill.style.width=pct.textContent=n+'%'
+  if(plazaLoading41){const line=$('creator').querySelector('.makerActions span');if(line)line.textContent=label+' · '+n+'%'}
  }
- const block=e=>{if(!e.ctrlKey&&!e.metaKey)e.stopImmediatePropagation()};
+ const block=e=>{if(plazaLoading41&&$('creator').contains(e.target))return;if(!e.ctrlKey&&!e.metaKey)e.stopImmediatePropagation()};
  const events=['keydown','keyup','wheel','pointerdown','mousedown','click','pointermove','touchstart'];
  for(const event of events)window.addEventListener(event,block,true);
  $('game').inert=true;
@@ -62554,6 +63013,9 @@ async function prepareWorld(intro){
   show(14,'Opening the gates of Embercross');await yieldFrame();
   resize();goHome();
   show(28,'Preparing the renderer');await yieldFrame();
+  if(!data.look.created&&$('creator').tagName==='DIALOG'&&!$('creator').open){
+   plazaLoading41=true;characterStudio.open();await yieldFrame()
+  }
   const gpu=groundGPU.scene();
   const ox=round(W/2-cam.x),oy=round(H*.535-cam.y*Y);
   weather.prepare(ox,oy);
@@ -62575,7 +63037,7 @@ async function prepareWorld(intro){
   await runJobs(jobs,33,56,'Tracing the old roads');
   const nature=greenery.preload(!!gpu);
   prepareDrops(nature);
-  for(const town of run.reach?.stops||[])if(town.z.style==='hive')
+  for(const town of run.reach?.stops||[])if(town.z.style==='hive'&&(!plazaLoading41||onScreen(town.x,town.y,1150)))
    for(const lot of town.lots)nature.push(()=>hiveArt(lot));
   for(const p of run.south?.props||[])if(p.southArt==='rail'&&abs(p.x-cam.x)<1540&&abs(p.y-cam.y)<2260)
    nature.push(()=>railSprite(p));
@@ -62598,8 +63060,13 @@ async function prepareWorld(intro){
   show(94,'Drawing the first view');await yieldFrame();
   paint();queueGround();show(100,'Embercross awaits');await yieldFrame();
   intro.remove();$('game').inert=false;
+  if(plazaLoading41){
+   plazaLoading41=false;
+   const line=$('creator').querySelector('.makerActions span');if(line)line.textContent='Embercross is ready · Edit your look later in Settings.'
+  }
   enterWorld();return true
  }catch(e){
+  if(plazaLoading41){plazaLoading41=false;queuedEntry41=false;$('creator').close()}
   text.textContent='Could not open the world. Reload to try again.';console.error(e);throw e
  }finally{for(const event of events)window.removeEventListener(event,block,true)}
 }
@@ -66991,11 +67458,14 @@ atBlade(delay,()=>{
 })
 break}
 case 2:{
-let ct=r[1]?10:8,L=0,b=o,Rd=61;
+let ct=r[1]?10:8,L=0,b=o,Rd=61,connected41=0;
 const vortex=stage('cyclone31',hero,Rd*area,.15*ct,a);
 const handle=arm(code,.15*ct,'Release',early=>{
  const dir=steer(a)+(r[14]?0:r[7]?-1:1)*1.36,q=wear(),end=at(q,dir,143+L*.3);
  if(vortex)vortex.dead=true;
+ if(!early&&!connected41&&run.race&&!run.race.missed41){
+  run.race.missed41=true;notice('Vortex spins around you · Move closer while holding the skill')
+ }
  const strength=1+min(L,130)/96;
  if(early)shot(q,end,strength,t,0,18,10);
  else{
@@ -67018,7 +67488,7 @@ beats(ct,.15,j=>{
  const dir=steer(a);
  if(r[3])shift(hero,dir,9);L+=dist(hero,b);b=wear();Rd=61+min(55,L*(r[8]?1:.5));
  if(vortex)vortex.size=Rd*area;
- zone(b,Rd,.51,t,r[2]&&j%2?-105:0,e=>{if(r[6]&&dist(e,b)>Rd*.72)dot(e,.13,2);if(r[9]&&j===ct-1)fury(4)});
+ connected41+=zone(b,Rd,.51,t,r[2]&&j%2?-105:0,e=>{if(r[6]&&dist(e,b)>Rd*.72)dot(e,.13,2);if(r[9]&&j===ct-1)fury(4)});
  if(r[10])line(b,at(b,dir+j*1.7,Rd+43),13,.49,7);
  if(r[12])zone(at(b,dir+j*2,Rd+9),27,.48,1,90);
  if(r[5]&&j%2===1){ring(o,47,5,.34,3,0,3);zone(o,48,.32,5)}
