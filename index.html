@@ -3310,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r48</small></div>
+</div><small>v0.80.29-r49</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9713,7 +9713,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r48</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r49</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -23843,6 +23843,7 @@ const battleMotion=(()=>{
   tone(heavy?370:520,145,.087,.09,'triangle');
   tone(2400,120,.39,heavy?.225:.16,'noise');
   realm.strike(hero.combo+((powersOf(s,0)&1)?3:0),a);
+  if(!run.lab)regrowth49.slash(cut,azimuth(cut,0),azimuth(cut,.5));
   resolveCleave(cut)
  }
  function cancel(){
@@ -23909,6 +23910,7 @@ const battleMotion=(()=>{
    if(v.weapon!==data.gear[0]||data.training.style||job||run.complete||hero.hp<=0){cancel()}
    else{
     v.age+=dt;
+    if(!run.lab&&v.age-dt<=v.len*.44+v.hold)regrowth49.slash(v,azimuth(v,0),azimuth(v,sweep(v,v.age)));
     if(v.age+1e-7>=v.len&&hero.cut===v){
      if(!v.big)hero.cutRest={end:v.end,a:v.a,age:0,face:v.face,weapon:v.weapon};
      hero.cut=null
@@ -25187,13 +25189,14 @@ const heroArt=(()=>{
   pickRig.contact=drive
  }
  function knight(x,y,face,walk,t,swing,dash,quality,spin,work,portrait,ghost,reading,edge05){
-  const book=reading&&readingPose(reading.age);
+  const book=reading&&(reading.tide?passage49.pose(reading):readingPose(reading.age));
   const g=(visitor?.gear||data.gear),style=(visitor?.style??data.training.style),heavy=!style&&greatsword(g[0]);
-  const a=visitor?(visitor.battle25?.a??visitor.a):book?PI/2:fitting?characterStudio.direction()*oct:portrait?oct:heading(work,dash,spin,ghost),d=view(a);
+  const a=visitor?(visitor.battle25?.a??visitor.a):book?.tide?0:book?PI/2:fitting?characterStudio.direction()*oct:portrait?oct:heading(work,dash,spin,ghost),d=view(a);
   const p=work||portrait||book?null:visitor?(visitor.battle25?battleMotion.pose(false,face,visitor.battle25):null):battleMotion.pose(ghost,face);
   const m=rhythm(!portrait&&!work&&!dash&&!ghost);
   if(visitor)m.actor=visitor;else if(fitting)m.rest=breathing(1);
-  const motion=visitor?visitor.a:hero.moveAngle??a;
+  if(book?.tide)passage49.stepPose(m,book);
+  const motion=visitor?visitor.a:book?.tide?0:hero.moveAngle??a;
   const free=!(p||work||portrait||dash||spin||book);
   if(p)m.rest=breathing(p.cast?(1-p.cast.aim)*(1-m.weight):0);
   const rest=m.rest,workT=workPose(work);
@@ -25210,7 +25213,7 @@ const heroArt=(()=>{
   let rz=d.x*6+d.y*3,lz=-d.x*6+d.y*3,item=null,weapon=null;
   const shot=p?.cast;let rig=null;
  if(book){
-   rh={x:-book.half,y:book.y+3};lh={x:book.half,y:book.y+3};
+   rh=book.tide?book.rh:{x:-book.half,y:book.y+3};lh=book.tide?book.lh:{x:book.half,y:book.y+3};
    fitArm(right,rh,d,1);fitArm(left,lh,d,-1);rz=lz=1
   }
   if(melee){
@@ -25348,7 +25351,7 @@ const heroArt=(()=>{
     if(!bow||rz>=0)gloveArt(rh,glove)
    }
    if(rig&&shot)castLight(rig,shot,bow)
- if(book){readBook(book);gloveArt(rh,glove);gloveArt(lh,glove)}
+ if(book){if(book.tide)passage49.knife(book,rh);else readBook(book);gloveArt(rh,glove);gloveArt(lh,glove)}
    c.lineJoin=outerJoin;c.lineCap=outerCap;
   })
  }
@@ -25532,7 +25535,83 @@ function readBook(b){
   }
  })
 }
+// A lab passage uses the normal recall clock, cancellation and actor stack.
+const passage49=(()=>{
+ const phase=(x,a,b)=>grade(a,b,x);
+ function pose(r){
+  const t=r.age/5,reach=phase(t,.09,.212),stab=phase(t,.19,.236),cut=phase(t,.247,.382),
+   grab=phase(t,.397,.518),open=phase(t,.53,.733),release=phase(t,.735,.818),step=phase(t,.76,.985);
+  const drive=sin(step*PI),h=17*open;
+  const rh={x:6-7*reach+13*stab-3*cut,y:-13-15*reach+23*cut};
+  const lh={x:5+4*stab,y:-13-6*stab};
+  rh.x+=(13-rh.x)*grab;rh.y+=(-19-h*.53-rh.y)*grab;
+  lh.x+=(12-lh.x)*grab;lh.y+=(-16+h*.56-lh.y)*grab;
+  rh.x-=release*(10-5*sin(11*step));lh.x-=release*(10+5*sin(11*step));
+  rh.y+=release*(-13-rh.y);lh.y+=release*(-15-lh.y);
+  return {tide:true,t,rh,lh,angle:-1.02+.98*reach+.51*cut,
+   knife:phase(t,0,.073)*(1-phase(t,.38,.434)),drive,step,nod:sin(PI*cut)*2-2*stab*(1-cut)+drive}
+ }
+ function knife(q,h){
+  if(q.knife<.01)return;
+  const a=q.angle,f=c.globalAlpha;c.globalAlpha*=q.knife;
+  at(h.x,h.y,()=>{
+   c.rotate(a);
+   poly('#1b112b',1,3,2,-3,12,-3,19,0,11,3);
+   poly('#88c9ff',3,2,3,-2,11,-2,18,0,10,1);
+   poly('#fffdf5',3,-1,11,-2,18,0,4,0);
+   line('#55203b',3,2,-5,2,5);line('#ffd693',1.6,3,-5,3,5);
+   line('#e093ff',1,8,1,15,0);box(-5,-1,4,3,'#e1a045');
+   lit(16,0,8,'#a36fff',.78)
+  });c.globalAlpha=f
+ }
+ function stepPose(m,q){
+  const ph=q.step*TAU*1.73;
+  m.weight=q.drive;m.phase=ph;m.period=32;m.run=.24;
+  m.pulse=cos(2*ph);m.reach=-sin(ph);m.lift=.65*(1+m.pulse)*q.drive;m.arm=m.weight*m.reach
+ }
+ function draw(read,arr,front){
+  const t=arr?clamp(arr.age/.92,0,1):read.age/5;
+  const a=c.globalAlpha,open=arr?1-phase(t,.13,.78):phase(t,.49,.748),hit=arr?0:phase(t,.185,.231);
+  const x=arr?-17:19;
+  const root=arr?1-phase(t,.64,.99):hit,p=arr?t+1:t,flare=arr?1-t:sin(PI*phase(t,.202,.364));
+  if(root<=0)return;
+  const width=(.93+open*17)*root,high=-36-19*open,low=arr?6:high+(34+26*open)*phase(t,.219,.396);
+  const mid=(low+high)/2,span=(low-high)*.5;
+  const frequency=(data.calm?0:p)*TAU;
+  const rim=(s,j)=>x+s*width*(max(0,1-j*j)**.72)*(.88+.086*sin(7*j-6*frequency+s)+.071*cos(j*14+frequency*8))+.88*sin(11*j+frequency*4);
+  if(!front){
+   lit(x,mid,65+open*28,'#8e4dff',root*(.32+flare*.36),.87);
+   oval(x,0,29*open,7*open,'#170b3055');lit(x,1,42,'#833cfc',.53*open,.32);
+   for(let j=0;j<27&&span>0;j++){
+    const u=j/13.5-1,v=u+2/27,z=mid+span*u,w=mid+span*v;
+    poly('#08051e',rim(-1,u),z,rim(1,u),z,rim(1,v),w+1,rim(-1,v),w+1)
+   }
+   for(let j=0;j<41;j++){
+    const u=(j*.618+frequency*.12)%1,d=sin(j*9)*.85,Y=mid+span*d;
+    c.globalAlpha=a*root*sin(PI*u);box(x+cos(j*14+u*5)*width*(1-u)*.83,Y-(1-u)*4,1+j%2,1,j%3?'#d198ff':'#68deff')
+   }
+  }
+  for(let side=-1;side<=1;side+=2){
+   if(side===(arr?-1:1)?!front:front)continue;
+   let X=rim(side,-1),Z=high;
+   for(let j=1;j<=24;j++){
+    const u=j/12-1,Y=mid+span*u,B=rim(side,u);
+    c.globalAlpha=a*root*.33;line('#ab49ff',8,X,Z,B,Y);
+    c.globalAlpha=a*root;line('#ad66ff',3.7,X,Z,B,Y);line(j%5?'#f8eaff':'#75f3ff',1.55,X,Z,B,Y);
+    X=B;Z=Y
+   }
+   for(let j=0;j<16;j++){
+    const l=(j*.239+p*(1.7+j%3))%1,d=.89*cos(j*7.48+side),z=mid+span*d-l*13,X=rim(side,d)+side*l*(9+j%10);
+    c.globalAlpha=a*(1-l)*root;diamond(X,z,.7+1.5*(1-l),j%3?'#e3afff':'#74ecff')
+   }
+  }
+  c.globalAlpha=a;
+  if(front&&flare>0){lit(x,low,24,'#e8abff',flare);line('#fffdf5',1,x-17*flare,low,x+17*flare,low)}
+ }
+ return {pose,stepPose,knife,draw}
+})();
 function homeMagic(read,arrival,front){
+ if(read||arrival)return passage49.draw(read,arrival,front);
  if(!read&&!arrival)return;
  const a=arrival?arrival.age/.92:read.age/homeCastSeconds;
  const charge=arrival?1:clamp((a-.84)/.16,0,1);
@@ -25686,7 +25765,10 @@ function sceneryLight(x,y,r,k,power=1,aspect=1){
 }
 function fireLight(kind,x,y,t,seed,r,strength,scale=1){
  const k=liveFire.glowScale(t,seed);
- liveFire.draw(kind,x,y,t,seed,scale);
+ const gust=breeze49.local(x,y);
+ if(abs(gust)>.03){const base=c.getTransform();c.translate(x,y);c.transform(1,0,-.29*gust,1,0,0);
+  liveFire.draw(kind,0,0,t,seed,scale);c.setTransform(base)
+ }else liveFire.draw(kind,x,y,t,seed,scale);
  sceneryLight(x,y-(kind===2?3:8)*scale,r*(.78+.22*k),'#ff902a',strength*k);
 }
 function brazier(x,y,t){
@@ -26369,6 +26451,196 @@ function drawSurface(img,x,y){
  const w=min(img.width,viewR-x)-l,h=min(img.height,viewB-y)-t;
  if(w>0&&h>0)c.drawImage(img,l,t,w,h,x+l,y+t,w,h)
 }
+// A local Eulerian air map. All positions are projected world pixels, never
+// screen pixels. Integer recentering carries old samples through camera motion.
+// The main game retains its regional grass buffers. Upload only the newest
+// contacts, so a sword swing never invalidates a terrain tile or creature.
+const regrowth49=(()=>{
+ const events=[],bangs=[],fires=[],rows=new Float32Array(128),columns=new Float32Array(512);
+ let owner=null,zone=null;
+ function sync(){
+  const z=run.isle?.mine||run.inside||run.land;
+  if(owner!==run||zone!==z){events.length=bangs.length=fires.length=0;owner=run;zone=z}
+ }
+ function add(b,r,mask,life=1){
+  sync();
+  if(!b||!Number.isFinite(b.x+b.y+r)||r<5)return;
+  const k=mask&256?1:mask&1?2:mask&16?3:mask&4?4:mask&32?5:mask&64?6:7;
+  const a={x:b.x,y:b.y*Y,r,k,t:time,end:time+life+(k===1?9:k===2?12:k===3?6:1),lo:0,hi:-1};
+  if(events.length>=32)events.shift();
+  events.push(a);return a
+ }
+ function slash(v,lo,hi){
+  if(!controls.graphics.grass||v.weapon?.empty||hero.dash)return;
+  const q=v.shear49??(v.shear49=add(hero,clamp(v.radius*(v.big?.94:.84),34,152),256));
+  if(!q)return;
+  q.lo=.5*(hi+lo);q.hi=cos(.5*abs(hi-lo))
+ }
+ function stage(k,b,r,life,a,q,j,v){
+  let mask=0;
+  if(k==='burst04'){
+   const schools=j<8?[j]:fusionPairs[j-8];if(!schools)return;
+   for(const h of schools)mask|=1<<h;
+   if(j===9)mask=2;
+   if(!v&&r<50)return;
+   if(j===0){sync();if(bangs.length>=4)bangs.shift();bangs.push({x:b.x,y:b.y*Y,r,t:time,big:v===2,seed:((b.x*13+b.y*7+time*21)%53)})}
+  }else if(k==='ashTrail49'||k==='hot'||k==='burn04'||k==='cinder'||k==='last')mask=1;
+  else if(k==='frost'||k==='chill03'||k==='fracture03'||k==='basin03'||k==='tooth')mask=16;
+  else if(k==='cyclone31'||k==='finish31')mask=4;
+  else if(k==='well'||k==='burstStar')mask=64;
+  else if(k==='lightning'){b=q||b;mask=32;r=max(30,r)}
+  else if(k==='quake'||k==='stamp'||k==='nova'||k==='eruption03')mask=8;
+  else if(k==='breaker'&&q){
+   for(let i=0;i<=6;i++)add({x:b.x+(q.x-b.x)*i/6,y:b.y+(q.y-b.y)*i/6},r,1,2.8);
+   return
+  }
+  if(!mask)return;
+  const e=add(b,r,mask,life);
+  if(!e)return;
+  if(j===22&&k==='burst04'){e.r*=.55;add(b,r,16,life)}
+  if(mask&1){
+   const rng=seeded(floor(123*b.x+15*b.y+time*509));
+   const count=k==='ashTrail49'?5:k==='burst04'?min(21,round(r/6)):3;
+   for(let i=0;i<count;i++){
+    const ang=i*2.4+rng()*.43,d=e.r*sqrt(rng())*.83;
+    const x=e.x+(k==='ashTrail49'?-sin(a)*r*(i-2)*.41:cos(ang)*d);
+    const y=e.y+(k==='ashTrail49'?cos(a)*r*(i-2)*.41:sin(ang)*d)*Y;
+    if(fires.length>=64)fires.shift();
+    fires.push({x,y,t:time+rng()*.117,w:.57+rng()*.49,h:.52+.58*rng(),seed:rng()*87,life:(k==='burst04'?2.69:1.15)*(.72+rng()*.41)})
+   }
+  }
+ }
+ function trim(){
+  sync();
+  for(let i=events.length-1;i>=0;i--)if(time>events[i].end)events.splice(i,1);
+  for(let i=fires.length-1;i>=0;i--)if(time-fires[i].t>fires[i].life)fires.splice(i,1);
+  for(let i=bangs.length-1;i>=0;i--)if(time-bangs[i].t>1.51)bangs.splice(i,1)
+ }
+ function uniforms(gl,count,data){
+  let n=0;
+  for(let i=events.length-1;i>=0&&n<16;i--){
+   const e=events[i];if(!inView(e.x,e.y,e.r+81))continue;
+   const k=n++*8;
+   rows[k]=e.x;rows[k+1]=e.y;rows[k+2]=e.r;rows[k+3]=e.k;
+   rows[k+4]=cos(e.lo);rows[k+5]=sin(e.lo);rows[k+6]=e.hi;rows[k+7]=1-grade(.36,1,(time-e.t)/(e.end-e.t))
+  }
+  gl.uniform1i(count,n);if(n)gl.uniform4fv(data,rows,0,n*8)
+ }
+ function contact(x,z){
+  for(let i=events.length-1;i>=0;i--){
+   const e=events[i],u=x-e.x,v=(z-e.y)/Y;
+   if(abs(u)>e.r||abs(v)>e.r)continue;
+   const d=hypot(u,v);
+   if(d>e.r||e.k===1&&u*cos(e.lo)+v*sin(e.lo)<d*e.hi)continue;
+   if((time-e.t)/(e.end-e.t)<.8)return e.k
+  }
+  return 0
+ }
+ function pack(){
+  let n=0;
+  for(const f of fires){
+   const age=time-f.t;if(age<0||!inView(f.x,f.y,90))continue;
+   const p=grade(0,.16,age)*grade(1,.48,age/f.life);
+   breeze49.source(f.x,f.y,p);
+   columns[n++]=f.x;columns[n++]=f.y;columns[n++]=f.w;columns[n++]=f.h;
+   columns[n++]=age;columns[n++]=f.seed;columns[n++]=p;columns[n++]=breeze49.wind(f.x,f.y)
+  }
+  return n
+ }
+ function layers(x,y,front){
+  if(!(front?bangs.length:fires.length)||!frameScene||rendererTrial.classic)return;
+  frameScene.closePage();frameScene.plane();frameScene.combust49(x,y,front);frameScene.sheet()
+ }
+ return {stage,slash,contact,events,bangs,fires,columns,pack,trim,uniforms,layers}
+})();
+const breeze49=(()=>{
+ const N=94,M=62,L=N*M,cell=32;
+ const grid=()=>new Float32Array(L),fuel=grid(),wall=grid(),pressure=grid(),div=grid();
+ let dx=grid(),dy=grid(),heat=grid(),nx=grid(),ny=grid(),nh=grid();
+ let left=0,top=0,last=-1,world=null,zone=null,ox=0,oy=0,scale=1,serial=0;
+ function sample(a,x,y){
+  x=clamp(x,.01,N-1.01);y=clamp(y,.01,M-1.01);
+  const i=(x|0)+(y|0)*N,f=x%1,g=y%1;
+  return (a[i]+(a[i+1]-a[i])*f)*(1-g)+(a[i+N]+(a[i+N+1]-a[i+N])*f)*g
+ }
+ function wind(x,y){return data.calm?0:sample(dx,x/scale-left,y/scale-top)}
+ function lift(x,y){return data.calm?0:sample(dy,x/scale-left,y/scale-top)}
+ function temp(x,y){return sample(heat,x/scale-left,y/scale-top)}
+ function source(x,y,k=1){
+  if(!Number.isFinite(x+y+k))return;
+  const X=x/scale-left,Y=y/scale-top;
+  if(X<1||X>=N-2||Y<1||Y>=M-2)return;
+  for(let j=floor(Y);j<=Y+1;j++)for(let i=floor(X);i<=X+1;i++){
+   const h=j*N+i;fuel[h]=max(fuel[h],k*(1-.72*abs(X-i))*(1-.72*abs(Y-j)))
+  }
+ }
+ function obstacle(x,y,w,h,k){
+  const u=round(x/scale-left),v=round(y/scale-top);
+  w=round(w/scale);h=round(h/scale);
+  for(let j=max(0,v-h);j<=min(M-1,v);j++)for(let i=max(0,u-w);i<=min(N-1,u+w);i++)wall[i+j*N]=k
+ }
+ function step(X,Y){
+  ox=X;oy=Y;
+  const now=time,scene=run.isle?.mine||run.inside||run.lab||run.instance||run.land;
+  const reset=world!==run||zone!==scene||now<last||now-last>2;
+  if(!reset&&now-last<1/24)return;
+  const d=reset?.05:min(.12,now-last),dt=d*24;
+  last=now;world=run;zone=scene;serial++;
+  const next=max(cell,Math.ceil(W/(N-5)),Math.ceil(H/(M-5)));
+  const x0=round((W*.5-X)/next)-N/2,y0=round((H*.5-Y)/next)-M/2;
+  const sx=x0-left,sy=y0-top,clear=reset||next!==scale;
+  scale=next;
+  const lab=run.lab&&typeof willow47!=='undefined'?willow47.opts:null;
+  const direction=data.calm?0:lab?lab.wind:weather.current?weather.gust(-X+W*.5,-Y+H*.5):.09;
+  const amplitude=data.calm?0:lab?min(1,lab.wind):weather.current?.motion||0;
+  for(let j=0;j<M;j++)for(let i=0;i<N;i++){
+   const k=j*N+i,old=k+sx+sy*N,valid=!clear&&i+sx>=0&&i+sx<N&&j+sy>=0&&j+sy<M;
+   const x=i+x0,y=j+y0,t=now*.95;
+   const wave=sin(x*.33+y*.21-t*1.33),cross=cos(y*.46-x*.12+t);
+   let a=direction+amplitude*(wave*.13+cross*.067),b=amplitude*(.109*cross-.07*wave);
+   if(valid&&i+sx>=1&&i+sx<N-1&&j+sy>=1&&j+sy<M-1){
+    const px=i+sx-dx[old]*dt*.32,py=j+sy-dy[old]*dt*.32;
+    const h=sample(heat,px,py),neighbors=heat[old-1]+heat[old+1]+heat[old-N]+heat[old+N];
+    const g=min(1.5,max(fuel[old],(h*.79+neighbors*.0525)*Math.exp(-1.32*d)));
+    nh[k]=g;
+    const drag=1-wall[old],pull=1-Math.exp(-4*d);
+    a=(sample(dx,px,py)*(1-pull)+a*pull+(heat[old+1]-heat[old-1])*.078*dt+g*.039*wave*dt)*drag;
+    b=(sample(dy,px,py)*(1-pull)+b*pull-.27*g*dt)*drag
+   }else nh[k]=0;
+   nx[k]=clamp(a,-1.6,1.6);ny[k]=clamp(b,-1.8,1.5)
+  }
+  // Short pressure relaxation diverts gusts around structures and draws
+  // cool air toward the foot of a hot plume.
+  pressure.fill(0);
+  for(let k=N+1;k<L-N-1;k++)div[k]=-.5*(nx[k+1]-nx[k-1]+ny[k+N]-ny[k-N]);
+  for(let pass=0;pass<4;pass++)for(let k=N+1;k<L-N-1;k++)pressure[k]=.25*(div[k]+pressure[k-1]+pressure[k+1]+pressure[k-N]+pressure[k+N]);
+  for(let k=N+1;k<L-N-1;k++){
+   nx[k]-=.5*(pressure[k+1]-pressure[k-1]);ny[k]-=.5*(pressure[k+N]-pressure[k-N])
+  }
+  let a=dx;dx=nx;nx=a;a=dy;dy=ny;ny=a;a=heat;heat=nh;nh=a;
+  left=x0;top=y0;fuel.fill(0);wall.fill(0)
+ }
+ function local(x,y){
+  if(!world||typeof c.getTransform!=='function')return 0;
+  const m=c.getTransform();
+  const X=x*m.a+y*m.c+m.e,Z=x*m.b+y*m.d+m.f;
+  const u=X/(frameScene?1:viewPW/W)-ox,v=Z/(frameScene?1:viewPH/H)-oy;
+  source(u,v,.65);return wind(u,v)
+ }
+ function overlay(){
+  if(!run.lab||!willow47.opts.streams)return;
+  const a=c.globalAlpha;
+  for(let j=1;j<M-1;j++)for(let i=1;i<N-1;i++){
+   const x=(i+left)*scale,y=(j+top)*scale,k=j*N+i;
+   if(x+ox<0||y+oy<0||x+ox>W||y+oy>H)continue;
+   const h=heat[k],u=dx[k]*18,v=dy[k]*18,n=h>.12?'#ffcb60':'#acfff4';
+   c.globalAlpha=a*min(.67,.09+h*.6);box(x-15,y-15,30,30,h>.55?'#ff5522':h>.14?'#ffa141':'#083046');
+   c.globalAlpha=a*.75;line(n,1.15,x,y,x+u,y+v);line(n,1,x+.68*u-.21*v,y+.68*v+.21*u,x+u,y+v,x+.68*u+.21*v,y+.68*v-.21*u)
+  }
+  c.globalAlpha=a
+ }
+ return {source,obstacle,step,wind,lift,temp,overlay,local,get serial(){return serial}}
+})();
 function paint(){
  fountainFX.begin(time,data.calm);
  try{renderWorldFrame()}catch(err){
@@ -26415,7 +26687,7 @@ function sortByFeet(list,room){
 }
 const drawEnemies=new Array(4096),drawActors=new Array(6144),drawFloor=[],drawQuarry=[],drawLights=[],firePool=[],frameFires=[];
 // Synchronous depth pass. No render closure is created per frame.
-function actorDetail(e,prepared){if(e.isleProp)return isleProp42(e);
+function actorDetail(e,prepared){if(e.prop49)return service49(e);if(e.isleProp)return isleProp42(e);
  if(e.fx35)return drawFx(e.fx35);
  if(e.cast35)return spellDepth35.canvas(e);
  if(frameLog.active&&frameScene)frameLog.source(e===hero?'Hero':e.cw?'Frontier':e.scenic?'Wild scenery':e.southArt?'South scenery':e._pose?'Monster':e.title?'Building':e.kind||'Scenery');
@@ -26474,7 +26746,11 @@ function actorDetail(e,prepared){if(e.isleProp)return isleProp42(e);
  // Keep extended lines, live spell light and teleport fades on their
  // original compositor. Normal attacks retain the under/body/over order.
  if(prepared)actorPass.blit(prepared);
- else knight(x,y,h.face,h.walk,time,h.swing,h.dash,data.gear[0].q,h.spin>0,job,false,false,read);
+ else if(read||arrival){
+   const dx=read?19*grade(3.78,4.94,read.age): -14*(1-grade(0,.38,arrival.age));
+   c.globalAlpha*=read?1-grade(4.44,4.97,read.age):grade(0,.26,arrival.age);
+   knight(x+dx,y,1,true,time,0,0,data.gear[0].q,false,null,false,false,read)
+  }else knight(x,y,h.face,h.walk,time,h.swing,h.dash,data.gear[0].q,h.spin>0,job,false,false,read);
  c.globalAlpha=priorGlobalAlpha;
  if(read||arrival){
   markTransform(arrival?arrival.x:x,arrival?arrival.y*Y:y);homeMagic(read,arrival,true);c.setTransform(matrix)
@@ -26504,6 +26780,8 @@ function renderWorldFrame(){
  cameraRect(ox,oy);
  campCount37=0;
  weather.prepare(ox,oy);
+ breeze49.step(ox,oy);
+ regrowth49.trim();
  if(!frameScene)box(0,0,W,H,'#070c18');
  const coveredArena=run.instance&&ox<=560&&oy<=410&&ox+560>=W&&oy+410>=H;
  if(frameScene)frameScene.sheet();
@@ -26613,6 +26891,7 @@ function drawWorldLayers(){
  if(run.isle&&!run.isle.mine&&run.isle.step>4&&inView(556,-118,102)){
   if(frameScene&&!rendererTrial.classic){
    frameScene.closePage();frameScene.plane();
+   breeze49.source(556,-118,1.45);
    frameScene.islandFlame47(ox+556,oy-118,data.calm?0:time);
    frameScene.sheet()
   }
@@ -26629,6 +26908,7 @@ function drawWorldLayers(){
  if(realm.art27.length)combatArt.drawEffects(realm.art27,frameScene,ox,oy,true);
  for(const o of effects)if(inView(o.x,o.y*Y,2*(o.size||0)+48))battleMotion.ground(o);
  for(const o of rites)if(inView(o.x,o.y*Y,2*o.r+55))riteGround(o);
+ regrowth49.layers(ox,oy,false);
  const dense27=run.instance&&run.trial29.alive>=3;
  for(let h of hazards){
  if(dense27&&h.sigil!=null){
@@ -26739,6 +27019,7 @@ function drawWorldLayers(){
  if(timeActors)frameLog.checkpoint(12);
  if(scene)actorPass.finish();
  combatArt.endCanvas(matrix);
+ regrowth49.layers(ox,oy,true);
  if(run.world&&!run.home&&onScreen(0,0,560)){
   if(timeActors&&frameScene)frameScene.actorTiming(true);
   const flagsAt=timeActors?performance.now():0;
@@ -28695,7 +28976,7 @@ function coastArt43(s,solid){
 
 
 function meadowOverlay48(){
- if(!controls.graphics.grass||leanVisuals()||!weather.current)return;
+ if(!controls.graphics.grass||!weather.current)return;
  if(frameScene){frameScene.closePage();frameScene.plane();frameScene.grassOver();frameScene.sheet()}
  else greenery.meadow()
 }
@@ -28811,13 +29092,154 @@ function cutMine46(){
   box(d*14,-94,2,2,'#edc585')
  }
 }
+// Station dressing is scenery only. Positions stay relative to the two
+// instructors and sort by their own feet without enlarging click areas.
+function serviceProps49(n,gates){
+ if(!courtService46(n))return;
+ const put=(prop,dx,dy)=>gates.push({x:n.x+dx,y:n.y+dy/Y,prop49:prop});
+ if(n.kind==='surveyor'){put('pick',-43,-7);put('orecart',46,-9)}
+ if(n.kind==='slayer'){put('steels',31,-37);put('canvas',73,25);put('coal',8,36)}
+}
+function pit49(x,y,s,t){
+ const drift=breeze49.wind(x,y),lift=-breeze49.lift(x,y);
+ breeze49.source(x,y,1.2);
+ at(x,y,()=>{
+  oval(0,1,21,9,'#281923ad');
+  for(let j=0;j<13;j++){
+   const b=j*TAU/13,X=17*cos(b),Z=7*sin(b);
+   oval(X,Z,5,3.5,'#483737');oval(X,Z-1,4,2.9,j%3?'#9a7972':'#787077');box(X-2,Z-3,5,1,'#e7b271')
+  }
+  for(let d of [-1,1]){
+   line('#261523',7,-d*13,-6,d*12,4);line('#804020',4,-d*13,-7,d*12,3);
+   line('#ce672c',1.6,-d*13,-8,d*12,2);oval(12*d,4,2.5,2.5,'#f6a553')
+  }
+  glow(0,-8,62,'#ff8821',.28+.032*sin(t*11));
+  oval(0,-3,11,3.2,'#ff6528');
+  for(let i=0;i<10;i++){
+   const q=t*(4.6+i%4)+i*13.41,X=cos(i*2.4)*8,Z=-2+sin(i*2.4)*2;
+   const h=(13+6*sin(q)+4*cos(q*1.86)+9*(1-abs(X)/9))*(1+lift*.13);
+   const dx=drift*h*.4+3*sin(q*.75);
+   for(let j=0;j<3;j++){
+    const w=5.5-j*1.5,l=h*(1-.24*j);
+    poly(j===0?'#ee361ccc':j===1?'#ff9113':'#fff6a1',X-w,Z,X-w*.78+dx*.28,Z-l*.57,X+dx,Z-l,X+w+dx*.22,Z-l*.47,X+w,Z,X,Z+1)
+   }
+  }
+  for(let j=0;j<7;j++){
+   const f=(t*.63+j*.41)%1;box(7*sin(j*2.46+f)+drift*f*18,-6-36*f,1,2,f<.5?'#fffdb6':'#ffa11c99')
+  }
+ },s,s)
+}
+function service49(p){
+ const X=p.x,Z=p.y*Y,t=data.calm?0:time;
+ if(p.prop49==='coal'){registerCamp37(p);pit49(X,Z,.79,t);return}
+ at(X,Z,()=>{
+  const k=p.prop49;
+  oval(0,1,k==='canvas'?40:23,k==='canvas'?9:6,'#1e182388');
+  if(k==='canvas'){
+   breeze49.obstacle(X,Z,34,45,.71);
+   for(let d of [-1,1]){
+    line('#4a3025',2,d*12,-44,d*43,1);line('#e6b46d',1,d*12,-45,d*43,0);box(42*d-2,-3,4,8,'#4a2628')
+   }
+   poly('#432232',-35,0,-14,-63,14,-63,37,0);
+   poly('#973c30',-33,-3,-13,-60,13,-60,35,-3);
+   poly('#cb5c32',-12,-61,12,-61,34,-6,11,-6);
+   poly('#481f29',-29,-3,-14,-57,5,-3);
+   poly('#1d1723',-24,-3,-14,-48,0,-3);
+   for(let i=0;i<4;i++)line(i===0?'#ffd076':'#ed9960',i===0?3:1,-13+i*8,-60,9+i*8,-4);
+   line('#fdd183',2,-33,-4,-14,-61,11,-61,35,-4);
+   box(-32,-5,68,2,'#673331');box(-13,-70,3,13,'#492833');
+   const q=breeze49.wind(X,Z-56)*4;
+   poly('#ae3336',-12,-71,14+q,-69,9+q,-65,15+q,-62,-12,-63);
+   diamond(-5,-67,3,'#fdd47d');glow(-13,-11,23,'#ff8c2c',.23+.043*sin(t*9));
+  }else if(k==='steels'){
+   for(let d of [-16,16]){box(d-2,-25,5,26,'#4e2a23');box(d-1,-23,2,22,'#be7544');box(d-4,-3,9,4,'#54322b')}
+   for(let h of [-21,-6]){box(-21,h,42,6,'#522d26');box(-20,h,40,3,'#c38b50')}
+   for(let i=-1;i<=1;i++){
+    const x=i*11,y=-25+i*3;
+    line('#241929',6,x+2,y,x,-3);line('#61738a',4,x+2,y,x,-3);line('#f3ffff',1.8,x+1,y,x-1,-3);
+    box(x,y-10,4,10,'#422435');box(x+1,y-11,3,3,'#ffdb87');box(x-4,y,12,3,'#694523');box(x-4,y,12,1.8,'#ffd876')
+   }
+  }else if(k==='pick'){
+   rock(-4,-2,2.43,'#afa59a','#736361','#392f40');rock(9,-1,1.63,'#d2b19a','#8c7267','#463848');
+   line('#47262b',6,-9,-12,7,-35);line('#de924c',3,-9,-13,7,-35);
+   poly('#263041',-14,-32,-5,-38,6,-36,17,-28,21,-17,11,-26,-2,-32);
+   line('#d3e4e3',2,-13,-33,-5,-36,5,-35,15,-27,20,-18);
+   box(1,-37,6,7,'#bf8340');box(2,-36,3,4,'#ffe6aa');
+   for(let i=0;i<4;i++)rock(-17+i*8,1+sin(i)*4,.59,'#d99d74','#ad663c','#523a32')
+  }else{
+   coastProp43('cart',p,t);
+   for(let j=0;j<8;j++)rock(-15+j*4,-25-5*sin(j*.48),1.07,j%3?'#f3b269':'#c9d5d8',j%3?'#ac6241':'#6f8087','#483840');
+   box(-22,-24,44,3,'#4b3a38');box(-21,-24,42,1,'#f8bb70');
+   for(let i=0;i<3;i++)box(-12+9*i,-29+i%2*3,2,2,'#ffde8c')
+  }
+ })
+}
 function mineExit46(t){
- poly('#fff2ab',-40,0,-40,-52,-22,-76,22,-76,40,-52,40,0);
- for(const d of [-1,1]){beam46(44*d,0,44*d,-76,13);beam46(44*d,-44,15*d,-76,8)}
- beam46(-58,-78,58,-78,12);
- for(let j=0;j<5;j++)box(-22,-16+j*4,44,3,'#986443');
- for(const d of [-1,1])line('#645143',3,12*d,-17,15*d,4);
- glow(0,-29,73,'#ffcf68',.24)
+ const R=seeded(8421),pulse=sin(t*2.7)*.036+.043*cos(t*4.6);
+ oval(0,-15,76,27,'#2119248f');
+ for(let d of [-1,1])for(let j=0;j<15;j++){
+  const x=d*(41+R()*31),z=4-R()*71;
+  rock(x,z,1.24+R()*2.1,'#8d7764','#574547','#352738')
+ }
+ for(let j=0;j<9;j++)rock(-48+12*j,-69+4*cos(j),2.34,'#987d65','#51414a','#312737');
+ poly('#160f1c',-39,-1,-39,-54,-20,-74,20,-74,39,-54,39,-1);
+ for(let i=0;i<28;i++){
+  const w=min(35,17+i*3),z=-68+i*2;
+  box(-w,z,w*2,2.2,i<5?'#88c4c2':i<10?'#c9ecc7':i<17?'#fff0b0':i<21?'#ffd17f':'#c3854c')
+ }
+ for(let d of [-1,1])for(let m=0;m<7;m++){
+  const h=R()*21+10;
+  poly(m<3?'#437665':'#659567',d*(19+R()*10),-36-h,d*11,-23,d*35,-25)
+ }
+ for(let j=0;j<11;j++){
+  const z=-29+j*4.1,w=13+j*1.41;
+  box(-w,z,w*2,3.5,'#5b4036');box(-w,z,w*2,1.7,j<4?'#f8c074':'#b87a48')
+ }
+ for(const d of [-1,1]){
+  line('#402e32',4,d*9,-32,d*20,15);line('#c39673',1.7,d*8,-32,d*19,15);
+  beam46(d*41,2,d*41,-72,13);beam46(d*40,-44,d*15,-74,9);
+  for(let j of [-12,-46,-66]){box(d*41-8,j,16,5,'#493337');box(d*41-7,j,14,1,'#bf9664');box(d*41-1,j+1,2,2,'#d59355')}
+  for(let j=0;j<6;j++)rock(d*(34+j*6),4+sin(j)*4,.72+R()*.85,'#a87d52','#765344','#3f3134');
+  glow(d*34,-32,50,'#ffac36',.32+pulse);fireLight(2,d*34,-32,t,12*d,45,.38,1.32)
+ }
+ beam46(-56,-74,56,-74,12);
+ for(let i=0;i<5;i++){
+  const a=-22+i*10+4*sin(t*.7+i),l=32+12*cos(t*.97+i);
+  poly('#ffe69823',a,-39,a+6,-39,a+l*.5+8,18,a+l*.49,18)
+ }
+ glow(0,-45,61,'#fffac7',.38+pulse);glow(0,-6,93,'#ffbf5e',.33+pulse);
+ for(let j=0;j<24;j++){
+  const a=j*2.4,q=(t*.2+R())%1;
+  box(29*sin(a)+q*14,-46+q*56,1+(j%3===1),1.5,'#ffefb491')
+ }
+}
+// Sample the vessel's actual path at earlier times. Displaced water and
+// both feathered pressure ridges remain behind as the hull accelerates.
+function wake49(e,s,t){
+ if(!s.departing||data.calm)return;
+ const k=clamp(s.sail/3.35,0,1),speed=grade(0,.41,k);
+ const alpha=c.globalAlpha;
+ for(let j=0;j<61;j++){
+  const age=j/60,q=max(0,k-age*.55);
+  if(q===0)break;
+  const X=-194+q*q*358-e.x,Z=(978+111*q-e.y)*Y;
+  c.globalAlpha=alpha*speed*(1-age)**1.53;
+  for(let d of [-1,1]){
+   const b=age*39-5*t+d*2,z=Z+d*(17+age*72+sin(b)*3);
+   oval(X-98,z,16+6*cos(b),4,'#198a93a6');
+   box(X-106,z,10+7*sin(b),2,j%3?'#b6fff3b5':'#ffffffd8');
+   box(X-100,z+d*(5+3*sin(j+t)),5,1,'#81efeaac');
+   const x=X+93-135*age,z1=Z+d*(7+48*age+3*sin(b));
+   oval(x,z1,12,5,'#229c9f98');box(x-9,z1,12+sin(b)*6,2,'#dbfff6d4')
+  }
+ }
+ for(let i=0;i<40;i++){
+  const f=(t*1.67+.618*i)%1;
+  c.globalAlpha=alpha*speed*(1-f);
+  const x=99-f*(19+i%7*12),z=3+f*(12+i%12)-sin(f*PI)*(12+8*sin(i*3));
+  oval(x,z,1+i%3,1.4,'#e7ffff')
+ }
+ c.globalAlpha=alpha
 }
 function wreck46(){
  const R=seeded(606);
@@ -28924,10 +29346,7 @@ function sail46(e,t){
   const a=(i/14+t*.13)%1;
   box(d*(105+a*34),-11+19*a+sin(i+t)*2,6+cos(i+t)*4,1.6,'#baffeeac')
  }
- if(off)for(let i=0;i<39;i++){
-  let f=(i*.217+t*.83)%1;
-  box(-107-f*155,2+(i%2?1:-1)*(4+f*(17+i%18))+4*sin(t+i),6+13*f,2,i%4?'#c7fff4a5':'#72dacf97')
- }
+ wake49(e,s,t);
  c.translate(0,1.8*swell+.6*chop);c.rotate(.009*swell);
  if(!off){line('#543329',2,-117,-70,-69,-97, -49,-120);line('#6e432c',2,126,-72,92,-90,86,-120)}
  if(!nativeInk()?.imageAt(e.hull,-158,-122))c.drawImage(e.hull,-158,-122);
@@ -29017,6 +29436,7 @@ function isleProp42(e){
  if(k==='ore'){const n=s.spots[e.z];n.spent=s.step>e.z;oreRock(n);return}
  if(k==='torch'){
   if(s.step>4){
+   if(!frameScene||rendererTrial.classic)return pit49(x,y,.96,t);
    glow(x,y-6,77,'#ff9227',.19+.024*sin(8.3*t)+.014*sin(13.7*t));
    const opacity=c.globalAlpha,flat=!frameScene||rendererTrial.classic;
    for(let j=0;j<(flat?69:18);j++){
@@ -32737,7 +33157,7 @@ function travelKey(){if(run?.isle){log(run.isle.step===8?'Board the boat at Sout
  battleMotion.reset();hero.releasePose=null;
  if(run.inside)run.inside.destination=null;
  if(carry('homeScroll')>0){finishHomeSpell(true);return}
- run.homeReading={age:0,x:hero.x,y:hero.y};
+ run.homeReading={age:0,x:hero.x,y:hero.y,tide:true};
  tone(382,525,.055,.18,'sine');tone(784,784,.035,.28,'sine',.1);
 }
 function advanceReading(dt){
@@ -32748,7 +33168,7 @@ function advanceReading(dt){
  for(const [beat,pitch] of [[1.2,523],[2.45,659],[3.7,784],[4.54,1047]]){
   if(last<beat&&read.age>=beat)tone(pitch,pitch,.038,.25,'sine')
  }
- if(read.age+1e-8>=homeCastSeconds)finishHomeSpell(false)
+ if(read.age+1e-8>=homeCastSeconds){finishHomeSpell(false)}
 }
 function finishHomeSpell(scroll){
  if(roostLocked())return;
@@ -34324,12 +34744,13 @@ function paintCounter(b){
   const x=s*(width-11);box(x-1,-35,3,8,'#edd694');fireLight(2,x,-35,time,x,16,.54,.78)
  }
 }
-function hallSmoke(w,h){
+function hallSmoke(w,h,b){
+ const wx=b.x+w-35,wz=(b.y+b.h)*Y-2*h-54,air=breeze49.wind(wx,wz);breeze49.source(wx,wz,.95);
  const a=c.globalAlpha;
  for(let i=0;i<5;i++){
-  const t=(time*.32+i*.2)%1, x=w-36+t*13+sin(time*1.7-4*t)*5*t;
+  const t=(time*.32+i*.2)%1, x=w-35+t*(2+air*17)+sin(time*1.7-4*t)*5*t;
   c.globalAlpha=a*.26*(1-t)*min(1,t*7);
-  oval(x,-h*2-49-36*t,3+t*7,4+t*5,'#eee5dc')
+  oval(x,-h*2-54-34*t,3+t*7,4+t*5,'#eee5dc')
  }
  c.globalAlpha=a;
 }
@@ -34341,6 +34762,7 @@ function hallFloor(b){
  return b.base
 }
 function drawHall(b,detail=false,camera){
+ breeze49.obstacle(b.x,b.y*Y,b.w||80,83,.95);
  const w=b.w,h=round(b.h*Y),front=round((b.y+b.h)*Y),x=b.x;
  const offset=2*h+100;
  at(x,front,()=>{
@@ -34371,7 +34793,7 @@ function drawHall(b,detail=false,camera){
     box(-9,hub+25,18,4,'#4b3229');box(-8,hub+25,16,1,'#e6ba73');
     millBlades(0,hub)
    }
-   if((b.store===1||b.store===3)&&!(detail&&frameScene.patch(w-47,-h*2-89,32,47,hallSmoke,w,h)))hallSmoke(w,h)
+   if((b.store===1||b.store===3)&&!(detail&&frameScene.patch(w-67,-h*2-100,65,53,()=>hallSmoke(w,h,b))))hallSmoke(w,h,b)
    for(let side of [-1,1]){
     lampPost(side*36,3,.75);
     if(b.w>72&&b.flowers[side]&&(run.land||b.kind!=='mill'||side>0))planter(side*(w-26),3,b.tint)
@@ -34440,6 +34862,7 @@ function teaTable(x,y){
  box(x-1,y-18,3,14,ivory);oval(x,y-20,2,4,'#ffd76a');sceneryLight(x,y-20,21,'#ffaa43',.68)
 }
 function drawBench(x,y,kind){
+ if(kind==='fire'){pit49(x,y,1,data.calm?0:time);return}
  at(x,y,()=>{
   oval(0,0,31,10,'#1b131e99');
   if(kind==='anvil'){
@@ -34465,7 +34888,7 @@ function drawBench(x,y,kind){
    box(-26,-37,52,5,'#3d3541');box(-26,-37,52,2,'#b9a38c');
    if(stove){oval(0,-40,14,8,'#303242');box(-15,-45,30,3,'#968e8d');oval(0,-45,12,3,'#e19549')}
   }
-  fireLight(kind==='fire'?1:3,0,-2,time,x+3*y,37,.63)
+  if(kind!=='fire')fireLight(3,0,-2,time,x+3*y,37,.63)
  })
 }
 
@@ -36540,14 +36963,16 @@ function houseFront(b){
  lampPost(-w+6,0,.63)
 }
 function houseSmoke(b){
+  const X=b.x+round(b.w*.52),Z=(b.y+b.h)*Y-119-b.style*4,drift=breeze49.wind(X,Z),lift=breeze49.lift(X,Z);breeze49.source(X,Z,.84);
   for(let j=0;j<3;j++){
-   const t=(time*.29+j/3+b.serial*.81)%1,x=round(b.w*.52)+sin(7*t+b.serial)*6+t*8;
-   const y=(b.aviary?-150:-114)-b.style*4-(run.land===4?17:0)-36*t,k=.36*(1-t)*min(1,9*t);
+   const t=(time*.29+j/3+b.serial*.81)%1,x=round(b.w*.52)+sin(7*t+b.serial)*5*t+t*(3+drift*17);
+   const y=(b.aviary?-155:-119)-b.style*4-(run.land===4?17:0)-(35-8*lift)*t,k=.36*(1-t)*min(1,9*t);
    if(nativeInk()?.ink(-10001,x,y,3+t*7,3+t*5,'#ebe3ce',0,k))continue;
    const a=c.globalAlpha;c.globalAlpha=a*k;oval(x,y,3+t*7,3+t*5,'#ebe3ce');c.globalAlpha=a
   }
 }
 function drawHouse(b,detail=false,camera){
+ breeze49.obstacle(b.x,b.y*Y,b.w||54,64,.95);
  const y=round((b.y+b.h)*Y),x=b.x;
  if(b.civic)return drawCapital(b,x,y,detail,camera);
  if(b.inn){
@@ -37362,32 +37787,10 @@ const meadowColors=['#ffbb40','#f77462','#fff9d9','#c29aff','#ffd288'];
 // Terrain-worker art uses world coordinates and the same random seed on
 // both sides of a chunk edge. The entire patch fits the 32-pixel apron.
 function wildPatch(x,y,R,habitat){
- const marsh=habitat===1,alpine=habitat===2,arid=habitat===3;
- const stems=marsh?9:5+floor(R()*5);
- const dark=marsh?'#174d42':alpine?'#435275':arid?'#834a32':'#23462d';
- const leaf=marsh?'#56973d':alpine?'#6e99a6':arid?'#c5914c':'#609333';
- const edge=marsh?'#c4dd60':alpine?'#d9f6ff':arid?'#ffd377':'#bdd858';
- const petals=marsh?'#c996fc':alpine?'#bbd5ff':arid?'#f17438':['#ff7662','#fff0be','#9fa0ff','#f87698','#ffbd39'][floor(5*R())];
- for(let i=0;i<stems;i++){
-  const a=x+floor(25*R())-12,b=y+floor(7*R())-3;
-  const n=5+floor(R()*(marsh?14:7)),bend=R()>.5?1:-1;
-  box(a-4,b,10,2,'#25243563');box(a-3,b-1,6,2,dark);
-  box(a,b-n,2,n,dark);box(a,b-n,1,n-2,leaf);
-  box(a+bend,b-n-2,1,3,edge);
-  for(let d=-1;d<=1;d+=2){
-   const dy=2+floor(R()*3);
-   box(a+d*2-1,b-dy,3,2,leaf);box(a+d*3-1,b-dy-1,2,1,edge)
-  }
-  const u=a+bend,t=b-n-2;
-  if(marsh&&i%3===0){
-   box(u-1,t-3,3,6,'#70432e');box(u-1,t-3,1,4,'#e69e46')
-  }else if(i%4){
-   box(u-1,t,4,3,'#6b4749');box(u-2,t,6,2,petals);box(u,t-2,2,5,petals);
-   box(u-1,t-1,2,2,'#fff9df');box(u+1,t,1,2,'#ffcb4c')
-  }
- }
+ const count=habitat===1?9:5+floor(R()*5);
+ if(habitat===0)R();
+ for(let i=0;i<6*count;i++)R()
 }
-
 function* scatterGround(ox,oy,w,h){
  // Patches are seeded in a grid with a shared apron. No sprite can change
  // its seed or split at a chunk boundary, including at negative positions.
@@ -37447,7 +37850,7 @@ function* scatterGround(ox,oy,w,h){
     const size=1+floor(R()*4);
     box(u,v,size+2,2,deep);box(u-1,v-1,size,1,k);
     if(a>=2||R()>.71+lush*.31)continue;
-    box(u+1,v-3,2,4,deep);box(u,v-4,1,3,k);box(u+4,v-2,2,2,deep);box(u+4,v-3,2,1,k)
+
    }
    // Forest clearings cluster in lit pockets. Preserve the navigable
    // shoulder and avoid painting cultivated beds or doors.
@@ -37460,9 +37863,7 @@ function* scatterGround(ox,oy,w,h){
    const flower=meadowColors[floor(R()*meadowColors.length)];
    for(let a=0;a<3+floor(R()*4);a++){
     const u=x+floor(R()*18)-9,v=y+floor(R()*11)-5,h=3+floor(R()*4);
-    box(u-3,v,7,2,deep);box(u,v-h,1,h,'#244d36');box(u-2,v-2,2,2,'#82b448');
-    box(u-1,v-h,3,3,'#945251');box(u-2,v-h,4,2,flower);
-    box(u-1,v-h-1,2,2,'#fff6c7')
+    // The corresponding flowers are now instanced.
    }
   }
  }
@@ -38078,7 +38479,7 @@ const groundGPU=(()=>{
    '}'
   ].join('\n');
   const fragment='uniform highp sampler2DArray sheets;in vec2 uv;flat in int layer;out vec4 color;\n';
-  const field=program("in vec3 pigment,glume;out vec4 color;\nvoid main(){\n float t=glume.x;\n vec3 value=pigment;\n if(glume.z>.5&&t>.66){\n  float q=(t-.66)*2.95;\n  if(glume.z<1.5){\n   vec2 p=vec2(glume.y*2.,(q-.59)*2.38);float s=length(p);\n   if(s>1.+.13*cos(5.*atan(p.y,p.x)))discard;\n   value=mix(vec3(.99,.51,.05),value,smoothstep(.18,.44,s));\n  }else{\n   if(abs(glume.y)*1.77>sin(q*3.14)+.13*sin(q*32.))discard;\n   value*=.91+.102*sin(q*26.+glume.y*4.);\n  }\n }\n color=vec4(value,1.);\n}\n","uniform vec3 air48;\n// Air travels in projected world units. Use the same pressure fronts on\n// both sides of the shore, regardless of camera motion or zoom.\nfloat gust48(vec2 p){\n float phase=air48.x;\n float front=sin(.016*p.x+.007*p.y-phase*.016)+.5*sin(.009*p.x-.012*p.y-.008*phase);\n float band=smoothstep(.38,1.45,front);\n return clamp(air48.y*(.785+.97*band+.106*sin(p.x*.051-p.y*.03-.036*phase)), -1.,1.);\n}\nlayout(location=0)in vec4 inst;\nuniform vec2 size,offset;\nuniform vec4 stride48;\nout vec3 pigment;\nout vec3 glume;\nfloat dice(vec2 p){\n vec3 x=fract(p.xyx*vec3(.1031,.1030,.0973));\n x+=dot(x,x.yzx+33.33);return fract((x.x+x.y)*x.z);\n}\nvoid main(){\n float j=float(gl_InstanceID%7);\n vec2 key=inst.xy+vec2(j*3.41,j*.351);\n float u=dice(key),salt=dice(key.yx+7.73);\n vec2 root=inst.xy+vec2((j-3.)*2.23+u*3.-1.5,salt*7.-3.5);\n int kind=int(inst.z)+1;\n float t=float(gl_VertexID>>1)/3.,sid=float(gl_VertexID&1)-.5;\n float s=.32+inst.w*.119;\n bool flower=kind==4&&u>.68,ear=kind==2&&u>.49,head=flower||ear;\n float scale=kind==1?12.5:kind==2?26.:kind==3?20.:flower?19.:12.;\n float height=scale*(.26+.179*inst.w)*(.63+.56*salt+.24*u);\n float w=(kind==1?2.35:kind==2?2.24:kind==3?3.13:2.02)*(.58+.7*salt);\n float drift=gust48(root);\n float flutter=sin(dot(root,vec2(.055,-.047))-.052*air48.x-air48.z*2.21+u*.8);\n float gust=drift*(1.+.31*flutter);\n float slope=(u-.5)*.95+gust*(kind==2?.96:.83);\n vec2 d=(root-stride48.xy)*vec2(1.,1.41);\n float l=length(d),weight=1.-smoothstep(3.,31.,l);\n vec2 push=d/max(l,1.)*weight;\n if(dot(stride48.zw,stride48.zw)>.01){\n  vec2 tr=stride48.zw;\n  vec2 a=d-tr*clamp(dot(d,tr)/max(dot(tr,tr),.01),0.,1.);\n  float k=(1.-smoothstep(2.,24.,length(a)))*.55;\n  push+=a/max(length(a),1.)*k;weight=max(weight,k);\n }\n float blade=head?mix(.55,flower?2.95:1.45,smoothstep(.53,.87,t)):1.1-t*.98;\n float lx=height*(slope*t*t+push.x*.91*t),ly=height*(-t*(1.-weight*.62-.17*abs(slope))+push.y*.61*t*t);\n vec2 p=root+offset+vec2(lx+w*sid*blade,ly);\n gl_Position=vec4(p/size*2.-1.,0.,1.);\n vec3 base=vec3(.104,.224,.115),top=vec3(.7,.84,.218);\n if(kind==3){top=vec3(.47,.79,.63);base=vec3(.065,.205,.218);}\n if(kind==2){top=vec3(.99,.77,.246);base=vec3(.31,.337,.087);}\n if(kind==4)top=vec3(.53,.815,.253);\n vec3 color=mix(base,top,t*(.49+.34*s+.33*u))*(.66+.59*s+.13*salt+sid*.115+.1*abs(gust));\n if(head&&t>.92){\n  vec3 fl=salt<.35?vec3(1,.83,.33):salt<.69?vec3(1.,.97,.81):salt<.87?vec3(.82,.58,1.):vec3(1.,.46,.28);\n  color=flower?fl:vec3(.99,.87,.49)*(.84+.23*u);\n }\n pigment=color;\n glume=vec3(t,sid,flower?1.:ear?2.:0.);\n}\n");
+  const field=program("in vec3 pigment,glume;out vec4 color;\nvoid main(){\n float t=glume.x;\n vec3 value=pigment;\n if(glume.z>.5&&t>.66){\n  float q=(t-.66)*2.95;\n  if(glume.z>2.5){if(q>.87&&abs(glume.y)>.29)discard;}else if(glume.z<1.5){\n   vec2 p=vec2(glume.y*2.,(q-.59)*2.38);float s=length(p);\n   if(s>1.+.13*cos(5.*atan(p.y,p.x)))discard;\n   value=mix(vec3(.99,.51,.05),value,smoothstep(.18,.44,s));\n  }else{\n   if(abs(glume.y)*1.77>sin(q*3.14)+.13*sin(q*32.))discard;\n   value*=.91+.102*sin(q*26.+glume.y*4.);\n  }\n }\n color=vec4(value,1.);\n}\n","uniform vec3 air48;\n// Air travels in projected world units. Use the same pressure fronts on\n// both sides of the shore, regardless of camera motion or zoom.\nfloat gust48(vec2 p){\n float phase=air48.x;\n float front=sin(.016*p.x+.007*p.y-phase*.016)+.5*sin(.009*p.x-.012*p.y-.008*phase);\n float band=smoothstep(.38,1.45,front);\n return clamp(air48.y*(.785+.97*band+.106*sin(p.x*.051-p.y*.03-.036*phase)), -1.,1.);\n}\nlayout(location=0)in vec4 inst;\nuniform vec2 size,offset;\nuniform vec4 stride48;\nuniform vec4 footprint49[32];\nuniform int count49;\nout vec3 pigment;\nout vec3 glume;\nfloat dice(vec2 p){\n vec3 x=fract(p.xyx*vec3(.1031,.1030,.0973));\n x+=dot(x,x.yzx+33.33);return fract((x.x+x.y)*x.z);\n}\nvoid main(){\n float j=float(gl_InstanceID%7);\n vec2 key=inst.xy+vec2(j*3.41,j*.351);\n float u=dice(key),salt=dice(key.yx+7.73);\n vec2 root=inst.xy+vec2((j-3.)*2.23+u*3.-1.5,salt*7.-3.5);\n int kind=int(inst.z)+1;\n float t=float(gl_VertexID>>1)/3.,sid=float(gl_VertexID&1)-.5;\n float s=.32+inst.w*.119;\n bool reed=kind==5&&(j==2.||j==5.),flower=kind==4&&u>.68,ear=kind==2&&u>.49,head=flower||ear||reed;\n float scale=kind==5?(reed?36.:22.):kind==1?12.5:kind==2?26.:kind==3?20.:flower?19.:12.;\n float height=scale*(.26+.179*inst.w)*(.63+.56*salt+.24*u);\n float w=(kind==1?2.35:kind==2?2.24:kind==3?3.13:2.02)*(.58+.7*salt);\n float drift=gust48(root);\n float flutter=sin(dot(root,vec2(.055,-.047))-.052*air48.x-air48.z*2.21+u*.8);\n float gust=drift*(1.+.31*flutter);\n float slope=(u-.5)*.95+gust*(kind==2?.96:.83);\n vec2 d=(root-stride48.xy)*vec2(1.,1.41);\n float l=length(d),weight=1.-smoothstep(3.,31.,l);\n vec2 push=d/max(l,1.)*weight;\n if(dot(stride48.zw,stride48.zw)>.01){\n  vec2 tr=stride48.zw;\n  vec2 a=d-tr*clamp(dot(d,tr)/max(dot(tr,tr),.01),0.,1.);\n  float k=(1.-smoothstep(2.,24.,length(a)))*.55;\n  push+=a/max(length(a),1.)*k;weight=max(weight,k);\n }\n float freeze=0.,burn=0.,flatten=0.;\n for(int i=0;i<count49;i++){\n  vec4 ev=footprint49[i*2],swing=footprint49[i*2+1];\n  vec2 v=(root-ev.xy)*vec2(1.,1.41);\n  if(dot(v,v)>ev.z*ev.z)continue;\n  float d=length(v);\n  if(ev.w==1.&&dot(v,swing.xy)<d*swing.z)continue;\n  float f=swing.w*(1.-smoothstep(.77,1.,d/ev.z));\n  if(ev.w<2.5)flatten=max(flatten,f);\n  if(ev.w==2.)burn=max(burn,f);\n  if(ev.w==3.)freeze=max(freeze,f);\n  if(ev.w>=4.){float k=ev.w==6.?-1.:1.;push+=v/max(1.,d)*k*f;weight=max(weight,f*.81);}\n }\n height*=1.-.885*flatten;\n slope*=1.-.89*freeze;\n head=head&&flatten<.56;\n float blade=head?mix(.55,flower?2.95:1.45,smoothstep(.53,.87,t)):1.1-t*.98;\n if(reed&&head)blade=t<.6?.48:1.93;\n float lx=height*(slope*t*t+push.x*.91*t),ly=height*(-t*(1.-weight*.62-.17*abs(slope))+push.y*.61*t*t);\n vec2 p=root+offset+vec2(lx+w*sid*blade,ly);\n gl_Position=vec4(p/size*2.-1.,0.,1.);\n vec3 base=vec3(.104,.224,.115),top=vec3(.7,.84,.218);\n if(kind==3){top=vec3(.47,.79,.63);base=vec3(.065,.205,.218);}\n if(kind==2){top=vec3(.99,.77,.246);base=vec3(.31,.337,.087);}\n if(kind==4)top=vec3(.53,.815,.253);\n vec3 color=mix(base,top,t*(.49+.34*s+.33*u))*(.66+.59*s+.13*salt+sid*.115+.1*abs(gust));\n if(head&&t>.92){\n  vec3 fl=salt<.35?vec3(1,.83,.33):salt<.69?vec3(1.,.97,.81):salt<.87?vec3(.82,.58,1.):vec3(1.,.46,.28);\n  color=flower?fl:vec3(.99,.87,.49)*(.84+.23*u);\n }\n if(kind==5)color=mix(vec3(.09,.26,.17),vec3(.61,.72,.21),t*.91);\n if(reed&&head&&t>.61)color=mix(vec3(.24,.088,.064),vec3(.73,.35,.097),.5+sid);\n color=mix(color,vec3(.16,.092,.071),burn);\n pigment=mix(color,vec3(.3,.73,.92)+.43*t,freeze*.96);\n glume=vec3(t,sid,head?(reed?3.:flower?1.:2.):0.);\n}\n");
   let drawSerial=0;
   const land=program(fragment+"uniform vec3 air48;\n// Air travels in projected world units. Use the same pressure fronts on\n// both sides of the shore, regardless of camera motion or zoom.\nfloat gust48(vec2 p){\n float phase=air48.x;\n float front=sin(.016*p.x+.007*p.y-phase*.016)+.5*sin(.009*p.x-.012*p.y-.008*phase);\n float band=smoothstep(.38,1.45,front);\n return clamp(air48.y*(.785+.97*band+.106*sin(p.x*.051-p.y*.03-.036*phase)), -1.,1.);\n}\n"+[
    'uniform highp sampler2D coverage;uniform ivec2 wind;uniform bool grass;uniform vec2 size,ratio,offset;uniform float flow,waterLand;',
@@ -38130,12 +38531,14 @@ const groundGPU=(()=>{
   gl.bindVertexArray(rootsVAO);gl.bindBuffer(BUF,rootsBuffer);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);gl.vertexAttribDivisor(0,7);
   gl.bindVertexArray(null);gl.bindBuffer(BUF,stream);
+  const count49=gl.getUniformLocation(field.p,'count49'),foot49=gl.getUniformLocation(field.p,'footprint49[0]');
   const wind48=gl.getUniformLocation(field.p,'air48'),stride48=gl.getUniformLocation(field.p,'stride48');
   let rootsID=-1,windID=-1,grassCapacity=0;
   function grassBatch(f){
    gl.viewport(0,0,W+160,H+112);gl.useProgram(field.p);
    gl.uniform2f(field.size,W+160,H+112);gl.uniform2f(field.offset,f.x+80,f.y+56);
    weather.setAir48(gl,wind48);
+   regrowth49.uniforms(gl,count49,foot49);
    const trail=hero.walk||hero.dash>0?-22:0;
    gl.uniform4f(stride48,hero.x,hero.y*Y,trail*cos(hero.moveAngle||0),trail*sin(hero.moveAngle||0));
    gl.bindVertexArray(rootsVAO);
@@ -38334,6 +38737,36 @@ const groundGPU=(()=>{
   const emptyVAO=keep('VertexArray',gl.createVertexArray());
   // A short orthographic volume integrated from the near lip through the logs.
   // Only the pit quad is shaded. The 2D noise slice is resident for this context.
+  let flame49;
+  function combust49(x,y,front){
+   if(!flame49){
+    const burst=program("uniform sampler2D noiseMap;\nuniform vec4 event;\nuniform float age;\nin vec2 pos;out vec4 frag;\nfloat sat(float x){return clamp(x,0.,1.);}\nfloat hash(float k){return fract(sin(k*59.457+event.w)*874.643);}\nfloat tex(vec2 p){return texture(noiseMap,(p+.5)/256.).r;}\nfloat fb(vec2 p){return tex(p)*.57+.28*tex(p*2.07)+.15*tex(p*4.3);}\nvoid main(){\n float t=age,s=1.-pow(1.-sat(t/.39),3.);\n vec2 p=(pos-event.xy)/event.z;\n float radius=length(p*vec2(1.,1.61));\n float pressure=1.76*(1.-exp(-t*5.2));\n vec3 light=vec3(1.,.46,.066);\n float glow=exp(-radius*radius*1.14)*1.32*exp(-4.24*t);\n float shock=abs(radius-pressure);\n float edge=smoothstep(-.06,.04,t)*(1.-smoothstep(.04,.73,t));\n float r=length(p);\n float theta=atan(p.y,p.x);\n float q=tex(vec2(theta*8.+event.w,4.5+t*2.3));\n float cracks=tex(p*8.+event.w);\n vec3 rgb=glow*light;\n float opa=.28*glow;\n float band=(1.-smoothstep(.005,.072,shock))*(.44+.56*q)*edge;\n band+=.29*(1.-smoothstep(.013,.21,shock))*edge;\n rgb+=band*vec3(1.,.79,.34);opa+=band*.31;\n vec2 v=p+vec2(0.,.22*s+.31*t);\n vec2 warp=vec2(fb(v*4.+vec2(event.w,t*2.)),fb(v*4.+vec2(t*2.3,event.w+41.)))-.5;\n float plume=fb(v*6.1+warp*2.2+vec2(111.+event.w,3.*t));\n float dissolve=smoothstep(.24,1.06,t);\n float hull=10.,lvl=0.,spec=0.,seam=0.;\n for(int i=0;i<10;i++){\n  float id=float(i),h=hash(id),a=id*2.4+.45*h;\n  float dist=s*(.36+.38*hash(id+22.));\n  vec2 dir=vec2(cos(a),sin(a)*.72);\n  vec2 center=dir*dist+vec2(.08*t*t,(h-.51)*.35*s-h*t*.39);\n  float rad=(.26+.21*h)*(.31+.76*s)*(1.-dissolve*.62);\n  if(i==0){center=vec2(0.,-.05);rad=(.23+.43*s)*(1.-dissolve*.72);}\n  vec2 dif=v-center+warp*(.135+.27*t);\n  float l=length(dif);\n  float sd=(l-rad)+(.5-plume)*.115+dissolve*(.17-.32*cracks);\n  if(sd<hull){\n   seam=hull-sd;hull=sd;spec=dot(dif/max(l,.001),normalize(vec2(.42,1.)));\n   lvl=sat(-sd/rad);\n  }else seam=min(seam,sd-hull);\n }\n float fray=fb(p*8.+vec2(0.,t*1.65)+warp*4.);\n hull+=dissolve*(.29-.55*fray);\n float surface=(1.-smoothstep(-.01,.015,hull))*(1.-smoothstep(.76,1.27,t));\n float burn=sat(1.43-2.64*t+lvl*.31+.71*(plume-.5)-.12*spec-.17*smoothstep(.12,.93,r));\n float rim=1.-smoothstep(.0,.049,abs(hull));\n float core=1.-smoothstep(.0,.56+.17*s,length(v)+.22*(plume-.5));\n float b=sat(burn+core*.47+.17*rim);\n vec3 soot=mix(vec3(.096,.071,.12),vec3(.29,.22,.245),sat(.33-.36*spec+.55*(fray-.3)));\n vec3 shell=mix(soot,vec3(.73,.14,.025),smoothstep(.045,.24,b));\n shell=mix(shell,vec3(1.28,.47,.015),smoothstep(.22,.58,b));\n shell=mix(shell,vec3(1.26,.93,.17),smoothstep(.6,.84,b));\n shell=mix(shell,vec3(1.14,1.13,.93),smoothstep(.84,1.05,b));\n float curl=smoothstep(.45,.66,plume)*smoothstep(.16,.33,t)*(1.-smoothstep(.49,.96,t));\n shell+=vec3(1.,.66,.12)*(rim*.73+(.36+.64*rim)*(1.-smoothstep(.01,.047,seam)))*curl;\n rgb=mix(rgb,shell,surface);opa=mix(opa,1.,surface);\n rgb+=light*exp(-max(hull,0.)*11.)*max(0.,.72-t)*.64;\n float spikes=0.;\n if(t<.39){\n  float angle=theta/6.283185+.5;\n  for(int j=0;j<2;j++){\n   float k=j==0?14.:31.;\n   float i=floor(angle*k),ran=hash(i+k);\n   float a=abs(fract(angle*k)-.33-.34*ran)*r;\n   float reach=(.7+ran*1.04)*(.22+.9*smoothstep(-.01,.155,t));\n   float side=(1.-smoothstep(.03,.36,t))*(j==0?.19:.073);\n   float spike=(1.-smoothstep(.0,max(.002,side*(1.-r/reach)),a))*(1.-smoothstep(reach*.88,reach,r));\n   spikes+=spike*(1.-smoothstep(.165,.39,t));\n  }\n }\n float flash=exp(-t*17.)*(1.-smoothstep(.06,.93,r))*1.9;\n rgb+=vec3(1.65,1.24,.62)*(spikes+flash);\n frag=vec4(rgb,sat(opa+.33*(spikes+flash)));\n}\n","uniform vec4 view,boxed;\nout vec2 pos;\nvoid main(){\n vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1);\n pos=boxed.xy+corner*boxed.zw;\n gl_Position=vec4(((pos+view.xy)/view.zw*2.-1.)*vec2(1,-1),0,1);\n}\n"),plumes=program("flat in vec4 root,flow;\nuniform sampler2D noiseMap;\nin vec2 pos;\nout vec4 color;\nfloat n3(vec3 p){\n vec3 i=floor(p),d=fract(p);d=d*d*(3.-2.*d);\n vec2 q=i.xy+vec2(23.,47.)*i.z+d.xy+.5;\n return mix(texture(noiseMap,q/256.).r,texture(noiseMap,(q+vec2(23.,47.))/256.).r,d.z);\n}\nvoid main(){\n float t=flow.x,s=flow.y,life=flow.z,wind=flow.w;\n vec2 uv=pos-root.xy;\n float gust=sin(t*4.1+s)+.51*sin(t*9.74-s*8.)+.27*sin(t*16.5+s*5.);\n float width=root.z,high=root.w*(.81+.13*gust)*life;\n float wash=exp(-dot(uv/vec2(18.,12.),uv/vec2(18.,12.))/(width*width));\n vec3 rgb=vec3(0);float a=0.,peak=0.;\n // Orthographic volume with rising, curling fuel, sampled from front to back.\n for(int i=0;i<13;i++){\n  float z=10.-float(i)*1.65;\n  float ground=z*.65*width-uv.y+1.4;\n  float y=ground/max(.05,high);\n  if(y<0.||y>64.)continue;\n  float u=y/48.;\n  float x=uv.x/width-u*(wind*(6.+4.*gust)+3.6*sin(.17*y-t*6.1+s+z*.12));\n  if(abs(x)>18.)continue;\n  vec3 p=vec3(.137*x,.074*y-4.4*t,.127*z)+vec3(s,s*.88,s*.32);\n  float curl=n3(p*.82+vec3(0.,t*.46,t*.43));\n  vec2 q=vec2(x,z)+vec2(10.4,8.8)*(curl-.5);\n  float r=min(length(q),min(length(q-vec2(-6.,1.)),length(q-vec2(5.,-1.)))+u*3.3);\n  p+=vec3(curl*1.86,-.24*t,curl*.95);\n  float v=.625*n3(p)+.26*n3(2.07*p+3.)+.115*n3(4.39*p);\n  float d=1.-.151*r-.88*u+(v-.52)*2.34+.56*(curl-.5);\n  float base=smoothstep(.04,4.2+3.*curl,ground);\n  float opacity=smoothstep(.085,.59,d)*(.36+.41*v)*min(1.,life*1.7)*base;\n  float h=clamp(d*1.18+.13-u*.23,0.,1.);\n  vec3 flame=mix(vec3(1.,.04,.006),vec3(1.26,.43,.018),smoothstep(.05,.56,h));\n  flame=mix(flame,vec3(1.23,.87,.17),smoothstep(.44,.86,h));\n  flame=mix(flame,vec3(1.2,1.09,.74),smoothstep(.8,1.,h));\n  peak=max(peak,d*base);rgb+=flame*opacity*(1.-a);a+=opacity*(1.-a);\n  if(a>.99)break;\n }\n rgb=mix(rgb,a*vec3(1.25,1.06,.61),smoothstep(.75,1.28,peak));\n float light=wash*(.294+.064*gust)*life;\n color=vec4(rgb+vec3(1.,.28,.013)*light,a+light*(1.-a)*.24);\n}\n","uniform vec4 view,fuel[128];\nout vec2 pos;\nflat out vec4 root,flow;\nvoid main(){\n root=fuel[gl_InstanceID*2];\n flow=fuel[gl_InstanceID*2+1];\n float h=69.*root.w*flow.z+9.*root.z,w=root.z*(25.+abs(flow.w)*8.);\n vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1);\n pos=root.xy-vec2(w,h)+corner*vec2(2.*w,h+15.*root.z);\n gl_Position=vec4(((pos+view.xy)/view.zw*2.-1.)*vec2(1,-1),0,1);\n}\n");
+    locations(burst,'boxed','noiseMap','view','event','age');
+    locations(plumes,'fuel','noiseMap','view');
+    const noise=keep('Texture',gl.createTexture()),texels=new Uint8Array(65536),rand=seeded(41237);
+    for(let i=0;i<texels.length;i++)texels[i]=floor(rand()*256);
+    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(FLAT,noise);
+    gl.texParameteri(FLAT,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(FLAT,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(FLAT,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(FLAT,gl.TEXTURE_WRAP_T,gl.REPEAT);
+    gl.texImage2D(FLAT,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,texels);
+    flame49={burst,plumes,noise}
+   }
+   const {burst,plumes,noise}=flame49,u=front?burst:plumes;
+   gl.activeTexture(gl.TEXTURE0);gl.bindFramebuffer(FB,worldTarget);gl.viewport(0,0,viewPW,viewPH);
+   gl.bindVertexArray(emptyVAO);gl.bindTexture(FLAT,noise);gl.useProgram(u.p);
+   gl.uniform1i(u.noiseMap,0);gl.uniform4f(u.view,x,y,W,H);blend();
+   if(!front){
+    const n=regrowth49.pack();
+    if(n){gl.uniform4fv(u.fuel,regrowth49.columns,0,n);drawInstances(gl.TRIANGLE_STRIP,0,4,n/8)}
+   }else for(const p of regrowth49.bangs){
+    const age=(time-p.t)/(p.big?1.18:1);
+    if(age>=1.27||!inView(p.x,p.y,p.r*2.43))continue;
+    gl.uniform1f(u.age,age);gl.uniform4f(u.event,p.x,p.y,p.r,p.seed);
+    gl.uniform4f(u.boxed,p.x-1.96*p.r,p.y-2.32*p.r,3.92*p.r,4.2*p.r);
+    drawBatch(gl.TRIANGLE_STRIP,0,4)
+   }
+   gl.bindVertexArray(null);gl.bindTexture(FLAT,null);gl.disable(gl.BLEND)
+  }
   let hearth47=null;
   function islandFlame47(x,y,t){
    gl.activeTexture(gl.TEXTURE0);
@@ -38347,11 +38780,11 @@ const groundGPU=(()=>{
     gl.texParameteri(FLAT,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(FLAT,gl.TEXTURE_WRAP_T,gl.REPEAT);
     gl.texImage2D(FLAT,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,vox)
    }
-   const h=hearth47,k=.72;
+   const h=hearth47,k=.68;
    gl.bindFramebuffer(FB,worldTarget);gl.viewport(0,0,viewPW,viewPH);
    gl.bindVertexArray(emptyVAO);gl.bindTexture(FLAT,h.noise);gl.useProgram(h.p);
    gl.uniform1i(h.noiseMap,0);gl.uniform4f(h.view,x/k,y/k,W/k,H/k);
-   gl.uniform4f(h.clock,t,0,0,0);gl.uniform4f(h.spec,1.,.44,0,0);
+   gl.uniform4f(h.clock,t,0,0,0);gl.uniform4f(h.spec,1.+.1*max(0,-breeze49.lift(556,-118)),breeze49.wind(556,-118),0,0);
    gl.uniform4f(h.boxed,-82,-108,164,152);
    blend();drawBatch(gl.TRIANGLE_STRIP,0,4);
    gl.bindVertexArray(null);gl.bindTexture(FLAT,null);gl.disable(gl.BLEND)
@@ -40546,7 +40979,7 @@ const groundGPU=(()=>{
     return {begin,retain,draw,flush}
    }
    const shelter=makeShelterBatch();
-   return {gl,islandFlame47,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,facet36,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
+   return {gl,combust49,islandFlame47,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,facet36,lightStamp,basin,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
   }
   function reserveLanes(layout,passes,bytes){
    for(const group of layout.lanes)for(let i=0;i<passes;i++){
@@ -40757,21 +41190,28 @@ const greenery=(()=>{
     round((r+R()*2-1)*(tall?.86:1))]);
    const left=floor(min(...a.map(p=>p[0]-p[2])))-7,top=floor(min(...a.map(p=>p[1]-p[2])))-8;
    const right=Math.ceil(max(...a.map(p=>p[0]+p[2])))+8,bottom=Math.ceil(max(...a.map(p=>p[1]+p[2])))+8;
-   const sheet=buffer(right-left,bottom-top,()=>{
-    for(const [x,y,r] of a)cluster(x-left,y-top,r,k,R,i===0?-1:i===4?1:0)
+   // Paint each clump once with the original seeded palette. The
+   // back layer stays shaded to fill small gaps between moving leaves.
+   const pieces=a.map(([x,y,r])=>{
+    const size=2*r+16;
+    const leaf=buffer(size,size,()=>cluster(r+8,r+8,r,k,R,i===0?-1:i===4?1:0));
+    return {x,y,r,leaf}
    });
-   return {left,top,sheet}
+   return {pieces}
   })
  }
 
  const windSample={};
  function motion(o){
-  const x=o.x,y=o.y*Y,t=weather.current?.t||0;
+  const x=o.x,y=o.y*Y,t=data.calm?0:time;
   const key=seed(x,y),z=key%291;
-  const a=weather.gust(x,y,.09);
-  const m=weather.current?.motion||0;
+  const lab=run.lab&&typeof willow47!=='undefined'?willow47.opts:null;
+  const m=data.calm?0:lab?min(1,lab.wind):weather.current?.motion||0;
+  const a=(lab?0:.48*weather.gust(x,y,.09))+(lab?1:.62)*breeze49.wind(x,y-42);
+  breeze49.obstacle(x,y,5,30,.29);
   const q=windSample;q.key=key;q.z=z;q.t=t;q.x=x;q.y=y;q.a=a;q.m=m;
-  q.lean=a*3.8+m*(.76*sin(t*1.86+z)+.48*sin(t*3.47+z*.74));return q
+  const phase=t*2.75-x*.024-y*.009+.35*sin(z);
+  q.lean=clamp(a*3.56+m*(1.44+.74*abs(a))*sin(phase)-.94*breeze49.lift(x,y-46),-6.3,6.3);return q
  }
  function shed(o,k,x,y,r,pink,gpu,scale,tx,ty){
   const q=weather.current;
@@ -40824,11 +41264,16 @@ const greenery=(()=>{
  }
  function oakCanopy(id,v,pink,pose,layers){
   return bent('b'+(pink?7:id)+'-'+v+'-'+pose,118,107,()=>{
-   // The lower boughs flex less than the crown. No stretching the wood.
+   // Each cached pose is one stage of a travelling wave. The phase
+   // varies with branch depth, world wind direction and distance.
    for(let i=0;i<layers.length;i++){
-    const {left,top,sheet}=layers[i],scale=[.29,.59,.67,.44,1][i];
-    const dx=round(pose*scale),dy=round(abs(pose)*scale*.21);
-    c.drawImage(sheet,59+left+dx,106+top+dy)
+    for(const {x,y,r,leaf} of layers[i].pieces){
+     const lag=x*.052-y*.033+i*.4,phase=pose*.61-lag;
+     const gain=min(1,abs(pose)*.51),flex=i===0?.21:.45+i*.15;
+     const dx=round(flex*(pose*.67+gain*1.93*sin(phase)));
+     const dy=round(flex*gain*(1.43*cos(phase)+abs(pose)*.15));
+     c.drawImage(leaf,51+x-r+dx,98+y-r+dy)
+    }
    }
   });
  }
@@ -40843,7 +41288,12 @@ const greenery=(()=>{
   return bent('p'+snow+'-'+id+'-'+pose,102,158,()=>{
    for(let j=0;j<5;j++){
     const img=cached('pine-'+j+'-'+snow+'-'+id,()=>tier(j,snow,id));
-    c.drawImage(img,9+round(pose*(.2+.2*j)),78-j*18)
+    const bend=pose*(.15+.16*j),lag=pose*.58-j*.94;
+    for(let a=0;a<3;a++){
+     const left=floor(a*img.width/3),w=floor((a+1)*img.width/3)-left;
+     const f=min(1,abs(pose)*.57);
+     c.drawImage(img,left,0,w,img.height,9+left+round(bend+f*1.25*sin(lag-a)),78-j*18+round(f*cos(lag-a)),w+1,img.height)
+    }
    }
   });
  }
@@ -41036,7 +41486,8 @@ const greenery=(()=>{
   ['#213f29','#456a2b','#85a737','#b1d93b','#c4e256'],
   ['#4b491a','#8f7526','#d8a342','#f5c555','#ffe99a'],
   ['#183831','#306554','#4a9274','#77cab0','#bbf2cd'],
-  ['#243f22','#417229','#71aa37','#94d74a','#fff19d']
+  ['#243f22','#417229','#71aa37','#94d74a','#fff19d'],
+  ['#1d3929','#3d6a31','#7da647','#a1c361','#803823']
  ];
  const bladesByStyle=[];
  function blades(style){
@@ -41049,7 +41500,7 @@ const greenery=(()=>{
     const r=seeded(row*913+17),x=p*40+20,y=row*32+29,lean=(p-7)/9;
     oval(x,y,8,1.5,'#1f281c4d');
     for(let i=0;i<7;i++){
-     const a=x-6+floor(r()*12),h=round((.53+.47*r())*(.35+row*.155)*[13,26,20,16][style]);
+     const a=x-6+floor(r()*12),h=round((.53+.47*r())*(.35+row*.155)*[13,26,20,16,25][style]);
      const f=(a-x)*.54+lean*h*.55,L=h*(1.-.2*abs(lean));
      for(let j=0;j<3;j++){
       const u=j/3,v=(j+1)/3;
@@ -41058,6 +41509,9 @@ const greenery=(()=>{
      if(style===3&&r()>.65){
       const p=['#fcdf56','#fff9df','#ff8053','#b691ff'][floor(4*r())];
       box(a+f-2,y-L-1,5,3,p);box(a+f-1,y-L-2,3,5,p);box(a+f,y-L,1,1,'#e79d24')
+     }else if(style===4&&(i===2||i===5)){
+      line('#45212a',3.8,a+.71*f,y-L*.75,a+f,y-L);
+      line('#ae5429',2.1,a+.71*f,y-L*.75,a+f,y-L)
      }else if(style===1&&r()>.45)line('#f9d57b',2.4,a+.65*f,y-L*.73,a+f,y-L)
     }
    }
@@ -41115,12 +41569,22 @@ const greenery=(()=>{
    }
    const density=landNoise(x/112+35,z/108-12)*.68+landNoise(x/54,z/49)*.32;
    const b=island?(z< -231?'grove':z>283?'heath':'meadow'):run.home?'grove':weather.regionAt(x,z);
-   if(b==='glacier'||b==='ash'||b==='dunes')continue;
+   const alpine=b==='glacier'||b==='north'||!island&&z< -2310&&z> -3550&&abs(x)<2400;
+   const steppe=b==='ash'||b==='dunes';
    const dry=b==='badlands'||b==='crags'||b==='north';
-   if(density<-.47||dry&&r()>.27)continue;
-   if(!island&&!run.home&&z< -2310&&z> -3550&&abs(x)<2400)continue;
+   if(density<-.56||dry&&r()>.59||steppe&&r()>.47)continue;
+   if(!island&&!run.home){
+    let pit=false;
+    for(let m=0;m<mineSites.length;m++){
+     const site=mineSites[m],dx=x-site[1],dz=(z-site[2])*Y;
+     if(abs(dx)<219&&abs(dz)<121&&dx*dx/47961+dz*dz/14641<1){pit=true;break}
+    }
+    if(pit)continue
+   }
    const high=clamp(floor(3.2+density*2.4+r()*1.3),1,dry||edge<26?2:4);
-   const style=habitat(x,z,b,coast,edge,r());
+   const pick=r(),pool=b==='fen'||b==='reef'||b==='rain';
+   const marsh=landNoise(x/71+49,z/58-40);
+   const style=(coast<65&&marsh+pick*.61>.22||pool&&marsh>.34&&pick>.33)?4:alpine?(pick<.86?2:0):steppe?(pick<.78?1:0):habitat(x,z,b,coast,edge,pick);
    const count=clamp(round(4+density*4+r()*2),2,dry?3:9);
    const tufts=[];
    for(let h=0;h<count;h++){
@@ -41226,6 +41690,7 @@ const greenery=(()=>{
  const clumps=[];
  function updateWind(f,q){
   f.t=time;f.still=!q.motion&&!q.breeze;
+  if(regrowth49.events.length||f.touched49){f.windID++;f.touched49=regrowth49.events.length;f.still=false;f.redraw49=true}
   if(f.gpu){
    const trail=hero.walk||hero.dash>0?hero.moveAngle||0:null;
    if(!f.still||!f.wasStill||f.hx!==hero.x||f.hy!==hero.y||trail!==f.trail)f.windID++;
@@ -41241,9 +41706,9 @@ const greenery=(()=>{
     n++
    }
   }
-  if(!dirty)return f;
-  f.windID++;
-  if(f.gpu||sendWind(f))return f;
+  if(!dirty&&!f.redraw49)return f;
+  f.redraw49=false;f.windID++;
+  if(f.gpu||!regrowth49.events.length&&sendWind(f))return f;
   discardWind();
   const old=carpet;
   if(!backCarpet||backCarpet.width!==old.width||backCarpet.height!==old.height)
@@ -41257,14 +41722,17 @@ const greenery=(()=>{
   for(let i=0,j=0;i<n;i++,j+=4){
    const x=instances[j]+f.x+grassX-20,y=instances[j+1]+f.y+grassY-29;
    if(x<=-40||x>=w||y<=-32||y>=h)continue;
-   ink.drawImage(bladesByStyle[instances[j+2]],bendColumns[i]*40,instances[j+3]*32,40,32,x,y,40,32);
+   const m=regrowth49.contact(instances[j],instances[j+1]),stampHeight=m===1?6:m===2?2:32;
+   if(m===3)ink.filter='brightness(1.3) hue-rotate(100deg)';
+   ink.drawImage(bladesByStyle[instances[j+2]],(m===4?15:bendColumns[i])*40,instances[j+3]*32,40,32,x,y+32-stampHeight,40,stampHeight);
+   if(m===3)ink.filter='none';
    stamps++
   }
   if(frameLog.active)frameLog.count('grassStamps',stamps);
   return f
  }
  function meadow(gpu=false){
-  const q=weather.current;if(!q||leanVisuals()||!controls.graphics.grass)return;
+  const q=weather.current;if(!q||!controls.graphics.grass)return;
   if(lastWorld!==run){lastWorld=run;grassCache.clear();grassFrame=null}
   const f=grassFrame;
   if(f&&f.density===controls.graphics.grass&&f.gpu===gpu&&f.w===W&&f.h===H&&f.mode===controls.weather&&time>=f.t&&
@@ -41279,7 +41747,7 @@ const greenery=(()=>{
   let ptr=0;clumps.length=0;
   if(!gpu){
    if(windWorker===undefined){
-    for(let i=0;i<4;i++)blades(i);
+    for(let i=0;i<5;i++)blades(i);
     warmWind()
    }
    if(!carpet||carpet.width!==W+2*grassX||carpet.height!==H+2*grassY){
@@ -41297,7 +41765,7 @@ const greenery=(()=>{
    }
    grassCache.set(key,list);
    for(const p of list){
-    if(p.tier>controls.graphics.grass)continue;
+    if(p.tier>(leanVisuals()?1:controls.graphics.grass))continue;
     const {x,y,style}=p;
     if(x+q.ox< -96||x+q.ox>W+96||y+q.oy< -80||y+q.oy>H+80)continue;
     if(!gpu)blades(style);
@@ -41348,7 +41816,7 @@ const greenery=(()=>{
    region=key;previousWorld=run;tasks.length=0;
    const x0=ix*128,y0=iy*128;
    const grid=(i,j)=>i+j*2048;
-   if(controls.graphics.grass&&!leanVisuals()&&lastWorld===run){
+   if(controls.graphics.grass&&lastWorld===run){
     for(let j=floor((y0-h-113)/gs);j<=floor((y0+h+113)/gs);j++)
      for(let i=floor((x0-w-126)/gs);i<=floor((x0+w+126)/gs);i++){
       const k=grid(i,j);
@@ -41410,7 +41878,7 @@ const greenery=(()=>{
  }
  function preload(gpu){
   const jobs=[];
-  if(controls.graphics.grass&&!leanVisuals()){
+  if(controls.graphics.grass){
    if(!gpu)for(let i=0;i<4;i++)jobs.push(()=>blades(i));
    if(!gpu)jobs.push(warmWind);
    lastWorld=run;grassCache.clear();grassFrame=null
@@ -41706,6 +42174,7 @@ function stationSprites(){
  if(stationView?.all===nodes&&stationView.count===nodes.length)return stationView;
  const floor=[],flames=[],gates=[];
  for(const n of nodes){
+  if(n.kind==='surveyor'||n.kind==='slayer')serviceProps49(n,gates);
   if(n.kind!=='wood'&&!n.hall&&!n.host&&!n.secondary&&!n.cw&&!n.south)(n.kind==='portal'||courtService46(n)?gates:floor).push(n);
   if(n.kind==='fire'||n.kind==='return')flames.push(n)
  }
@@ -43989,8 +44458,7 @@ function frontierLand(){
   registerCamp37(p);
   if(!onScreen(p.x,p.y,58))continue;
   let x=p.x,y=p.y*Y;
-  for(let i=0;i<8;i++)rock(x+cos(i*.785)*13,y+sin(i*.785)*7,.94,'#967d69','#674e41','#392f36');
-  fireLight(1,x,y,time,x+3*y,28,.5,.83)
+  pit49(x,y,.85,data.calm?0:time)
  }
  if(!run.land)for(const b of bosses)if(onScreen(b.x,b.y,150)){
   const x=b.x,y=b.y*Y;
@@ -52546,7 +53014,8 @@ const weather=(()=>{
  const cloudBands=new Map();
  function clouds(q,k,alpha,scale,layer){
   if(alpha<.006)return;
-  const u=q.ox*(.64+.11*layer)+q.drift*(.31+.19*layer),v=q.oy*.74+19*sin(q.t*.25);
+  const wx=W*.5-q.ox,wy=H*.5-q.oy;
+  const u=q.ox*(.64+.11*layer)+q.drift*(.31+.19*layer)+breeze49.wind(wx,wy)*9,v=q.oy*.74+19*sin(q.t*.25)+breeze49.lift(wx,wy)*12;
   const pad=68,wide=W+2*pad,high=H+2*pad;
   let b=cloudBands.get(scale);
   const gpu=rendererTrial.classic||q.room&&!q.gpuRoom?null:frameScene;
@@ -53024,6 +53493,9 @@ const prism34=(()=>{
  }
  function fire(x,y,w,h,a,v,phase){
   const t=now*.197+phase,i=floor(t),f=t-i;
+  const air=breeze49.wind(x,y),plume=clamp(-breeze49.lift(x,y),0,1);
+  breeze49.source(x,y,.74);
+  a+=air*.25;h*=1+plume*.13;x+=h*air*.072;y-=h*.03*plume;
   put(i&7,8,x,y,w,h,a,v*(1-.76*f));
   put((i+1)&7,8,x,y,w,h,a,v*f)
  }
@@ -53082,8 +53554,7 @@ const prism34=(()=>{
    if(kind===3){
     if(ground){
      const f=min(1,t/6)*(1-u)**1.36;
-     if(k!==7)put(k,7,x,y,r*2.07,r*2.07,a,f*.86,true);
-     if(k===0&&r>58)skillArt21.detail(-2,x,y,r*2.33,r*2.33,a,.82*f,true)
+     if(k!==7&&r>=23)faults49(k===0?0:k===2?4:k===4?6:3,x,y,r,now,t*.075,f*.74)
     }
     continue
    }
@@ -53098,7 +53569,7 @@ const prism34=(()=>{
    }
    const f=clamp(t/(kind===2?23:15),0,1),v=1-f;
    if(kind===2){
-    put(k,9,x-cos(a)*u*13,z-u*22,r*(.68+u),r*(.65+u),u*.9,sin(PI*u)*.77);
+    put(k,9,x-cos(a)*u*13+breeze49.wind(x,z)*u*22,z-u*(22-18*breeze49.lift(x,z)),r*(.68+u),r*(.65+u),u*.9,sin(PI*u)*.77);
     if(f<1)put(k,3,x,z,r*(.28+1.58*f),r*(.24+1.24*f),a,v*v)
    }
    if(!v)continue;
@@ -53202,8 +53673,7 @@ const prism34=(()=>{
     if(K===0||K===4)warp(x,y-10,r*.92,.56*v);
     if(k==='skyMark04')return;
     const f=field?min(1,age/13):1;
-    if(K!==7&&k!=='cyclone31'&&k!=='halo03'&&k!=='rail')put(K,7,x,y,r*1.83,r*1.83,a,.55*f*v,true);
-    if(field&&j===0)skillArt21.detail(-2,x,y,r*2.28,r*2.28,a,.96*v,true);
+    if((field||k==='field')&&K!==7)faults49(K===0?0:K===2?4:K===4?6:3,x,y,r,now,age*.093,.63*f*v);
     for(let i=0;i<(field?9:4);i++){
      const ang=i*2.4+age*.028,d=r*(.49+.37*n(i)),X=x+cos(ang)*d,Z=y+sin(ang)*d*Y;
      put(K,10,X,Z,clamp(r*.52,14,74),clamp(r*.29,8,41),ang+1.76,.57*f*v,true)
@@ -53213,7 +53683,7 @@ const prism34=(()=>{
      const p=(age*(.014+.011*n(i))+i*.53)%1,theta=i*2.4+p*.44,d=r*(.18+.68*n(i+43));
      const X=x+cos(theta)*d,Z=y+sin(theta)*d*Y;
      ember(K,X,Z-p*(17+32*n(i+94)),13,6,-1+.4*cos(theta),p,v*.98);
-     if(field&&i%3===0)put(K,9,X,Z-14-p*29,48+p*39,43+p*38,theta,p*(1-p)*1.62*v)
+     if(field&&i%3===0)put(K,9,X+p*25*breeze49.wind(X,Z),Z-14-p*(29-19*breeze49.lift(X,Z)),48+p*39,43+p*38,theta,p*(1-p)*1.62*v)
     }
    }
    return
@@ -55780,7 +56250,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r48  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r49  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -56263,7 +56733,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r48',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r49',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -57077,9 +57547,12 @@ function hfDrawBuilding(b,detail=false){
   if(!b.roof)return;
   b.sprite??=buffer(w*2+46,177,()=>at(w+23,166,barn?hfBarn:hfFarmhouse));
   c.globalAlpha*=b.roof*roofDimming(b);worldLight.edge(b.sprite,-w-23,-166,detail);
-  if(!barn)for(let j=0;j<4;j++){
-   const a=(time*.31+j/4)%1;
-   if(!nativeInk()?.ink(-10001,-61+sin(a*6)*6+a*14,-137-a*39,3+a*7,3+a*4,'#fff1cc',0,.31*(1-a)))oval(-61+sin(a*6)*6+a*14,-137-a*39,3+a*7,3+a*4,'rgba(255,241,204,'+(.31*(1-a))+')')
+  if(!barn){
+   const drift49=breeze49.local(-61,-142);
+   for(let j=0;j<4;j++){
+   const a=(time*.31+j/4)%1,X=-61+sin(a*6)*6+a*drift49*24,Z=-142-a*39;
+   if(!nativeInk()?.ink(-10001,X,Z,3+a*7,3+a*4,'#fff1cc',0,.31*(1-a)))oval(X,Z,3+a*7,3+a*4,'rgba(255,241,204,'+(.31*(1-a))+')')
+   }
   }
   lit(0,-7,23,'#ffa33a',.22)
  })
@@ -58333,6 +58806,7 @@ function southGround(){
 const southRings=[[36,'#292733'],[32,'#726965'],[24,'#241d29'],[21,'#102833']];
 function bakeSouthRings(){
  for(const part of southRings){
+  if(part[2])continue;
   const r=part[0];
   const im=buffer(2*r+2,r+2,()=>{
    c.beginPath();c.arc(r+1,r+1,r,PI,TAU);c.fillStyle=part[1];c.fill()
@@ -58341,6 +58815,7 @@ function bakeSouthRings(){
  }
 }
 function southArch(x,y,litUp=true){
+ if(!southRings[0][2])bakeSouthRings();
  at(x,y,()=>{
   const blue=litUp?'#68edec':'#c79256';
   oval(0,-3,47,13,'#101c24a8');
@@ -58349,8 +58824,7 @@ function southArch(x,y,litUp=true){
   const gpu=nativeInk();
   for(let i=0;i<southRings.length;i++){
    const part=southRings[i],j=part[0],k=part[1],im=part[2];
-   if(!im){c.beginPath();c.arc(0,-20,j,PI,TAU);c.fillStyle=k;c.fill()}
-   else if(!gpu?.imageAt(im,-j-1,-21-j))c.drawImage(im,-j-1,-21-j);
+   if(!gpu?.imageAt(im,-j-1,-21-j))c.drawImage(im,-j-1,-21-j);
    box(-j,-21,2*j,23,k)
   }
   for(let i=0;i<=10;i++)at(0,-20,()=>{
@@ -63404,8 +63878,9 @@ function innCrest(x,y,hue){
  })
 }
 function chimneyDrift(vent,cap){
+  const air=breeze49.local(vent,cap);cap-=6;
   for(let j=0;j<4;j++){
-   const a=(time*.24+j*.25)%1,dx=sin(time*.85+j)*3+8*a;
+   const a=(time*.24+j*.25)%1,dx=sin(time*.85+j)*3*a+air*22*a;
    if(!nativeInk()?.ink(-10001,vent+dx,cap-2-a*42,3+a*8,3+a*6,'#e1d8c5',0,.31*(1-a)))oval(vent+dx,cap-2-a*42,3+a*8,3+a*6,'rgba(225,216,197,'+(.31*(1-a))+')')
   }
 }
@@ -65599,7 +66074,7 @@ const skillArt21=(()=>{
  // Soft brushes and four seamless surface grain tiles, baked once.
  let ink35;
  function materials35(){
-  ink35=buffer(1024,640,()=>{
+  ink35=buffer(1024,1152,()=>{
    const rng=seeded(35051),mix=(a,b,u)=>a+(b-a)*u;
    function stroke(a,b,x,y,k,w){c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()}
    function poly(col,...v){c.fillStyle=col;c.beginPath();c.moveTo(v[0],v[1]);for(let j=2;j<v.length;j+=2)c.lineTo(v[j],v[j+1]);c.closePath();c.fill()}
@@ -65656,6 +66131,124 @@ const skillArt21=(()=>{
     pixels[p]=pixels[p+1]=pixels[p+2]=level;pixels[p+3]=255
    }
    c.putImageData(surface,0,384)
+   // Optical primitives, broken facets and heat seams share the existing batch.
+   // Bake once. Particles later move independently and stay depth sorted.
+   {
+    const dye=['#b363ff','#ff4214','#ffb824','#32dfff','#f69aff','#6d3e32','#87b5ff','#ffe28b'];
+    const hot=['#fff2ff','#ffcd49','#fffda4','#efffff','#ffffff','#ff9735','#ffffff','#fffacc'];
+    const cold=['#210335','#78061b','#df430e','#1752b0','#4832c7','#1c1520','#1c4273','#854323'];
+    function grad(...stops){
+     const g=c.createRadialGradient(0,0,0,0,0,63);
+     for(let j=0;j<stops.length;j+=2)g.addColorStop(stops[j],stops[j+1]);
+     c.fillStyle=g;c.fillRect(-63,-63,126,126)
+    }
+    function arc(r,a,l,col,w){
+     c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(0,0,r,a,a+l);c.stroke()
+    }
+    for(let k=40;k<72;k++){
+     c.save();c.translate((k%8)*128+64,floor(k/8)*128+64);c.beginPath();c.rect(-63,-63,126,126);c.clip();
+     if(k===40)grad(0,'#03020b',.31,'#060317ef',.58,'#0903209a',.81,'#0b051433',1,'#06041200');
+     if(k===41)grad(0,'#000000',.62,'#000002',.71,'#020009',.76,'#160c22f0',.85,'#37115b88',1,'#220b4000');
+     if(k===42||k===60||k===61||k===62){
+      const h=k===60?1:k===61?3:k===62?2:0;
+      for(let j=0;j<45;j++){
+       const d=rng(),a=d*2+1.5*rng(),l=.14+rng()*.9,r=32+d*24;
+       arc(r,a,l,dye[h]+'25',rng()*9);arc(r,a,l,(j%3?dye:hot)[h]+'b0',.6+rng()*1.5)
+      }
+     }
+     if(k===43){
+      grad(0,'#000000',.553,'#000000',.59,'#10011b',.602,'#fff4ff',.62,'#ffffff',.646,'#ff96ff',.674,'#ac42f5c0',.77,'#6d1edb6a',1,'#62107000');
+      arc(39,-3,2.5,'#ffffff',2)
+     }
+     if(k===44){
+      // Lensing around the near-black sphere, with an asymmetrical secondary image.
+      for(let i=0;i<62;i++){
+       const d=rng(),h=29+d*22,w=16+d*10,upper=i%4>0;
+       c.lineWidth=.52+rng()*1.65;c.strokeStyle=i%5===1?'#fff5ffc3':i%2?'#ef70ff8a':'#9e21dc62';
+       c.beginPath();
+       for(let j=-62;j<=62;j+=2){
+        const Y=(upper?-1:.71)*h/(1+(abs(j)/w)**3)+d*3-2;
+        if(j===-62)c.moveTo(j,Y);else c.lineTo(j,Y)
+       }
+       c.stroke()
+      }
+     }
+     if(k===45){
+      grad(0,'#ffffff',.15,'#ff8bea',.44,'#ca33f6a9',1,'#920afb00');
+      c.scale(1,.19);grad(0,'#ffffff',.48,'#fff5ff',.78,'#ff96ffb4',1,'#fe52ff00');
+      for(let i=0;i<9;i++){let z=rng()*22-11;stroke(-60+rng()*23,z,54-rng()*26,z*.53,'#ffe5ff99',1.1)}
+     }
+     if(k===46){
+      for(let i=0;i<84;i++){
+       const r=47+rng()*9;
+       arc(r,rng()*TAU,.03+rng()*.63,r>52?'#fffaefae':'#ffefdd35',rng()*2.4+.3)
+      }
+      arc(49,0,TAU,'#fff9e72f',9)
+     }
+     if(k===47){
+      for(let i=0;i<63;i++){
+       const r=rng()**2*49+12,w=.4+rng()*3;c.rotate(2.4);
+       poly(i%3?'#fffff97c':'#ffc9fa6f',0,w,r,0,0,-w)
+      }
+      puff(0,0,34,'#fffaf5',1);puff(0,0,21,'#ffffff',1)
+     }
+     if(k>=48&&k<=52){
+      const h=k-48;
+      grad(0,hot[h],.13,'#ffffff',.32,dye[h],.57,cold[h],.63,dye[h],.67,hot[h],.73,dye[h]+'bf',1,dye[h]+'00');
+      c.save();c.beginPath();c.arc(0,0,43,0,TAU);c.clip();
+      for(let j=0;j<70;j++){
+       const r=rng()*39+5;c.rotate(2.4);
+       if(h===4){
+        const col=['#d136ce','#ffcf54','#fff687','#5afefb','#449dff','#7071ff','#ff6779'][j%7];
+        poly(col+'b4',r,-14,r-26,9,r+10,11);stroke(r,-14,r+10,11,'#ffffffad',1.3)
+       }else{
+        const hue=h===3&&sin(j*2.4+.055*r)<0?1:h;
+        c.translate(4,-3);arc(r,0,.22+rng()*.63,cold[hue]+'95',rng()*8);arc(r,.05,.45,dye[hue],2.5);arc(r,.12,rng()*.23,hot[hue],1.6);c.translate(-4,3)
+       }
+      }
+      c.restore();puff(0,0,37,hot[h],.86);puff(0,0,20,'#fffdf6',1)
+     }
+     if(k===53)grad(0,'#080210',.55,'#040108',.68,'#000001',.70,'#110614',.711,'#ffefe1',.726,'#ffc47494',.82,'#ff70092f',1,'#ffb26000');
+     if(k>=54&&k<60){
+      const h=k-54;
+      if(h!==5)puff(0,0,63,dye[h],.57);
+      poly(cold[h],-33,8,-17,-29,12,-51,32,-18,23,28,-8,51,-30,31);
+      poly(dye[h],-33,8,-17,-29,12,-51,10,2,-8,51);
+      poly(h===4?'#2ddcff':hot[h],-17,-29,12,-51,32,-18,10,2);
+      poly(h===4?'#fff089':h===5?'#ff540d':'#fffef4',12,-51,10,2,-8,18);
+      stroke(-33,8,10,2,hot[h],3)
+     }
+     if(k===63){
+      for(let i=0;i<115;i++){
+       c.rotate(2.4);const r=rng()*46+9;
+       arc(r,0,rng()*.88,i%5?'#1b0b2dc9':'#8b42bb8a',rng()*4)
+      }
+     }
+     if(k>=64){
+      // Broken stone lips flank a recessed, discontinuous vein. Different
+      // shapes and local offshoots avoid a repeated radial stamp.
+      const h=k-64;let z=0;
+      c.lineCap='round';
+      for(let i=0;i<13;i++){
+       const X=i*9-59,Z=clamp(z+rng()*37-18,-22,22),wide=sin(PI*(i+.5)/13)**.58*(6+rng()*11),off=rng()>.5?1:-1;
+       puff(X,z,21,'#251424',.68);
+       stroke(X,z+4,X+9,Z+4,'#cf997854',wide+5);
+       stroke(X,z,X+9,Z,'#201423',wide+6);
+       stroke(X,z-2,X+9,Z-2,cold[h],wide+2);
+       if(i%3!==0){
+        const u=X+rng()*19-8,v=Z+off*(15+rng()*23);
+        poly('#241622',X,z,X+9,Z,u,v);
+        stroke(X+4,(z+Z)*.5,(X+u)*.5,(z+v)*.5,dye[h],2)
+       }
+       stroke(X,z,X+9,Z,dye[h],wide*.72);
+       if(rng()>.27)stroke(X+1,z,X+8,Z,hot[h],wide*.3);
+       z=Z
+      }
+     }
+     c.restore()
+    }
+   }
+
   });ink35.cwStatic=true
  }
  function flow35(i,x,y,w,h,a=0,alpha=1){
@@ -66619,6 +67212,30 @@ function arc35(x,y,u,v,t,p,seed=0,ink=10,width=1,reach=1,foot=0){
 const continuous35=new Set([1,2,3,4,5,7,9,10,11,12,13,16,17,18,20,21,23,24,25,27,28,29,30,32,34,35,38,39,40,43]);
 function meteorSize35(m){return m.size*(m.alt===2?1.58:m.alt?1.48:1.42)}
 
+function faults49(id,x,y,r,t,growth,p){
+ if(p<.025||r<5)return;
+ const ice=id===4||id===12||id===25||id===35||id===22,fire=id===19||id===0||id===31||id===37;
+ const tile=ice?67:fire?65:id===34||id===6?64:id===29||id===40?66:69;
+ const key=floor(x*7+y*.67)+id*31;
+ flow35(40,x,y,r*2.2,r*1.43,0,.74*p);
+ // Staggered overlapping faults with changing angles and discontinuous light.
+ for(let i=0;i<6;i++){
+  const n=key+i*11,a=i*2.4+scatter04(n),R=r*(.53+scatter04(n+1)*.49);
+  let X=x+r*(scatter04(n+3)-.5)*.56,Z=y+r*(scatter04(n+5)-.5)*.31;
+  for(let j=0;j<3;j++){
+   const k=n+24*j,b=a+(scatter04(k+5)-.5)*1.85;
+   const f=grade(0,.23,growth-.23*j-.17*scatter04(k+8));
+   if(!f)break;
+   const h=.36*R*f,dx=h*cos(b),dy=h*sin(b)*Y;
+   const U=X+dx*.5,V=Z+dy*.5,w=min(r*.56,44)*(1.1-j*.24);
+   const pulse=.44+.39*sin(.138*t-i*1.76-j*1.48);
+   flow35(tile,U,V,h*1.42,w,atan2(dy,dx),p*(1-.11*j));
+   if(fire||ice||id===29)flow35(ice?1:fire?6:7,U,V,w*1.45,w*.81,b*.1,p*(.38+pulse*.65));
+   if(pulse>.52)flow35(ice?21:fire?22:20,U,V,w*.6,w*.32,b,p*(pulse-.5));
+   X+=dx;Z+=dy
+  }
+ }
+}
 const hybrid=(()=>{
 const book={"0": {"id": 0, "v": 0, "n": 0, "g": 0, "pair": [4, 13], "name": "Crossguard", "text": "Your third strike opens a guard and scythes in four directions.", "desc": "Alternate cuts, then sweep on strike three. Hold the third strike to brace for a counter.", "hue": 7, "rows": [["Rime", "The first swing chills for two seconds.", 3, 2], ["Hip turn", "Sweep a wider arc on the return swing.", 7, 0], ["Long haft", "Reach 20 units farther on the opener.", 5, 9], ["Quillon", "Block the first hit during a third-swing brace.", 2, 5], ["Back edge", "The return swing also cuts behind you.", 7, 0], ["Steel step", "Step into the first strike.", 2, 8], ["Serration", "A returning edge leaves three small bleeds.", 5, 7], ["Still hand", "Keep your combo alive for twice as long.", 3, 2], ["Red cadence", "Gain extra fury for each separate third-swing victim.", 7, 0], ["Hard catch", "A braced counter also stuns.", 6, 0], ["Half sword", "Thrust straight through your opener instead of slashing.", 7, 0], ["Kingbreaker", "The third cut throws foes outward.", 2, 5], ["Twin scars", "Draw two crossing cuts after the sweep.", 7, 0], ["True rhythm", "A successful counter immediately readies the next swing.", 7, 0], ["Battlefield arc", "The third cut leaves a spinning blade at its tip.", 7, 0]]}, "1": {"id": 1, "v": 0, "n": 1, "g": 0, "pair": [6, 10], "name": "Storm shuttle", "text": "Catch the returning blade to fire two waves across your path.", "desc": "Cast a crescent from your sword. It returns to the moving blade and widens your next projectile for 2s.", "hue": 4, "rows": [["Surf crest", "Extend the outbound journey by 62 units.", 0, 4], ["Foam edge", "A close blade strike throws chilling spray.", 3, 2], ["Drift", "The returning slash reaches your blade 25% faster.", 6, 0], ["Breakwater", "Pull enemies back with the returning edge.", 5, 3], ["Crosswind", "The outgoing crescent launches a second at an angle.", 4, 6], ["Keel", "The return wave cuts a wider lane.", 7, 0], ["Salt in steel", "Bleed foes struck in both directions.", 5, 7], ["Wind pocket", "Catching the wave restores Dash time.", 1, 5], ["Rip current", "Pause and whirl at the turn before returning.", 0, 8], ["Rail runner", "Catch the blade to gain 5 fury, or 10 if you moved over 29 units.", 7, 1], ["Trade winds", "A caught cast sends two parallel side waves.", 6, 4], ["Cloud knife", "Launch the wave earlier from a shorter sword motion.", 5, 7], ["Vacuum", "The wave collapses at its tip, dragging foes inward.", 2, 5], ["Storm sail", "Moving over 29 units before the catch leaves an exploding blade at your starting point.", 7, 0], ["Leeward", "Leave a rearward gust when you catch.", 2, 5]]}, "2": {"id": 2, "v": 0, "n": 0, "g": 1, "pair": [5, 15], "name": "Cyclone forge", "text": "Your moving vortex sheds a second stationary cyclone halfway through.", "desc": "Spin for 1.2s, widening as you move. Finish with a sweep around you, or press again early to launch a tangential cut.", "hue": 1, "rows": [["Gyre", "Spin for two extra pulses.", 1, 5], ["Grinding wheel", "Every other beat draws foes inward.", 2, 5], ["Spiral walk", "Take a short step toward your aim on each beat.", 2, 5], ["Hurricane eye", "Guard yourself on the first two beats.", 2, 5], ["Grinding stone", "Drop a spinning echo on your starting point.", 4, 9], ["Flare skirt", "The outside of the spin ignites enemies.", 0, 3], ["Left hand", "Send the release to your left instead of your right.", 3, 3], ["Ball bearing", "Gain radius twice as fast from movement.", 3, 2], ["Storm drain", "Return fury on the final pulse per foe.", 1, 9], ["Spoke", "A radial spike sweeps around with each tick.", 7, 0], ["Friction", "Travelling 50 units adds a stunning shock.", 3, 4], ["Flail", "A blunt weight strikes just outside the spinning rim.", 6, 8], ["Quick dismount", "An early release returns part of the cooldown.", 5, 1], ["Lawnmower", "Send your final cut forward through the center.", 2, 5], ["Rolling forge", "The release leaves a hot fault on the ground.", 3, 7]]}, "3": {"id": 3, "v": 0, "n": 1, "g": 1, "pair": [3, 14], "name": "Continental drift", "text": "Two forked seams shear sideways and smash together.", "desc": "Raise three stone teeth. The scar remains for another heavy attack to break.", "hue": 0, "rows": [["First tremor", "Raise a tooth under your own feet.", 2, 6], ["Deep mantle", "Add one eruption at the far end.", 1, 9], ["Branch fault", "Fork the scar to the left and right.", 0, 2], ["Slow magma", "Leave burning pools under the teeth.", 0, 3], ["Chisel", "Punch a narrow pierce down the crack before it rises.", 1, 1], ["Low ridge", "Accelerate the wave along the seam.", 5, 1], ["Upthrust", "The tip launches enemies away.", 4, 4], ["Avalanche", "Shattered teeth spray shards toward the next.", 2, 5], ["Fault line", "The seam persists for eight seconds.", 2, 0], ["Tectonic drag", "Draw the first victims into the next eruption.", 1, 3], ["Glass seam", "Freeze the center tooth and chill its victims.", 3, 2], ["After slip", "A smaller wave travels back down the line.", 7, 9], ["Bedrock", "Standing on the fault grants a guard.", 2, 5], ["Shifting plates", "Push the branches outward from the center.", 2, 5], ["Volcanic throat", "A meteor follows the last tooth.", 4, 8]]}, "4": {"id": 4, "v": 0, "n": 2, "g": 1, "pair": [3, 11], "name": "Iron maiden", "text": "Stolen plates form a closing cage around the harvest.", "desc": "Hook enemies toward you. Steal up to three plates. A hit breaks one to soften damage. Nova spends the stockpile.", "hue": 3, "rows": [["Chain reach", "Hooks reach 42 units farther.", 3, 4], ["Barbs", "Bleed along every chain.", 3, 4], ["Plate rack", "Store five plates instead of three.", 1, 3], ["Rime hooks", "Chill victims as the hooks close.", 3, 2], ["Hewn heart", "Heal for each plate stolen.", 6, 8], ["Reaping hook", "Follow the pull with a sweeping cut.", 7, 0], ["Magnet", "Gather foes at a point ahead of you.", 5, 5], ["Spiked collar", "Chains stun targets near their destination.", 3, 4], ["Polished steel", "The first plate grants a brief invulnerable window.", 3, 1], ["Weld", "Keep stolen armor for ten seconds.", 2, 5], ["Drawbridge", "Hook a second time after a short delay.", 1, 7], ["Juggernaut", "Each plate reduces Dash recovery.", 6, 8], ["Battering chain", "Slam the ground underneath distant targets.", 3, 4], ["Hollow armor", "Forge one plate even on a miss.", 2, 5], ["Razor links", "A second enemy between you and your victim takes chain damage.", 3, 4]]}, "5": {"id": 5, "v": 0, "n": 0, "g": 2, "pair": [5, 12], "name": "Solar furnace", "text": "Draw every plate back through the blast and reforge one.", "desc": "Cash in stolen armor and timed guards. A stunning blast throws each plate as a shard.", "hue": 5, "rows": [["Fuse", "Draw enemies in before ignition.", 4, 8], ["Star core", "The inner third burns twice.", 3, 2], ["Backblast", "Jump backward as the pressure releases.", 2, 5], ["Conductive", "Lightning runs between victims of the initial pulse.", 3, 4], ["Scrap metal", "Fire three spare shards even with no plates.", 0, 3], ["Steel rain", "A falling hammer lands for every plate spent.", 7, 3], ["Pressure seal", "Stun lasts longer for each plate.", 6, 6], ["Hot shell", "Bleed victims of each plate.", 5, 7], ["Battle spark", "Recover fury per stunned foe.", 6, 8], ["Heart of ice", "Freeze the outer half of the blast.", 3, 2], ["War drum", "The blast triggers a smaller pulse at your feet.", 2, 8], ["Recall", "Shards turn and fly back.", 1, 1], ["Storm cellar", "Hold a ward for each plate spent.", 2, 5], ["Ember vent", "Leave a line of flame facing the cursor.", 0, 3], ["Blast shield", "Keep one plate in reserve.", 2, 5]]}, "6": {"id": 6, "v": 0, "n": 1, "g": 2, "pair": [3, 9], "name": "Clockwork saw", "text": "Blades on the inner and outer rails cross twice, cutting the gap.", "desc": "Toggle to spin while moving and attacking. Fury drain rises until you stop or run out. Stay off for 2s to reset the drain. Fury cost reductions apply.", "hue": 2, "rows": [["Long orbit", "Move the blade tips 21 units outward.", 2, 5], ["Copper spokes", "Two spokes sweep the center.", 7, 0], ["Inner rail", "Add a smaller counter-rotating pair.", 3, 5], ["Clock spring", "Speed up rotation by half.", 2, 8], ["Lanterns", "Burn enemies cut by the lead sword.", 0, 3], ["Unmoored", "Leave the halo at the casting point.", 0, 4], ["Frost rim", "Chill enemies on the outer edge.", 3, 2], ["Sharpen", "The third beat in every five cuts deeper.", 7, 0], ["Outer rail", "A second ring strikes beyond the first.", 5, 3], ["Halo brake", "Pull outer targets toward the ring.", 2, 5], ["Spare teeth", "Orbit two extra blades. Delay Fury drain by 0.5s and slow its growth by 25%.", 3, 9], ["Spindle", "Fire a concentrated blade toward your aim when you stop the whirlwind.", 0, 3], ["Hour hand", "Every second beat throws a sword outward.", 2, 5], ["Crown", "Finish with blades falling along the rim.", 7, 0], ["Razor orbit", "Bleed enemies in the inner half of the whirlwind.", 5, 7]]}, "7": {"id": 7, "v": 0, "n": 2, "g": 2, "pair": [6, 10], "name": "Rift canyon", "text": "Split the ground into two parallel walls that collapse onto the axis.", "desc": "Split the earth and leave a burning wake for 3s. Enemies in the fire take damage every 0.4s. Hold for a wide cleave.", "hue": 4, "rows": [["Split toe", "A short fissure also opens behind you.", 6, 0], ["Black glass", "Shards spray forward from the far endpoint.", 2, 5], ["Rubble", "Leave three falling stones in the cone.", 4, 6], ["Brace roots", "Guard during the windup.", 2, 5], ["Executioner", "Cut deeply into enemies below 35% life.", 6, 8], ["Valley", "Plant a second break to your left.", 1, 5], ["Sledge", "Sweep enemies toward the outer edge.", 2, 5], ["Magma heart", "The ground under your sword erupts again.", 7, 1], ["Continental shelf", "Reach farther on the held strike.", 6, 4], ["Crest", "Raise a second break to your right.", 5, 7], ["Scar tissue", "Leave your own fracture for another split.", 4, 0], ["Deep cut", "The tap creates a short cross fissure.", 7, 0], ["Land bridge", "Advance into the break before impact.", 2, 6], ["Fault feeder", "Each consumed seam returns fury.", 1, 9], ["Long winter", "Chill enemies along the initial break.", 3, 2]]}, "34": {"id": 34, "v": 0, "n": 3, "g": 1, "pair": [2, 12], "name": "Iron eclipse", "text": "Barbed Tang and Far Side pin the surviving targets and grant a short guard when you return.", "desc": "Vanish and land five sword strikes divided evenly among up to five nearby foes. Reappear beside your selected target. A lone target takes all five hits.", "hue": 0, "rows": [["Wide hunt", "Include foes up to 168 units from the target.", 1, 7], ["Barbed tang", "Pull the last victim toward the finishing sword.", 2, 5], ["Long reach", "Engaging from over 125 units strengthens all five strikes.", 2, 5], ["Redoubt", "Stun the first target for 0.84s.", 6, 6], ["Sword catcher", "Repeated strikes against the same foe hit harder.", 5, 9], ["Cold brand", "Leave a fading brand and slow each target briefly.", 0, 3], ["Fervor", "Gain 3 fury per sword strike.", 1, 1], ["First blood", "The first strike on each enemy deals extra damage.", 4, 9], ["Cold steel", "The second sword chills its victim for 3s.", 3, 2], ["Reprieve", "Each kill refunds 0.8s of recovery.", 0, 4], ["Half beat", "Shorten the delay between swords.", 7, 7], ["Far side", "Reappear on the far side of the selected target.", 6, 0], ["Fencer", "Recover 0.16s of Dash time for each strike.", 6, 8], ["Overdrive", "The fifth strike deals nearly double damage.", 3, 2], ["Forge door", "Gain 1.25s of guard when you reappear.", 2, 5]]}, "35": {"id": 35, "v": 0, "n": 4, "g": 1, "pair": [9, 11], "name": "Scarlet tribunal", "text": "Three blades share your sword notches. The side blades scissor inward after landing.", "desc": "Hook a target. Tap again to drop the blade, or wait 1.65s. The execution deals double below 35% life.", "hue": 5, "rows": [["Black warrant", "Waiting raises the execution threshold to 50%.", 7, 0], ["Second sentence", "Mark the selected target for 5s. Every hit, including damage over time, repeats for 50% of the damage dealt. Repeats cannot trigger themselves.", 7, 0], ["Heavy chain", "Your movement steers the hook.", 3, 4], ["Swift justice", "Drop in the first 0.35s to regain 2s recovery.", 3, 2], ["Iron jury", "Stun the victim upon hooking.", 6, 0], ["Scaffold", "Leave a crossbeam that your next attack can shatter.", 5, 3], ["Pillory", "Pin the victim through the entire sentence.", 4, 6], ["Last words", "An enemy windup triggers an immediate drop.", 3, 9], ["Three judges", "Two smaller blades flank the execution.", 7, 0], ["Shackles", "A chain lashes from the victim to another enemy.", 3, 4], ["Blood writ", "Sword strikes carve up to three notches. Each empowers the drop.", 5, 7], ["Pardon", "Dash before the drop to replace it with a guard.", 2, 5], ["Ash witness", "An execution leaves an ember that fires with your next attack.", 0, 3], ["Prison yard", "Leaving the chalk circle brings the blade down.", 7, 0], ["Tollkeeper", "A dying victim transfers the blade to a nearby enemy.", 7, 0]]}, "36": {"id": 36, "v": 0, "n": 5, "g": 1, "pair": [2, 13], "name": "Mirror phalanx", "text": "Each side of your guard projects a second riposte.", "desc": "Brace your blade for 0.7s. Parry a frontal hit to empower your riposte, or tap again to counter early.", "hue": 2, "rows": [["Buckler moon", "A tight slash accompanies the opening block.", 2, 5], ["Blue mantle", "Add 0.45s to the parry window.", 2, 5], ["Razor wind", "Launch the attacker away on the counter.", 1, 5], ["Scabbard", "Leave the counter at your original position.", 0, 8], ["Steel shelter", "Chill the targets of your riposte.", 3, 2], ["Cold watch", "A successful parry sends out a freezing front.", 3, 2], ["Guardian twins", "A second slash follows from behind.", 2, 5], ["Buckle", "A successful block restores 6% life.", 6, 8], ["Blind spot", "Parry strikes from any direction.", 2, 5], ["Wire edge", "Stretch the counter into a narrow thrust.", 1, 1], ["Turn aside", "Return Dash time if you end guard early.", 2, 5], ["Safe passage", "A miss still grants a brief ward.", 2, 5], ["Armada", "Add two smaller guard blades on your sides.", 2, 5], ["Rally point", "Stun enemies near you when a parry succeeds.", 2, 5], ["Watchfire", "A parry ignites the blade for one follow-up attack.", 0, 3]]}, "37": {"id": 37, "v": 0, "n": 6, "g": 1, "pair": [1, 12], "name": "Cathedral", "text": "Each ringing brand sends a wave through the next bell in the procession.", "desc": "Brand a pack with your swing. A follow-up sword hit rings every bell early. Wait 1.5s for a softer automatic peal.", "hue": 4, "rows": [["Carillon", "Survivors ring again.", 4, 0], ["Hushed hour", "Shorten the unstruck delay to 0.8s.", 3, 3], ["Old belfry", "Brand up to 139 units away.", 2, 6], ["Pallbearers", "Gather targets on the branding swing.", 7, 0], ["Silence", "Stun on the toll.", 0, 2], ["Peal", "Each brand scatters damage around its target.", 7, 5], ["Belfry choir", "Fork the ringing links toward the hero.", 2, 5], ["Signal fire", "Leave a burning bell on the last marked spot.", 0, 3], ["Tolling vein", "Each ringing victim bleeds.", 5, 7], ["Requiem", "Fallen targets ring from the ground.", 3, 7], ["Solemn vow", "A player-triggered ring grants guard.", 2, 5], ["Chime road", "Send a return pulse along the chain.", 3, 4], ["Muted brass", "Fewer than three brands concentrate into a heavy toll.", 0, 6], ["Bronze crack", "Leave a fault along the first link.", 7, 9], ["High anthem", "A perfectly timed strike at 0.6s doubles the toll.", 6, 2]]}, "8": {"id": 8, "v": 1, "n": 0, "g": 0, "pair": [4, 14], "name": "Longbow stance", "text": "Every perfect shot sends three arrows converging on your aim point.", "desc": "Fire instantly. Every third shot in a chain is a perfect shot. It pins the target and boosts your next attack. Socket Rapid Fire to double your firing rate.", "hue": 6, "rows": [["Feather rest", "The first arrow of each chain flies 50% faster.", 4, 9], ["Steady rhythm", "Keep your chain for 2.5 seconds between shots instead of 1.25.", 6, 4], ["Split nock", "Perfect shots pierce four enemies.", 1, 1], ["Yew spine", "Perfect shots reach 430 units and drive targets back.", 1, 1], ["Hunting notch", "Normal shots fire a short trailing shaft for 40% damage.", 0, 3], ["Glass tip", "Perfect shots chill their first target for two seconds.", 3, 2], ["Rapid Fire", "Halve the interval between shots, up to 8 per second. Each arrow deals 70% damage. Hold to repeat.", 6, 8], ["Arrowhead cache", "Normal shots also plant a short pin.", 1, 1], ["Shatterpoint", "A perfect hit bursts its shaft into fragments.", 1, 1], ["Shoulder roll", "Step back 17 units on each shot.", 6, 8], ["String burn", "The second shot in each chain burns its target.", 0, 3], ["Ironwood shaft", "Perfect shots deal 200% damage, up from 172%.", 1, 1], ["Raptor mark", "Aim a falling dart at your perfect shot victim.", 1, 1], ["Still breath", "Firing a perfect shot while standing still grants a brief ward.", 2, 5], ["Humming string", "A perfect hit calls a second shot through the pin.", 1, 1]]}, "9": {"id": 9, "v": 1, "n": 1, "g": 0, "pair": [3, 8], "name": "Serpent knot", "text": "Fangs braid a third time and leave a venomous knot at your cursor.", "desc": "Two arrows cross at the cursor. Catch an enemy at the intersection for a joint hit.", "hue": 5, "rows": [["Wide jaw", "Launch from a wider spread.", 0, 2], ["Stiletto", "Both arrows continue through three bodies.", 1, 1], ["Second bite", "Re-cross behind the original intersection.", 6, 8], ["Venom gland", "A joint hit poisons the target.", 5, 1], ["Crimp", "Both sides push inward.", 2, 5], ["Bifrost", "The left fang chills while the right burns.", 3, 2], ["Needle eye", "Tighten the meeting point for a stronger joint hit.", 2, 0], ["Sidewinder", "Both crossing arrows curve back after missing their mark.", 1, 1], ["Quiver stitch", "The crossing plants a pin.", 0, 6], ["Viper step", "Backstep from the crossing point.", 7, 9], ["Hinge", "Snap a cutting line between the two launch points.", 7, 0], ["Molt", "A joint hit grants a short barrier.", 5, 5], ["Pincer", "Split into side shots at the intersection.", 1, 1], ["Glass jaw", "Shatter ice at the intersection.", 3, 2], ["Forked tongue", "Send a final dart from the crossing toward your new aim.", 2, 5]]}, "10": {"id": 10, "v": 1, "n": 0, "g": 1, "pair": [8, 11], "name": "Wildfire harp", "text": "The fire line becomes three strings. A shot through the curtain plays them in succession.", "desc": "Fire 10 arrows across a 108° fan. Each shot uses your current position and aim. The outside shots define your curtain.", "hue": 0, "rows": [["Broad wings", "Fire 14 arrows across the same fan.", 1, 1], ["Choke", "Holding steady narrows the fan.", 1, 1], ["Frost veil", "A chilling screen forms across the fan.", 3, 2], ["Skirmisher", "Dash during the volley to shorten recovery by 1.1s.", 0, 3], ["Wall flower", "Outer shafts splinter back toward you at range.", 2, 5], ["Shepherd", "Outside arrows steer victims toward the middle.", 2, 5], ["Deep winter", "Two arrows hitting the same victim briefly freeze it.", 3, 2], ["Fire curtain", "Stretch a burning boundary across the fan. Shoot through it to kindle the next volley.", 0, 3], ["Spore shot", "Missed outside shots leave poison clouds.", 1, 1], ["Pinhole", "After the first hit, steer the remaining shots toward it.", 2, 5], ["Razor lace", "Cut across the line between the outer arrows.", 1, 1], ["Fishing net", "Snap a snare across the far side of your fan.", 6, 6], ["Footpath", "Move through an outside opening to recover Dash time.", 6, 8], ["Hearth pin", "Reach the first victim of the left center arrow to heal.", 6, 8], ["High recall", "A killing shot calls an arrow from above.", 1, 1]]}, "11": {"id": 11, "v": 1, "n": 1, "g": 1, "pair": [2, 14], "name": "Siege rail", "text": "A second harpoon pulls along the first, leaving anchors at both ends.", "desc": "Drive through up to eight enemies. Embed an anchor for Sky Lance or Bank Shot and pin the first two victims.", "hue": 3, "rows": [["Long barrel", "Extend the piercing lane by 84 units.", 2, 4], ["Barbed spine", "Leave an anchor at the second victim too.", 1, 7], ["Anchorhead", "Pin both primary victims for longer.", 0, 0], ["Shock collar", "Stun enemies clustered around the second body.", 3, 4], ["Drill bit", "Tear a bleed through the third and later targets.", 5, 7], ["Counterweight", "Plant your feet with a short ward.", 2, 5], ["Splinter stock", "Spray splinters around the first victim.", 4, 2], ["Grapnel", "Pull the first foe back instead of pushing it.", 3, 5], ["Ridge sight", "Raise a sighting pin at the far end.", 2, 8], ["Shatter shaft", "Blow up an existing pin on impact.", 1, 1], ["Armor split", "The first embedded shaft empowers your next primary.", 2, 5], ["Tungsten", "Drive through twelve bodies.", 7, 7], ["Wake", "Fire two thin tracers flanking the shaft.", 0, 3], ["Retrieval", "Pull the shaft back from its full range.", 1, 1], ["Earth stake", "A ground stake pulses when your next primary hits.", 4, 6]]}, "12": {"id": 12, "v": 1, "n": 2, "g": 1, "pair": [3, 9], "name": "Pool hall", "text": "Rebounds split into two paths that meet back at the first victim.", "desc": "Shoot at a pin or an enemy. Bank through nearby foes, then glance back for a second pass.", "hue": 1, "rows": [["Brass ferrule", "Add a fifth bounce.", 3, 5], ["Quick bank", "Halve the time between rebounds.", 2, 8], ["Double cushion", "Return via a second planted pin.", 1, 1], ["Hard rubber", "Grow impact force at each bounce.", 0, 4], ["Frost felt", "Each rebound chills.", 3, 2], ["Long table", "Extend the search for rebound targets.", 6, 0], ["Trick pocket", "Hit the weakest available target first.", 5, 3], ["English", "Rebound with a curved visual trail and knock targets sideways.", 4, 6], ["Corner shot", "Fork the first rebound toward another victim.", 2, 5], ["Rail spike", "The last victim catches a new pin.", 2, 2], ["Silver dollar", "Gain fury on the first return to a victim.", 1, 5], ["Clean bank", "Pin-assisted shots hit a wider lane.", 1, 1], ["Kidney shot", "Each rearward rebound stuns.", 2, 5], ["Stop shot", "The first bounce leaves a stationary burst.", 1, 1], ["Loaded dice", "If alone, ricochet off the ground behind the enemy.", 3, 2]]}, "13": {"id": 13, "v": 1, "n": 0, "g": 2, "pair": [4, 13], "name": "Stormfront", "text": "Long March and Staggered Ranks add a final impact across the whole circle.", "desc": "Rain arrows across a circular area for 3 seconds. Each of 12 volleys strikes enemies inside the circle.", "hue": 2, "rows": [["Arrowhead", "A spear lands at the center before the first volley.", 1, 1], ["Hailstones", "Chill enemies caught in the last volley.", 3, 2], ["Feather drift", "Guide the circle slowly toward the cursor.", 2, 2], ["Long march", "Expand the radius from 96 to 120.", 3, 2], ["Needle storm", "Narrow the circle and increase damage per volley.", 1, 1], ["Carpet", "Fit 16 volleys into the three seconds.", 7, 1], ["Caravan", "Leave a pin every four volleys.", 6, 4], ["Iron canopy", "Gain guard while standing in the rain.", 2, 5], ["White squall", "Draw the rain toward yourself instead of steering it.", 2, 5], ["Rope rain", "Root foes struck by the first volley.", 3, 3], ["Scout", "Fire a pathfinding arrow from the final volley.", 0, 3], ["Overcast", "Add a delayed heavy impact at the original center.", 1, 9], ["Staggered ranks", "Extra arrows strike alternating positions along the rim.", 0, 2], ["Leapfrog", "Center the rain on the last planted pin.", 4, 9], ["Velvet shafts", "Every third volley returns fury for each enemy hit.", 1, 1]]}, "14": {"id": 14, "v": 1, "n": 1, "g": 2, "pair": [2, 11], "name": "Briar labyrinth", "text": "Thorn vines form a double diamond. Burning a branch sends fire up both sides.", "desc": "Grow a living fence around the aim and link nearby pins. Fire arrows and Wildfire Run consume branches.", "hue": 5, "rows": [["Spur", "Grow a thorn spike at the center.", 5, 7], ["Diamond thorn", "Plant two more corners in the fence.", 4, 0], ["Grasp", "Pull enemies into the center on bloom.", 3, 3], ["Long roots", "Extend the reach to planted arrows.", 1, 1], ["Winter hedge", "Chill enemies caught by a vine.", 3, 2], ["Bloom", "Thorns pulse twice more.", 3, 2], ["Nightshade", "Infect the caught pack with poison.", 7, 5], ["Wall rose", "Stepping into your hedge restores life once.", 6, 8], ["Kindling", "A burnt branch explodes at each end.", 0, 3], ["Garden gate", "Leave a narrowing line of thorns toward your feet.", 2, 5], ["Inner hedge", "Form a second fence around the heart.", 3, 7], ["Seed stock", "Leave a pin when the hedge expires.", 2, 0], ["Wild apple", "A shot through the center returns fury.", 1, 1], ["Blackthorn", "Pin victims longer.", 0, 6], ["Snapdragon", "A primed vine shoots at the closest enemy when it catches fire.", 0, 3]]}, "15": {"id": 15, "v": 1, "n": 2, "g": 2, "pair": [3, 13], "name": "Sky cathedral", "text": "Connect the flare and every struck anchor with descending curtains of spears.", "desc": "Mark the ground for a massive falling arrow. It explodes after 0.58s. Up to two planted anchors call extra lances.", "hue": 4, "rows": [["First light", "Shorten the flare to 0.36s.", 6, 8], ["Afterglint", "An extra lance follows the final strike.", 5, 1], ["Beacon chain", "Call down on four pins.", 3, 4], ["Sun pillar", "Ignite a lasting pillar at the flare.", 0, 3], ["Lodestar", "The flare follows the marked target.", 4, 9], ["Thunderhead", "A shock links two consecutive impacts.", 3, 4], ["Pinned horizon", "A lance leaves its pin intact.", 0, 6], ["Plumb line", "Stun at the landing.", 7, 9], ["Broken sky", "Scatter three fragments around each extra lance.", 6, 2], ["Flight path", "Plant a temporary satellite anchor past the flare.", 5, 5], ["Sunspots", "Each destroyed anchor refunds fury.", 4, 8], ["Cold zenith", "Chill before the impact.", 3, 2], ["Procession", "Stagger lances in a deliberate wave.", 2, 4], ["Arrow crown", "Three light darts fall around the nearest victim.", 1, 1], ["Astral nail", "Turn the flare into a new anchor after impact.", 0, 0]]}, "38": {"id": 38, "v": 1, "n": 3, "g": 1, "pair": [4, 12], "name": "Hunter’s loom", "text": "Stretch a second tripwire back to you. Sever both lines with one shot.", "desc": "Plant a tripwire. An enemy crossing or a shot through it snaps the wire. It closes automatically after 2.4s.", "hue": 5, "rows": [["Fox teeth", "Add a center snare.", 5, 1], ["Spring steel", "Snap automatically after just 0.85s.", 4, 4], ["Horsehair", "Draw the targets toward the wire.", 2, 5], ["Stakeout", "Keep victims pinned for two seconds.", 2, 0], ["Triphammer", "A second pulse follows the snap.", 1, 3], ["Nylon", "Stretch the wire across a wider lane.", 0, 6], ["Black powder", "Explode both stakes on release.", 7, 9], ["Rattle", "An early snap restores recovery.", 6, 8], ["Countertrap", "Plant a third pin behind you.", 5, 5], ["Fisher king", "A snapped wire chills along its full length.", 3, 2], ["Huntsman", "Make your next primary precise on a manual snap.", 3, 1], ["Cross brace", "Add a short lengthwise snare.", 2, 4], ["Snake grass", "Victims take three venom ticks.", 1, 7], ["Home defense", "Gain a ward if the wire breaks nearby.", 2, 5], ["Hook line", "Pull yourself forward when you shoot through the wire.", 2, 5]]}, "39": {"id": 39, "v": 1, "n": 4, "g": 1, "pair": [4, 11], "name": "Crossing tides", "text": "The outgoing path splits at the turn. One blade flies to you and one to your old position.", "desc": "Loose a winged arrow that retraces its path. Hold to return it to your new position.", "hue": 6, "rows": [["Shearwater", "Catch while moving to refresh Dash.", 6, 2], ["Long wing", "Add 70 units of flight.", 5, 5], ["Split tail", "Cut targets behind you at launch.", 7, 0], ["Keel knife", "The returning blade drags enemies along.", 7, 0], ["Whitecap", "The turning point erupts in cold spray.", 3, 2], ["Hang time", "Pause at the far point for two spins.", 1, 7], ["Tide mark", "Enemies hit twice start bleeding.", 3, 2], ["Rookery", "A catch calls a diving arrow on your nearest foe.", 1, 1], ["Storm gull", "Each outgoing contact arcs toward an adjacent target.", 2, 5], ["Sea legs", "Sidestep to the right before the return.", 5, 9], ["Compass", "Gain a brace if caught near the original launch.", 4, 2], ["Skip", "Throw a second shorter arc behind the main blade.", 7, 0], ["Beacon feather", "Leave a pin at the turning point.", 2, 8], ["Skimming edge", "A wider return cuts across both sides.", 7, 0], ["Wind home", "A miss returns as a slow gust toward you.", 2, 5]]}, "40": {"id": 40, "v": 1, "n": 5, "g": 1, "pair": [5, 9], "name": "Hunting pair", "text": "A second hawk hunts a different enemy or dives behind the same prey.", "desc": "Mark a victim for four airborne dives. Hit another foe with a primary to transfer the hunt.", "hue": 3, "rows": [["Falconer", "Add a fifth dive.", 7, 3], ["Red talon", "The first dive opens a wound.", 5, 7], ["Kestrel", "Dive faster but land in a tighter area.", 5, 9], ["Winter plumage", "Chill your prey during the hunt.", 3, 2], ["Scout wing", "A second bird marks a nearby enemy for a parting hit.", 3, 5], ["Snatch", "Drag prey a little closer on each dive.", 2, 8], ["Wing buffet", "Sweep outward on the final strike.", 2, 5], ["Locust eye", "A transfer recovers part of the cooldown.", 6, 8], ["Carrion bird", "Visit the previous target again when changing prey.", 7, 7], ["Sun claw", "Damage rises with consecutive dives on one target.", 7, 0], ["Roost", "Plant a pin under the final victim.", 5, 3], ["Drop feather", "An arrow falls at your feet on each pass.", 1, 1], ["Blood sky", "Finish wounded prey with an extra dive.", 5, 7], ["Lockstep", "A transfer fires a shot at the new victim.", 0, 3], ["Raptor guard", "The final attack gives a short ward.", 2, 5]]}, "41": {"id": 41, "v": 1, "n": 6, "g": 1, "pair": [1, 7], "name": "Fire serpent", "text": "A parallel fuse burns backward, linking each pair of explosions across the lane.", "desc": "Set a zigzag fuse. Shoot any seed to burn both ways from there, or let it run in order after 1s. Lights briars.", "hue": 7, "rows": [["Slow match", "Lay two extra powder seeds.", 0, 4], ["Touchpaper", "Begin automatic ignition early.", 7, 7], ["Side fuse", "Widen the zigzag.", 6, 0], ["Chain reaction", "Each blast pulls toward the next seed.", 3, 4], ["Blister", "Burn enemies in each blast.", 0, 3], ["Quicklime", "The second seed stuns.", 3, 9], ["Mirror match", "A final blast echoes at the first seed.", 2, 2], ["Wild oats", "Each seed throws sparks toward the nearest foe.", 3, 4], ["Sniper fuse", "A manual ignition calls a falling arrow.", 1, 1], ["Torch run", "Cross the fuse to light your next arrow.", 1, 1], ["Aftermath", "The last seed creates a lasting cinder patch.", 0, 3], ["Burning sprint", "Gain Dash recovery when you ignite by hand.", 0, 3], ["Red carpet", "Run the fuse toward you.", 2, 5], ["Overpressure", "The middle seed throws three outward darts.", 2, 5], ["Bombardier", "Shooting a seed doubles that explosion.", 2, 6]]}, "16": {"id": 16, "v": 2, "n": 0, "g": 0, "pair": [3, 13], "name": "Closed circuit", "text": "Complete a triangle with each new charge. Its perimeter shocks enemies.", "desc": "Charge a target for 5s. Switching targets connects them. Repeating on one enemy stores a charge for Spell Relay.", "hue": 3, "rows": [["Wire lance", "Pierce one additional target.", 1, 1], ["Ground lead", "Leave a spark where the first bolt lands.", 3, 4], ["Capacitor", "Remember six charges instead of four.", 0, 3], ["Short circuit", "Release a shock when you repeat a target.", 3, 4], ["Winter spark", "A new charge chills the host.", 3, 2], ["Surge arrest", "Each change of host restores fury.", 2, 4], ["Forked spark", "Jump a small spark to an uncharged neighbor.", 3, 4], ["Galvanize", "A repeated charge briefly protects you.", 0, 0], ["Negative pole", "Pull enemies into the first charge.", 7, 3], ["Static burn", "The first charged foe takes four electric ticks.", 0, 3], ["Pulse train", "A delayed, weaker bolt follows your line.", 3, 4], ["Arc flash", "Stun on a change of host.", 4, 2], ["Return feed", "The last host sends lightning back to you.", 3, 4], ["Hot coil", "Store a second charge on the same victim for extra Relay damage.", 2, 8], ["Thunder stitch", "Sew an electric path along the bolt before release.", 3, 4]]}, "17": {"id": 17, "v": 2, "n": 1, "g": 0, "pair": [5, 10], "name": "Ice observatory", "text": "A second lens tracks the first. Each crossing spell fires a cross of ice through both.", "desc": "Pierce with frost. Leave a lens at the cursor. A later spell passing through it focuses into a freezing beam.", "hue": 7, "rows": [["Long shard", "Extend the lance by 89 units.", 0, 0], ["Ice lock", "Briefly stun already chilled targets.", 3, 2], ["Frostbite", "Leave three cold damage ticks.", 3, 2], ["Mirror fog", "A cold field forms around the lens.", 3, 2], ["Double glass", "Create another lens beyond the first.", 4, 2], ["Snowdrift", "Spray needles sideways from the first victim.", 3, 5], ["Rime road", "The lance leaves a chilling trail.", 3, 2], ["Prismatic ice", "A focused beam splits into a fan.", 3, 2], ["Blue hour", "Keep each lens for seven seconds.", 0, 4], ["Polar axis", "A second ray fires backward through the focus.", 0, 3], ["Refreeze", "Focus a second spell before the lens breaks.", 3, 2], ["Frozen heart", "Stand by a lens for a brief barrier.", 5, 3], ["Diamond dust", "Each broken lens scatters shards.", 4, 6], ["Glacier walk", "Dash near the lens to detonate it.", 3, 9], ["Polar glass", "The focus freezes enemies along a wider corridor.", 3, 2]]}, "18": {"id": 18, "v": 2, "n": 0, "g": 1, "pair": [3, 8], "name": "Palimpsest", "text": "A twin seal fires a third, smaller copy of your selected spell when traced.", "desc": "Call down a spellcraft shower after 1s. The field lasts 2.4s and leaves an imprint.", "hue": 0, "rows": [["Quick script", "Write the spell in half the usual time.", 1, 1], ["Broad script", "Enlarge the initial spell.", 0, 4], ["Twin seal", "Leave a second imprint beside the first.", 7, 7], ["Cursive", "Draw a damaging stroke from your staff to the imprint.", 6, 0], ["Parchment", "Keep the imprint for nine seconds.", 5, 3], ["Golden leaf", "Gain fury by walking onto your seal.", 4, 6], ["Ink blot", "Casting over a prior imprint detonates the old one.", 3, 9], ["Trace", "Send a spell across the imprint to replay a small copy.", 2, 2], ["Binding", "Hold enemies near the new imprint.", 1, 5], ["Afterword", "Your imprint pulses once when the spell ends.", 0, 8], ["Mirror ink", "Another small copy lands behind the first.", 7, 1], ["Gilding", "The imprint shelters its scribe.", 6, 4], ["Red quill", "Each new seal draws a burning slash.", 0, 3], ["Frost script", "Writing the spell chills its center.", 3, 2], ["Cyclograph", "Orbit the seal with a damaging rune.", 3, 3]]}, "19": {"id": 19, "v": 2, "n": 1, "g": 1, "pair": [5, 14], "name": "Storm lattice", "text": "After the final hop, electrify every connection a second time in reverse order.", "desc": "Relay through Arc Bolt charges in order, then seek fresh victims. Stored charge returns to the first target.", "hue": 1, "rows": [["Long link", "Find new victims up to 288 units away.", 2, 2], ["Rapid switch", "Shorten the delay between hops.", 1, 5], ["Fuse box", "Hold existing charges after the relay.", 0, 8], ["Ground strike", "Drop lightning below the first charged target.", 3, 4], ["Junction", "Allow two more targets.", 6, 4], ["Thunderclap", "Stun every other relay victim.", 5, 7], ["Solenoid", "Pull surrounding foes into the final hop.", 4, 0], ["Ionic mist", "Leave a chilling burst at the first hop.", 3, 2], ["Borrowed current", "Restore fury per relay victim.", 2, 6], ["Residual hum", "The final target takes delayed electric hits.", 1, 9], ["Break circuit", "End with a beam pointing along your current aim.", 0, 2], ["Plasma fork", "Send an offshoot at a nearby foe with each hop.", 7, 5], ["Lightning rod", "Leave a charged spark at the endpoint.", 3, 4], ["Loopback", "Return to your casting point through the first enemy.", 5, 1], ["Storm cage", "Two or more targets cause an additional pulse at the center.", 4, 4]]}, "20": {"id": 20, "v": 2, "n": 2, "g": 1, "pair": [1, 10], "name": "Frozen mirror", "text": "The basin fires stored copies toward and away from you in mirrored lanes.", "desc": "Draw enemies and spiraling ice into a glacial basin. Cast through it to store a spell for release.", "hue": 4, "rows": [["Deep water", "Store a second spell.", 3, 3], ["Riptide", "Increase the pulling force.", 2, 6], ["Blue glass", "The first pulse leaves a narrow freezing beam.", 1, 1], ["Fathom", "Form a larger well.", 0, 2], ["Sleet", "Ice falls on the rim between pulses.", 3, 2], ["Breach", "Press again to break the well early.", 6, 8], ["Ice bath", "Standing in the well restores health on each beat.", 3, 2], ["Arctic shelf", "Leave a frozen lens shard for Star Collapse.", 4, 9], ["Floodgate", "Stored bolts shove enemies away.", 3, 4], ["Backwash", "Unspent frost shoots toward the caster.", 3, 2], ["Deep freeze", "The last pulse stuns chilled victims.", 3, 2], ["Spillway", "Make a second small basin behind the first.", 0, 6], ["Black ice", "Store a shadow copy that bleeds the target.", 3, 2], ["Cold current", "A stored spell echoes from the well immediately.", 3, 2], ["Cold front", "Return fury for each stored spell.", 3, 2]]}, "21": {"id": 21, "v": 2, "n": 0, "g": 2, "pair": [2, 12], "name": "Elemental succession", "text": "Every consumed imprint casts a smaller copy of your selected spell.", "desc": "After 1.8s, unleash the selected spell across a larger area. The field lasts 3s and releases stored imprints. Base recovery is 10s.", "hue": 6, "rows": [["Flux", "Widen your empowered cast.", 4, 4], ["Archive", "Resolve two imprints at once.", 3, 7], ["Reservoir", "Retain the newest imprint.", 2, 0], ["Echo script", "Repeat a smaller spell near the original cast.", 1, 3], ["Cold reading", "Chill targets before resolving your imprint.", 3, 2], ["Circle of light", "Gain a ward when you consume an imprint.", 2, 5], ["Thunder word", "Connect each imprint to your cursor with lightning.", 3, 4], ["Blank page", "Without an imprint, fire a focused staff beam.", 0, 3], ["Hollow script", "Refund fury when no imprint is available.", 4, 8], ["Azimuth", "Resolve the farthest imprint first.", 3, 1], ["Eye of night", "A dark pulse pulls enemies before the spell.", 2, 4], ["Footnote", "Finish each imprint with a smaller delayed burst.", 1, 7], ["Elemental wheel", "A resolved imprint throws four orbiting fragments.", 0, 0], ["Seraph", "A light lance descends at your starting point.", 4, 9], ["Prismatic page", "A split lens forms at the target on every cast.", 4, 9]]}, "22": {"id": 22, "v": 2, "n": 1, "g": 2, "pair": [3, 9], "name": "Double canon", "text": "A second choir retraces the notes backward after the closing chord.", "desc": "Summon a moving solar storm for 3 seconds. Keep moving and casting while it follows you. Stand still for a final blast or move to connect your notes.", "hue": 3, "rows": [["Tempo", "Increase the storm from 12 pulses to 15.", 5, 5], ["Aria", "The first note rings twice.", 3, 2], ["Fourth voice", "Add a fourth lightning spiral and a fourth note.", 3, 2], ["Light foot", "Step toward your aim on each beat.", 2, 5], ["Hymn", "Heal on the closing chord.", 6, 8], ["Sacred ground", "Notes draw nearby foes to their centers.", 0, 0], ["Rondo", "The first note stays near the hero as you move.", 7, 3], ["Minor key", "Each odd note inflicts a short chill.", 3, 2], ["Cadenza", "Return a beam to the first note.", 5, 9], ["Harmony", "Spaced notes fire an extra ray through the center.", 0, 3], ["Soloist", "A stationary final chord erupts upward.", 2, 5], ["Organ pipes", "Each note summons a light pillar.", 2, 8], ["Counterpoint", "Trigger an extra burst by dashing between beats.", 1, 1], ["Rising refrain", "The storm grows by 42 units over its lifetime.", 0, 4], ["Refrain", "Keep the last note as fuel for Star Collapse.", 4, 9]]}, "23": {"id": 23, "v": 2, "n": 2, "g": 2, "pair": [2, 11], "name": "Event forge", "text": "Call two stellar cores. A beam between them pulls objects into the collapse.", "desc": "A pulsar absorbs up to three magical objects and pulls enemies in. Press again to collapse it early. Each object adds a burst.", "hue": 5, "rows": [["Heavy gravity", "Increase the pull radius.", 6, 6], ["Binary star", "A second core forms beside the first.", 4, 9], ["White dwarf", "Trade a smaller collapse for more force.", 4, 2], ["Solar charge", "Every consumed object grants fury.", 3, 5], ["Vacuum flask", "Store one more object.", 2, 8], ["Aurora", "Captured objects give you a temporary shield.", 2, 5], ["Nova remnant", "Leave a burning spark for another collapse.", 0, 3], ["Blue dwarf", "Freeze targets caught in the pull.", 3, 2], ["Night tides", "Alternate outward and inward pressure.", 2, 5], ["Foreshock", "A bolt fires from the core toward your aim before collapse.", 0, 3], ["Tidal stretch", "Pull enemies along the line from your starting point.", 4, 9], ["Red giant", "The last pull burns nearby enemies.", 0, 3], ["Heavy elements", "Throw shards across the battlefield after collapse.", 2, 2], ["Chandrasekhar", "Wait to the end for a critical final explosion.", 1, 5], ["Escape vector", "An early collapse restores Dash.", 0, 8]]}, "42": {"id": 42, "v": 2, "n": 3, "g": 1, "pair": [5, 12], "name": "Jawbreaker", "text": "Create two rows of ice. A fracture races back and forth across the teeth.", "desc": "Ice fangs erupt in a line. Cast through a fang to shatter it and send shards forward.", "hue": 1, "rows": [["Pack wolf", "Add two teeth.", 1, 5], ["Canine", "Thicker teeth stagger as they emerge.", 0, 8], ["Black fang", "Erupt in reverse from the far end.", 7, 1], ["Serrated ice", "Splinters leave a cold bleed.", 3, 2], ["Twin jaws", "Raise a parallel row.", 5, 7], ["Blue hourglass", "Leave the ridge intact for seven seconds.", 4, 0], ["Frost breath", "Exhale frost across the lane first.", 3, 2], ["Winter wolf", "The first tooth throws a shard toward your cursor.", 2, 5], ["Snap freeze", "Freeze enemies who are already chilled.", 3, 2], ["Broken molar", "Detonate any remaining teeth after three seconds.", 0, 2], ["Glass gums", "Each broken tooth grants fury.", 7, 5], ["White wolf", "A broken tooth sends a cutting edge back along the ridge.", 7, 0], ["Bone marrow", "Standing near a shatter heals you.", 6, 8], ["Fang choir", "The ridge sends a final shock through every tooth.", 3, 4], ["Avalanche crown", "The final spike drops a larger shard.", 3, 7]]}, "43": {"id": 43, "v": 2, "n": 4, "g": 1, "pair": [7, 15], "name": "Hall of glass", "text": "A spell crossing the triangle fires from all three vertices in succession.", "desc": "Three vertices discharge. Cast through an edge to refract at a different vertex. Walk across a side to rotate the exit.", "hue": 5, "rows": [["Large prism", "Extend the triangle’s radius.", 4, 9], ["Sharp angle", "A narrow vertex sends out a focused ray.", 1, 1], ["Red vertex", "The first vertex burns.", 0, 3], ["Blue vertex", "The second vertex chills.", 3, 2], ["Golden vertex", "The third vertex restores fury on hit.", 6, 8], ["Long spectrum", "Maintain edges for six seconds.", 5, 1], ["Lens spiral", "Cycle around the perimeter before refraction.", 4, 4], ["Reverse polarity", "Rotate exits the opposite way.", 3, 7], ["Glint", "A burst follows every crossing by the hero.", 2, 0], ["Fracture", "Shatter every vertex when the prism expires.", 4, 9], ["Refrain ray", "Refracted bolts split into a second color.", 3, 4], ["Pyramid", "A fourth blast falls into the center.", 7, 9], ["Amber pane", "Catch enemies along the edges.", 6, 2], ["Secret door", "Grant brief invulnerability when crossing the triangle.", 5, 5], ["Afterimage", "Leave a phantom ray at the previous exit.", 4, 8]]}, "44": {"id": 44, "v": 2, "n": 5, "g": 1, "pair": [4, 13], "name": "Undertow", "text": "The wave reverses twice, detonating each marked enemy on both return passes.", "desc": "A burning front sweeps out and rolls back. Press again to reverse early. Catch a foe on both passes for an eruption.", "hue": 3, "rows": [["Wide tide", "Widen the front.", 3, 7], ["Pyroclast", "Burn every outgoing victim.", 0, 3], ["Glassy tide", "Chill enemies on the return.", 3, 2], ["Breaker", "Push enemies ahead of the crest.", 0, 6], ["Coastline", "Reach 76 units farther.", 7, 9], ["Black sand", "Slow the outgoing tide and extend the reversal window.", 6, 2], ["Cross current", "Turn the returning wave toward your new position.", 2, 5], ["Ash cloud", "The turning point leaves a burning pool.", 0, 3], ["Firebreak", "Gain a ward on an early reversal.", 0, 3], ["Backdraft spiral", "The turnaround releases two sideways projectiles.", 2, 4], ["Rekindle", "A double hit refunds fury.", 1, 7], ["Ember shore", "A stationary eruption follows the returning front.", 0, 3], ["Ferry", "The return carries enemies toward you.", 2, 5], ["Thin ash", "A weaker second front follows behind.", 6, 6], ["Ash toll", "Eruptions chain into the next enemy caught in the tide.", 3, 4]]}, "45": {"id": 45, "v": 2, "n": 6, "g": 1, "pair": [7, 11], "name": "Meteor loom", "text": "Ignite a star at every knot, then send a comet down each connected thread.", "desc": "Bind up to three foes. Cast across a thread to build tension, then press again to cut. Comets fall automatically after 2.1s.", "hue": 7, "rows": [["Fourth knot", "Add a fourth knot at your aim.", 4, 8], ["Comet mass", "Focus extra damage on a lone bound enemy.", 4, 9], ["Fast weave", "Each crossed thread advances the automatic cut.", 7, 0], ["Frost cradle", "Chill the pack when the triangle closes.", 3, 2], ["False star", "A second fragment hits the original knot positions.", 4, 9], ["Cut short", "Early cuts tear the longest thread.", 7, 0], ["Burning knot", "A charged knot ignites its adjacent threads on release.", 0, 3], ["Spider silk", "Briefly snare a foe crossing a thread.", 5, 9], ["Spindle turn", "Rotate the free knots by a quarter turn on recast.", 4, 2], ["Ice comet", "Chilled targets leave a crystal for a later spell.", 3, 2], ["Comet tail", "The comet travels down the last crossed thread and burns its path.", 0, 3], ["Woven veil", "Gain guard by standing near the center when the weave breaks.", 2, 5], ["Double thread", "A charged thread returns a second time.", 0, 4], ["Star step", "Dashing moves a free endpoint and refunds fury.", 4, 9], ["Horizon", "The last thread redirects your next spell from its far end.", 6, 0]]}},at=(p,a,d,y=0)=>({x:p.x+d*cos(a)-y*sin(a),y:p.y+d*sin(a)+y*cos(a)}),copy=p=>({x:p.x,y:p.y}),mix=(p,q,u)=>({x:p.x+(q.x-p.x)*u,y:p.y+(q.y-p.y)*u}),live=e=>e&&attackable(e)&&enemies.includes(e);
 function gap(e,p,q){const x=q.x-p.x,y=q.y-p.y,u=clamp(((e.x-p.x)*x+(e.y-p.y)*y)/(x*x+y*y||1),0,1);return Math.hypot(e.x-p.x-u*x,e.y-p.y-u*y)}
@@ -66955,6 +67572,8 @@ function dust06(x,y,w,h,a,p,v){
 }
 const printFx=skillArt21.put;
 function stage(key,p,size,life,a=0,q=null,n=0,val=0){
+ if(!run.lab)regrowth49.stage(key,p,size,life,a,q,n,val); 
+ if(key==='well')mark(p,null,'nova49',0,size,life+.71,7,0,round(life*60),0);
  prism34.stage(key,p,size,a,n,val);
  return mark(p,q,key,0,size,life,7,a,n,val)
 }
@@ -66995,6 +67614,7 @@ const mineral36=(()=>{
   });
   tones[id]={shades,mat}
  }
+ palette(19,0,'130f19 201722 392932 543738 743c33 b75428 ff5814 ff9c2a fff3a1 ff3909');
  palette(3,0,'201929 332737 553d42 775044 996849 bf8855 e5b870 ffdf97 fff1bd ff962c');
  palette(4,1,'132349 194387 1974b6 30a7de 62d8fb 9deefe c3fcff ecffff ffffff 73e7ff');
  palette(12,1,'111f49 173773 1b6199 267dbc 459dd1 6ec7f1 a6edff dcfcff ffffff 4be7ff');
@@ -67101,6 +67721,234 @@ const mineral36=(()=>{
  }
  return {draw}
 })();
+// World-space effects. Only simulation time and fixed seeds control shape.
+// All decals go through the existing floor pass. Elevated objects set feet.
+const optics49=new Set([6,8,14,15,19,22,26,31,33,36,37,41]);
+function light49(x,y,r,hue,p,foot=8){
+ if(combatLight33.enabled)combatLight33.add(x,y,r,hue,p,foot)
+}
+function lip49(id,k,x,z,w,up,fall,age){
+ const p=min(1,up*4,1-fall);
+ if(w<9||p<.02)return;
+ const ice=id===4||id===12||id===25||id===35,coal=id===19||id===34;
+ spellDepth35.anchor(z+.4);
+ for(let i=0;i<6;i++){
+  const n=k*23+i*29,b=scatter04(n),q=clamp((age-2*b)/17,0,1),f=sin(q*PI);
+  const X=x+(i-2.5+b*.63)*w*.188,Z=z+w*(scatter04(n+2)-.4)*.097;
+  const H=w*(.13+.17*scatter04(n+3));
+  flow35(ice?57:59,X,Z-H*.18-f*w*b*.38,H*1.54,H,i+q*4,p*(ice||coal?.9:.68));
+  if(i<3&&q<1)flow35(ice?1:coal?4:3,X,Z-16*q,H+37*q,H+20*q,b,f*.89)
+ }
+}
+function horizon49(x,z,r,t,p){
+ if(p<=.01)return;
+ const a=-.077+.041*sin(t*.046);
+ flow35(40,x,z,r*6.9,r*5.8,0,p);
+ flow35(42,x,z,r*3.98,r*3.98,-t*.055,p*.68);
+ flow35(42,x,z,r*3.68,r*3.68,2.5-t*.041,p*.76);
+ for(let i=0;i<24;i++){
+  const u=(scatter04(i*7)+t*.018)%1,b=i*2.4-u*2.7-t*.026,d=r*(1+2.35*(1-u)**2);
+  const X=x+d*cos(b),Z=z+d*sin(b)*.69;
+  flow35(i%4?23:19,X,Z,r*(.15+u*.34),r*.14,b+1.12,p*sin(PI*u))
+ }
+ flow35(43,x,z,3.28*r,3.28*r,0,p);
+ flow35(44,x,z,r*5.12,r*3.27,a,p*.83);
+ flow35(41,x,z,r*2.15,r*2.15,0,p);
+ flow35(45,x,z,r*(7.9+.59*sin(t*.17)),r*.65,a,p);
+ flow35(45,x,z,r*5.1,r*.36,a,p);
+ for(let i=0;i<8;i++){
+  const b=i*2.4+t*.125;
+  flow35(19,x+cos(b)*r*2,z+sin(b)*.064*r+a*r*cos(b)*2,r*.6,r*.29,a,p*max(0,sin(b)))
+ }
+}
+function rupture49(id,x,y,r,u,t,ground,big,small=false){
+ const dark=id===6||id===33||id===36||id===14,plasma=id===26,ice=id===22,prism=id===41,rock=id===19;
+ const hot=id===8||id===31||rock,sky=id===14||id===15;
+ const z=y-r*(sky?.99:dark?.32:rock?.08:.43)*(1-grade(0,.64,u));
+ const f=1-u,scale=1-f**3,flash=grade(.37,0,u),sh=dark||plasma?54:hot?55:prism?58:56;
+ const glow=plasma?'#ff60bf':dark?'#c176ff':hot?'#ff6326':ice?'#98dfff':prism?'#9deaff':'#ffbb47';
+ if(ground){
+  light49(x,y-7,r+56,glow,(small?.37:1.28)*f);
+  if(small)return;
+  prism34.warp(x,z,r*(.52+.85*scale),f*1.61);
+  const d=r*(.28+2.26*scale);
+  flow35(46,x,y,d,d*Y,.043,1.23*f*f);
+  flow35(dark?42:ice?61:hot?60:62,x,y,d,d*Y,0,.65*f);
+  return
+ }
+ if(!small){
+  const L=r*(.34+1.46*sqrt(u));
+  flow35(hot?6:ice?1:dark?23:7,x,z,L*2,L*1.8,0,flash);
+  flow35(47,x,z,L*2.87,L*2.87,u*.37,flash);
+  flow35(0,x,z,L,L,0,flash);
+  flow35(dark||plasma?45:hot?15:13,x,z,r*(2+2.2*scale),r*.28,-.074,flash);
+  if(dark||prism||plasma)flow35(46,x,z,r*2.54*scale,r*2.54*scale,.24,f*f);
+  if(sky||plasma)for(let j=0;j<4;j++){
+   const a=j*2.4+t*.025;
+   arc35(x,z,x+cos(a)*r*.94,y+sin(a)*r*.54,t,f*f,33+j*4,plasma?10:9,1.4)
+  }
+ }
+ const key=floor(x*3+y),N=small?6:big?54:38;
+ for(let i=0;i<N;i++){
+  const n=key+i*9,a=i*2.4+scatter04(n),b=scatter04(n+1),q=min(1,u*(1+.81*b)),life=grade(1,.6,q);
+  if(life<.01)continue;
+  const d=r*(.19+.93*scatter04(n+2))*(1-(1-q)**2.7),h=sin(PI*q)*r*(.24+scatter04(n+3)*.82);
+  const X=x+cos(a)*d,Z=y+sin(a)*d*Y,B=Z-h+(z-y)*(1-q);
+  const w=(small?4:6)+r*(.04+.135*b),tile=ice?(i%2?55:57):rock&&i%3?59:id===31&&i%3===1?54:sh;
+  spellDepth35.anchor(Z);
+  if(!small&&i%3===1)thread35(tile===55?15:tile===56?11:tile===57?9:10,X,B,X-cos(a)*r*.21*(1-q),B-sin(a)*r*.16*(1-q)+.23*h,w*.65,life*.82);
+  flow35(tile,X,B,w*(.44+.42*abs(cos(q*7+i))),w*1.38,a+q*(4+b*8),life);
+  if(i%2===0&&!small)flow35(tile===55?22:tile===57?21:tile===56?20:23,X,B,w*2,w*2,a,life*(.87-.42*q))
+ }
+}
+function magma49(x,y,r,t,dt,u,v,g,charge){
+ const p=charge?grade(0,.46,u):v,ignition=charge?u:1,heat=p*(charge?u:1-.74*u);
+ if(g){
+  faults49(19,x,y,r,t,charge?u*.72:.72+dt*.028,p);
+  light49(x,y-r*.12,r*1.26+30,'#ff5722',heat);
+  prism34.warp(x,y-r*.11,r*.76,heat*.71);return
+ }
+ // Each plate rises at a different time, leaving channels of liquid lava.
+ // Plate geometry stays rigid. Soil, sparks and pieces of clinker veil the lip.
+ for(let i=0;i<13;i++){
+  const n=i*37+floor(x-y),b=scatter04(n),a=i*2.4+b*.37,d=r*(.13+.67*i/13);
+  const X=x+d*cos(a),Z=y+d*sin(a)*Y,H=r*(.16+.46*b)*(1-.47*i/13),w=r*(.21+.21*scatter04(n+1));
+  const age=(charge?(u-.63)*37:dt+13.69)-b*7,up=grade(0,7,age),fall=charge?0:grade(.71+.12*b,.996,u);
+  const P=up*(1-fall);
+  if(P<=0)continue;
+  spellDepth35.anchor(Z);
+  const A=Z-H*P*.52;
+  flow35(6,X,Z,w*2,w*1.3,.05,heat);
+  mineral36.draw(19,i%3?'slab':'rock',n,X,Z+H*1.21*(1-P),w,H,cos(a)*.31,Z,Z);
+  lip49(19,n,X,Z,w,up,fall,age);
+  const h=(.74+.24*cos(i+t*.26))*r*(.26+.32*b)*P;
+  prism34.fire(X-w*.25,Z-h*.45,h*.88,h*1.57,.12*sin(t*.18+i),p,i);
+  flow35(22,X-w*.23,Z-3,h*.8,h*.51,0,heat);
+  const f=(t*.021+b)%1;
+  flow35(55,X+9*sin(i+f*4),A-H*1.18*f,5,8,f*5,p*P*(1-f))
+ }
+}
+function ash49(m,x,y,t,u,v,ground){
+ const trail=m.shape==='ashTrail49',a=m.a,w=m.size,dx=cos(a),dy=sin(a);
+ const life=trail?grade(1,.16,u):min(1,.5+u*6,v);
+ if(ground){
+  flow35(40,x,y,w*.89,w*2.5,a,life*.74);
+  light49(x,y-15,w+58,'#ff7028',life*(trail?.34:.86));
+  if(!trail)prism34.warp(x,y-24,w+34,.9*life)
+ }
+ const N=trail?7:20;
+ for(let i=0;i<N;i++){
+  const b=(i/(N-1)-.5)*2,f=scatter04(i*17),k=trail?(f-.5)*28:-abs(b*b)*33+sin(t*.13+i)*6;
+  const X=x-w*b*dy+dx*k,Z=y+(w*b*dx+dy*k)*Y,h=(trail?21:67)*(1-.38*b*b)*(.84+.33*sin(t*.19+f*17)+f*.26);
+  if(ground){flow35(6,X,Z,49,28,0,life*.85);continue}
+  spellDepth35.anchor(Z);
+  const l=(t*.023+f)%1;
+  if(i%2===0)flow35(4,X-l*dx*14,Z-h*(.59+.5*l),h,h*.83,f,l*(1-l)*life*2.36);
+  prism34.fire(X-dx*h*.12,Z-h*.37,h*.93,h*1.48,-dx*.23+.17*sin(i+t*.24),life,i*1.71);
+  flow35(22,X-dx*11*l,Z-h*1.26*l,9,14,.32,life*(1-l));
+  if(!trail)flow35(7,X,Z-h*.23,24,h*.81,0,life*.76)
+ }
+}
+function render49(m,k,j,x,y,r,t,dt,u,v,g){
+ if(k==='surf'||k==='ashTrail49'){ash49(m,x,y,t,u,v,g);return true}
+ if(k==='well'){
+  const h=r*(.23+.094*grade(0,.78,u))*(1+.033*sin(t*.23)),z=y-.25*r;
+  if(g){
+   flow35(40,x,y,r*2.93,r*1.96,0,.84);prism34.warp(x,z,r,.99);
+   light49(x,y,r,'#c176ff',.49)
+  }else horizon49(x,z,h,t,grade(0,6,dt));return true
+ }
+ if(k==='burstStar'||k==='nova49'){
+  if(k==='nova49'&&dt<j)return true;
+  rupture49(36,x,y,r,k==='nova49'?clamp((dt-j)/(m.l-j),0,1):u,t,g,true);return true
+ }
+ const charge=k==='summon04'||k==='fall04',field=k==='field04';
+ if(!(charge||field||k==='burst04')||!optics49.has(j))return false;
+ const big=m.alt===2,dark=j===6||j===33||j===36,sky=j===14||j===15,fire=j===8||j===31||j===37,plasma=j===26,ice=j===22,prism=j===41;
+ const hue=plasma?'#ff63d5':ice?'#8aeaff':dark?'#b94cff':prism?'#a8dfff':j===31?'#ff3620':'#ffc363';
+ if(k==='burst04'){rupture49(j,x,y,r,u,t,g,big,!m.alt);return true}
+ if(!m.alt){
+  if(!g&&charge){
+   const tile=dark||plasma?54:prism?58:ice&&m.a<8?57:j===19?59:55;
+   const h=112*(1-u*u);flow35(tile,x+.19*h,y-h,r*.41,r*.73,.15+u*3,grade(0,.23,u));
+   flow35(dark?23:ice?21:22,x+.19*h,y-h,r*.92,r*.9,0,.86)
+  }
+  return true
+ }
+ if(j===19){magma49(x,y,r,t,dt,u,v,g,charge);return true}
+ const p=charge?grade(0,.24,u):v*(1-u*.76);
+ if(g){
+  if(dark){
+   const size=j===33?r*2.34:r*1.82;
+   flow35(40,x,y,r*3.3,r*2.37,0,p);
+   flow35(63,x,y,size,size*Y,0,p);
+   flow35(41,x,y,size*.92,size*.92*Y,0,p);
+   for(let i=0;i<14;i++){
+    const a=i*2.4+t*.058,d=r*(.63+.21*sin(i*4+t*.064));
+    flow35(23,x+d*cos(a),y+d*sin(a)*Y,16,6,a+1.57,p*(.68+.31*sin(i+t*.19)))
+   }
+   prism34.warp(x,y-r*.25,r*1.07,p)
+  }else if(sky){
+   const q=charge?grade(.04,.95,u):1,dx=r*(q-1)*1.74;
+   flow35(40,x+dx,y,r*4.48,r*3.15,0,p);
+   flow35(40,x+dx,y,r*2.55,r*1.77,0,p*q);
+   if(charge)light49(x,y,r*1.2,hue,(1-q)*.61)
+  }else{
+   flow35(40,x,y,r*2.2,r*1.5,0,p*.58);
+   if(!charge&&u<.98)faults49(ice?22:fire?31:prism?29:6,x,y,r,t,.4+dt*.025,p*.93);
+   light49(x,y-16,r*1.3+43,hue,p*(.65+.21*sin(t*.15)));
+   if(charge)prism34.warp(x,y-r*.43,r*.93,p*.81)
+  }
+  return true
+ }
+ if(field){
+  // Afterglow sits at terrain height, never a second copy of the charge.
+  for(let i=0;i<16;i++){
+   const f=(t*.016+scatter04(i*29))%1,a=i*2.4+f*(dark?.8:.14),d=r*(.26+.68*scatter04(i*31))*(dark?1-.72*f:1);
+   const X=x+d*cos(a),Z=y+d*sin(a)*Y;
+   spellDepth35.anchor(Z);
+   if(plasma&&i<3)arc35(X,Z-6,x+d*cos(a+.86),y+d*sin(a+.86)*Y,t,p,i+15,10,1.35);
+   if((fire||ice&&i%2)&&i<10)prism34.fire(X,Z-13,31,51+9*sin(i+t*.24),.14*sin(i+t*.17),p,i);
+   flow35(dark||sky?23:ice?21:fire?22:19,X+7*sin(t*.06+i),Z-(dark?1-f:f)*36,11,14,a,p*sin(PI*f))
+  }
+  return true
+ }
+ const R=r*(.21+.31*grade(0,1,u))*(big?1.06:1),z=y-(dark?.32:sky?1.31:.43)*r;
+ if(dark){horizon49(x,z,R*(j===36?.99:.84),t,p);return true}
+ if(sky){
+  const a=grade(.11,.89,u),D=r*.42,dx=D*(a-1)*2.24;
+  flow35(7,x,z,D*5,D*5,0,p*(1-.53*a));
+  flow35(62,x,z,D*3.27,D*3.27,t*.041,p);
+  flow35(50,x,z,D*2.9,D*2.9,t*.084,p);
+  flow35(53,x+dx,z,D*2.78,D*2.78,0,p);
+  for(let i=0;i<15;i++){
+   const b=i*2.4+t*.021;
+   flow35(j===15?20:23,x+cos(b)*D,y-r*1.31+sin(b)*D,D*(.32+.26*sin(t*.13+i)),D*.26,b,p*a)
+  }
+  if(u>.55)arc35(x,z+D,x,y,t,grade(.55,1,u),34,j===14?10:11,1.62);
+  return true
+ }
+ const h=R*(1+.033*sin(t*.29)),tile=plasma?48:j===37?50:prism?52:ice?51:49;
+ flow35(plasma?23:prism?1:fire?6:7,x,z,4.4*h,4.4*h,0,p*.82);
+ flow35(tile,x,z,h*2.82,h*2.82,t*(prism?.026:.067),p);
+ flow35(ice?61:j===37?62:fire?60:42,x,z,h*3.26,h*3.26,-t*.072,p);
+ if(ice||j===31||prism)flow35(prism?61:ice?60:42,x,z,h*3,h*3,t*.116,p);
+ for(let i=0;i<18;i++){
+  const q=(t*.034+scatter04(i*13))%1,b=i*2.4-t*.069+q*1.7,d=h*(1.69-.95*q);
+  const X=x+d*cos(b),Z=z+d*sin(b),life=p*sin(PI*q);
+  if(plasma&&i<6){
+   const a=i*2.4+t*.055+sin(i+t*.15)*.23;
+   const D=r*(.93+.19*cos(i+t*.22));
+   arc35(x,z,x+D*cos(a),y+D*sin(a)*Y,t,p,i+1,i%2?9:10,1.75);
+   flow35(23,x+D*cos(a),y+D*sin(a)*Y,31,33,a,p);
+  }else if((fire||ice&&i%2)&&i<13){
+   prism34.fire(X,Z,h*.74,h*1.37,b+1.57,life,i*2)
+  }else flow35(prism?58:ice?57:plasma?23:20,X,Z,h*.31,h*.63,b+.48,life)
+ }
+ flow35(19,x,z,h*1.33,h*1.42,t*.064,p);
+ flow35(plasma?45:13,x,z,h*2.18,h*.2,.17,p)
+ return true
+}
 const invocation04=(()=>{
  let x,y,R,U,T,A,B,W,seed,id,big,small,glint,sigil,v,f,scale,charge,burst,field;
  const F=printFx,pow= Math.pow,n=i=>scatter04(i+seed);
@@ -67328,30 +68176,7 @@ const invocation04=(()=>{
  // Keep the world contact stable as each solid translates past the soil.
  let formSeed36=0;
  function seam36(){
-  if(burst)return;
-  const ice=id===12||id===4||id===25||id===35,gilt=id===40,night=id===34||id===35;
-  const progress=charge?U:min(1,A/8),k=night?10:ice?9:gilt?11:id===20?12:id===34?15:11;
-  const life=charge?f:clamp(1-(U-.74)*4,0,1);
-  const N=gilt?6:11;
-  for(let i=0;i<N;i++){
-   const a=i*TAU/N+(gilt?.52:n(i+formSeed36)*.28);
-   const d=R*(.51+.42*n(i+7))*progress;
-   let X=x,Z=y;
-   for(let j=0;j<4;j++){
-    const b=a+.44*(n(i*5+j+formSeed36)-.5),r=d*(j+1)*.25;
-    const u=x+r*cos(b),z=y+r*sin(b)*Y;
-    thread35(k,X,Z,u,z,(6-j)*min(2,R/87),life*(charge?.72:.86-.56*U));
-    X=u;Z=z
-   }
-  }
-  ink(4,x,y,R*1.85,R*1.24,0,life*.66);
-  if(charge)return;
-  for(let j=0;j<9;j++){
-   const a=j*2.4,d=R*(.36+.44*n(j+11)),q=clamp((A-j*.33)/21,0,1);
-   const X=x+d*cos(a),Z=y+d*sin(a)*Y;
-   ink(4,X,Z,.58*R,.23*R,a*.08,life*.82);
-   if(q<1)ink(ice?1:gilt?7:3,X,Z,.79*R,.53*R,a,sin(PI*q)*.72)
-  }
+  if(!burst)faults49(id,x,y,R,T,charge?U*.65:.65+A/20,charge?f*.81:v)
  }
  function raise36(kind,j,X,Z,w,h,lean,delay,duration){
   const b=n(j*7+formSeed36),age=A-delay;
@@ -67369,6 +68194,7 @@ const invocation04=(()=>{
   root(Z);
   ink(4,X,Z,w*1.61,w*.51,.04,.92*min(1,up*3,1-fall));
   mineral36.draw(id,kind,formSeed36+7*j,X1,Z+travel,w,h,tilt,Z,Z);
+  lip49(id,formSeed36+j,X,Z,w,up,fall,age);
   if(up>.1&&age<18){
    const q=age/18;
    ink(id===12||id===4||id===25?0:id===35?1:id===34?2:id===40?7:3,X,Z-h*.05,w*(1.1+.61*q),w*.41,.07,sin(PI*q)*.49)
@@ -67850,16 +68676,18 @@ const invocation04=(()=>{
   x=X;y=Z;T=clock;A=age;U=time;B=ease;id=m.rot;R=m.size;seed=id*37;
   formSeed36=(m.t*17+floor(X*3)+floor(Z*5)+seed)&511;
   big=m.alt===2;small=m.alt===0;glint=fleck05[id];sigil=sig05[id];
+  if(!run.lab&&!small&&id===0&&frameScene&&!rendererTrial.classic&&m.shape!=='summon04')return;
+
   charge=m.shape==='summon04'||m.shape==='fall04';burst=m.shape==='burst04';field=!charge&&!burst;
   W=R*(big?.95:small?.88:.92);
   f=min(1,U*4.6);v=charge?f:alpha;
   const spin=T*.012+(id*.38);
   if(!small&&continuous35.has(id)){
    if(ground){
-    if(charge)disk(sigil,R*(.76+.28*f),spin,.58*v);
+    if(charge&&!geology36.has(id))disk(sigil,R*(.76+.28*f),spin,.58*v);
     if(burst)disk('ripple05',R*(.14+1.09*B),spin,.83*(1-U)**2);
     if(geology36.has(id))seam36();
-    if(field&&(id===3||id===21||id===29))disk('scar05',R*1.03,.38,.71*v);
+
     if(field&&(id===4||id===12||id===23||id===25||id===35))disk('rime',R*1.08,.41,.55*v)
    }
    if(!charge||U<1)substance35(ground);
@@ -68117,6 +68945,7 @@ function activeArt(ground,g,ox,oy){
   const dt=t-m.t,u=clamp(dt/m.l,0,1),v=min(1,(1-u)*min(9,m.l/4)),z=1-(1-u)**3,j=m.rot;
   const missile=q&&(k==='storm'||k==='wing'||k==='thistle'||k==='lance'||k==='skySteel');
   spellDepth35.anchor(missile?y+(q.y*Y-y)*(k==='skySteel'?sin(u*PI/2):u):y);
+  if(render49(m,k,j,x,y,s,t,dt,u,v,ground))continue;
   prism34.spell(m,ground,x,y,dt,u,v);
   if(ground){
    if(combatLight33.enabled)combatLight33.spell(m,x,y,dt,u,v);
@@ -68179,7 +69008,7 @@ function activeArt(ground,g,ox,oy){
      band('aim04',x,y,s*1.1,-.47+u*.66,.91);
      band('ring',x,y,s*(1.27-u*1.14),0,.8);break;
     case 'skyBlast04':
-     band('fissure',x,y,s*1.3*z,a,v*.8);
+     faults49(29,x,y,s,t,dt*.077,v);
      band('aim04',x,y,s*1.27*z,a+u,(1-u)*.86);
      band('ring',x,y,s*(.36+1.22*z),a,(1-u)**2);break;
     case 'summon04':case 'fall04':case 'burst04':case 'field04':
@@ -68187,6 +69016,7 @@ function activeArt(ground,g,ox,oy){
     case 'basin03':case 'fracture03':{
      const fast=k==='fracture03',radius=s*min(1,dt/(fast?10:16));
      band('rime',x,y,radius*1.08,t*.014,v*.97);
+     if(fast){faults49(4,x,y,s,t,dt*.079,v);break}
      for(let i=0;i<6;i++){
       const theta=i*TAU/6+t*(fast?.008:.049),r=radius*(fast?.54:.68);
       if(fast)strip('bolt',x,y,r*cos(theta)*1.9,r*sin(theta)*1.9*Y,52,v*.88);
@@ -68201,7 +69031,7 @@ function activeArt(ground,g,ox,oy){
     }
     case 'destiny':band('ring',x,y,s,t*.12,v);break;
     case 'eruption03':
-     band('fissure',x,y,s*1.2*z,a,v*.9);band('ring',x,y,s*1.52*z,a,(1-u)**2);break;
+     faults49(0,x,y,s,t,dt*.077,v);band('ring',x,y,s*1.52*z,a,(1-u)**2);break;
     case 'frost':
      band('rime',x,y,s*min(1,dt/9),t*.003,v*.68);
      for(let n=0;n<13;n++){const f=n*2.4+t*.004,r=s*(.44+.49*(n%4)/3);printFx('north',x+cos(f)*r,y+sin(f)*r*Y,9,10,f,v*(.58+.3*sin(t*.08+n)))}
@@ -68210,7 +69040,7 @@ function activeArt(ground,g,ox,oy){
      for(let n=0;n<13;n++){const f=n*2.4+t*.055,r=16+(s-16)*(1-(n*.31+u*2)%1);printFx('north',x+cos(f)*r,y+sin(f)*r*Y,9,5,f+1.2,v*.57)}
      break;
     case 'hot':
-     band('fissure',x,y,s*1.14*min(1,.62+dt/13),a,v*.91);
+     faults49(0,x,y,s,t,dt*.077,v);
      band('coal',x,y,s*.94,.4,v*(.42+.07*sin(t*.18)));
      for(let n=0;n<(j?15:9);n++){
       const f=n*2.4,r=s*(.21+.57*(n%5)/4),h=(j?28:18)*(1+.32*sin(n*5+t*.32));
@@ -68219,7 +69049,7 @@ function activeArt(ground,g,ox,oy){
      break;
     case 'blast':case 'nova':
      band('ring',x,y,s*z*1.27,0,v*.93);
-     band(k==='blast'?'fissure':'sun',x,y,s*z*1.04,a,(1-u)*.98);
+     if(k==='blast')faults49(0,x,y,s,t,dt*.094,v);else band('sun',x,y,s*z*1.04,a,(1-u)*.98);
      band('ring',x,y,s*z*.87,0,(1-u)*.56);
      break;
     case 'briar':
@@ -68232,9 +69062,9 @@ function activeArt(ground,g,ox,oy){
     case 'star':band('range',x,y,s*1.09,t*.008,v*.33);
      for(let n=0;n<3;n++)band('orbit',x,y,s*(1-(n/3+u*2)%1),n-u*3,v*.47);break;
     case 'scar':
-     strip('fissure',x,y,q.x-x,(q.y-b.y)*Y,s,v*.88);break;
+     for(let i=0;i<7;i++){const d=(i+.5)/7;flow35(i%2?65:69,x+(q.x-x)*d,y+(q.y-b.y)*Y*d,dist(b,q)*.22,s*1.6,atan2((q.y-b.y)*Y,q.x-x)+.2*sin(i*4),v); }break;
     case 'quake':
-     band('fissure',x,y,s*z,a,v);
+     faults49(3,x,y,s,t,dt*.077,v);
      break;
     case 'cyclone31':{
      const spin=a+dt*.181;
@@ -68440,11 +69270,7 @@ function activeArt(ground,g,ox,oy){
       printFx('north',x+dx*f,Z+dy*f,24+14*m,16,atan2(dy,dx),v*(1-f))
      }
     }
-    printFx('orbit',x,Z,h*1.94,h*.75,-.34,v);
-    printFx('pulsar',x,Z,h*1.27,h*1.27,phi,v);
-    printFx('dark03',x,Z,h*1.05,h*1.05,-t*.088,v);
-    printFx('north',x,Z,h*1.8,h*.9,-.09,v);
-    printFx('north',x,Z,h*.96,h*1.2,phi*.42,v*.89);break
+    horizon49(x,Z,(j?.27:.24)*s*(.96+.06*m),t,grade(0,7,dt));break
    }
    case 'burstStar':
     printFx('north',x,y-16,s*(1+z*1.7),s*.93,-.08,v);
@@ -69655,7 +70481,7 @@ function collect(){
 }
 collect();
 const h=arm(code,life,'Collapse',early=>{
- if(core)core.dead=true;if(companion)companion.dead=true;collect();stage('burstStar',p,122,.46);
+ if(core)core.dead=true;if(companion)companion.dead=true;collect();stage('burstStar',p,122,.46);if(companion)stage('burstStar',b,85,.46);
  zone(p,r[3]?85:122,(r[3]?7.23:5.7)*(!early&&r[14]?1.42:1),t,157);
  if(r[2])zone(b,91,1.93,5,-142);
  if(r[7]){place('spark',p,5,0,3);beats(3,.29,()=>zone(p,49,.42,0))}
@@ -69745,7 +70571,7 @@ function roll(b,c,back,life,z){
  if(!back&&reversed){if(wave)wave.dead=true;return true}
  const q=mix(b,c,u),x=at(q,dir,0,-w),y=at(q,dir,0,w);
  if(!back)pos=q;
- front.x=q.x;front.y=q.y;if(frame%7===0)stage('field',q,26,.29)
+ front.x=q.x;front.y=q.y;if(frame%8===0)stage('ashTrail49',q,w,1.58,dir)
  for(const e of enemies)if(!done.has(e)&&attackable(e)&&gap(e,x,y)<=17+e.radius){
  done.add(e);deal(e,z,dir,back?r[13]?210:24:r[4]?136:13);
  if(!back){seen.add(e);if(r[2])dot(e,.16)}
