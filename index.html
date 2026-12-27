@@ -3310,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r54</small></div>
+</div><small>v0.80.29-r55</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9706,7 +9706,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r54</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r55</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -56558,7 +56558,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r54  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r55  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -57041,7 +57041,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r54',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r55',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -61514,12 +61514,12 @@ function nearbyCrossings(r){
 // Render a continuous relief once per ridge, back to front. A second
 // height sweep follows the sun to shade the faces behind each crest.
 function carve53(spec,cv){
- const {seed,style,biome}=spec;
+ const {seed,biome}=spec;
  const {abs,max,min,round,floor,sin,cos,sqrt,pow}=Math;
  let state=seed|0;
  function rand(){state|=0;state=state+0x6D2B79F5|0;let v=Math.imul(state^state>>>15,1|state);v=v+Math.imul(v^v>>>7,61|v)^v;return ((v^v>>>14)>>>0)/4294967296}
  const g=cv.getContext('2d'),w=cv.width,h=cv.height,rows=194,base=h-53;
- const hot=biome==='ash',ice=biome==='glacier',mesa=style===2,needles=style===1;
+ const hot=biome==='ash',ice=biome==='glacier';
  const lut=new Float32Array(65536);
  for(let i=0;i<lut.length;i++)lut[i]=rand()*2-1;
  function noise(x,y){
@@ -61530,36 +61530,52 @@ function carve53(spec,cv){
  function unit(t){return max(0,min(1,t))}
  function ease(x){x=unit(x);return x*x*(3-2*x)}
  const field=new Float32Array(w*rows),far=new Float32Array(w*rows),rims=new Float32Array(w);
- const peaks=[];
- const pattern=needles?[.42,.62,.54,.79,.58,.94,.81,.55,.74,.45,.36]:mesa?[.47,.64,.58,.72,.91,.85,.65,.61,.48]:[.35,.55,.69,.48,.94,.64,.74,.38];
- for(let k=0;k<pattern.length;k++){
-  const u=k/(pattern.length-1),crest=pattern[k]+(rand()-.5)*.16;
-  peaks.push([.14+.72*u+(rand()-.5)*.052,.20+.22*rand(),crest,needles?5.75+rand()*2.1:mesa?3.6+rand():2.8+rand()*1.4,.4*(rand()-.5)])
+ // Geology is fixed by the world coordinates. Each chain shares a
+ // broad alpine spine, narrower outcrops, and beds exposed along its foot.
+ const peaks=[],profile=floor(rand()*3),mirror=rand()<.5;
+ const steps=profile===2?1:profile===1?.64:.78;
+ const saddle=.32+.34*rand(),pitch=6.5+rand()*2.8,bed=rand();
+ for(let i=0;i<5;i++){
+  const u=.16+.169*i+.038*(rand()-.5);
+  const crest=.43+.12*rand()+.43*unit(1-abs(u-saddle)*2.45);
+  peaks.push([u,.28+.10*rand(),crest,2.78+1.18*rand(),(rand()-.5)*.28,0])
+ }
+ const cluster=profile===1?6:4;
+ for(let i=0;i<cluster;i++){
+  const u=.13+.74*(i+.19+.69*rand())/cluster;
+  const crest=.48+.20*rand()+.24*unit(1-abs(u-.5)*2)+(profile===1?.08:0);
+  peaks.push([mirror?1-u:u,.22+rand()*.19,crest,6.9+3.9*rand(),(rand()-.5)*.23,1])
  }
  for(let j=0;j<rows;j++)for(let i=0;i<w;i++){
   const u=i/w,v=j/rows,l=j*w+i;
   const mx=noise(9*u,3*v),az=noise(22*u+v,7*v);
   const x=u+.019*mx+.008*az+.003*noise(64*u,24*v);
   const z=v+.042*noise(11*u+16,v*5)+.013*noise(u*43,v*12);
-  let a=-2;
+  let a=-2,spire=-2;
   for(let k=0;k<peaks.length;k++){
    const p=peaks[k],dz=z-p[1],dx=(x-p[0]-dz*p[4])*p[3],dy=dz*(dz>0?1.44:2.6);
    let d=sqrt(dx*dx+dy*dy);
-   if(mesa)d=.81*max(abs(dx),abs(dy))+.19*d;
-   a=max(a,p[2]-d)
+   if(p[5]){
+    // Steep fin with an uneven shoulder above the saddle.
+    spire=max(spire,p[2]-d-.54*abs(dy))
+   }else a=max(a,p[2]-d)
   }
   const edge=ease((min(u,1-u)-.023)*7)*ease((1-v)*5);
   const fin=noise(41*x+z*5,z*7);
   const ridges=.081*mx+.073*az+.05*(.42-abs(fin))+.024*noise(91*x,18*z)+.015*noise(x*156+z*5,z*49)+.009*noise(x*273,z*97);
-  a+=ridges*(needles?1.15:.88);
-  if(mesa){let b=a*8; a=(floor(b)+ease((b-floor(b)-.26)*2.3))*.125+az*.019}
+  const shelf=steps*(1-ease((a-(profile===2?.39:.25))*3.85))*(.83+.17*mx);
+  const warp=.031*mx+.014*az+.044*(x-.5),tier=(a+ridges*.59+warp)*pitch+bed;
+  const low=floor(tier),lip=ease((tier-low-.41)*3.3);
+  const terrace=(low+lip-bed)/pitch-warp+.013*az+.009*fin;
+  a+=ridges*.89;
+  a=max(a+(terrace-a)*shelf,spire+ridges*1.04);
   let rock=min(.862,max(0,a*.88))*edge;
   // Broken talus fans run toward the viewer below the steep faces.
   const toe=.23+.034*cos(u*31+mx*2.8)+.024*noise(u*17+2,v*3);
   const skirt=max(0,toe-.28*v+mx*.053+az*.031+fin*.023+.009*noise(u*133,v*37))*edge;
   rock=max(rock,skirt*(.75+.21*cos(26*u)));
   // Broad buttresses and foreground shelves interrupt the steep faces.
-  if(!mesa){
+  if(rock<.33){
    const fan=max(0,.36-v*.32-abs(noise(8*x+z*.94,3*z+15))*.21+.09*mx+.041*az+.023*fin)*edge;
    rock=max(rock,fan*.77)
   }
@@ -61592,9 +61608,10 @@ function carve53(spec,cv){
    const lit=unit(.47+lum*.55-pen*.39-ao*.18+.09*patch+.066*stria+.025*(rand()-.5));
    const l=floor(lit*9+.3)/9,light=unit((l-.57)*2.3);
    const line=t+.085*noise(27*u,13*v)+.048*noise(88*u,v*20)-abs(slope)*.070-abs(lean)*.016;
-   const snow=hot?0:ease((line-(ice?.246:mesa?.49:.368))*14)*(.71+.29*lit);
-   const haze=.37*ease((.49-v)*3.3);
-   const alpine=unit((.225-t+.044*patch-abs(slope)*.042)*9)*(.72+.28*rand());
+   const snow=hot?0:ease((line-(ice?.234:.385))*14)*(.71+.29*lit);
+   const haze=.36*ease((.505-v)*3.45);
+   const lipGrass=(1-ease(abs(lean)*1.28))*ease((.41-t)*12)*unit(.45+patch*.76);
+   const alpine=max(lipGrass,unit((.21-t+.044*patch-abs(slope)*.042)*9))*(.72+.28*rand());
    let red=43+89*l+51*light,green=50+83*l+42*light,blue=72+65*l+17*light;
    if(hot){
     const seam=ease((.11-abs(noise(u*14+noise(u*12,v*11)*.16,v*3)))*14)*ease(t*9);
