@@ -3310,7 +3310,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 </section>
 <div class="wake-load"><div class="wake-track"><i id="wakeFill"></i></div>
 <div class="wake-caption"><span id="wakeText">Gathering embers…</span><span id="wakePct">0%</span></div></div>
-</div><small>v0.80.29-r55</small></div>
+</div><small>v0.80.29-r56</small></div>
 <div id="cwCloudIssue" hidden role="alert"></div><main id="game" aria-label="Cinderwake action RPG">
 <canvas id="world"></canvas>
 <div id="edge"></div><div id="hurt"></div>
@@ -9706,7 +9706,7 @@ async function share22(cmd){
  }else if(cmd==='export'){
   const produce=s=>{
    const tag=/<meta id="worldNotices" content="\[[0-9,\[\]]*\]">/;
-   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r55</small>'))throw Error();
+   if(!tag.test(s)||!s.includes('<title>'+'Cinderwake • Kin of the Rift</title>')||!s.includes('<small>v'+'0.80.29-r56</small>'))throw Error();
    const text=s.replace(tag,'<meta id="worldNotices" content="'+JSON.stringify(Object.values(worldBook()))+'">');
    const url=URL.createObjectURL(new Blob([text],{type:'text/html'})),a=document.createElement('a');
    a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000);
@@ -26488,6 +26488,23 @@ const regrowth49=(()=>{
   if(!q)return;
   q.lo=.5*(hi+lo);q.hi=cos(.5*abs(hi-lo))
  }
+ // Secondary contacts share one patch per nearby impact, independent of hit rolls.
+ function touch(b,r,mask,life){
+  if(!controls.graphics.grass&&!(mask&1))return;
+  sync();
+  for(let i=events.length-1;i>=0;i--){
+   const e=events[i];
+   if(time-e.t>.19)break;
+   if(e.mask===mask&&hypot(e.x-b.x,e.y-b.y*Y)<min(e.r,r)*.52)return
+  }
+  deposit('touch',b,r,mask,life,0,0)
+ }
+ function strike(b,r,id,ink,ammo){
+  const burns=1,air=4,earth=8,ice=16,storm=32,dark=64,sun=128;
+  const m=id===16||id===19?storm:id===17||id===42?ice:id===1||id===39?air:id===43?(ink===0?burns:ink===3?ice:ink===1?sun:storm):
+   id===41||id===10&&ink===0||ammo===3||ammo===6?burns:id===23?dark:id===45?earth:0;
+  touch(b,r,m,m===burns?.96:.48)
+ }
  function stage(k,b,r,life,a,q,j,v){
   let mask=0;
   if(k==='burst04'){
@@ -26501,14 +26518,18 @@ const regrowth49=(()=>{
   else if(k==='cyclone31'||k==='finish31')mask=4;
   else if(k==='well'||k==='burstStar')mask=64;
   else if(k==='lightning'){b=q||b;mask=32;r=max(30,r)}
-  else if(k==='quake'||k==='stamp'||k==='nova'||k==='eruption03')mask=8;
+  else if(k==='choir03'||k==='nova')mask=128;
+  else if(k==='quake'||k==='stamp'||k==='eruption03')mask=8;
   else if(k==='breaker'&&q){
    for(let i=0;i<=6;i++)add({x:b.x+(q.x-b.x)*i/6,y:b.y+(q.y-b.y)*i/6},r,1,2.8);
    return
   }
-  if(!mask)return;
+  if(mask)deposit(k,b,r,mask,life,a,j)
+ }
+ function deposit(k,b,r,mask,life,a,j){
   const e=add(b,r,mask,life);
   if(!e)return;
+  e.mask=mask;
   if(j===22&&k==='burst04'){e.r*=.55;add(b,r,16,life)}
   if(mask&1){
    const rng=seeded(floor(123*b.x+15*b.y+time*509));
@@ -26564,7 +26585,7 @@ const regrowth49=(()=>{
   if(!(front?bangs.length:fires.length)||!frameScene||rendererTrial.classic)return;
   frameScene.closePage();frameScene.plane();frameScene.combust49(x,y,front);frameScene.sheet()
  }
- return {stage,slash,contact,events,bangs,fires,columns,pack,trim,uniforms,layers}
+ return {stage,strike,touch,slash,contact,events,bangs,fires,columns,pack,trim,uniforms,layers}
 })();
 const breeze49=(()=>{
  const N=94,M=62,L=N*M,cell=32;
@@ -56558,7 +56579,7 @@ const frameProbe=(()=>{
    panel.append(label,chart);document.body.appendChild(panel)
   }
   enabled=!enabled;observe(enabled);reset();panel.hidden=!enabled;
-  lines='Cinderwake 0.80.29-r55  ·  Sampling draw times  ·  F3 to close';format()
+  lines='Cinderwake 0.80.29-r56  ·  Sampling draw times  ·  F3 to close';format()
  },true);
  document.addEventListener('visibilitychange',()=>{reset();lines='Sampling draw times…';format()});
  function record(now,start,sim,draw,after,queued){
@@ -57041,7 +57062,7 @@ const frameLog=(()=>{
    actors:'Draw candidates before final culling',missMs:'Time building missing terrain, included in game work',
    cache:'Whole-capture counts. grassWrites counts CPU ImageData pixels only. windSheets counts completed worker images. mistReuse counts layers without new cloud art. mistComposite counts updated veil composites. planeBytes counts Canvas layer uploads. These are logical counts, not bus measurements.',
    heapMiB:'Optional browser estimate, sampled about once per second',phases:'Last columns are non-overlapping game stage times in ms. The slowest stage alone need not explain a long interval.'};
-  const result={version:'0.80.29-r55',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
+  const result={version:'0.80.29-r56',format:'Cinderwake performance log 1',reason,recordedMs:rounded(s.elapsed),
    fullUploadsByStage:Object.fromEntries(Array.from(s.planeStage,(v,i)=>[names[i],v])),
    wallMs:rounded(performance.now()-s.start),hiddenPauses:s.hidden,summary,byRenderer,environment:s.env,
    copiesBySource:s.copiesBySource,gpu:{progress:s.progress,timer:s.gpuTimer,renderer:s.device,disjointResets:s.disjoint},states:s.states,
@@ -70039,6 +70060,7 @@ function launch(code){
  }
  function zone(b,rad,z,ink=t,push=0,cb,inner=0,dir=a,cosine=-2){
   const reach=rad*area;
+  if(!run.lab&&id!==18&&id!==21&&id!==2&&id!==20&&id!==22&&id!==3&&id!==7&&id!==42)regrowth49.strike(b,reach,id,ink,v===1?data.training.ammo:-1);
   if(id===5&&rad===137)stage('nova',b,reach,.61,a);
   else if(id===2){ /* The player-bound Vortex owns its ground ring. */ }
   else if(id===3||id===7||id===35||id===37)stage('stamp',b,reach,.24);
@@ -70074,12 +70096,21 @@ function launch(code){
  let scorched04;
  function wake04(b,c,width){
   const start=copy(b),end=copy(c),r=(width+11)*area;
+  // End the fracture and its subsequent burn ticks at the same obstacle.
+  const samples=Math.ceil(dist(start,end)/4)
+  for(let j=1;j<=samples;j++){
+   const x=start.x+(c.x-start.x)*j/samples,y=start.y+(c.y-start.y)*j/samples
+   if(!projectileClear(x,y)){
+    end.x=start.x+(c.x-start.x)*(j-1)/samples;end.y=start.y+(c.y-start.y)*(j-1)/samples
+    break
+   }
+  }
   const seed=(frame*37+floor(abs(start.x*7+start.y*13+end.x*3+end.y)))%127;
   stage('breaker',start,r,3,angle(start,end),end,seed);
   if(!scorched04)scorched04=new Map();
   beats(7,.4,()=>{
    for(const e of enemies){
-    if(!attackable(e)||gap(e,start,end)>r+e.radius||scorched04.get(e)>frame)continue;
+    if(!attackable(e)||gap(e,start,end)>r+e.radius||scorched04.get(e)>frame||!projectileLine(start,e))continue;
     if(hit(e,s.dmg*.26,angle(start,end),0,false,f,s,true)){
      scorched04.set(e,frame+23);stage('burn04',e,26,.32,0,null,e.id%7)
     }
@@ -70114,6 +70145,7 @@ function launch(code){
    id===39&&(shape===14||shape===0)?stage('wing',b,58,end,0,c):
    id===17&&shape===2?stage('lance',b,74,end,0,c):
    fly(b,c,shape,ink,shape===0||shape===14?47:shape===3?43:38,end);
+  if(img)img.ink=ink;
   emit('path',b,c,id,ink);
   const move=u=>{
    if(returning)heroArt.swordEdge(c);
@@ -70125,7 +70157,11 @@ function launch(code){
     let dx=x-pos.x,dy=y-pos.y,h=clamp(((e.x-pos.x)*dx+(e.y-pos.y)*dy)/(dx*dx+dy*dy||1),0,1);
     if((e.x-pos.x-dx*h)**2+(e.y-pos.y-dy*h)**2>(e.radius+w*area+(e.dummy&&v===1?10:0))**2)continue;
     seen.push(e);
-    if(deal(e,z,dir,push)){if(cb)cb(e,seen.length);if(seen.length>=pierce){if(id===1&&shape===0)return false;if(img)img.dead=true;return true}}
+    if(deal(e,z,dir,push)){
+     if(!run.lab)regrowth49.strike(e,min(96,(w+22)*area),id,ink,v===1?data.training.ammo:-1);
+     if(cb)cb(e,seen.length)
+     if(seen.length>=pierce){if(id===1&&shape===0)return false;if(img)img.dead=true;return true}
+    }
    }
    pos.x=x;pos.y=y
   };
@@ -70205,6 +70241,7 @@ function launch(code){
     stage('fall04',aim,reach,dur,ang,null,index,0);
     later(dur,()=>{
      stage('burst04',aim,reach,.32,ang,null,index,0);
+     if(!run.lab)regrowth49.touch(aim,reach,index===9?2:1<<k,.24);
      pulse(aim,reach,k,.138)
     })
    })
