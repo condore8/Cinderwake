@@ -22071,7 +22071,10 @@ function login(){
 }
 function finish(){
  if(!online()||exiting||!data.look.created)return;
- homeland.snapshot8(true);void flush()
+ homeland.snapshot8(true);
+ // If an older write was in flight when the tab was hidden, send the
+ // final position as soon as its revision is acknowledged.
+ void flush().then(ok=>{if(ok&&pending&&!exiting)void flush()})
 }
 window.addEventListener('online',()=>{heartbeat();if(online())void flush()});
 window.addEventListener('pagehide',finish);
@@ -28876,12 +28879,11 @@ else if(e.tactic==='blaze')o.skin49=0
 return true
 }
 if((e.fire31-=dt)>0||e.warn>0||e.rush>0||e.flight||e.tell)return false;
-// Stagger the pack, including its very first throw. No salvos from sleepers.
-const now=run.elapsed;
-if(now<(run.nextShot31||0))return false;
- e.fire31=.13;
+// Each creature owns its cooldown. Retry blocked throws without spending a turn.
 const d=d2Combat(e,hero);
-if(d<46*46||d>423*423||shots.length>=26||!canLoose47(e)||!projectileLine(e,hero))return false;
+if(d<46*46||d>423*423||!canLoose47(e)||!projectileLine(e,hero)){
+ e.fire31=.13;return false
+}
 const family=rift?e.type:e.wild;
 const tier=rift?min(24,run.tier+5):e.eventTier??species[e.wild][4],pace=rift?tier/24:wildPace(e);
 const role=e.plan17?.role,turn=++e.turn31;
@@ -28899,7 +28901,6 @@ const v=(fast?256:brute?156:magic?184:202)+44*pace;
  e.arc47=magic;
  e.status47=tier>=7&&turn%3===0?(family%2?1:2):0;
  e.fire31=(fast||magic?3.28:2.66)-.91*pace+.13*(e.id%6);
- run.nextShot31=now+(tier<3?.235:tier<8?.18:.125);
  lesson47();
 return true
 }
@@ -35265,7 +35266,6 @@ function hit(e,dmg,a,push=0,crit=true,focus=currentFocus(),source=cached,seconda
 if(e.southMob&&southProtected(e))return false;
 if(run.delve19?.lock26&&run.delve19.sentries.has(e)&&(!run.delve19.enemy||e===run.delve19.enemy))return false;
 if(e.quest27&&mainland8()&&homeland.mineBoundary22(hero.x,hero.y,14))return false;
-if(run.ambush27&&e.wild!=null&&!e.quest27&&!e.brood&&e.king==null&&!e.worm&&!e.vortex)return false;
 if(!attackable(e)||e.worm&&run.elapsed<e.landAt||e.vortex&&e.king!=null&&run.elapsed-e.emerged<.56)return false;
 if(!secondary&&data.kennel.active>=0){petBody.focusRun=run;petBody.focus=e;petBody.foeId=e.id;petBody.pursuit=6}
 if(run.world&&hero.respawnWard)hero.respawnWard=false;
@@ -48889,7 +48889,7 @@ if(e.awake&&!e.returning)active[awakeCount++]=e;
    continue
 }
 if(e.remoteStep27)e.remoteStep27=false;
-if(post31&&!e.quest27&&!e.brood&&!e.southMob&&e.king==null&&!e.vortex&&!e.worm&&(!e.provoked||run.ambush27)){
+if(post31&&!e.quest27&&!e.brood&&!e.southMob&&e.king==null&&!e.vortex&&!e.worm&&!e.provoked){
 if(e.awake&&!e.returning)disengage(e);
 if(e.returning)returnToCamp(e,dt);
    continue
@@ -51546,9 +51546,9 @@ return `<h2>${run.won?'Rift sealed':hero.hp<=0?'The knight falls':'Rift ended'}<
  ${run.items&&run.lastGear?(data.journey.vault.gear.includes(run.lastGear)?'<p class="positive center">Sent to the bank</p>':'')+itemRow(run.lastGear)+power(run.lastGear):''}
  <div class="actions">${action('home',returnLabel(),true,true)+action('gear','Review gear')}</div>`
 }
-function saves(){if(!accounts.player)return '<p class="hint">'+(saveOK?'Offline character · Saved in this browser.':'Storage unavailable · Download a backup before leaving.')+' Reload at your bound inn. Backups include your character, home inn and field notes.</p><div class="actions compact">'+action('export','Download backup')+action('load8','Import character')+action('calm',data.calm?'Enable shake':'Disable shake')+'</div>';
+function saves(){if(!accounts.player)return '<p class="hint">'+(saveOK?'Offline character · Saved in this browser.':'Storage unavailable · Download a backup before leaving.')+' Resume at your last saved position. Backups include your location, home inn and field notes.</p><div class="actions compact">'+action('export','Download backup')+action('load8','Import character')+action('calm',data.calm?'Enable shake':'Disable shake')+'</div>';
 if(guest42)return '<p class="hint">Guest session · This character lasts until you leave or reload.</p>'+action('signout27','Leave guest session',true,true);
-return `<p class="hint">Signed in as <b>${accounts.player}</b> · <span id="cwSaveStatus" role="status">${accounts.status()}</span>. Reloading returns you to town.</p>
+return `<p class="hint">Signed in as <b>${accounts.player}</b> · <span id="cwSaveStatus" role="status">${accounts.status()}</span>. Sign out to save your spot. Temporary encounters resume outside the entrance.</p>
  <div class="actions compact">${action('signout27','Sign out',true,true)+action('export','Download backup')+action('calm',data.calm?'Enable shake':'Disable shake')}</div>`
 }
 // Store only exceptions. Existing saves and newly introduced drops default to enabled.
@@ -84543,7 +84543,7 @@ function coverFloor(r,l){
  floorBook.set(key,{im,obstacles:r.obstacles,fx:r.fx,wick22:r.wick22,guests:r.guests,npc:r.npc,tools:r.tools,fit:r.fit});
  return im
 }
-function unroof(e){
+function unroof(e,loading=false){
  level=0;
  const r=room={e,x:e.x,y:e.y,w:e.w,d:e.d,
   fade:departing?.e===e?departing.fade:0,tools:[]};
@@ -84555,7 +84555,7 @@ function unroof(e){
  hero.room=r.cover;r.cover.roof=1-r.fade;departing=null;
  if(mark&&mark.X===e.x&&abs(mark.Y-e.y)<95)drop21();
  K('surToast').textContent='';toastTime=0;
- status(true)
+ if(!loading)status(true)
 }
 function closeRoof(){
  if(!room)return;
@@ -94213,9 +94213,10 @@ const saveBook=()=>({version:3,firstSite42:stage(3)>0?firstSite42:0,cut39:stage(
   return paid
  }
  function perimeter31(){
-  if(room)return false;if(at38(true))return true;
-  if(run.ambush27)return true;
-  for(const j of places)if(j.kind!=='L'&&distance(j)<=(j.kind==='R'||j.kind==='G'||j.kind==='F'||j.kind==='B'?385:175)**2)return true;
+  // Field fights share the wilderness. Only quiet quest stops suppress pulls.
+  if(room||run.ambush27)return false;
+  if(at38(true))return true;
+  for(const j of places)if(j.kind!=='L'&&j.kind!=='F'&&distance(j)<=(j.kind==='R'||j.kind==='G'||j.kind==='B'?385:175)**2)return true;
   return false
  }
  function rescueNearby29(x,y){
@@ -94904,14 +94905,86 @@ const animal38=()=>['Captain Goose','the hare','the snail'][chapters33.pick(2)]|
  return {chapters33,cover32,perimeter31,rescueNearby29,route29,ground27,guidance29,withdraw27,defeated27,open,wire,load,interact,prompt,key,win,tick,resume,drawWorld,brief,visible:()=>!pages.hidden,hide:()=>{pages.hidden=true;search.blur();panel.hidden=true;panel.classList.remove('field38','victory29','expanded33','mechanism34');scene=null},save:saveBook}
 })();
 
+// Only consumed at login. Death and recall still use the bound inn, and a
+// live expedition keeps its own return point. Never use instance coordinates
+// as world coordinates, even when they happen to land on valid ground.
+let loginWorld67=null;
+function position67(){
+ if(!run||!hero||hero.hp<=0)return null;
+ const {x,y}=hero;
+ if(run.isle)return {map:run.isle.mine?'mine':'island',x,y};
+ const entrance=return8?{map:'world',x:return8[0],y:return8[1]}:null;
+ if(run.home)return {map:'estate',x,y,entrance};
+ if(!run.h8)return entrance;
+ if(flight)return flightOrigin?{map:'world',x:flightOrigin[0],y:flightOrigin[1]}:null;
+ const p={map:'world',x,y};
+ if(room)p.door={x:room.x,y:room.y,level};
+ if(run.nursery){
+  const h=run.nursery;p.hall={x:h.player.x,y:h.player.y,foster:h.foster}
+ }
+ return p
+}
+function point67(p){return Number.isFinite(p?.x)&&Number.isFinite(p?.y)}
+function atlasPoint67(p){
+ return point67(p)&&p.x>=X(0)&&p.x<X(D.width||1536)&&p.y>=Z(0)&&p.y<Z(D.mask.length)
+}
+function stand67(x,y){
+ setPosition(x,y);
+ if(can(x,y))return true;
+ // A new shoreline or tree can invalidate an older save. Check locally
+ // against the streamed collision data before falling back to the inn.
+ for(let r=6;r<=150;r+=6){
+  const steps=Math.ceil(r/3)+8;
+  for(let i=0;i<steps;i++){
+   const a=i*2*Math.PI/steps,u=x+r*cos(a),v=y+r*sin(a);
+   if(can(u,v)){setPosition(u,v);return true}
+  }
+ }
+ return false
+}
+function resumeWorld67(p){
+ if(p?.map!=='world'||!atlasPoint67(p))return false;
+ const d=p.door;
+ if(!d)return stand67(p.x,p.y);
+ if(!atlasPoint67(d)||!Number.isInteger(d.level)||d.level<0)return false;
+ setPosition(d.x,d.y);
+ const e=vis.find(b=>b.floor&&b.x===d.x&&b.y===d.y);
+ if(e){
+  unroof(e,true);
+  const floors=room.royal?room.royal.rooms.length:e.floor===2?(e.fl||2):1;
+  if(d.level<floors&&p.y<=d.y+6){
+   if(d.level){level=d.level;room.im=coverFloor(room,level)}
+   if(can(p.x,p.y)){
+    room.fade=1;room.cover.roof=0;setPosition(p.x,p.y);return true
+   }
+  }
+  room=hero.room=null;level=0
+ }
+ return stand67(d.x,d.y+36)
+}
+function resumeLocal67(p){
+ if(!point67(p)||!walkable(p.x,p.y))return;
+ hero.x=cam.x=p.x;hero.y=cam.y=p.y;
+ if(run.isle)run.isle.reveal=0
+}
+function resumeHall67(h){
+ if(!point67(h)||room?.e.tag!=='trainer')return;
+ openExtra8('roost');
+ const n=run.nursery;if(!n)return;
+ if(h.foster===true&&!n.foster&&!document.querySelector('[data-hall="wing"]')?.hidden)wildToggle(n);
+ if(h.foster===n.foster&&h.y<=729&&hallFree(h.x,h.y)){
+  n.player.x=n.player.x0=h.x;n.player.y=n.player.y0=h.y;
+  n.history=null;nurseryStep(0)
+ }
+}
 function backup8(){
- return {...lootSnapshot(),homeland8:{version:1,inn:inn8,innLot:innLot8,notes:[...frontier8.handed],finds:[...frontier8.recovered],chart22:exploration22.save(),journal22:book22.save(),discoveries:[...ways16.read]}}
+ return {...lootSnapshot(),homeland8:{version:1,position67:position67(),inn:inn8,innLot:innLot8,notes:[...frontier8.handed],finds:[...frontier8.recovered],chart22:exploration22.save(),journal22:book22.save(),discoveries:[...ways16.read]}}
 }
 function snapshot8(force=false){
  if(!localReady8||corrupt8)return;
  if(!force&&performance.now()-lastWrite8<650){dirty=true;return}
  try{
-  const raw=JSON.stringify({paid18:coach18.paid,hero:lootSnapshot(),inn:inn8,innLot:innLot8,notes:[...frontier8.handed],finds:[...frontier8.recovered],chart22:exploration22.save(),journal22:book22.save(),discoveries:[...ways16.read]});
+  const raw=JSON.stringify({paid18:coach18.paid,position67:position67(),hero:lootSnapshot(),inn:inn8,innLot:innLot8,notes:[...frontier8.handed],finds:[...frontier8.recovered],chart22:exploration22.save(),journal22:book22.save(),discoveries:[...ways16.read]});
  if(accounts.online)accounts.queue(raw);else if(!accounts.player)localStorage.setItem(slot8,raw)
   lastWrite8=performance.now();saveOK=true
  }catch{saveOK=false}
@@ -94931,7 +95004,7 @@ function import8(){
    const notes=filterNotes(extra?.notes),finds=[...new Set([...filterNotes(extra?.finds),...notes])];
    if(!confirm('Replace this offline character? A backup of your current character will download first.'))return;
    downloadCharacter14(backup8(),'Cinderwake-before-import.json');
-   localStorage.setItem(slot8,JSON.stringify({hero:state,inn,innLot:landing8(inn,extra?.innLot)?extra.innLot:-1,notes,finds,journal22:extra?.journal22,chart22:extra?.chart22,discoveries:extra?.discoveries}));localReady8=false;location.reload()
+   localStorage.setItem(slot8,JSON.stringify({hero:state,position67:extra?.position67,inn,innLot:landing8(inn,extra?.innLot)?extra.innLot:-1,notes,finds,journal22:extra?.journal22,chart22:extra?.chart22,discoveries:extra?.discoveries}));localReady8=false;location.reload()
   }catch{alert('Import failed. Use a Cinderwake character backup and allow local storage.')}
  };f.click()
 }
@@ -94949,7 +95022,9 @@ function enter8(returning,rescued){
  const at=settles.find(h=>h.id===inn8)||D.hubs.E;
  const door=landing8(inn8,innLot8);
  const xy=(!rescued&&return8)||(door?[door.x,door.y+36]:at.id==='E'?[-36,281]:at.profile?.spawn||[at.X,at.Y]);
- return8=null;setPosition(...xy);if(!can(...xy))to(at);coach18.restoreRide();
+ const saved=loginWorld67;loginWorld67=null;return8=null;
+ if(rescued||!resumeWorld67(saved)){setPosition(...xy);if(!can(...xy))to(at)}
+ coach18.restoreRide();
 
  run.farmstead=hfHoldings();southVillage();
  
@@ -95594,7 +95669,7 @@ function mapStart15(){
 async function beginTest(){
  const wait=()=>new Promise(resolve=>setTimeout(resolve,5));
  K('cwLogin').hidden=true;K('wakeText').textContent='Opening the new roads';K('wakeFill').style.width='35%';await wait();
- let existing=false;
+ let existing=false,spot=null;
  try{
   const raw=accounts.online?(accounts.initial?JSON.stringify(accounts.initial):null):(localStorage.getItem(slot8)??localStorage.getItem('cw.homeland.playtest.10'));
   if(raw){
@@ -95605,7 +95680,7 @@ async function beginTest(){
    for(const id of st.notes||[])if(ids.has(id))frontier8.handed.add(id);
    for(const id of st.finds||[])if(ids.has(id))frontier8.recovered.add(id);
    exploration22.load(st.chart22);
-   existing=true;
+   existing=true;spot=st.position67;
    chosen=min(100,data.high);packLayout(data);const prefs=data.prefs28;
    if(prefs){
     controls.loot=readLootPrefs(prefs.loot);if(prefs.crosshair){controls.crosshair=readSight(prefs.crosshair);applySight()}
@@ -95622,10 +95697,17 @@ async function beginTest(){
  const tutorial=!existing||Number.isInteger(data.island42)&&data.island42>=0&&data.island42<=8;
  if(tutorial){
   begin(1,false,'island');
-  primeIsland46(run.isle,!run.isle.mine)
- }else goHome();
+  primeIsland46(run.isle,!run.isle.mine);
+  if(spot?.map===(run.isle.mine?'mine':'island'))resumeLocal67(spot)
+ }else{
+  const estate=spot?.map==='estate'&&data.journey.owned;
+  loginWorld67=estate?spot.entrance:spot;
+  goHome();
+  if(estate){begin(1,true,'home');resumeLocal67(spot)}
+ }
  cached=liveStats();started=existing;localReady8=true;
- K('guide').hidden=true;K('expedition8').hidden=tutorial;
+ K('guide').hidden=true;K('expedition8').hidden=tutorial||!!run.home;
+ if(!tutorial&&!run.home&&spot?.map==='world')resumeHall67(spot.hall);
  K('wakeText').textContent='Gathering the creatures of the frontier';
  const crew=[()=>stationSprites(),()=>worldLight.preload(),bakeSouthRings];
  prepareDrops(crew);combatArt.preload(crew);
@@ -95637,7 +95719,7 @@ async function beginTest(){
  
  wire();for(const kind of ['keydown','keyup'])window.addEventListener(kind,bind8,true);
  K('wakeFill').style.width='96%';await wait();
- if(!tutorial)status(true);if(data.look.created)realm.mount();
+ if(mainland8())status(true);if(data.look.created)realm.mount();
  if(ironAtlas.complete&&!ironReady)ironInstall();
  paint();K('boot').remove();armorNotice40();gameClock.reset();requestAnimationFrame(frame);
  if(!existing){characterStudio.open();}
