@@ -93721,7 +93721,7 @@ const saveBook=()=>({version:3,firstSite42:stage(3)>0?firstSite42:0,cut39:stage(
    }
    if(through&&!path31.length){
     const gate=through.leg.gate+' gate · '+byId[through.leg.origin].n;
-    html+='<div class="task22"><h3>Through the walls</h3><p>'+clean(gate)+'. Single-gate villages guide the blue arrow through the opening. In larger towns, mark a gate first, then resume tracking.</p><div class="buttons22">'+button('gate32','Mark gate')+'</div></div>'
+    html+='<div class="task22"><h3>Through the walls</h3><p>'+clean(gate)+'. In fenced villages the blue arrow guides you through the opening. In larger towns, mark a gate first, then resume tracking.</p><div class="buttons22">'+button('gate32','Mark gate')+'</div></div>'
    }
    if(path31.length){
     html+='<div class="task22"><h3>By road · '+clean(byId[path31[0].id].n)+'</h3><p>'+path31.map(({leg})=>clean(leg.gate)+' gate → '+clean(leg.end.n)).join(' &nbsp; / &nbsp; ')+'</p><p>Ride with a driver or follow each road on foot. Open the journal again after arrival for the next leg.</p><div class="buttons22">'+button('coach31','Mark first driver')+button('road31','Walk first road')+'</div></div>'
@@ -94685,13 +94685,13 @@ function bindPins21(){
   pins21()
  }
 }
-// A single-gate village has no alternate route around its wall. Keep
-// the actual target for the journal and resume it as soon as we cross.
+// Open villages keep a cart stop in the gate list, but have no outer wall.
+// Only guide through a gate when the village actually builds its perimeter.
 function villageTurn32(target){
  const inside=found(hero.x,hero.y),dest=found(target.X,target.Y);
  if(inside===dest||Math.hypot(hero.x-target.X,hero.y-target.Y)<110)return;
  const town=inside||dest,g=town?.profile?.geo;
- if(!g||g.gates.length!==1||g.entry9==null)return;
+ if(!g||g.open9||g.gates.length!==1||g.entry9==null)return;
  const [x,y]=g.gates[0];
  if(!inside&&Math.hypot(hero.x-x,hero.y-y)>4600)return;
  if(target.passed52===town.id||Math.hypot(hero.x-x,hero.y-y)<52)return;
@@ -94705,7 +94705,7 @@ function arrival21(){
    const d=Math.hypot(hero.x-mark.X,hero.y-mark.Y);
    if(d<52||d>5000||found(hero.x,hero.y)?.id!==mark.from52){
     const id=mark.town32;mark=selectedPin=mark.via32;mark.passed52=id;lastResult=''
-   }
+   }else return // Follow only one gate at a time. Keep the original quest target.
   }
   if(!mark.turnAt32||time>mark.turnAt32||mark.turnAt32>time+1){
    mark.turnAt32=time+.24;
