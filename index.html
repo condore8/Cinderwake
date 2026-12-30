@@ -3246,7 +3246,10 @@ body:has(#modal:not([hidden]) #panel.shopPanel) #expedition8 #surTools{display:n
 #isleGuide43 footer button:last-child,.arsenal43 button{flex:1}
 #isleGuide43.brief43{width:clamp(316px,30vw,414px)}
 #isleGuide43.brief43 footer{font-size:.94em}
-#isleGuide43 .arsenal43 button{display:grid;justify-items:center;gap:.2em;padding:.34em}
+#isleGuide43.brief43 article{animation:none;background:linear-gradient(122deg,#132f37,#081421 54%,#111524)}
+#isleGuide43 .arsenal43 button{display:grid;justify-items:center;gap:.35em;padding:.62em .2em;border-color:#a48858;color:#ffe6ae}
+#isleGuide43 .arsenal43 button:hover,#isleGuide43 .arsenal43 button:focus-visible{border-color:#fff1b6;background:linear-gradient(#494342,#302825)}
+#isleGuide43 .arsenal43 button[aria-pressed=true]{border-color:#83e6c3;background:linear-gradient(#265d57,#153531);color:#c9ffed;box-shadow:inset 0 0 0 2px #10252c}
 #isleGuide43 .arsenal43 svg,#isleGuide43 .arsenal43 img{width:2.2em;height:2.2em}
 #isleGuide43 .manifest43{display:grid;gap:.16em;color:#ffedc6}
 #isleGuide43 .manifest43 span{display:flex;align-items:center;gap:.51em}
@@ -30290,15 +30293,19 @@ if(s.step===8){
 if(!data.receivedArms43)return;
   s.lesson=0;s.confirm=false
 }else if(!issueArms43())return;
+ if(!s.lesson)s.picked69=null;
  skillArt21.bake();s.brief=true;s.minimized=false;s.view='';s.lesson=s.lesson||0;
  clearTarget();keys={};mouse.active=false;sound('forge')
 }
 function isleStyle43(style){
 const s=run.isle;
-if(!s.brief||s.fighting||hero.spin)return;
-const i=data.bag.findIndex(g=>slotFor(g)===0&&weaponStyle(g)===style);
-if(i>=0&&weaponStyle(data.gear[0])!==style)equipFromPack(i);
- s.view='';s.lesson=0;updateDock(true)
+if(!s.brief||s.lesson!==0||s.fighting||hero.spin||!isleStyleText43[style])return;
+if(!canSwitchTo(style)){
+ const i=data.bag.findIndex(g=>slotFor(g)===0&&weaponStyle(g)===style);
+ if(i<0||!equipFromPack(i)){notice(i<0?'Put that weapon in your pack first.':feedback);return}
+}
+if(data.training.style!==style&&!chooseStyle(style))return;
+ s.picked69=style;s.view='';updateDock(true)
 }
 function isleTick42(dt){
 const s=run.isle;
@@ -30366,6 +30373,9 @@ const s=run.isle,i=s.step;
 if(job||!n||dist(hero,n)>=48||s.fighting||s.departing)return;
  clearTarget();
 if(n===s.exit||n===s.mouth){loadIsle43(n===s.mouth);return}
+if(n===s.spots[7]&&s.brief&&s.lesson===0&&s.picked69!==data.training.style){
+ s.minimized=false;s.view='';hud(true);return
+}
 if(i===8&&!s.mine&&n===s.spots[7]){
 if(s.brief)ringBell44();else enterArena43();
   return
@@ -30501,7 +30511,7 @@ const trainers44=[
 function ringBell44(){
 const s=run.isle;
 if(s.departing||s.mine||s.fighting||!s.brief||!data.receivedArms43||dist(hero,s.spots[7])>=48)return;
-if(s.step!==8&&(s.step!==7||s.lesson!==3))return;
+if(s.step===8?s.picked69!==data.training.style:s.step!==7||s.lesson!==3)return;
 if(!canSwitchTo(data.training.style))return;
 if(s.step===8){
 // Keep the completed island checkpoint. A fresh round never reissues gear.
@@ -30708,7 +30718,7 @@ if(k==='stop'&&s.step===8&&s.fighting)finishArena44(s,true);
 if(k==='stay'){s.confirm=false;s.minimized=true}
 if(k==='sail')board43();
 if(k==='start')ringBell44();
-if(k==='next'){s.lesson=min(3,s.lesson+1);s.minimized=false}
+if(k==='next'&&(s.lesson>0||s.picked69===data.training.style)){s.lesson=min(3,s.lesson+1);s.minimized=false}
 if(k==='back')s.lesson=max(0,s.lesson-1);
 if(k==='tree')menu('sky');
 if(k==='bar')menu5();
@@ -30722,7 +30732,7 @@ const guide=s.card;
  guide.hidden=!!(s.departing||!data.look.created||tailorDraft||mode||itemMenu||run.complete);
 if(guide.hidden)return;
 const i=s.step,mini=s.minimized||!!job||s.fighting||radarWalk&&!s.brief;
-const state=[i,s.mine,s.brief,s.lesson,s.confirm,mini,near,!!job,!!radarWalk,!!s.fighting,data.training.style,caps8.sky,caps8.abilities5,caps8.pack,innerWidth<740].join('/');
+const state=[i,s.mine,s.brief,s.lesson,s.picked69,s.confirm,mini,near,!!job,!!radarWalk,!!s.fighting,data.training.style,caps8.sky,caps8.abilities5,caps8.pack,innerWidth<740].join('/');
 if(state===s.view)return;
  s.view=state;
 const B=(k,txt,highlight=false)=>'<button type="button" data-shore="'+k+'"'+(highlight?' class="bright43"':'')+'>'+txt+'</button>';
@@ -30742,15 +30752,18 @@ if(s.brief&&!s.fighting){
 const style=data.training.style,t=isleStyleText43[style];
   head='Combat training &nbsp; · &nbsp; '+(s.lesson+1)+' / 4';
 if(s.lesson===0){
-   title=data.isleWork45===5?'Choose a weapon you made':'Try all three styles';
-   extra='<div class="arsenal43">'+[data.isleWork45===5?tierGear(0,0,0,true):baseSlot(0),...isleGear43].map((g,j)=>B('style'+j,gearArt(g)+'<span>'+isleStyleText43[j][0]+'</span>',style===j)).join('')+'</div>';
-   text=t[1]+' Switch weapons here or in '+shoreKey43('pack')+'.';
-   actions=B('next','Skill tree &nbsp; ›',true)
-if(i===8){
-    head='Training bell &nbsp; · &nbsp; Free practice';title='Choose your weapon';
-    text=t[1]+'<br><small>Practice grants no extra XP or loot.</small>';
-    actions=B('leave','Back')+B('start','Ring again &nbsp; E',true)
-}
+   const chosen=s.picked69===style,practice=i===8;
+   if(practice)head='Training bell &nbsp; · &nbsp; Free practice';
+   title=chosen?t[0]+' selected':'Click a combat style';
+   const options=[data.isleWork45===5?tierGear(0,0,0,true):baseSlot(0),...isleGear43];
+   extra='<div class="arsenal43" role="group" aria-label="Combat style">'+options.map((g,j)=>{
+    const active=chosen&&j===style;
+    return '<button type="button" data-shore="style'+j+'" aria-pressed="'+active+'">'+gearArt(g)+'<span>'+(active?'✓ ':'')+isleStyleText43[j][0]+'</span></button>'
+   }).join('')+'</div>';
+   text=chosen?t[1]:'Click <b>Melee</b>, <b>Ranged</b> or <b>Magic</b> to equip a weapon and continue. You can switch later.';
+   if(practice)text+='<br><small>Practice grants no extra XP or loot.</small>';
+   actions=practice?B('leave','Back'):'';
+   if(chosen)actions+=practice?B('start','Ring again &nbsp; E',true):B('next','Continue to Skill Tree &nbsp; ›',true)
 }else if(s.lesson===1){
    title='Spend your skill points';
    text='Press '+shoreKey43('sky')+' to open the Skill Tree. You have '+starTree.remaining()+'. Click a star to plan a path. Right-click to refund. Choose <b>Accept</b> to save, then Esc to return. Gain more points as you level Hitpoints and combat skills.';
@@ -30793,7 +30806,7 @@ if(fighting){bossLabel(s.foe.label+' · '+riftBreeds[s.foe.breed][0]);bar('#boss
  run.guideBoss=s.departing||s.fighting&&!s.outside?null:n;
  dom('task',i===8?s.fighting||s.brief?'Free practice':'Passage earned':max(1,i)+' / 7 &nbsp;·&nbsp; '+a[2]);
 if(n===s.bowBench||n===s.staffBench)dom('task','3 / 7 &nbsp;·&nbsp; '+(n===s.bowBench?'Fletching':'Arcanism'));
-const hint=collecting(job)?'Space in the gold band':job?.kind==='fish'?'Hold and release Space':s.brief&&!s.fighting?s.lesson===3||i===8?'Ring the bell':'Prepare for combat':s.fighting?s.outside?'Return to the ring':s.down===3&&i===7?'Dodge the next pulse':s.down+' / 3 defeated':s.confirm?'Choose Set sail to depart':n.label;
+const hint=collecting(job)?'Space in the gold band':job?.kind==='fish'?'Hold and release Space':s.brief&&!s.fighting?s.lesson===0&&s.picked69!==data.training.style?'Click a combat style':s.lesson===3||i===8?'Ring the bell':'Prepare for combat':s.fighting?s.outside?'Return to the ring':s.down===3&&i===7?'Dodge the next pulse':s.down+' / 3 defeated':s.confirm?'Choose Set sail to depart':n.label;
  dom('goal',hint);
 const on=s.transition>0;
 if(on!==!s.title.hidden)s.title.hidden=!on;
@@ -50661,7 +50674,7 @@ if(!foodNode?.isConnected)foodNode=$('a6').querySelector('.count');
 const counter=foodNode,value=String(rations().n);if(counter.textContent!==value)counter.textContent=value;
 if(run.world){lootHud();return}
 if(run.isle){
-const n=nearby(),show=n&&!job&&(!run.isle.brief||run.isle.lesson===3||run.isle.step===8)&&!run.isle.confirm;
+const n=nearby(),show=n&&!job&&(!run.isle.brief||run.isle.lesson===3||run.isle.step===8&&run.isle.picked69===data.training.style)&&!run.isle.confirm;
   setHidden($('prompt'),!show);dom('prompt',show?'<kbd>E</kbd> '+n.label:'');
   drawMap($('radar'));if(mode==='map'&&$('large'))drawMap($('large'),true);lootHud();return
 }
