@@ -433,6 +433,8 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
 @media(max-width:740px){.navGrid{grid-template-columns:1fr}.navHead h3{display:none}}
 
 #radar{cursor:pointer}
+#placeTip70{position:absolute;right:calc(100% + 10px);top:30%;color:#ffe5a8;background:linear-gradient(#202c3bfa,#0b111ff7);border:1px solid #c59953;border-radius:4px;box-shadow:0 3px 10px #0009;white-space:pre-line;width:max-content;max-width:min(212px,45vw);padding:6px 10px;text-align:left;font:600 13px/1.45 Georgia,serif;pointer-events:none;z-index:5}
+#placeTip70:empty{display:none}
 .pinRow small{display:block;color:#d4dbe1;font:12px Georgia;margin-top:2px}
 .navGrid .actions{margin:8px 0 0;gap:5px;flex-wrap:wrap}
 #panel .navGrid .actions button{padding:6px 9px;font-size:14px;min-width:0;flex:1}
@@ -2907,12 +2909,11 @@ body:has(#modal:not([hidden]) #panel.shopPanel) #expedition8 #surTools{display:n
 }
 @media(max-height:490px){#choices .barStrip5 .pic29,#choices .barStrip5 .dots5{display:none}}
 
-/* Game menu. Share its vertical footprint with the purse and the online chat. */
+/* The chat input sits just above the shortcut keys. */
 #game{
  --quick-size:min(2.34vw,33 * var(--ui));--quick-gap:min(.31vw,6px);
  --quick-bottom:calc(24 * var(--ui));--quick-height:var(--quick-size);
- --purse-bottom:calc(var(--quick-bottom) + var(--quick-height) + 18px);
- --chat-clearance:calc(var(--purse-bottom) + 24 * var(--ui))
+ --chat-clearance:calc(var(--quick-bottom) + var(--quick-height) + 9px)
 }
 #game #quickMenu{
  display:flex;align-items:center;left:min(1.7vw,1.6em);bottom:var(--quick-bottom);
@@ -2958,7 +2959,6 @@ body:has(#modal:not([hidden]) #panel.shopPanel) #expedition8 #surTools{display:n
  #game #purse{max-width:42vw;flex-wrap:nowrap}
 }
 @media(max-width:920px){
- #game{--chat-clearance:calc(var(--purse-bottom) + 44px)}
  #game #purse{flex-wrap:wrap;max-width:32vw}
 }
 @media(max-width:640px){
@@ -3659,7 +3659,13 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 </section>
 <style>#game #quickMenu [data-do="quests22"] svg{stroke:#ffca73}
 #game #quickMenu [data-do="quests22"] .key{letter-spacing:-.05em}
-#game #quickMenu{--quick-size:min(2.15vw,33 * var(--ui))}
+@media(min-width:921px){
+ #game{--quick-size:clamp(27px,2.38vw,calc(34 * var(--ui)));--quick-height:var(--quick-size)}
+ #game #quickMenu{flex-direction:row;align-items:center;gap:calc(2 * var(--quick-gap) + 2px)}
+}
+@media(max-width:920px){
+ #game{--quick-height:calc(2 * var(--quick-size) + 13px)}
+}
 #questLog22[hidden]{display:none!important}
 #questLog22{position:absolute;inset:0;background:radial-gradient(ellipse at 55% 14%,#172f37ed,#08131efa 78%);z-index:12;display:grid;place-items:center;padding:2vh 2vw;color:#ffedc9;pointer-events:auto}
 #questLog22 .folio22{background:#101e28;width:min(1130px,96vw);height:min(818px,95vh);display:grid;grid-template-rows:auto 1fr;border:1px solid #aa8952;box-shadow:0 16px 80px #000b,inset 0 0 0 4px #152936;outline:1px solid #715936;outline-offset:4px;min-height:0}
@@ -3920,7 +3926,6 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
   <div id="boss"><span></span><div class="bar hp"><i></i></div><small id="traits22"></small></div>
   <div id="map"><span id="mapName"></span><span id="sunTime" hidden></span><canvas width="156" height="156" id="radar" data-do="radarMove" aria-label="Click minimap to walk"></canvas><b>N</b><div id="needle"></div><button class="radarMinus" data-do="radarOut" aria-label="Zoom minimap out">−</button><button class="radarPlus" data-do="radarIn" aria-label="Zoom minimap in">+</button></div>
   <div id="objective"><div id="task"></div><div id="goal"></div><div id="combat34" style="color:#9ee9d6;font:12px/1.4 system-ui" hidden></div><div id="meter"><i></i></div></div>
-  <div id="purse" data-tip="Supplies"></div>
   <nav id="quickMenu" aria-label="Game menu"><div id="menus"></div><div id="options"></div></nav>
   <div id="skills">
    <div id="combatHints26">
@@ -28197,7 +28202,9 @@ if(last.length!==at){last.length=at;dirty=true}
 return dirty
 function mapInView(o,r){return abs(o.x-hero.x)*scale<=can.width*.5+r&&abs(o.y-hero.y)*scale<=can.height*.5+r}
 }
-function drawMap(canvas,full=false){if(mainland8())return homeland.map8(canvas,full);if(run.isle)return isleMap42(canvas,full);
+function drawMap(canvas,full=false){if(mainland8())return homeland.map8(canvas,full);
+if(!full&&canvas.id==='radar'&&canvas.width!==156)canvas.width=canvas.height=156;
+if(run.isle)return isleMap42(canvas,full);
  
 if(run.world){villageMap(canvas,full);return}
 let old=c;c=canvas.getContext('2d');
@@ -29880,8 +29887,8 @@ if(run?.father&&!roostInside(run.father,x,y))return false;
 if(o===hero&&run?.south?.roost?.boss&&!hfInside(southPens[0],x,y))return false;
 return walkable(x,y,r,o===hero&&!!hero.room)
 }
-function move(o,dx,dy){
-if(mainland8()&&o===hero){homeland.slide(dx,dy);return true}
+function move(o,dx,dy,walking=false){
+if(mainland8()&&o===hero){homeland.slide(dx,dy,walking);return true}
 const x=o.x,y=o.y;
  terrainMove(o,dx,dy);
 if(o===hero){
@@ -36468,7 +36475,7 @@ if(run.race||run.father)dashContacts()
 }else if(hero.walk){
 const strolling=keys.ShiftLeft||keys.ShiftRight;
 let a=atan2(y,x),v=dt*cached.speed*(auraOn29()||hero.trail29>run.elapsed?oathSpeed29():1)*(strolling?.25:cwPace())*(hero.frost?.62:1)*(hero.spin>0?1.21:1);
- move(hero,cos(a)*v,sin(a)*v);
+ move(hero,cos(a)*v,sin(a)*v,!pathTarget);
  hero.walk=hypot(hero.x-startX,hero.y-startY)>.001;
 if(x&&!hero.swing)hero.face=Math.sign(x);
 if(!hero.swing)hero.a=a
@@ -50121,11 +50128,11 @@ return '<img class="sprite" draggable="false" alt="" src="'+icons[key]+'">'
 }
 // Each action has a stable id, independent of the physical key used to open it.
 const menuDefaults8={
- combat:['Combat','KeyC'],abilities5:['Combat Abilities','F1'],sky:['Skill Tree','KeyO'],
+ combat:['Combat','Shift+KeyQ'],abilities5:['Combat Abilities','KeyC'],sky:['Skill Tree','KeyO'],
  guide25:['Adventurer’s Guide','KeyB'],journal:['Hunts','KeyL'],recall:['Home Teleport','KeyT'],
  multiplayer:['Field guide','F2'],map:['Map','KeyM'],sound:['Sound','F7'],full:['Fullscreen','F11'],pause:['Settings','Escape'],
  skill:['Skills','KeyK'],pack:['Inventory','KeyI'],gear:['Equipment','KeyU'],bags:['Storage','KeyN'],styles40:['Combat styles','Shift+KeyC'],
- trainer:['Pets / Build','KeyH'],atlas:['Atlas','KeyP'],petKit26:['Pet equipment','Shift+KeyU'],quests22:['Quest journal','Shift+KeyQ']
+ trainer:['Pets / Build','KeyH'],atlas:['Atlas','KeyP'],petKit26:['Pet equipment','Shift+KeyU'],quests22:['Quest journal','F1']
 };
 const menuIds8=Object.keys(menuDefaults8);
 let listenMenu8='',menuMessage8='',mapped8=Object.create(null),caps8=Object.create(null);
@@ -50133,8 +50140,25 @@ function allowedMenu8(code){
 return typeof code==='string'&&/^(Escape|Key[BCHIJKLMNOPQRTU]|Shift\+Key[BCEFGHIJKLMNOPQRTUVXYZ]|F(?:1|2|6|7|10|11)|(?:Digit|Numpad)[1-9]|BracketLeft|BracketRight|Semicolon|Quote|Comma|Period|Backquote|Backslash|Minus|Equal)$/.test(code)
 }
 function readMenu8(saved,bar){
-const defaults=()=>Object.fromEntries(menuIds8.map(id=>[id,menuDefaults8[id][1]]));
+const defaults=()=>({layout70:true,...Object.fromEntries(menuIds8.map(id=>[id,menuDefaults8[id][1]]))});
 if(!saved||typeof saved!=='object')return defaults();
+// Move only the old default bindings. Keep player choices, including a
+// deliberate swap back to the old defaults after this migration.
+if(!saved.layout70){
+ const legacy={combat:'KeyC',abilities5:'F1',quests22:'Shift+KeyQ'};
+ const free=Object.keys(legacy).filter(id=>!saved[id]||saved[id]===legacy[id]);
+ const taken=new Set([...bar.keys,...Object.entries(saved).filter(([id])=>!free.includes(id)).map(([,v])=>v)]);
+ saved={...saved};
+ for(const id of free){
+  const key=menuDefaults8[id][1];
+  if(!taken.has(key)){saved[id]=key;taken.add(key)}
+  else delete saved[id]
+ }
+ for(const id of free)if(!saved[id]){
+  const key=[legacy[id],'Shift+KeyQ','KeyC','F1','Shift+KeyB','Shift+KeyG','F6','F10'].find(v=>!taken.has(v));
+  if(key){saved[id]=key;taken.add(key)}
+ }
+}
 const result=defaults(),used=new Set(bar.keys);
 for(const id of menuIds8){
 let code=saved[id]??result[id];
@@ -50212,10 +50236,9 @@ function setupHud(){
  portraitFrame(true);
 const activity=run.world?(run.home?hbtn('layout','Build'):hbtn('journal','Hunts')):'';
 const home=run.father||run.isle?'':hbtn('teleport','Home teleport',run.world?'recall':'townReview');
- dom('menus',hbtn('combat','Combat')+hbtn('abilities5','Combat Abilities')+hbtn('sky','Skill Tree')+
+ dom('menus',hbtn('abilities5','Combat Abilities')+hbtn('sky','Skill Tree')+
   hbtn('adventure25','Adventurer’s Guide','guide25')+activity+(mainland8()?hbtn('quests22','Quest journal'):'')+home);
- dom('options',hbtn('multiplayer',accounts.online?'Multiplayer':'Field guide')+hbtn('map',run.home?'Build':'Map')+
-  hbtn(data.sound?'sound':'mute','Sound','sound')+hbtn('full','Fullscreen')+hbtn('pause','Settings'));
+ dom('options',hbtn('map',run.home?'Build':'Map')+hbtn('pause','Settings'));
  realm.caption();
  stationLabels();
  $('game').classList.toggle('outside',run.world);
@@ -50580,7 +50603,6 @@ if(reading&&reading.n===n&&reading.m===m&&reading.child===el.firstChild)return;
 const inner=el.querySelector('strong');hudWidth(el.querySelector('i'),clamp(n/m*100,0,100));if(inner){const value=round(n)+' / '+m;if(inner.textContent!==value)inner.textContent=value}
 }
 function purse(full=false){return (full?['gold','ore','dust','seal']:['gold','ore']).map(k=>icon(k)+'<span>'+fmt(data[k])+(full?' '+(k==='ore'?'shards':k):'')+'</span>').join('')}
-let lastPurse='';
 // Use gameplay time for the entry banner. A new run
 // announces its first area even if the previous run had the same name.
 function areaHud(name,detail){
@@ -50627,7 +50649,6 @@ const name=run.instance?bosses[run.lair].place:regions[region(hero.x,hero.y)]||r
 }
  dom('combatMode','<kbd>'+caps8.combat+'</kbd> '+styles[data.training.style]+' · '+(data.training.style&&distribution40()?(distribution40()===1?'Shared · ':'Defense · '):'')+styleSummary());
 if($('level').textContent!==String(lv(0)))$('level').textContent=lv(0);bar('#hero .hp',hero.hp,s.hp);bar('.mp',hero.mp,100);bar('.xp',lv(0)===99?1:data.skills[0].x,lv(0)===99?1:need(lv(0)));
-let state=[data.gold,data.ore,rawCount(),woodCount(),fishTotal(),data.estate.grain].join('-');if(state!==lastPurse||force){dom('purse',purse()+(run.world?gatherPurse():''));lastPurse=state}
  hudClass($('boss'),'vortex',!!(run.world&&run.vortex&&!run.vortexBoss&&dist(hero,run.vortex)<445));
 const hurt=$('hurt'),alpha=String(data.calm?0:flash*2);if(hurt.style.opacity!==alpha)hurt.style.opacity=alpha;
  jobHud();
@@ -52087,7 +52108,7 @@ if(run.won&&run.delve19?.story23?.practice68)return common+'<h3>Rematch won</h3>
 if(run.won)return common+'<h3>Portal open</h3><p>'+(run.mine?(unclaimedShrine()?'Take a Deepstone gift before leaving. ':'The surveyor has another assignment. '):'The fight is over. ')+(run.crew?'Speak to the foreman beside the portal to prospect the dirt. ':'')+'Mine the blue seams and collect your gear. Press '+caps8.recall+' anywhere or use the green portal to return to town. Press V for nearby loot. The violet portal outside the inn brings you back. '+(inRift()?'Missed loot goes to the Shipping House when you leave.':'Ground loot expires after two minutes.')+'</p>'+statRow([['Kills',run.kills],['Gold',run.gold],['Shards',run.ore],['Gear',run.items+drops.length]])+'<div class="actions">'+action('back','Keep exploring',true,true)+(run.instance?action('rematch',trialLabel29()):'')+action('exitHunt',caps8.recall+' · '+innTitle())+'</div>'+saves();
 return common+`<p>${run.mine?'Break every golem, then defeat the Colossus in the central pit.':run.instance?bosses[run.lair].tactic:'Slay '+run.goal+' rift monsters to summon the warden. Each counts once. Summoned minions do not count.'}</p>
  <div class="controls">${[mouseMoves()?['LMB','Click the ground to move']:['WASD','Move or use arrow keys'],[caps8.combat,'Combat loadout'],[caps8.abilities5,'Combat Abilities'],['Z / Y','Equipment / focus'],[caps8.sky,'Skill Tree'],['Enter','Multiplayer chat'],...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['F','Eat food'],['E','Mine or use a shrine'],[caps8.pack+' / '+caps8.skill+' / '+caps8.gear,'Inventory, skills, armor'],[caps8.guide25,'Adventurer’s Guide'],[caps8.map,'Map']].map(([k,d])=>`<div><kbd>${k}</kbd> ${d}</div>`).join('')}</div>
- <p class="subtle">${mouseMoves()?'Hold left-click on the ground to steer. Shift + left-click uses the bound skill in place. Alt-click ore to mine.':'Hold your basic attack to strike while moving or standing still. Walk up to a resource and press E.'} Press C to review abilities and costs.</p>
+ <p class="subtle">${mouseMoves()?'Hold left-click on the ground to steer. Shift + left-click uses the bound skill in place. Alt-click ore to mine.':'Hold your basic attack to strike while moving or standing still. Walk up to a resource and press E.'} Press ${caps8.abilities5} to review abilities and costs.</p>
  ${confirmAction==='retire'?`<div class="info">Pause this hunt and return to ${innTitle()}? Take the violet portal outside the inn to resume. ${inRift()?'Missed loot goes to the Shipping House. Recovery costs '+fee25(run)+' gold.':'Ground loot keeps its two-minute timer.'}<div class="actions">${action('yes','Return to town')+action('cancel','Cancel')}</div></div>`:
  `<div class="actions">${action('back','Close',true,true)+action('gear','Equipment')+action('retire',caps8.recall+' · '+innTitle())}</div>`}
  ${saves()}`
@@ -61203,6 +61224,12 @@ if(next===controls.zoom)return;
  resize();storeControls();
 if(mode==='pause')renderMenu()
 }
+function utility70(k){
+if(k==='multiplayer'){if(accounts.online)realm.showPanel();else if(mainland8())homeland.guideOpen8();else notice('Return to the mainland to use the Field Guide');return}
+if(k==='sound'){data.sound=!data.sound;if(!data.sound){weather.quiet();uiAudio.stop()}if(data.sound){unlock();sound('click')}syncMusic();setupHud();save();if(mode==='pause')renderMenu();return}
+if(k==='full'){
+if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>log('Use your browser’s fullscreen key.'));return}
+}
 function radarMove(e){
 if(run.inside)return;
 if(mode||itemMenu||run.complete||e.button>0)return;
@@ -61501,8 +61528,10 @@ if((e.defaultPrevented&&k!=='Tab'&&k!=='Space'&&!movementKeys.has(k))||e.isCompo
 const hot=menuKey8(e);
 if(k==='Escape'&&mode){if(!e.repeat)back();return}
 if(hot&&(hot==='abilities5'&&(!mode||mode==='pause'||mode==='combat')||!mode&&(hot==='multiplayer'||hot==='sound'||hot==='full'))){
-const button=$('quickMenu').querySelector('[data-do="'+hot+'"]');
-if(button){e.preventDefault();if(!e.repeat)button.click();return}
+  e.preventDefault();if(e.repeat)return;
+  if(hot==='abilities5')$('abilities5').click();
+  else{unlock();uiAudio.action(hot);utility70(hot)}
+  return
 }
 if(hot&&k[0]==='F')e.preventDefault();
 if(e.repeat)return;
@@ -61656,7 +61685,7 @@ if(k.length===2&&k[0]==='a'){const i=Number(k[1]);cast(i<6?controls.bar29.skills
 if(k.startsWith('bar29-')||k==='editBar29'){barAction29(k);return}
  uiAudio.action(k);
 if(k==='signout27'){if(guest42)leaveGuest42();else accounts.signout();return}
-if(k==='multiplayer'){if(accounts.online)realm.showPanel();else if(mainland8())homeland.guideOpen8();else notice('Return to the mainland to use the Field Guide');return}
+if(k==='multiplayer'||k==='sound'||k==='full'){utility70(k);return}
 if(k==='radarMove'){radarMove(e);return}
 if(k==='radarIn'||k==='radarOut'){radarZoom(k==='radarIn'?1:-1);return}
 
@@ -61669,9 +61698,6 @@ if(controls.zoom<zoomMin)setZoom(zoomMin);
 }
 if(k==='zoomReset'){setZoom(100);return}
 if(k==='zoomIn'||k==='zoomOut'){setZoom(controls.zoom+(k==='zoomIn'?10:-10));return}
-if(k==='sound'){data.sound=!data.sound;if(!data.sound){weather.quiet();uiAudio.stop()}if(data.sound){unlock();sound('click')}syncMusic();setupHud();save();if(mode==='pause')renderMenu();return}
-if(k==='full'){
-if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>log('Use your browser’s fullscreen key.'));return}
 if(['guide25','sky','pack','gear','combat','forge','skill','map','pause','journal'].includes(k)){menu(k==='map'&&run.home?'build':k);return}
  fromSlot(+el.dataset.packSlot,()=>act(k))
 });
@@ -70902,9 +70928,9 @@ const b=make('button',p.name+' · Lv '+p.lv,box,()=>choose('players',p.id));
 }
 function drawNotice9(row,line,style){
   row.className=style;
-if(line.tab==='world'){
+if(line.tab==='notice'){
    row.classList.add('worldLine9');
-   row.title='World notification';
+   row.title='Game notification';
 if(line.tint)row.style.color=line.tint;
    row.textContent='◆  '+line.body
 }else row.textContent=(style==='notice28'?'◆  ':'')+line.body
@@ -70915,7 +70941,7 @@ function worldLine9(body,tint){
 const at=clock();
 if(body===lastLine9&&at<until9)return;
   lastLine9=body;until9=at+4300;
-  post(body,'','world','',tint)
+  post(body,'','notice','',tint)
 }
 function joinLog9(){
   chatLog9=worldLine9;
@@ -70927,16 +70953,15 @@ const line=feed.lastElementChild;
 }
 function post(body,name='',target='',id='',tint=''){
   chat.push({body,name,tab:target,id,tint});if(chat.length>70)chat.shift();
-if(!name&&target==='world'){
+if(!name&&target==='notice'){
 // A batch of announcements should cost only one chat redraw.
-if(get('panel').hidden?compact28||!visible28(target):tab!==target)unread=min(99,unread+1);
+if(get('panel').hidden&&compact28&&visible28(target))unread=min(99,unread+1);
 if(!queued9){
     queued9=true;
     queueMicrotask(()=>{
      queued9=false;if(!live&&!window.inHomeland)return;
 if(unread)caption();
-if(get('panel').hidden){if(compact28||visible28('world'))dockChat28()}
-else if(tab==='world')refresh()
+if(get('panel').hidden&&visible28('notice'))dockChat28()
 })
 }
    return
@@ -70965,13 +70990,43 @@ if(open){keys={};mouse.active=false;unread=0;caption();refresh()}else root.activ
 }
 let feed28='all',compact28=false;
 const channels28={world:'World',near:'Nearby',squad:'Party'};
-function visible28(t){return !t||feed28==='all'||feed28===t}
+// The All tab has a saved mix. The individual tabs always show their full
+// channel, even when it has been hidden in All.
+const chatPrefs70='cw.chatMix.70',mix70={world:true,near:true,squad:true,notice:true};
+function visible28(t){
+ const key=t||'notice';
+ return feed28==='all'?mix70[key]===true:feed28===key
+}
+function showMix70(open){
+ get('settings28').hidden=!open;
+ get('prefs28').setAttribute('aria-expanded',String(open));
+
+}
+function chatSettings70(dock){
+ let prefs;
+ try{prefs=JSON.parse(localStorage.getItem(chatPrefs70))}catch{}
+ const rows=get('lines28'),shade=get('shade28');
+ function apply(save){
+  dock.style.setProperty('--lines28',rows.value);
+  dock.style.setProperty('--shade28',shade.value/100);
+  if(save)try{localStorage.setItem(chatPrefs70,JSON.stringify({mix:mix70,rows:rows.value,shade:shade.value}))}catch{}
+ }
+ if(prefs?.rows!=null)rows.value=prefs.rows;
+ if(prefs?.shade!=null)shade.value=prefs.shade;
+ rows.oninput=shade.oninput=()=>apply(true);
+ for(const el of get('mix70').querySelectorAll('input')){
+  const key=el.value;el.checked=mix70[key]=prefs?.mix?.[key]!==false;
+  if(key==='squad'&&!accounts.online)el.parentNode.hidden=true;
+  el.onchange=()=>{mix70[key]=el.checked;apply(true);filter28('all')}
+ }
+ apply(false)
+}
 function chatStatus28(s=''){const n=get('error28');n.hidden=!s;text(n,s)}
 function dockChat28(){
 const el=get('dock28');if(!el)return;
 const off=(!live&&!window.inHomeland)||!get('panel').hidden;
 if(el.hidden!==off)el.hidden=off;
-if(off)return;
+if(off){if(!get('settings28').hidden)showMix70(false);return}
   get('message28').hidden=compact28;get('tools28').hidden=compact28;
   get('restore28').hidden=!compact28;
   get('chatParty28').disabled=!party;
@@ -70987,7 +71042,12 @@ const badge=make('span','',row);badge.className=a.tab;
     row.append(document.createTextNode('  '+a.body))
 }else drawNotice9(row,a,'notice28')
 }
-if(!rows.childNodes.length)make('div',feed28==='squad'?'Party messages are private.':'Welcome to Embercross. Press Enter to chat.',rows).className='notice28';
+if(!rows.childNodes.length){
+ const empty=feed28==='notice'?'No game notifications yet.':feed28==='squad'?'Party messages are private.':
+  feed28==='all'?Object.keys(mix70).some(k=>mix70[k]&&(accounts.online||k!=='squad'))?'No messages yet.':'All channels hidden. Open chat settings to show messages.':
+  'No '+channels28[feed28].toLowerCase()+' messages yet.';
+ make('div',empty,rows).className='notice28'
+}
   log.replaceChildren(rows);
   log.scrollTop=atEnd?log.scrollHeight:top;
 for(const el of get('tools28').querySelectorAll('[data-feed]'))el.setAttribute('aria-pressed',String(feed28===el.dataset.feed));
@@ -70996,7 +71056,7 @@ for(const el of get('tools28').querySelectorAll('[data-feed]'))el.setAttribute('
 function filter28(t){
 if(t==='squad'&&!party){toggle(true);choose('party');return}
 const dest=get('speak28');
-if(t!=='all'&&t!==dest.value){get('entry28').value='';dest.value=t}
+if(channels28[t]&&t!==dest.value){get('entry28').value='';dest.value=t}
   feed28=t;unread=0;if(visible28('squad'))privateUnread=0;
   chatStatus28();dockChat28();get('stream28').scrollTop=get('stream28').scrollHeight;caption()
 }
@@ -71007,7 +71067,7 @@ if(compact28){compact28=false;filter28(feed28)}
 function buildChat28(){
 const dock=document.createElement('aside');dock.id='dock28';dock.hidden=true;
 const ico=(d)=>'<svg viewBox="0 0 20 20"><path d="'+d+'"/></svg>',settings=ico('M2 5h5m4 0h7M2 15h9m4 0h3M9 3v4H6V3zM14 13v4h-3v-4z'),min=ico('M4 10h12'),group=ico('M11 16v-1a5 5 0 0 0-10 0v1zm-2-11a3 3 0 1 1-6 0 3 3 0 0 1 6 0m4-2a3 3 0 0 1 0 6m1 2a5 5 0 0 1 5 5h-4');
-  dock.innerHTML="<style>\n#dock28{position:absolute;left:0;bottom:max(var(--chat-clearance),clamp(100px,15vh,135px));width:min(510px,62vw);padding:12px 0 7px 21px;background:linear-gradient(90deg,rgb(6 15 32 / var(--shade28,.79)),rgb(8 17 31 / calc(var(--shade28,.79)*.75)) 67%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 93%,transparent);font:16px/24px Georgia,serif;color:#f2f0e4;text-shadow:0 1px 2px #000,1px 1px #0009;pointer-events:none;text-align:left;--lines28:5}\n#dock28:has(#message28[hidden]){background:none;mask-image:none;width:auto}\n#dock28 nav,#message28{margin:0;display:flex;align-items:center;gap:3px}\n#dock28 nav{height:34px;width:min(100%,383px);padding:0 9px 0 5px}\n#dock28 nav button,#dock28 #entry28,#dock28 select{flex:none;min-width:0;background:none;box-shadow:none;border:0;border-radius:0;padding:0 10px;color:#cbd8e5;font:bold 14px Arial,sans-serif;text-shadow:inherit;min-height:29px;pointer-events:auto}\n#dock28 nav button[aria-pressed=true],#dock28 nav button:hover{color:#ffe3a0;box-shadow:inset 0 -2px #e3ac58}\n#dock28 nav button.icon28{padding:5px;color:#eed59d}\n#dock28 svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}\n#tools28{position:relative}\n#dock28 #settings28{position:absolute;left:8px;top:36px;z-index:1;padding:10px 17px;background:#101d2bf7;border:1px solid #a68054;display:flex;gap:16px;pointer-events:auto;font:13px Arial}\n#dock28 #settings28 input{display:block;margin:0;width:96px;accent-color:#eed59d}\n#stream28{height:min(33vh,calc(var(--lines28)*24px));margin:4px 12px 7px;overflow:hidden;overflow-wrap:anywhere;scrollbar-color:#9a855c transparent;scrollbar-width:thin}\n#dock28:focus-within #stream28{pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;user-select:text}\n#dock28 .world,#dock28 select.world{color:#e4bbff}\n#dock28 .near,#dock28 select.near{color:#8dedbd}\n#dock28 .squad,#dock28 select.squad{color:#8adaff}\n#stream28 small{font:13px Georgia;color:inherit;margin-right:5px}\n#stream28 .notice28,#error28{color:#ffda94;font:15px/24px Georgia}\n#message28{height:31px;margin:0 8px 3px;width:min(95%,405px)}\n#dock28 select{padding:0 3px;color-scheme:dark;cursor:pointer}\n#dock28 option{background:#101e2c;color:#fff2d2}\n#dock28 #entry28{flex:1;font:15px Arial;padding:4px;color:#fff}\n#dock28 #entry28::placeholder{color:#c0ccd9;opacity:1}\n#dock28 #entry28:focus{background:#061526d9;outline:1px solid #b29a69}\n#dock28 #error28{margin-left:12px}\n@media(max-width:900px),(max-height:580px){\n#dock28{width:min(400px,75vw);padding:8px 0 5px 5px;font:14px/20px Georgia;bottom:max(var(--chat-clearance),92px)}\n#dock28 nav button{font-size:12px;padding:0 4px}\n#dock28 nav{gap:1px}\n#stream28{height:min(22vh,calc(var(--lines28)*20px))}\n#dock28 #stream28 .notice28{font-size:13px}\n}\n</style><button id=\"restore28\" hidden>Chat</button>\n<div id=\"tools28\"><nav aria-label=\"Chat filters\"><button data-feed=\"all\">All</button><button data-feed=\"world\">World</button><button data-feed=\"near\">Nearby</button><button data-feed=\"squad\">Party</button><button id=\"players28\" class=\"icon28\" style=\"margin-left:auto\" title=\"Players\" aria-label=\"Players\">"+group+"</button><button class=\"icon28\" id=\"prefs28\" title=\"Chat settings\" aria-label=\"Chat settings\">"+settings+"</button><button class=\"icon28\" id=\"min28\" title=\"Minimize\" aria-label=\"Minimize chat\">"+min+"</button></nav>\n<div id=\"settings28\" hidden><label>Lines<input id=\"lines28\" type=\"range\" value=\"5\" min=\"3\" max=\"9\"></label><label>Background<input id=\"shade28\" type=\"range\" value=\"79\" min=\"0\" max=\"100\"></label></div><div id=\"stream28\" role=\"log\" aria-label=\"Messages\"></div><div id=\"error28\" role=\"status\" hidden></div></div>\n<form id=\"message28\"><select id=\"speak28\" aria-label=\"Send to\"><option value=\"world\">World</option><option value=\"near\">Nearby</option><option value=\"squad\" id=\"chatParty28\" disabled>Party</option></select><input id=\"entry28\" placeholder=\"Enter to chat\" maxlength=\"180\" autocomplete=\"off\" aria-label=\"Chat message\"></form>\n";
+  dock.innerHTML="<style>\n#dock28{position:absolute;left:0;bottom:var(--chat-clearance);width:min(510px,62vw);padding:12px 0 7px 21px;background:linear-gradient(90deg,rgb(6 15 32 / var(--shade28,.79)),rgb(8 17 31 / calc(var(--shade28,.79)*.75)) 67%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 93%,transparent);font:16px/24px Georgia,serif;color:#f2f0e4;text-shadow:0 1px 2px #000,1px 1px #0009;pointer-events:none;text-align:left;--lines28:5}\n#dock28:has(#message28[hidden]){background:none;mask-image:none;width:auto}\n#dock28 nav,#message28{margin:0;display:flex;align-items:center;gap:3px}\n#dock28 nav{height:34px;width:min(100%,428px);padding:0 9px 0 5px}\n#dock28 nav button,#dock28 #entry28,#dock28 select{flex:none;min-width:0;background:none;box-shadow:none;border:0;border-radius:0;padding:0 7px;color:#cbd8e5;font:bold 14px Arial,sans-serif;text-shadow:inherit;min-height:29px;pointer-events:auto}\n#dock28 nav button[aria-pressed=true],#dock28 nav button:hover{color:#ffe3a0;box-shadow:inset 0 -2px #e3ac58}\n#dock28 nav button.icon28{padding:5px;color:#eed59d}\n#dock28 svg{display:block;width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}\n#tools28{position:relative}\n#dock28 #settings28{position:absolute;left:8px;top:36px;z-index:1;padding:10px 17px;background:#101d2bf7;border:1px solid #a68054;display:flex;gap:16px;pointer-events:auto;font:13px Arial}\n#dock28 #settings28 input{display:block;margin:0;width:96px;accent-color:#eed59d}\n#stream28{height:min(33vh,calc(var(--lines28)*24px));margin:4px 12px 7px;overflow:hidden;overflow-wrap:anywhere;scrollbar-color:#9a855c transparent;scrollbar-width:thin}\n#dock28:focus-within #stream28{pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;user-select:text}\n#dock28 .world,#dock28 select.world{color:#e4bbff}\n#dock28 .near,#dock28 select.near{color:#8dedbd}\n#dock28 .squad,#dock28 select.squad{color:#8adaff}\n#stream28 small{font:13px Georgia;color:inherit;margin-right:5px}\n#stream28 .notice28,#error28{color:#ffda94;font:15px/24px Georgia}\n#message28{height:31px;margin:0 8px 3px;width:min(95%,405px)}\n#dock28 select{padding:0 3px;color-scheme:dark;cursor:pointer}\n#dock28 option{background:#101e2c;color:#fff2d2}\n#dock28 #entry28{flex:1;font:15px Arial;padding:4px;color:#fff}\n#dock28 #entry28::placeholder{color:#c0ccd9;opacity:1}\n#dock28 #entry28:focus{background:#061526d9;outline:1px solid #b29a69}\n#dock28 #error28{margin-left:12px}\n@media(max-width:900px),(max-height:580px){\n#dock28{width:min(400px,75vw);padding:8px 0 5px 5px;font:14px/20px Georgia;bottom:var(--chat-clearance)}\n#dock28 nav button{font-size:12px;padding:0 4px}\n#dock28 nav{gap:1px}\n#stream28{height:min(22vh,calc(var(--lines28)*20px))}\n#dock28 #stream28 .notice28{font-size:13px}\n}\n#dock28 #settings28{bottom:calc(100% + 5px);top:auto;max-height:calc(100vh - var(--chat-clearance) - min(33vh,calc(var(--lines28)*24px)) - 106px);overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:min(326px,94vw);border-radius:5px;box-shadow:0 4px 12px #0008}\n#dock28 #settings28[hidden],#dock28 #mix70 [hidden]{display:none}\n#dock28 #mix70{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;border:0;border-bottom:1px solid #876b40;padding:0 0 8px;margin:0}\n#dock28 #mix70 legend{color:#ffdb89;padding:0 0 7px;font:bold 15px Georgia}\n#dock28 #mix70 label{display:flex;cursor:pointer;align-items:center;gap:6px;padding:3px 0}\n#dock28 #mix70 input{width:15px;height:15px;min-height:0;cursor:pointer}\n#dock28 #settings28>label{display:grid;gap:4px}\n#dock28:has(#settings28:not([hidden])){mask-image:none;z-index:5}\n#dock28 #stream28{min-height:50px}\n@media(max-width:640px){#dock28{width:min(100vw,399px);padding-left:1px}#dock28 nav{padding:0 2px}#dock28 nav button{font-size:11px;padding:0 3px}#dock28 nav button.icon28{padding:3px}}\n@media(max-width:640px),(max-height:580px){\n #dock28 #settings28{position:static;margin:4px 0 3px 7px;max-height:max(82px,calc(100vh - var(--chat-clearance) - 114px));width:max-content}\n #dock28 #settings28:not([hidden]) + #stream28{display:none}\n}\n@media(max-height:580px){#dock28 #settings28{padding:6px 12px;gap:6px;max-height:max(70px,calc(100vh - var(--chat-clearance) - 145px))}#dock28 #mix70{row-gap:2px;padding-bottom:3px}#dock28 #mix70 legend{padding:0 0 2px}#dock28 #mix70 label{padding:1px}}\n@media(max-width:342px){#dock28 nav{height:auto;flex-wrap:wrap}}\n</style><button id=\"restore28\" hidden>Chat</button>\n<div id=\"tools28\"><nav aria-label=\"Chat filters\"><button data-feed=\"all\">All</button><button data-feed=\"world\">World</button><button data-feed=\"near\">Nearby</button><button data-feed=\"squad\">Party</button><button data-feed=\"notice\" title=\"Game notifications\">Notifications</button><button id=\"players28\" class=\"icon28\" style=\"margin-left:auto\" title=\"Players\" aria-label=\"Players\">"+group+"</button><button class=\"icon28\" id=\"prefs28\" title=\"Chat settings\" aria-label=\"Chat settings\">"+settings+"</button><button class=\"icon28\" id=\"min28\" title=\"Minimize\" aria-label=\"Minimize chat\">"+min+"</button></nav>\n<div id=\"settings28\" hidden><fieldset id=\"mix70\"><legend>Show in All</legend><label><input type=\"checkbox\" value=\"world\">World</label><label><input type=\"checkbox\" value=\"near\">Nearby</label><label><input type=\"checkbox\" value=\"squad\">Party</label><label><input type=\"checkbox\" value=\"notice\">Notifications</label></fieldset><label>Lines<input id=\"lines28\" type=\"range\" value=\"5\" min=\"3\" max=\"9\"></label><label>Background<input id=\"shade28\" type=\"range\" value=\"79\" min=\"0\" max=\"100\"></label></div><div id=\"stream28\" role=\"log\" aria-label=\"Messages\"></div><div id=\"error28\" role=\"status\" hidden></div></div>\n<form id=\"message28\"><select id=\"speak28\" aria-label=\"Send to\"><option value=\"world\">World</option><option value=\"near\">Nearby</option><option value=\"squad\" id=\"chatParty28\" disabled>Party</option></select><input id=\"entry28\" placeholder=\"Enter to chat\" maxlength=\"180\" autocomplete=\"off\" aria-label=\"Chat message\"></form>\n";
   root.append(dock);
 for(const el of get('tools28').querySelectorAll('[data-feed]'))el.onclick=()=>{el.blur();filter28(el.dataset.feed)};
   get('speak28').onchange=e=>{
@@ -71015,10 +71075,22 @@ const el=e.target;get('entry28').value='';el.blur();
    filter28(feed28==='all'?'all':el.value);beginChat28()
 };
   get('players28').onclick=()=>{toggle(true);choose('players')};
-  get('prefs28').onclick=()=>{get('settings28').hidden=!get('settings28').hidden};
-  get('lines28').oninput=e=>dock.style.setProperty('--lines28',e.target.value);
-  get('shade28').oninput=e=>dock.style.setProperty('--shade28',e.target.value/100);
-  get('min28').onclick=()=>{compact28=true;get('settings28').hidden=true;dockChat28()};
+  get('prefs28').onclick=()=>showMix70(get('settings28').hidden);
+  chatSettings70(dock);
+  // The field buttons are in a different stacking context. Only collapse
+  // them when the chat actually consumes that space, keeping F2 / J active.
+  const guides=$('surTools');
+  if(guides&&window.ResizeObserver){
+   const prefs=get('settings28');
+   function fitChat70(){
+    const r=guides.getBoundingClientRect(),a=dock.getBoundingClientRect();
+    const top=prefs.hidden?a.top:Math.min(a.top,prefs.getBoundingClientRect().top);
+    guides.style.visibility=a.height&&r.height&&r.bottom>top&&r.top<a.bottom&&r.left<a.right?'hidden':''
+   }
+   const fit=new ResizeObserver(fitChat70);
+   for(const el of [dock,prefs,guides,$('game')])fit.observe(el)
+  }
+  get('min28').onclick=()=>{compact28=true;showMix70(false);dockChat28()};
   get('restore28').onclick=()=>{compact28=false;filter28(feed28)};
   get('entry28').oninput=()=>chatStatus28();
   get('message28').onsubmit=e=>{e.preventDefault();speak(true,true)}
@@ -71035,7 +71107,7 @@ const host=document.createElement('div');host.id='cwOnline';root=host.attachShad
 for(const type of ['pointerdown','pointermove','pointerup','mousedown','touchstart','click','dblclick','wheel','keydown','keyup','contextmenu'])
    host.addEventListener(type,e=>{
     e.stopPropagation();
-if(type==='keydown'&&e.key==='Escape'){get('settings28').hidden=true;chatStatus28();toggle(false);e.preventDefault()}
+if(type==='keydown'&&e.key==='Escape'){showMix70(false);chatStatus28();toggle(false);e.preventDefault()}
 if(type==='keyup')keys[e.code]=false
 });
   root.addEventListener('focusin',()=>{keys={}});
@@ -71401,7 +71473,10 @@ const t=a.scope,body=clean(a.body,180);if(!body||!(t==='world'||t==='near'&&near
  async function speak(close=false,quick=false){
 const el=get(quick?'entry28':'say'),body=clean(el.value,180),scope=quick?get('speak28').value:tab,c=channel;
 const problem=s=>quick?chatStatus28(s):text(get('hint'),s);
-if(quick)chatStatus28();
+if(quick){
+ chatStatus28();
+ if(body&&feed28==='notice')filter28(scope)
+}
 if(window.inHomeland&&!accounts.online&&!live&&quick){
 if(body&&scope!=='squad'){post(body,'You',scope,'local');el.value='';el.blur()}
    return
@@ -71525,7 +71600,7 @@ let socket=null,connected=false,linkText='',retry=0,retries=0,self='',pending=nu
 let rev=0,mapRevision=0,lastMap=0,seq=0,lastV='',lastPulse=0,lastField=0,lastZone='',lastRun=null,sentAt=0,inviteLock=0;
 const frames=new Map(),vital=new Map(),targets=new Map(),wounds=new Map();
 const mate=id=>roster.find(q=>q.tag===id),leader=()=>roster[0]?.handle===self;
-function announce(s){text(get('partyNote'),s);post(s);notice(s)}
+function announce(s){text(get('partyNote'),s);if(!window.inHomeland)post(s);notice(s)}
 function send(obj){
 if(socket?.readyState!==1||socket.bufferedAmount>131072)return false;
   socket.send(JSON.stringify(obj));return true
@@ -84905,18 +84980,64 @@ function flyMotion(dt,x,y){
  heroArt.advance(dt,0,0);
  if(!(steps%4))status(false)
 }
-function slide(dx,dy){
+// Only player locomotion may steer around resources. Projectiles, forced
+// motion, building thresholds and the navigation mesh keep their own rules.
+function skirt70(x,y,dx,dy){
+ const row=solidLook11.get(floor(x/160)*8192+floor(y/160));
+ if(!row)return false;
+ for(const e of row){
+  const tree=e.t==='tree';
+  if(!(tree||e.t==='rock'||e.t==='lode8')||!blocked(x,y,e,false,false,0))continue;
+  const len=hypot(dx,dy),u=hero.x-e.x,v=hero.y-e.y;
+  // A tree can regrow under a stationary player. Only allow outward
+  // progress through this resource, still testing every other obstacle.
+  if(blocked(hero.x,hero.y,e,false,false,0)){
+   const r=hypot(u,v),sy=v+(e.d-2)*.5;
+   let px=hero.x,py=hero.y;
+   if(tree){px+=r>.01?u*len/r:dx;py+=r>.01?v*len/r:dy}
+   else if(e.w+11-abs(u)<e.d*.5+12-abs(sy))px+=len*Math.sign(u||dx||1);
+   else py+=len*Math.sign(sy||dy||1);
+   if(can(px,py,false,false,0,e)){hero.x=px;hero.y=py;return true}
+   return false
+  }
+  let tx,ty,along,offset;
+  if(tree){
+   const r=hypot(u,v);if(r<.01)return false;
+   tx=-v/r;ty=u/r;along=tx*dx+ty*dy;offset=0
+  }else{
+   // Pick the face we actually entered, then the nearer end of that face.
+   const side=abs(u)>=e.w+11;
+   tx=side?0:1;ty=side?1:0;
+   along=side?dy:dx;offset=side?v+(e.d-2)*.5:u
+  }
+  const sign=abs(along)>.001*len?Math.sign(along):offset<0?-1:1;
+  // A centered collision needs a direction even if its tangent speed is zero.
+  // Try the other shoulder if the first is backed up against another solid.
+  for(let i=0;i<2;i++){
+   const amount=(i?-sign:sign)*len;
+   if(i&&abs(along)>.55*len)break;
+   const px=hero.x+tx*amount,py=hero.y+ty*amount;
+   if(can(px,py)){hero.x=px;hero.y=py;return true}
+  }
+  return false
+ }
+ return false
+}
+function slide(dx,dy,walking=false){
  if(!dx&&!dy)return;
  const pieces=Math.max(1,Math.ceil(Math.max(abs(dx),abs(dy))/4));
  dx/=pieces;dy/=pieces;
  for(let i=0;i<pieces;i++){
   const ax=hero.x+dx,by=hero.y+dy;
-  if(dx&&can(ax,hero.y))hero.x=ax;
-  if(dy){
+  if(walking&&!room&&can(ax,by)){hero.x=ax;hero.y=by}
+  else if(!(walking&&!room&&skirt70(ax,by,dx,dy))){
+   if(dx&&can(ax,hero.y))hero.x=ax;
+   if(dy){
    if(room&&!level&&by>room.y&&abs(hero.x-room.x)<opening(room.e)){
     hero.y=by;
     if(by>=room.y+6)closeRoof()
    }else if(can(hero.x,by))hero.y=by
+   }
   }
   if(!room&&!run.ambush27&&dy<0&&abs(dy)>=abs(dx)*.85){const e=nearDoor();if(e)unroof(e)}
  }
@@ -85141,7 +85262,7 @@ function indexWild11(){
   }
  }
 }
-function can(x,y,shot=false,overTrees=false,pad=0){
+function can(x,y,shot=false,overTrees=false,pad=0,leaving=null){
 
  if(!room&&!shot&&x>565&&x<1125&&y>1120&&y<1970){
   for(const p of southPens)if(y>=p.edges[0][1]-290&&y<p.gate+260)
@@ -85159,7 +85280,7 @@ function can(x,y,shot=false,overTrees=false,pad=0){
  for(const a of otherSolids11)if(blocked(x,y,a,shot,overTrees,pad))return false;
  {
   const row=solidLook11.get(floor(x/160)*8192+floor(y/160));
-  if(row)for(const a of row)if(blocked(x,y,a,shot,overTrees,pad))return false
+  if(row)for(const a of row)if(a!==leaving&&blocked(x,y,a,shot,overTrees,pad))return false
  }
  return true
 }
@@ -85506,7 +85627,7 @@ const frontier8=(()=>{
   const decor={Camp:['leanTo','lantern'],Farm:['apiary','pumpkins'],Grove:['bunnies','faerie'],Fishing:['creel','heron'],Mine:['oreCart','hoist'],Bandits:['target','wagon'],Hunt:['fox','stag'],Ruin:['vane','bells'],Dungeon:['helm','books'],'Dragon den':['bones','eggs'],Salvage:['anchor','pearl'],Rift:['orrery','moth'],Island:['pelican','coral']};
   const d=sample(decor[p.kind]||b[5],s>>>6);
   accent(list,x+sign*207,y-104,b[0],d,s+4,.89);
-  accent(list,x-sign*188,y-58,b[0],sample(b[5],s>>>13),s+1,.86)
+  accent(list,x-sign*(p.kind==='Farm'?213:188),y-58,b[0],sample(b[5],s>>>13),s+1,.86)
  }
  function stage(cell,i,j){
   const u=cell.x+333,v=cell.y+333,list=cell.list;
@@ -85662,6 +85783,7 @@ const frontier8=(()=>{
    for(let i=0;i<112;i++){
     const a=R()*6.28,d=.64+R()*.43,x=cos(a)*157*d,y=-37+sin(a)*53*d;
     if(abs(x)<67&&y>-23)continue;
+    if(k==='Farm'&&x>-131&&x<143&&y>-79)continue;
     box(x,y,2+R()*7,R()*3+1,R()<.5?'#513e3040':'#d4b97650');
     if(i%6===0)boulder(x,y,R()*9+4,R()*9+6)
    }
@@ -85787,15 +85909,93 @@ const frontier8=(()=>{
     barrel31(-13,-45);
     for(let i=0;i<4;i++)water.push([(i%2?-1:1)*(54+R()*42),-27-i*16])
    }else if(k==='Farm'){
-    wall(-72,-133,125,119);roof(-10,-135,83,54);arch(-13,-12,15,30);
-    for(let j=0;j<4;j++){
-     const x=46+j*20;box(x,-62,18,57,timber);
-     for(let i=0;i<5;i++){
-      const y=-51+i*10;oval(x+8,y,6,4,'#39552f');oval(x+7,y-2,5,4,'#82b13b');diamond(x+5,y-2,3,i%2?gold:'#fb8e43')
+    // Keep the sill clear. The wheel, tower and two side areas are
+    // painted into one cached landmark, in the same units as the door.
+    wall(-72,-133,125,119);
+    box(-72,-133,126,12,'#281e305c');box(35,-132,19,117,'#2a233342');
+    box(-72,-24,126,10,'#33243c49');
+    roof(-10,-135,83,54);arch(-13,-12,15,30);
+    for(let i=0;i<6;i++){
+     const x=-26+i*4.5,y=-41-round(Math.sqrt(169-(x+11)**2));
+     box(x,y,4,-13-y,i%2?'#78432d':'#925133');box(x,y+2,1,-16-y,'#d59a54')
+    }
+    for(const y of [-38,-21]){
+     box(-26,y,26,3,ink);box(-26,y,26,1,'#796463');
+     for(const u of [-24,-3])box(u,y,1.5,1.5,gold)
+    }
+    oval(-6,-29,2.5,2.5,ink);oval(-6,-30,2,2,gold);
+    block(-33,-13,40,6);block(-37,-8,48,6);
+    for(const u of [-55,33]){
+     path(ink,'M'+(u-8)+' -78v-14a8 8 0 0 1 16 0v14Z');
+     path('#ffc067','M'+(u-6)+' -79v-12a6 6 0 0 1 12 0v12Z',null);
+     box(u-5,-90,10,10,'#fff2b0');box(u-1,-98,2,20,timber);box(u-6,-90,12,2,timber);
+     beam(u-10,-77,u+10,-77,3);lights.push([u,-87,'#ffb550',34])
+    }
+    vine(-70,-127,57);vine(-61,-127,20);vine(50,-126,43);
+    lantern(35,-35);pennant(-11,-190,42,trim);
+    oval(-96,-12,26,9,'#1e172b85');
+    shippingCrate(-98,-28,wood);
+    shippingCrate(-108,-10,wood);shippingCrate(-87,-10,trim);
+    // Three short raised furrows, with a rough verge instead of a tiled slab.
+    const leaf=(x,y,u,v,col,light)=>{
+     poly('#223626',x-2,y+1,x+u-1,y+v,x+u+2,y+v,x+3,y-1);
+     poly(col,x,y,x+u,y+v,x+u+2,y+v+1,x+2,y-1);
+     box(x+u,y+v,2,1.5,light)
+    };
+    const grass=(x,y)=>{
+     for(let j=-1;j<2;j++)leaf(x,y,j*4,-3-floor(R()*6),hot?'#a68c46':'#718335',cold?snow:'#b3bf54')
+    };
+    for(let i=0;i<64;i++){
+     const x=61+floor(R()*66),y=-62+floor(R()*60);
+     oval(x,y,3+R()*6,2+R()*3,'#47352a56');
+     if(i%3===0)grass(x,y)
+    }
+    for(let j=0;j<3;j++){
+     const x=73+j*20,y=-57+2*j;
+     for(let i=0;i<51;i++){
+      const w=7+floor(R()*3),h=y+i;
+      box(x-w-1,h,2*w+2,2,'#412a26');
+      box(x-w,h,2*w-1,1.5,i%5?'#744532':'#67382a');
+      box(x-w+1,h,3+R()*5,1,'#96603b');
+      box(x-6+floor(R()*12),h,1+floor(R()*4),1,i%3?'#41232a':'#b87947')
      }
     }
-    for(let j=0;j<3;j++)shippingCrate(-101+j*22,-9,wood);
-    pennant(-11,-190,42,trim)
+    for(const x of [62,124]){
+     box(x-2,-60,4,56,'#3a2926');box(x-1,-60,2,54,'#93613a');box(x-1,-60,1,50,'#d2995b');
+     for(const y of [-59,-34,-6]){
+      box(x-3,y-5,6,10,'#462c29');box(x-2,y-4,4,8,wood);box(x-2,y-4,4,2,'#eec181');
+      box(x-1,y,2,2,ink)
+     }
+    }
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++){
+     const x=72+j*20+round(R()*3-1),y=-47+i*12+round(R()*2)+j;
+     oval(x,y,8,3,'#2c1c24ae');
+     if(j===0){
+      // Cabbage, dark outer leaves folding around the lighter heart.
+      oval(x,y-4,7,5,'#204132');
+      for(let l=-1;l<2;l++)leaf(x,y,l*7,-6-floor(R()*5),'#4f8246','#b1ca71');
+      oval(x,y-6,4,4,'#8cba61');box(x-2,y-9,4,2,'#d8de84');
+      leaf(x-3,y,6,-6,'#539044','#acd960')
+     }else if(j===1){
+      for(const a of [-3,3]){
+       const h=y+(a<0?0:-4);
+       oval(x+a,h-1,3.5,3,'#ae4721');box(x+a-3,h-3,5,3,'#f68b2d');box(x+a-2,h-3,2,1,sun);
+       for(const l of [-1,0,1])leaf(x+a,h-3,l*3,-4-floor(R()*5),'#608b30','#aec748')
+      }
+     }else{
+      for(const l of [-1,0,1]){
+       const a=x+l*4,h=y-9-floor(R()*7);
+       line('#987034',2,x,y,a,h);line('#ffd568',1,x-1,y-2,a-1,h);
+       for(let t=0;t<3;t++)box(a+(t%2?-2:0),h+t*2,3,2,t?gold:sun)
+      }
+     }
+    }
+    for(let i=0;i<25;i++){
+     const x=i<16?60+floor(R()*68):R()<.5?-120+floor(R()*39):22+floor(R()*35);
+     const y=i<16?(i%3?-3:-56)+floor(R()*6):-10+floor(R()*5);
+     grass(x,y);
+     if(i%4===0){box(x-1,y-7,3,3,i%8?'#f6ae5e':'#fff1c2');box(x,y-7,1,1,gold)}
+    }
    }else if(k==='Grove'){
     beam(0,-8,8,-136,29);
     for(let i=0;i<11;i++){
@@ -95856,8 +96056,115 @@ function tickMap(dt){
  if(Date.now()-worldTime>=220)advanceStations();
  tickWork(dt);if(!(steps%5))status(false)
 }
+// Service badges share the terrain cache's bounds. Keep their anchors on
+// the actual doors and group adjacent signs when the player zooms out.
+const places70=(()=>{
+ const symbols={
+  vault:['#ffc042','M-6 -1V-3Q-6 -6 -3 -6H3Q6 -6 6 -3V-1ZM-6 0H6V5H-6Z','M-1 -2H1V2H-1Z','#713827'],
+  market:['#ff8356','M-5 -5H5L7 0H-7ZM-5 1H-3V4H3V1H5V6H-5Z','M-3 -5H-1V0H-4ZM1 -5H3L4 0H1ZM-5 3H5V5H-5Z'],
+  anvil:['#d5effd','M-7 -4H7L5 0H2V3L5 5H-5L-2 3V0H-4Z','M-6 -4H6V-2H-5Z','#85bbd9'],
+  inn:['#fc995e','M-6 -5H-4V0H5V-3H7V5H5V3H-4V5H-6Z','M-3 -4H0V-1H-3ZM1 -3H4V-1H1Z'],
+  herbs:['#73eca0','M-3 -6H3V-4H2V-2L6 4L5 6H-5L-6 4L-2 -2V-4H-3Z','M-3 1H3L5 4H-5Z','#29837a'],
+  cook:['#ffb769','M-7 0H7L4 5H-4ZM-4 -5H-2V-1H-4ZM1 -6H3V-2H1Z'],
+  arcane:['#d8a8ff','M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z','M0 -3L2 0L0 3L-2 0Z'],
+  fletcher:['#aee67e','M-6 4L3 -5H6V-2L-3 7V4ZM0 -5H-4V-1Z'],
+  leather:['#efad70','M-6 -5L-3 -6Q0 -2 3 -6L6 -5L4 0L6 5L2 6L0 4L-2 6L-6 5L-4 0Z'],
+  gem:['#69e1ff','M-7 -2L-4 -5H4L7 -2L0 6Z','M-5 -2H5L0 0ZM-2 -4H2L0 4Z'],
+  library:['#fbe7b8','M-6 -5L-1 -3V6L-6 4ZM6 -5L1 -3V6L6 4Z'],
+  keep:['#f6ce87','M-6 -5H-3V-2H-1V-5H1V-2H3V-5H6V0H5V6H2V2H-2V6H-5V0H-6Z'],
+  waystone:['#8dd9ff','M0 -7L5 0L0 7L-5 0Z M0 -3L-2 0L0 3L2 0Z'],
+  trainer:['#ffd19b','M-6 -3H-3V0H-6ZM-2 -6H2V-2H-2ZM3 -3H6V0H3ZM-5 5L-2 0H2L5 5L0 4Z'],
+  quarry:['#e4f2ff','M-4 -6Q5 -7 6 4L1 -2L-5 -4Z','M0 -4L3 -2L-4 6L-6 4Z','#e19b51'],
+  wood:['#91e589','M0 -7L6 0H3L7 4H-7L-3 0H-6Z','M-1 2H1V7H-1Z','#ffc36d'],
+  fish:['#62e4fe','M-7 0Q-2 -8 4 -2L7 -4V4L4 2Q-2 8 -7 0Z','M-4 -2H-2V0H-4Z','#1a3254'],
+  den:['#ff8d6f','M-6 5V-1A6 6 0 1 1 6 -1V5H3V-1A3 3 0 1 0 -3 -1V5Z'],
+  cart:['#f1c98d','M-7 -5H-4L-2 -3H7L5 2H-4ZM-4 3H-1V6H-4ZM3 3H6V6H3Z']
+ };
+ const badges=new Map(),priority=Object.keys(symbols),bins=new Map(),cell=4096;
+ let indexed=false;
+ function badge(tag){
+  if(badges.has(tag))return badges.get(tag);
+  const [color,shape,inlay,tone]=symbols[tag],m=document.createElement('canvas');
+  m.width=m.height=36;const a=m.getContext('2d');a.translate(18,18);a.scale(2,2);
+  a.beginPath();a.arc(0,0,8.3,0,TAU);a.fillStyle='#0d1425';a.fill();
+  a.strokeStyle=color;a.lineWidth=.8;a.stroke();
+  a.fillStyle=color;a.fill(new Path2D(shape));
+  if(inlay){a.fillStyle=tone||'#fff3cf';a.fill(new Path2D(inlay))}
+  badges.set(tag,m);return m
+ }
+ function add(tag,name,x,y,rank=priority.indexOf(tag)){
+  if(!name||rank<0||!Number.isFinite(x+y))return;
+  const id=floor(x/cell)*8192+floor(y/cell);
+  if(!bins.has(id))bins.set(id,[]);
+  bins.get(id).push({tag,name,x,y,rank})
+ }
+ function index(){
+  for(const h of settles){
+   for(const e of h.profile?.builds||[])add(e.tag,e.n,e.poi?.X??e.x,e.poi?.Y??e.y+36);
+   for(const e of h.profile?.booths||[])add('market',e.n,e.x,e.y,3.5);
+   for(const e of h.points)if(!h.profile||e.tag==='waystone')add(e.tag,e.n,e.X,e.Y)
+  }
+  for(const p of reserves21.catalog)if(p.beds)add('quarry',p.n,p.x,p.y);
+  for(const p of forges52)add('anvil',p.n,p.X,p.Y);
+  for(const p of logging64.catalog)add('wood',p.n,p.x,p.y);
+  for(const p of fishCamps65.camps)add('fish',p.n,p.x,p.y);
+  for(const p of frontier8.dens60())add('den',p.n,p.X,p.Y);
+  for(const a of ways16.records)if(a.t===6)add('market','Road trader',a.x,a.y);
+  for(const p of coach18.stands)add('cart','Hire a cart',p.x,p.y);
+  indexed=true
+ }
+ function near(x,y,r){
+  if(!indexed)index();
+  const a=[];
+  for(let i=floor((x-r)/cell);i<=floor((x+r)/cell);i++)for(let j=floor((y-r)/cell);j<=floor((y+r)/cell);j++){
+   const bin=bins.get(i*8192+j);if(!bin)continue;
+   for(const p of bin)if(abs(p.x-x)<=r&&abs(p.y-y)<=r)a.push(p)
+  }
+  return a.sort((a,b)=>a.rank-b.rank)
+ }
+ const dots=[],radar=K('radar'),tip=document.createElement('span');
+ tip.id='placeTip70';radar.parentNode.appendChild(tip);
+ let hover=null;
+ function label(){
+  const hit=hover&&dots.find(d=>(d.x-hover.x)**2+(d.y-hover.y)**2<10**2);
+  let title='';
+  if(hit&&hit.names.length&&mainland8()&&!room){
+   title=hit.names.slice(0,6).join('\n');
+   if(hit.names.length>6)title+='\n+'+(hit.names.length-6)+' nearby'
+  }
+  if(tip.textContent!==title)tip.textContent=title
+ }
+ radar.addEventListener('pointermove',e=>{
+  if(!mainland8())return;
+  const r=radar.getBoundingClientRect();
+  hover={x:224*(e.clientX-r.left)/r.width,y:224*(e.clientY-r.top)/r.height};label()
+ });
+ radar.addEventListener('pointerleave',()=>{hover=null;label()});
+ function paint(g,sites,hx,hy,z,w){
+  dots.length=0;
+  g.save();g.setTransform(1,0,0,1,0,0);
+  const size=z<.03?14:16;
+  dots.push({x:w,y:w,names:[]});
+  for(const p of sites){
+   const x=w+round((p.x-hx)*z),y=w+round((p.y-hy)*z);
+   if((x-w)**2+(y-w)**2>(w-10)**2)continue;
+   let group=null,best=size*size;
+   for(const dot of dots){
+    const r=(dot.x-x)**2+(dot.y-y)**2;
+    if(r<best){best=r;group=dot}
+   }
+   if(group){if(!group.names.includes(p.name))group.names.push(p.name);continue}
+   dots.push({x,y,names:[p.name]});
+   g.drawImage(badge(p.tag),x-size/2,y-size/2,size,size)
+  }
+  g.restore();if(hover)label()
+ }
+ return {near,paint}
+})();
 function map8(canvas,full){
  if(full)return;
+ if(backdrop13&&backdrop13.z!==.051*radarScale())minimap();
+ if(canvas.width!==224)canvas.width=canvas.height=224;
  const g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);
  g.drawImage(K('surRadar'),0,0,canvas.width,canvas.height)
 }
@@ -96053,7 +96360,7 @@ function minimap(){
   frontierRadar8(base);ways16.radar(base);
   base.fillStyle='#c2fa98';
   for(const a of routes8)if(abs(a.x-hx)<reach&&abs(a.y-hy)<reach)base.fillRect(a.x-57,a.y-57,114,114);
-  backdrop13={tile,w,z,x:hx,y:hy,city:activeCity,inside:!!room}
+  backdrop13={tile,w,z,x:hx,y:hy,city:activeCity,inside:!!room,services:room?[]:places70.near(hx,hy,reach)}
  }
  g.setTransform(1,0,0,1,0,0);
  g.drawImage(backdrop13.tile,round((backdrop13.x-hx)*z)-margin,round((backdrop13.y-hy)*z)-margin);
@@ -96068,6 +96375,7 @@ function minimap(){
   g.fillStyle=awake?'#ff5d36':'#cf683e';g.fill()
  }
  if(!room){reserves21.radar(g,hx,hy,extent);logging64.radar(g,hx,hy,extent)}radarCamps14(g,hx,hy,extent);coach18.radar(g,hx,hy,extent);
+ places70.paint(g,backdrop13.services,hx,hy,z,w);
  if(realm.live)realm.marks62(g,hx,hy,z,w);
  trailPin7(g);
  if(mark&&!room){
