@@ -1719,6 +1719,37 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 
 /* Keep buffs below the vitals and notices above the supplies. */
 #buffRail{left:1.65em;top:1.47em;bottom:7.7em;display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+#heroLine71{display:flex;align-items:center;flex:none}
+#huntBadge71{
+ --frame71:#d9ac65;--size71:clamp(39px,2.6em,56px);
+ margin:0 0 .26em .78em;position:relative;width:var(--size71);height:var(--size71);padding:2px;
+ background:radial-gradient(ellipse at 50% 40%,#405368,#142338 64%,#070e1b);
+ border:1px solid var(--frame71);border-radius:6px;
+ box-shadow:0 0 0 2px #16131b,0 2px 6px 2px #0008,inset 0 0 0 2px #0b1322,inset 0 0 0 3px #b2894c77;
+ text-align:center;cursor:pointer;color:#ffdf99;isolation:isolate
+}
+#huntBadge71::before,#huntBadge71::after{content:"";position:absolute;width:5px;height:5px;top:calc(50% - 3px);background:var(--frame71);border:1px solid #382c26;transform:rotate(45deg)}
+#huntBadge71::before{left:-4px}#huntBadge71::after{right:-4px}
+#huntBadge71>*{pointer-events:none}
+#huntBadge71 canvas,#huntBadge71 svg{width:100%;height:100%;image-rendering:pixelated}
+#huntBadge71:hover,#huntBadge71:focus-visible{--frame71:#ffdc88;box-shadow:0 0 0 2px #16131b,0 0 9px #ffba5380,inset 0 0 0 2px #0b1322}
+#left71{position:absolute;bottom:-.59em;left:50%;transform:translateX(-50%);border-radius:4px;background:linear-gradient(#202939,#070e17);border:1px solid var(--frame71);min-width:1.68em;padding:.04em .28em;color:inherit;box-shadow:0 1px 3px #000b;text-shadow:0 1px 2px #000;font:bold clamp(13px,.85em,18px)/1.08 Arial,sans-serif;font-variant-numeric:tabular-nums}
+#huntBadge71.ready71{--frame71:#82e4ba;color:#abffdb;background:radial-gradient(#296e60,#102d32 68%,#091b25)}
+#writTip71{display:none;position:absolute;top:calc(100% + 17px);left:50%;transform:translateX(-50%);text-align:left;width:max-content;max-width:min(265px,88vw);padding:12px 15px 11px;border:1px solid #b38d55;border-radius:5px;box-shadow:0 3px 14px #0009,inset 0 0 0 3px #0b121d;background:linear-gradient(145deg,#243347fa,#080f1cfb);font:14px/1.36 'Segoe UI',Arial,sans-serif;color:#e6eff7;text-shadow:0 1px 2px #000}
+#writTip71>*{display:block}
+#huntBadge71:is(:hover,:focus-visible) #writTip71{display:block}
+#buffRail:has(#huntBadge71:is(:hover,:focus-visible)){z-index:4}
+#writType71{font:bold 10px Arial;letter-spacing:1.35px;text-transform:uppercase;color:#debb80}
+#preyName71{color:#fff0c6;font:18px/1.2 Georgia,serif;margin:.28em 0}
+#progress71{color:#9debd4;font-weight:600}
+#huntingGround71{font-size:13px;margin:3px 0 0;color:#c9d9e9;white-space:pre-line}
+#writStats71{margin-top:8px;padding-top:7px;border-top:1px solid #81643eaa;color:#ffdd9c;font-size:13px}
+#writHelp71{font:italic 13px Georgia;color:#c0c9d8;margin-top:5px}
+@media(max-width:760px){
+ #heroLine71{flex-direction:column;align-items:flex-start}
+ #huntBadge71{margin:1.02em 0 1.12em .6em;--size71:37px}
+ #writTip71{top:0;left:calc(100% + 10px);transform:none;max-width:calc(100vw - 94px)}
+}
 #buffRail #hero{position:static;flex:none;width:max-content;margin-bottom:.1em}
 #buffRail #dropStack{position:static;flex-shrink:0;margin-top:auto;left:auto;bottom:auto;top:auto}
 #activeBrews{margin:0 0 .42em 4.63em;display:grid;grid-template-columns:repeat(6,2.34em);grid-auto-rows:3em;align-content:start;padding:.14em .09em;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#9b7847 #0b1220;pointer-events:none}
@@ -3939,7 +3970,7 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
   <div id="work" hidden><span id="workName"></span><div class="track"><i id="workFill"></i></div></div>
   <div id="guide"></div>
   <div id="notice"></div><div id="eggFind" role="status" hidden></div>
-  <div id="xpDrops"></div><div id="buffRail"><section id="hero" data-tip="Knight">
+  <div id="xpDrops"></div><div id="buffRail"><div id="heroLine71"><section id="hero" data-tip="Knight">
     <div id="portrait"><canvas id="face" width="112" height="112"></canvas><b id="level">1</b></div>
     <div id="vitals">
       <button class="heroName" data-do="combat" id="combatMode" data-tip="Combat">Combat</button>
@@ -3947,7 +3978,24 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
       <div class="bar mp"><i></i><strong></strong></div>
       <div class="bar xp"><i></i></div>
     </div>
-  </section><div id="activeBrews" role="list" aria-label="Active buffs"></div><div id="dropStack"><div id="feed"></div></div></div><aside id="buffInfo" role="tooltip" hidden></aside>
+  </section>  <button type="button" id="huntBadge71" data-do="huntBadge71" aria-describedby="writTip71" aria-haspopup="dialog" hidden>
+   <canvas id="prey71" width="96" height="96" aria-hidden="true"></canvas>
+   <svg id="storm71" hidden viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke-linecap="round">
+    <circle cx="20" cy="20" r="12" stroke="#894fad" stroke-width="5"/>
+    <path stroke="#dcadff" stroke-width="3" d="M4 22C1 4 31 0 29 15C28 21 22 21 20 19M36 18C39 36 9 40 11 25C12 19 18 19 20 21"/>
+    <path fill="#fff0ff" d="M20 10L23 17L30 20L23 23L20 30L17 23L10 20L17 17Z"/>
+   </svg>
+   <span id="left71"></span>
+   <span id="writTip71" role="tooltip">
+    <span id="writType71">Mercenary assignment</span>
+    <strong id="preyName71"></strong>
+    <span id="progress71"></span>
+    <span id="huntingGround71"></span>
+    <span id="writStats71"></span>
+    <span id="writHelp71">Open hunt journal</span>
+   </span>
+  </button>
+</div><div id="activeBrews" role="list" aria-label="Active buffs"></div><div id="dropStack"><div id="feed"></div></div></div><aside id="buffInfo" role="tooltip" hidden></aside>
   <div id="prompt"></div>
   
   <section id="nearLoot" aria-label="Nearby loot" hidden></section>
@@ -7755,22 +7803,6 @@ if(quarry&&target.kind!=='slayer')oval(p.x+ox,p.y*Y+oy+1,(p.radius||12)+5,8,k,1.
  taskChevron(m.x,m.y,m.a,k,1)
 }
 
-function slayerTracker(){
-const t=data.slayer.task;
-if(!t||pin&&pin.kind!=='hunt')return;
-if(t.vortex&&t.done===0){
-const dest=slayerDestination();
-  dom('task','Mercenary · Monster vortex');
-  dom('goal',(dest?round(dist(hero,dest)/10)+' m · ':'')+masters[t.master].city+' · L for details');return
-}
-const done=t.done===t.count;
- dom('task',done?'Mercenary · Report to '+masters[cwMaster()].name:species[t.target][0]+' · '+t.done+' / '+t.count);
-const p=slayerDestination(),area=done?masters[cwMaster()].city:t.master!==cwMaster()?realms[t.master].city:species[t.target][1];
-if(!p&&!done&&t.master===cwMaster()){
-  dom('goal',area+' · '+quarryStatus(t.target));return
-}
- dom('goal',area+(p?' · '+round(dist(hero,p)/10)+' m':'')+' · L for details')
-}
 function assignmentCard(){
 const t=data.slayer.task;
 if(!t)return '';
@@ -49402,7 +49434,7 @@ if(pin?.kind==='hunt'||pin?.kind==='lair'){
   dom('goal',dist(hero,pin)>50?round(dist(hero,pin)/10)+' m · see map':pin.kind==='hunt'?'J · Strike   R · Vortex':'E · Enter lair')
 }else if(target&&(!pin||fieldTarget(pin))){dom('task','Wilderness');dom('goal','J · Strike &nbsp; R · Vortex &nbsp; F · Eat')}
 else if(!pin&&dist(hero,{x:0,y:0})<245)dom('goal',caps8.journal+' · Hunts   / · Item guide');
- slayerTracker();vortexTracker()
+ vortexTracker()
 if(pin?.kind==='hunt'&&dist(hero,pin)<88)pin=null
 }
 function gemRecord(tier){
@@ -50615,7 +50647,82 @@ if(run.areaName!==name){
 }
 const cdValues=new Float64Array(6),cdNodes=[];
 let foodNode=null,balmNode=null;
+// This is a view of the saved contract, including kills credited together.
+// Keep it independent of both the selected waypoint and the story objective.
+const huntBadge71=(()=>{
+ const button=$('huntBadge71'),canvas=$('prey71'),storm=$('storm71');
+ let previous=null,painted=-1,progress=-1,streak=-1,marks=-1,lastRun=null,
+     lastStorm=null,nextBearing=0,inspect=false;
+ function portrait(target){
+  if(painted===target)return;
+  painted=target;
+  setHidden(canvas,target<0);storm.toggleAttribute('hidden',target>=0);
+  if(target<0)return;
+  const model=creatureStudio.field[target],cut=model?.cuts[1];
+  const g=canvas.getContext('2d');
+  g.clearRect(0,0,96,96);
+  if(!cut){painted=-1;return}
+  const z=min(82/cut.w,70/cut.h),w=round(cut.w*z),h=round(cut.h*z);
+  g.imageSmoothingEnabled=false;
+  g.drawImage(model.img,cut.u,cut.v,cut.w,cut.h,round(48-w/2),round(42-h/2),w,h)
+ }
+ function location(t){
+  const place=$('huntingGround71');
+  if(t.done>=t.count){hudText(place,'Collect your rewards from any Mercenary Master.');return}
+  const camp=camps14[t.gate14],p=t.vortex?run.vortex:mainland8()?homeland.taskSite8():null;
+  const area=t.vortex?masters[t.master].city:camp?.name||p?.name||species[t.target][1];
+  const bearing=p&&inspect?round(dist(hero,p)/10)+' m '+vortexBearing(p,hero):'';
+  hudText(place,area+(bearing?'\n'+bearing:''))
+ }
+ function sync(){
+  const state=data.slayer,t=state?.task;
+  if(!t||!run.world||run.home||run.nursery||run.isle||run.complete||hero.hp<=0){
+   if(!button.hidden){setHidden(button,true);previous=null;lastRun=null;lastStorm=null;inspect=false}
+   return
+  }
+  const v=t.vortex&&(run.reach||run.land===t.master)?run.vortex:null;
+  const ready=t.done>=t.count;
+  const left=ready?0:v?max(0,vortexGoal()-v.kills):max(0,t.count-t.done);
+  const step=ready?-2:left;
+  if(previous===t&&lastRun===run&&lastStorm===v&&progress===step&&marks===state.marks&&streak===state.streak){
+   if(inspect&&time>=nextBearing){nextBearing=time+.35;location(t)}
+   return
+  }
+  previous=t;progress=step;lastRun=run;lastStorm=v;marks=state.marks;streak=state.streak;
+  const title=t.vortex?'Monster vortex':species[t.target][0];
+  const bossStage=!!v&&!ready&&left===0;
+  const status=ready?'Assignment complete':bossStage?'Defeat the vortex boss':v?left+' left to summon the boss':
+    t.vortex?'Seal the vortex':left+' left · '+t.done+' / '+t.count+' defeated';
+  portrait(t.vortex?-1:t.target);
+  hudClass(button,'ready71',ready);
+  hudText($('left71'),ready?'✓':bossStage?'Boss':left);
+  hudText($('preyName71'),title);
+  hudText($('progress71'),status);
+  hudText($('writStats71'),fmt(marks)+' marks  ·  Streak '+fmt(streak));
+  hudText($('writHelp71'),'Open hunt journal  ·  '+caps8.journal);
+  button.setAttribute('aria-label','Mercenary assignment, '+title+', '+status+'. Open hunt journal');
+  location(t);setHidden(button,false)
+ }
+ function detail(on){
+  inspect=on;nextBearing=time+.35;
+  if(on&&previous)location(previous)
+ }
+ button.addEventListener('pointerenter',()=>detail(true));
+ button.addEventListener('pointerleave',()=>detail(false));
+ button.addEventListener('focus',()=>detail(true));
+ button.addEventListener('blur',()=>detail(false));
+ function open(){
+  const t=data.slayer.task;
+  if(!t||button.hidden||mode||!run.world||run.home||run.complete)return;
+  if(!t.vortex)journalIndex=recordId(t.target);
+  const was=run.keepBook;
+  run.keepBook=true;
+  try{menu('journal')}finally{run.keepBook=was}
+ }
+ return {sync,open}
+})();
 function hud(force=false){
+ huntBadge71.sync();
 if(run?.nursery){nurseryHUD();return}
 if(buildingHud)return hudPass(force);
  pendingVis.clear();buildingHud=true;
@@ -61686,6 +61793,7 @@ if(k.startsWith('bar29-')||k==='editBar29'){barAction29(k);return}
  uiAudio.action(k);
 if(k==='signout27'){if(guest42)leaveGuest42();else accounts.signout();return}
 if(k==='multiplayer'||k==='sound'||k==='full'){utility70(k);return}
+if(k==='huntBadge71'){huntBadge71.open();return}
 if(k==='radarMove'){radarMove(e);return}
 if(k==='radarIn'||k==='radarOut'){radarZoom(k==='radarIn'?1:-1);return}
 
@@ -94278,7 +94386,7 @@ const saveBook=()=>({version:3,firstSite42:stage(3)>0?firstSite42:0,cut39:stage(
    dom('goal',packLabel(b)+(!b.claim38&&dist(p,hero)>172?' · '+vortexBearing(p,hero)+' '+round(dist(p,hero)/10)+' m':''));
    return
   }
-  if(!tracked||flight||run.coach18?.moving||isDone(tracked)||mark&&!mark.quest23)return;
+  if(!tracked||flight||run.coach18?.moving||isDone(tracked)||mark&&!mark.quest23&&mark.gateHunt14==null)return;
   const j=places.find(j=>j.id===tracked&&j.kind!=='L');if(!j)return;
   dom('task',title(j.id)+' · '+j.q.n);
   if(j.town42!=null){dom('goal',(j.i?'1 / 2 · ':'Either order · ')+name(j)+' · '+(j.town42?'Ironbell vise':'Shipping House'));return}
@@ -96182,12 +96290,6 @@ function hud8(){
  const local8=current?null:routes8.find(t=>abs(t.x-hero.x)<640&&abs(t.y-hero.y)<530);
  dom('task',current?'Homeland':local8?local8.n:'Wilds · Lv '+frontierLevel8(hero.x,hero.y));
  dom('goal',local8?'Lv '+huntLevel(species[choice10(local8)][4])+' · '+species[choice10(local8)][0]:'M · Atlas &nbsp; F2 · Field guide');
- const writ=data.slayer.task;
- if(writ?.gate14!=null&&!flight){
-  const a=camps14[writ.gate14],done=writ.done===writ.count;
-  dom('task',species[writ.target][0]+' · '+writ.done+' / '+writ.count);
-  dom('goal',done?'Return to any Mercenary Master':a.name+' · '+(bearing8({X:taskSite8().x,Y:taskSite8().y})))
- }
  if(!flight&&run.south&&hero.x>90&&hero.x<1160&&hero.y>850&&hero.y<2500){
   const f=run.south;
   if(f.roost.boss||f.roost.kills||f.dairy||f.herd||data.south.stage>0&&data.south.stage<4||override?.southMob||f.marks.henhouse)southHud()
