@@ -326,7 +326,6 @@ button.entry:hover,.entry.chosen{background:#263544;border-color:#a8814c}
  #game #hud #gather:has(.fieldLine44){padding:0;bottom:clamp(94px,55vh,420px);left:50%;max-width:94vw;font-size:clamp(11px,2.8vw,13px)}
  #game #gather .tradeGame:has(.fieldLine44){white-space:normal;min-width:0;width:92vw;max-width:100%;padding:.4em .55em}
  #game #gather .tradeGame:has(.fieldLine44) .tradeHead{flex-wrap:wrap}
- #game #gather .tradeGame:has(.fieldLine44) .chips span{min-width:2em;margin-left:.25em}
 }
 
 #trainMenu31 .trade43{padding:10px 12px;color:#d3e2e2;line-height:1.5;font:14px/1.55 system-ui;border-left:3px solid #b78c56;margin:9px 0;background:#1d3540}
@@ -1609,14 +1608,8 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .lootLine time{margin-left:auto;padding-left:.6em;font-size:.88em;color:#a4bbcd;font-variant-numeric:tabular-nums}
 .lootLine time.fading{color:#ff9067}
 .tradeGame{background:linear-gradient(135deg,#132b36fa,#091424f5);padding:.75em 1em;border:1px solid #939575;border-radius:5px;box-shadow:inset 0 0 0 2px #0a121a,0 4px 15px #04070d88;text-align:center;min-width:22em;font-size:.94em}
-.tradeGame.timber{background:linear-gradient(135deg,#28322bf7,#101d24f9);border-color:#a88152}
 .tradeHead{font-family:Georgia,serif;color:#ffe0a1;font-size:1.04em}
 .tradeHead b{margin:0 .8em 0 .4em}
-.chips{margin:.62em 0;font-size:.95em;color:#e5dfca}
-.chips span{display:inline-block;min-width:2.84em;padding:.28em .2em;margin-left:.52em;border-radius:3px;border:1px solid #9b7958;background:#422f23;color:#ffe3ac;box-shadow:0 2px #0a111c;font-weight:bold}
-.chips .done{background:#285340;color:#afffac;border-color:#80c684}
-.chips .next{color:#271904;background:#edc172;border-color:#fff3c4;box-shadow:0 0 9px #ffcb584f}
-.chips .miss{color:#eea386;background:#462725}
 .tradeTrack,.tension{background:#080f17;position:relative;border-radius:2px}
 .tradeTrack{height:4px;margin:.6em 0}
 .tradeTrack i{display:block;height:100%;width:var(--catchProgress,0%);background:linear-gradient(90deg,#8f612b,#ffd57a)}
@@ -5757,27 +5750,17 @@ if(j.n.remaining!=null&&!seamReady(j.n))return;
  j.tapped=j.precise=false;
 const speed=(1+.4*giftStacks(11))*(1+.025*data.estate.tools);
  j.duration=range(1.04,1.48)/speed;
-if(j.kind==='ore'&&j.n.grade<2){j.target=range(.40,.70);j.width=.21}
-else if(j.kind==='ore'){
-  j.duration*=1.15+.18*j.n.grade;j.target=range(.29,.81);j.width=.13-.009*j.n.grade
-}
-if(j.kind==='wood'){
 const grade=j.n.grade;
-  j.cut=0;j.grain=Array.from({length:grade<2?2:grade<5?3:4},()=>Math.random()<.5?'Z':'X');
-// Preserve a readable response window even at maximum tool speed.
-if(!j.chain28)j.woodBase28=max(1.48+grade*.20,j.duration*speed*(1.12+.18*grade));
-  j.duration=j.woodBase28/speed/(1+.10*min(6,j.chain28||0))
-}else if(j.kind==='ore')j.width*=1-.08*min(6,j.chain28||0);
+if(grade<2){j.target=range(.40,.70);j.width=.21}
+else{j.target=range(.29,.81);j.width=.13-.009*grade}
+ j.width*=1-.08*min(6,j.chain28||0);
+if(j.kind==='wood')j.duration=max(1.48+grade*.20,j.duration*speed*(1.12+.18*grade))/speed;
+else if(grade>=2)j.duration*=1.15+.18*grade;
 if(j.kind==='ore'&&!run.isle&&mainland8())
   j.duration*=[1,1,1.16,1.38,1.46,1.57,1.61,1.65][j.n.grade];
  j.t=0;j.phase=0;j.beats=0;j.field44=fieldCue44(j);
-if(j.kind==='ore'){
-  gatherMeter('--tippos','0%');
-if(j.n.remaining!=null)jobHud()
-}else if(j.kind==='wood'){
-  gatherMeter('--catchProgress','100%');
-  jobHud()
-}
+ gatherMeter('--tippos','0%');
+ jobHud()
 }
 
 function rawCount(){return bagCount('ore')+data.stock.raw.reduce((total,count)=>total+count,0)}
@@ -5875,8 +5858,7 @@ if(j.kind==='ore'&&rushing())dt*=n.remaining!=null?2:1.5;
 // Hold the last swing so a falling tree or full pack cannot steal the prompt.
 if(j.strike>0&&(n.left===1||!run.mine&&bagSpace(n.kind)+capacity25()-used()<=1))return;
  j.t+=dt;j.phase=min(1,j.t/j.duration);hero.charge=j.t;
-if(j.kind==='ore')gatherMeter('--tippos',min(100,100*j.phase/.76)+'%');
-if(j.kind==='wood')gatherMeter('--catchProgress',max(0,100-100*j.phase/.76)+'%');
+ gatherMeter('--tippos',min(100,100*j.phase/.76)+'%');
 if(!j.beats&&(j.t>=.76*j.duration||j.kind==='ore'&&j.precise)){
   j.beats=1;
   j.chain28=j.precise?(j.chain28||0)+1:0;
@@ -6676,7 +6658,7 @@ return '<section class="info"><div class="row"><div><h3>'+w.name+'</h3><small>'+
    (local?action('shore'+i,here?'Locate':'Resting',!!here,true):action('atlas','Travel atlas'))+'</div>'+
    w.stock.map(f=>'<div class="row"><span>'+f.name+'</span><small class="'+(lv(5)>=f.level?'positive':'negative')+'">'+tackleName(f.method)+' · Lv '+f.level+'</small></div>').join('')+'</section>'
 }).map((html,i)=>({html,local:!!run.reach||waters[i].land===run.land}));
-return '<h2>Fishing waters</h2>'+skillMeter(5)+'<p>Choose a local shore to track. Five additional species live only in sinkhole pools. Hold and release Z to track the turquoise band for faster catches. Stay in it for half your catch progress for a second fish. Press R for Feeding Frenzy at level 10. All catches are raw. A Fishing bag holds 150 fish and supplies your cooking fire. Rods use worm bait and fly fishing uses feather lures. Buy supplies at the Fishing Shop or General Store. Fishing stops when your pack is full. Fishing spots stay open until you choose to move on.</p><div class="waters">'+rows.sort((a,b)=>b.local-a.local).map(a=>a.html).join('')+'</div>'
+return '<h2>Fishing waters</h2>'+skillMeter(5)+'<p>Choose a local shore to track. Five additional species live only in sinkhole pools. Hold and release Space to track the turquoise band for faster catches. Stay in it for half your catch progress for a second fish. Press R for Feeding Frenzy at level 10. All catches are raw. A Fishing bag holds 150 fish and supplies your cooking fire. Rods use worm bait and fly fishing uses feather lures. Buy supplies at the Fishing Shop or General Store. Fishing stops when your pack is full. Fishing spots stay open until you choose to move on.</p><div class="waters">'+rows.sort((a,b)=>b.local-a.local).map(a=>a.html).join('')+'</div>'
 }
 function fishingView(){
 const w=waters[run.station.waterId],skill=data.skills[5],level=skill.l;
@@ -6725,14 +6707,6 @@ if(!rank)return '<small>'+p.name+' unlocks at level 10</small>';
 const active=fieldPower(k);
 return '<kbd>R</kbd> '+p.name+' · '+(active?'<b>'+p.effect(rank)+' · '+(wait-48)+'s</b>':wait>0?'Ready in '+wait+'s':p.effect(rank))
 }
-function splitWood57(j){
-// Precision has one optional key. Allow up to 450 ms within the original
-// window. Answering it early lands the swing immediately, even on a miss.
-const cue=j.field44,wait=cue&&!cue.hit&&!cue.miss ? .45 : 0;
- j.t=max(j.t,j.duration*.76-wait);
-// Use normal reach, capacity, depletion and reward checks exactly once.
- tickWork(0)
-}
 function fieldInput(k){
 const j=job,kind=j?.kind,p=fieldPowers[kind];
 if(!p)return false;
@@ -6744,36 +6718,8 @@ if(!(data[p.clock]>Date.now())){
 }
 return true
 }
-if(kind==='fish'){
-if(k!=='KeyZ')return false;
-  keys.KeyZ=true;return true
-}
-if(k!=='KeyZ'&&k!=='KeyX')return false;
-if(j.beats||j.strike>0)return true;
-if(j.precise&&j.field44&&!j.field44.hit&&!j.field44.miss){
-  j.field44.hit=k.slice(-1)===j.field44.key;j.field44.miss=!j.field44.hit;
-  splitWood57(j);jobHud();return true
-}
-if(j.tapped)return true;
-if(k.slice(-1)!==j.grain[j.cut]){
-  j.chain28=0;j.tapped=true;tone(147,106,.12,.09);jobHud();return true
-}
- j.cut++;tone(280+j.cut*87,360+j.cut*87,.1,.08,'triangle');
-if(j.cut===j.grain.length){
-  j.precise=j.tapped=true;
-  splitWood57(j);
-if(j.beats||job===j){
-   floating(j.n,'Clean split!','#d7ffa2',true);
-   burst(j.n.x,j.n.y,'#f7c976',10,61,18)
-}
-}
- jobHud();return true
-}
-function showTimber(j){
-const chips=j.grain.map((k,i)=>'<span class="'+(i<j.cut?'done':j.tapped?'miss':i===j.cut?'next':'')+'">'+(k==='Z'?'◂ ':'')+k+(k==='X'?' ▸':'')+'</span>').join('');
-const hint=j.precise?'Clean split':j.beats?'Next swing…':j.tapped?'Missed · normal swing':'Match the grain';
- dom('gather','<div class="tradeGame timber"><div class="tradeHead">Woodcutting · '+treeName(j.n)+' <b>+'+j.collected+'</b><small>Backspace · Stop</small></div>'+
- '<div class="chips">'+hint+chips+streakHint28(j)+'</div><div class="tradeTrack"><i></i></div>'+fieldPowerText44('wood')+fieldLine44(j)+'</div>')
+if(kind==='fish'&&k==='Space'){keys.Space=true;return true}
+return false
 }
 function newCast(j){
  j.pull=.10;j.swim=range(0,TAU);j.control=0;j.hooked=false;j.inside=false;
@@ -6787,7 +6733,7 @@ const rank=fieldPower('fish');
 // independent of catch progress, including during Feeding Frenzy.
  j.swim+=dt*(2.1+(j.pool?.[0]?.level||1)/100);
  j.center=.5+.19*sin(j.swim);
- j.pull=clamp(j.pull+dt*(keys.KeyZ?1.02:-.78),.01,.99);
+ j.pull=clamp(j.pull+dt*(keys.Space?1.02:-.78),.01,.99);
 const width=j.band+(rank ? .04 : 0);
  j.inside=abs(j.pull-j.center)<=width;
 const advance=dt*(rank?1.25+.25*rank:1)*(j.inside?2.4:1);
@@ -6807,7 +6753,7 @@ return advance
 function showAngling(j){
  dom('gather','<div class="tradeGame angling"><div class="tradeHead">Fishing · '+fishMethods[j.recipe]+(baitId(j.recipe)?' · '+carry(baitId(j.recipe))+' bait':'')+' <b>+'+j.collected+'</b><small>Backspace · Stop</small></div>'+
  '<div class="tension"><i></i><em></em></div><div class="tradeTrack"><i></i></div>'+
- '<div class="reelHint">'+(j.hooked?'<b>Double catch secured</b>':'Hold / release <kbd>Z</kbd> to stay in turquoise')+'</div>'+fieldPowerText44('fish')+'</div>')
+ '<div class="reelHint">'+(j.hooked?'<b>Double catch secured</b>':'Hold / release <kbd>Space</kbd> to stay in turquoise')+'</div>'+fieldPowerText44('fish')+'</div>')
 }
 function reelCatch(j){
 const bait=baitId(j.recipe);
@@ -6822,7 +6768,7 @@ if(packed)data.gatherBags.fish[fishSlots.get(id)]+=packed;
 if(count>packed)adjust(id,count-packed);
  accounts.record('fish',id,count,boost28(5));xp(5,f.xp*count,true);j.collected+=count;
  floating(hero,'+'+count+' '+f.name,'#94ecff',true);sound('loot');
-if(run.isle&&j.n.islandSpot){cancelWork();nextIsle42();return}
+if(run.isle?.step===5&&j.n===run.isle.spots[5])nextIsle42();
  j.phase=j.beats=j.t=0;hero.charge=.01;newCast(j);
 if(!canGather(j))packStop();
 else if(bait&&!carry(bait)){cancelWork();baitWarning(bait)}
@@ -8500,7 +8446,7 @@ return n.pending=lo+floor(Math.random()*(cap-lo+1))
 }
 function rushBonus(){return lv(1)>=75?3:lv(1)>=40?2:lv(1)>=10?1:0}
 function rushing(){return Date.now()<(data.rushReady||0)-48000}
-function miningInput(k){
+function swingInput69(k){
 const j=job;
 if(k==='KeyR'){
 if(!rushBonus()||data.rushReady>Date.now())return;
@@ -8516,7 +8462,10 @@ if(j.field44){
    j.field44.miss=!j.field44.hit
 }
   j.precise=true;j.t=j.duration*.76;
-if(j.n.remaining!=null){
+if(j.kind==='wood'){
+   const before=j.collected;tickWork(0);jobHud();
+   if(j.collected===before)return
+}else if(j.n.remaining!=null){
 // Resolve on this input. Do not report a hit that could not be paid.
 const before=j.collected;
    repeatGather(j,0);
@@ -8526,13 +8475,14 @@ if(j.collected===before)return;
   floating(j.n,'Perfect!','#ffe29a',true);tone(720,948,.16,.15,'triangle')
 }else{j.chain28=0;floating(j.n,'Miss','#efaf95',true)}
 }
-function miningHud(j){
+function swingHud69(j){
 const n=j.n,seam=n.remaining!=null,rush=rushing(),bonus=rushBonus(),wait=Math.ceil(((data.rushReady||0)-Date.now())/1000);
 const quick=seam&&j.strike>0?'<div><kbd>E</kbd> Instant strike · '+Math.ceil(j.strike)+'s</div>':'';
 const hint=j.precise?'Perfect strike!':j.tapped?'Missed · normal swing':j.beats?'Next swing…':'Press <kbd>Space</kbd> when the marker hits gold';
 const bar='<div class="seamBar"><i style="left:'+100*(j.target-j.width)+'%;width:'+200*j.width+'%"></i>'+fieldBar44(j)+'<em></em></div>';
-const power=bonus?'<div><kbd>R</kbd> '+(rush?'<b>Rush '+(wait-48)+'s · '+(seam?'2×':'1.5×')+' speed</b>':wait>0?'Rush · '+wait+'s':'Rush · '+(seam?'2× speed':'1.5× speed · +'+bonus+' ore'))+'</div>':'';
- dom('gather','<div class="tradeGame mining"><div class="tradeHead">'+(n.colossus?'Colossus':'Mining')+' · '+resource(n)[0]+' <b>+'+j.collected+'</b>'+(n.meteor28?' · '+meteorTime28():seam?' · '+n.remaining+' left':'')+'<small>Backspace · Stop</small></div>'+bar+hint+streakHint28(j)+power+quick+fieldLine44(j)+'</div>')
+const wood=j.kind==='wood';
+const power=wood?'<div>'+fieldPowerText44('wood')+'</div>':bonus?'<div><kbd>R</kbd> '+(rush?'<b>Rush '+(wait-48)+'s · '+(seam?'2×':'1.5×')+' speed</b>':wait>0?'Rush · '+wait+'s':'Rush · '+(seam?'2× speed':'1.5× speed · +'+bonus+' ore'))+'</div>':'';
+ dom('gather','<div class="tradeGame mining"><div class="tradeHead">'+(wood?'Woodcutting · '+treeName(n):(n.colossus?'Colossus':'Mining')+' · '+resource(n)[0])+' <b>+'+j.collected+'</b>'+(n.meteor28?' · '+meteorTime28():seam?' · '+n.remaining+' left':'')+'<small>Backspace · Stop</small></div>'+bar+hint+streakHint28(j)+power+quick+fieldLine44(j)+'</div>')
 }
 function paySwing(j,count,precise44=false){
 if(!trained(j.n)||!canGather(j.n)||j.n.meteor28&&!meteorStart28(j.n,Date.now()))return false;
@@ -29353,7 +29303,6 @@ function fieldCue44(j){
 const v=data.fieldwork44?.[j.kind];
 if(v?.mode!==2||!fieldReady44())return null;
 const i=v.points%6,p=floor(v.points/6)%4;
-if(j.kind==='wood')return {key:['ZXZXZX','XXZZXZ','ZZXZZX','XZZXXZ'][p][i]};
 // Place the striped band within the existing gold zone. Never narrow normal success.
 const side=[[-1,0,1,0,-1,1],[1,-1,1,-1,1,-1],[-1,-1,0,0,1,1],[0,1,1,0,-1,-1]][p][i];
 const width=j.width*.64;
@@ -29371,7 +29320,7 @@ let text;
 if(v.mode===2){
 const c=j.field44;
 const hint=!c?'Next swing':c.hit?'On target':j.beats||c.miss||j.tapped&&!j.precise?'Next swing':
-   k==='wood'?(j.precise?'Bonus · tap <kbd>':'After split, tap <kbd>')+c.key+'</kbd>':'Aim at stripes';
+   'Aim at stripes';
   text='Precision · '+hint+' · '+(v.points%6)+'/6'
 }else{
 const r=v.rounds[v.tier],a=fieldStage44(v,k);
@@ -29457,7 +29406,7 @@ const old=v.rounds[v.tier],a=fieldStage44(v,k);
 if(!open)ui+='<small>Requires '+disciplines[id]+' '+resource(node)[1]+' and '+toolLabel28(node)+' or better.</small>';
 if(!here)ui+=btn((r.cycle||r.leg||r.qty?'Resume':'Start')+' Tier '+(t+1)+' survey',()=>choose(k,1),open&&fieldReady44());
 if(here)ui+=fieldMarks44(k,route[r.leg],btn);
-  ui+='<small>'+(ore?'Press Space on the striped part of the gold band.':'After a clean split, tap the bonus Z or X right away for extra XP. Skipping it still earns the log.')+
+  ui+='<small>'+'Press Space on the striped part of the gold band for bonus XP.'+
    ' '+floor(v.points/6)+' patterns · '+v.points%6+'/6 hits</small>';
 if(!drill)ui+=btn(v.points?'Resume precision':'Start precision',()=>choose(k,2),fieldReady44());
 if(v.mode)ui+=btn('Pause '+(survey?'survey':'precision'),()=>choose(k,0));
@@ -30115,10 +30064,15 @@ if(s.fighting)return s.outside||!s.foe?s.ring:s.foe;
 if(s.step===8&&(s.brief||interacting===s.spots[7]))return s.spots[7];
 return s.spots[s.step]
 }
+function fishingPier69(s){
+ return !s.mine&&s.step>=5&&!s.fighting&&!s.departing?s.spots[5]:null
+}
 function nearIsle43(){
 const s=run.isle,n=isleGoal42();
 if(s.departing||s.fighting)return;
 if(dist(hero,n)<48)return n;
+const pier=fishingPier69(s);
+if(pier&&dist(hero,pier)<48)return pier;
 if(s.step===8&&!s.mine&&dist(hero,s.spots[7])<48)return s.spots[7];
 if(s.mine&&dist(hero,s.exit)<48)return s.exit;
 if(!s.mine&&s.step!==7&&dist(hero,s.mouth)<48)return s.mouth
@@ -30392,8 +30346,11 @@ if(dist(hero,n)<48)isleUse42(n);
 function isleClick42(p){
 const s=run.isle;
 if(s.fighting||s.departing)return false;
+const pier=fishingPier69(s);
+if(pier&&hypot(pier.waterX-p.x,(pier.waterY-p.y)*Y)<40){walkIsle43(pier);return true}
 let n=isleGoal42();
-if(s.step===8&&!s.mine){
+if(pier&&abs(pier.x-p.x)<=36&&(pier.y-p.y)*Y>=-24&&(pier.y-p.y)*Y<=56)n=pier;
+else if(s.step===8&&!s.mine){
 const b=s.spots[7],dy=(b.y-p.y)*Y;
   n=abs(b.x-p.x)<=50&&dy>=-24&&dy<=125?b:s.spots[8]
 }
@@ -30413,15 +30370,15 @@ if(i===8&&!s.mine&&n===s.spots[7]){
 if(s.brief)ringBell44();else enterArena43();
   return
 }
+if(n===fishingPier69(s)){
+const f=fishBook[1];startWork(n,'fish',3.25,f.method);
+if(job){job.pool=[f];newCast(job)}return
+}
 if(n!==isleGoal42())return;
 if(i===7){if(!s.brief)enterArena43();else if(s.lesson===3)ringBell44();else{s.minimized=false;s.lesson++;s.view=''}return}
 if(i===8){s.confirm=true;s.minimized=false;s.view='';return}
 if(collecting(n)){startWork(n,n.kind);return}
 if(data.isleWork45!=null&&(i===2||i===3)){openShoreLesson46(s,n);return}
-if(i===5){
-const f=fishBook[1];startWork(n,'fish',3.25,f.method);
-if(job){job.pool=[f];newCast(job)}return
-}
 const need=i===2?(!materialCount('m0')?0:!materialCount('m1')?1:-1):i===4&&!materialCount('l0')?3:i===6&&!materialCount(fishBook[1].id)?5:-1;
 if(need>=0){s.step=data.island42=need;s.view='';s.minimized=false;save();log('Missing supplies · '+isleGoal42().label);return}
 if(!viaLesson&&(i===4||i===6)){openShoreLesson46(s,n);return}
@@ -30702,10 +30659,10 @@ const isleChapters43=[
  ['Copperdeep','Aim for the gold band','Press E at the orange seam to start mining. Tap Space as the marker reaches gold for bonus ore. A normal swing still yields copper.'],
  ['Copperdeep','Find the silver seam','Follow the tracks east to the pale tin. Mining grants XP and unlocks richer ores. Check your pack with {pack} to see what you’ve gathered.'],
  ['Cinderforge','Make your first alloy','The furnace consumes one copper and one tin to make bronze. In town, smelt ore at a furnace and shape the bars at an anvil.'],
- ['Lanternwood','Read the grain','Use E at the marked pine. Press Z and X in the order shown to earn an extra log. Logs fuel fires and supply the bowyer.'],
+ ['Lanternwood','Read the grain','Use E at the marked pine. Tap Space in the gold band for an extra log. Logs fuel fires and supply the bowyer.'],
  ['Reedbank','Build a cooking fire','Use the stone ring to open your toolbelt. Light a log with the tinderbox. Out in the world, select a log in your pack to light a fire on clear ground.'],
- ['Glasswater Pier','Follow the shoal','The small net needs no bait. Hold Z to pull the marker right and release to drift left. Stay in the moving band for a bonus catch.'],
- ['Reedbank','Cook your catch','Raw fish needs heat. Use the fire again to cook the minnow. When injured, press F to eat prepared food from your pack.'],
+ ['Glasswater Pier','Follow the shoal','The small net needs no bait. Hold Space to pull the marker right and release to drift left. Stay in the moving band for a bonus catch.'],
+ ['Reedbank','Cook your catch','Raw fish needs heat. You can keep fishing at the pier. Use the fire to cook a minnow. When injured, press F to eat prepared food from your pack.'],
  ['The proving ground','Find the training bell','Follow the gold trail to the bell on the east side of the ring. Pick your weapons there, then ring the bell to face three enemies together.'],
  ['Passage earned','Ready for another round?','Ring the bell on the east side of the arena to try another weapon, or follow the gold trail to the ferry at South Quay.']
 ];
@@ -30714,7 +30671,7 @@ const shoreLessons45={
  tin:['Copperdeep · Mining','Mine two tin ore','The pale seam is beside the copper. Mine two tin to match your copper. Each pair makes one bronze bar.'],
  forge:['Cinderforge · Smithing','Smelt two bronze bars','Press E at the furnace to open Smelting. Choose Bronze, set the quantity to All, then smelt both bars.'],
  anvil:['Cinderforge · Smithing','Forge a Bronze Blade','Open the anvil to the right. Select Bronze, then Bronze Blade. You’ll equip the blade in place of your wooden practice weapon.'],
- wood:['Lanternwood · Woodcutting','Cut five logs','Two logs make a bow, two make a staff, and one fuels the cooking fire. Match the Z and X prompts for extra logs.'],
+ wood:['Lanternwood · Woodcutting','Cut five logs','Two logs make a bow, two make a staff, and one fuels the cooking fire. Tap Space when the marker hits gold for extra logs.'],
  bowBench:['Reedbank · Fletching','Make a Wooden Bow','Open the bowyer’s bench by the tents and choose the Wooden Bow recipe. Your bow can fire without arrows. Equip arrows later for bonus damage.'],
  staffBench:['Reedbank · Arcanism','Bind an Ash Staff','Choose the Ash Staff at the crystal bench to bind two logs with cloth. Keep the last log for your cooking fire.']
 };
@@ -30820,6 +30777,7 @@ if(i===8&&!s.mine)actions=B('again','Train again')+actions
  guide.classList.toggle('slim43',mini);guide.classList.toggle('drill44',!!s.fighting);
  guide.classList.toggle('brief43',!!s.brief&&!s.fighting);
 if(mini){
+if(job?.kind==='fish'&&i>5)title=i===6?'Backspace to stop fishing · Cook at the fire':'Backspace to stop fishing';
   guide.innerHTML=job?'<span>✦ &nbsp; '+title+(data.isleWork45!=null&&collecting(n)?' &nbsp; '+materialCount(n.kind==='ore'?'m'+n.grade:'l0')+' / '+islandCount45(s):'')+'</span>':s.fighting?'<span><b>'+(s.coach||'Watch the ground')+'</b><span class="foes44">'+trainers44.map((t,j)=>'<span style="color:'+t[6]+'" class="'+(s.fighters[j].e?'':'done44')+'">'+t[5]+'</span>').join('')+'</span>'+(i===8?B('stop','End practice'):'<i>'+(s.dodged?'✓ Attack dodged':'Dodge once · Move or press Space')+'</i>')+'</span>':radarWalk?'<span>◆ &nbsp; '+n.label+' &nbsp; · &nbsp; Walking</span>':B('read','✦ &nbsp; Show guide');
 }else guide.innerHTML='<article><header><small>'+head+'</small>'+B('close','×')+'</header><h3>'+title+'</h3>'+extra+'<p>'+text+'</p><footer>'+actions+'</footer></article>'
 }
@@ -30835,7 +30793,7 @@ if(fighting){bossLabel(s.foe.label+' · '+riftBreeds[s.foe.breed][0]);bar('#boss
  run.guideBoss=s.departing||s.fighting&&!s.outside?null:n;
  dom('task',i===8?s.fighting||s.brief?'Free practice':'Passage earned':max(1,i)+' / 7 &nbsp;·&nbsp; '+a[2]);
 if(n===s.bowBench||n===s.staffBench)dom('task','3 / 7 &nbsp;·&nbsp; '+(n===s.bowBench?'Fletching':'Arcanism'));
-const hint=job?.kind==='ore'?'Space in the gold band':job?.kind==='wood'?'Match the Z / X sequence':job?.kind==='fish'?'Hold and release Z':s.brief&&!s.fighting?s.lesson===3||i===8?'Ring the bell':'Prepare for combat':s.fighting?s.outside?'Return to the ring':s.down===3&&i===7?'Dodge the next pulse':s.down+' / 3 defeated':s.confirm?'Choose Set sail to depart':n.label;
+const hint=collecting(job)?'Space in the gold band':job?.kind==='fish'?'Hold and release Space':s.brief&&!s.fighting?s.lesson===3||i===8?'Ring the bell':'Prepare for combat':s.fighting?s.outside?'Return to the ring':s.down===3&&i===7?'Dodge the next pulse':s.down+' / 3 defeated':s.confirm?'Choose Set sail to depart':n.label;
  dom('goal',hint);
 const on=s.transition>0;
 if(on!==!s.title.hidden)s.title.hidden=!on;
@@ -47975,8 +47933,7 @@ if(job.strike>0&&job.n.remaining==null){
 const reward=job.kind==='ore'?raw+(job.n.grade===3?'':' ore'):(job.n.grade?raw+' logs':'logs');
    dom('gather','<span class="strikeNow"><kbd>E</kbd> <b>+5 '+reward+'</b> · Full XP <i style="--remain:'+Math.ceil(job.strike*100/strikeWindow)+'%"></i></span>');return
 }
-if(job.kind==='ore'){miningHud(job);return}
-  showTimber(job);
+  swingHud69(job);
   return
 }
 if(!job)return;
@@ -51425,8 +51382,8 @@ return ({
   1:'Press E to mine. Tap Space as the marker crosses gold for an early, guaranteed hit. Copper and Tin have a wider target. E collects timed bonus ore. At 10/40/75 press R for +1/2/3 ore per swing for 12 seconds (60s cooldown). Golem seams get double speed instead. Each sinkhole clear has a 1 in 6 chance of a Deepstone shrine. Gifts stack. Shrine rerolls unlock at 30/60/90/99 for 1/2/3/5 tries.',
   2:'Smelt ore into bars at a furnace. Use bars at an anvil to make weapons, plate armor, tools and arrowheads. Store extra bars at the anvil. Blades also require Mining at the same level. Each different gear slot counts toward a mastery contract.',
   3:'Use materials to prepare spells, weave cloth into robes or make staves. Staves also require Woodcutting to make. Carve ward posts with spare logs in the quest workshop. Magic determines which spells and staves you can use. Robes require Defense.',
-  4:'Press E to chop. Match the Z and X sequence to land the chop early and guarantee a log. A miss leaves the normal swing intact. E claims five bonus logs on gold prompts. Timberfall (R) adds 1/2/3 logs per success at level 10/40/75 for 12s, with a 60s cooldown.',
-  5:'Press E at ripples. Hold Z to pull right and release to drift left. Keep the marker in turquoise for half a catch to land two fish. Feeding Frenzy (R) widens the band and gives 1.5×/1.75×/2× speed at level 10/40/75 for 12s, with a 60s cooldown. Raw fish fill your fishing bag first. Rods use worm bait and fly fishing uses feather lures. Buy supplies at the Fishing Shop or General Store.',
+  4:'Press E to chop. Press Space as the marker crosses gold to land the chop early and guarantee a log. A miss leaves the normal swing intact. E claims five bonus logs on gold prompts. Timberfall (R) adds 1/2/3 logs per success at level 10/40/75 for 12s, with a 60s cooldown.',
+  5:'Press E at ripples. Hold Space to pull right and release to drift left. Keep the marker in turquoise for half a catch to land two fish. Feeding Frenzy (R) widens the band and gives 1.5×/1.75×/2× speed at level 10/40/75 for 12s, with a 60s cooldown. Raw fish fill your fishing bag first. Rods use worm bait and fly fishing uses feather lures. Buy supplies at the Fishing Shop or General Store.',
   6:'At Honeyfields, gather carrots and pumpkins by the farmhouse, pick red apples and collect eggs at the coop. Each spot replenishes in 45 seconds. Each bed uses one seed. Claim a starter parcel at a bed or buy seeds at the general store. Use Find in Kitchen gardens to locate each patch.',
   7:'Use a range or light a log from your toolbelt. Cook from your pack or fishing bag. Press F to eat your strongest food.',
   8:'Choose Melee and select Attack in Combat (C). Landing hits unlocks stronger blades, melee techniques and runes. Melee deals 10% extra damage. Greatswords reach farther and use both hands.',
@@ -51482,7 +51439,7 @@ if(d===1||d===4){
 const ore=d===1,kind=ore?'ore':'wood';
 const list=(ore?minerals:timbers).map(([name,l,xp],i)=>row(l,ore?goods['m'+i][0]:i?name+' tree':'Common trees', (ore?'':(i===0?'Pines, palms and fruit trees · ':i===4?'Includes frost yews · ':'')+goods['l'+i][0]+' · ')+(ore?oreDistricts(i):groves[i][0])+' · '+toolLabel28({kind,grade:i})+' or better · '+fmt(xp)+' XP',itemArt((ore?'m':'l')+i),outdoors?[kind+'To'+i,'Find']:null));
   list.push(...points(guideMilestones[d]));
-  add(ore?'Ores':'Trees',list,tools+(ore&&run.surveyor?btn('seekSurveyor','Find surveyor'):''),ore?'Perfect strikes shrink the gold target by 8% per hit, up to six. A miss resets the streak.':'Finish the Z/X sequence to land the chop early. Each clean split speeds up the next swing by 10%, up to six. Hover over a tree for its level. Press E nearby or Alt-click to chop. On fruit trees and the Council oak, Alt-click chops and E keeps the usual interaction.',ore&&run.surveyor?'<span id="surveyStatus">'+surveyStatus()+'</span>':'');
+  add(ore?'Ores':'Trees',list,tools+(ore&&run.surveyor?btn('seekSurveyor','Find surveyor'):''),ore?'Perfect strikes shrink the gold target by 8% per hit, up to six. A miss resets the streak.':'Press Space in the gold band to chop early. Perfect strikes shrink the target by 8% per hit, up to six. A miss resets the streak. Hover over a tree for its level. Press E nearby or Alt-click to chop. On fruit trees and the Council oak, Alt-click chops and E keeps the usual interaction.',ore&&run.surveyor?'<span id="surveyStatus">'+surveyStatus()+'</span>':'');
   add('Tools',toolsAt(ore?'pickaxe':'axe').map(r=>({...r,level:1})),btn('toolbench28','Pickaxes & axes'),'Use the previous tier or better. Make tools at the anvil under Pickaxes & axes.')
 }
 if(d===2){
@@ -61544,8 +61501,8 @@ if(hot==='recall'&&(!mode||['pause','results','map','atlas','build'].includes(mo
 }
 if(!hot&&lootKey(k,e))return;
 if(!mode&&!itemMenu&&fieldInput(k)){e.preventDefault();return}
-if(!itemMenu&&!mode&&job?.kind==='ore'&&(k==='Space'||k==='KeyR'&&rushBonus())){
-  e.preventDefault();miningInput(k);return
+if(!itemMenu&&!mode&&collecting(job)&&(k==='Space'||job.kind==='ore'&&k==='KeyR'&&rushBonus())){
+  e.preventDefault();swingInput69(k);return
 }
 if(!itemMenu&&mode==='vault'&&/^(Digit|Numpad)[1-6]$/.test(k)){
   e.preventDefault();vaultEdit=-1;act('vb-load-'+(+k.at(-1)-1));return
