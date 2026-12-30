@@ -8678,8 +8678,15 @@ if(bank)stash(id,n);else adjust(id,n);
  rackSet28(k,id,stock-n);return n
 }
 function rackLink28(k){
-return k&&Object.hasOwn(rackNames28,k)&&atRack28(k)?'<div class="workbar">'+action('supplies28-open-'+k,rackNames28[k]+' storage',true,true)+
- '<small>Materials shared across compatible stations</small>'+'</div>':''
+if(!k||!Object.hasOwn(rackNames28,k)||!atRack28(k))return '';
+let tools='<small>Materials shared across compatible stations</small>';
+if(k==='fish65'&&mode==='cook'){
+ let carried=0,stored=0;
+ for(const id of rackIds28(k)){carried+=rackSupply28(id);stored+=rackCount28(k,id)}
+ tools=action('supplies28-all','Deposit all fish',carried>0,true)+
+  '<small role="status">'+fmt(carried)+' carried · '+fmt(stored)+' stored</small>'
+}
+return '<div class="workbar">'+action('supplies28-open-'+k,rackNames28[k]+' storage',true,true)+tools+'</div>'
 }
 function rackIds28(k){const r=rackCatalog28();return Object.keys(r).filter(i=>r[i].includes(k))}
 // Both types of workshop storage use the same limit for either direction.
@@ -8760,11 +8767,16 @@ const total=rows.reduce((sum,row)=>sum+row.n,0);
 if(op==='open'&&Object.hasOwn(rackNames28,x)&&atRack28(x)){
   rack28=x;rackSource28=mode;rackQty28=0;menu('rack28');return
 }
-if(mode!=='rack28'||!atRack28(rack28))return;
+// The range can deposit without entering storage or changing the selected cooking batch.
+const fromRange=mode==='cook'&&op==='all'&&currentRack28()==='fish65';
+if(!fromRange&&(mode!=='rack28'||!atRack28(rack28)))return;
 let moved=0;
 if(op==='qty')return chooseAmount8(x);
 else if(op==='raw'&&rack28==='fish65'){for(const f of fishBook)moved+=rackPut28(rack28,f.id,Infinity)}
-else if(op==='all'){for(const id of rackIds28(rack28))moved+=rackPut28(rack28,id,Infinity)}
+else if(op==='all'){
+ const target=fromRange?'fish65':rack28;
+ for(const id of rackIds28(target))moved+=rackPut28(target,id,Infinity)
+}
 else if(op==='put')moved=rackPut28(rack28,x,transferLimit8(rackQty28));
 else if(op==='get'||op==='bank')moved=rackGet28(rack28,x,transferLimit8(rackQty28),op==='bank');
 if(!moved)return;
@@ -47746,7 +47758,7 @@ if(run.station?.role65==='stove'){
  const others=list.filter(o=>!ready.includes(o)).sort((a,b)=>a.f.level-b.f.level);
  const cards=rows=>rows.map(({i})=>recipeList([cookbook[i]],'dish',i)).join('');
  return '<h2>Dockside range</h2>'+skillMeter(7)+rackLink28('fish65')+
-  '<p class="hint">Cook from your pack, fishing bag or shared fish storage. Grilled fish go into your pack.</p>'+batchButtons()+
+  '<p class="hint">Deposit all fish stores both raw and grilled fish. You can cook directly from storage.</p>'+batchButtons()+
   (ready.length?'<h3>Your catch</h3>'+cards(ready):'<div class="info">Fish from the pier or deposit raw fish in storage to start cooking.</div>')+
   (others.length?'<details class="ledger42"><summary>Other fish recipes</summary>'+cards(others)+'</details>':'')
 }
