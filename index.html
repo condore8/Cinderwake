@@ -3547,7 +3547,7 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 #zoomtools{position:absolute;bottom:12px;display:flex;gap:5px;left:12px;flex-wrap:wrap}
 #navright{display:flex;flex-direction:column;gap:10px;padding:18px;border-left:1px solid #947042;background:#102028;min-height:0}#navhead{display:flex;align-items:center;justify-content:space-between}
 #navhead b{font-size:22px;font-weight:normal}#navright input{width:100%;font:14px system-ui;padding:10px;color:#ffefcf;background:#09171e;cursor:text}
-#navtabs{display:flex;gap:5px}#navtabs button{flex:1;padding:8px 2px;min-width:0}@media(max-width:740px){#navtabs button{font-size:11px}}
+#navtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#navtabs button{flex:1;padding:8px 2px;min-width:0}@media(max-width:740px){#navtabs button{font-size:11px}}
 #results,#detail{overflow:auto;scrollbar-color:#977346 #0c1b24;min-height:0}#results{flex:1}#detail{max-height:52%;border-bottom:1px solid #674f37;padding-bottom:9px}#detail:empty{display:none}
 #navigator .row{display:flex;text-align:left;align-items:center;width:100%;gap:9px;border-color:#415052;padding:9px 11px;margin-bottom:4px}
 #navigator .row span{font:12px system-ui;color:#e3c88e;margin-left:auto;text-align:right}#navigator p{font:13px/1.45 system-ui;color:#c6d6d7;margin:8px 0}#navigator h2{margin:4px 0;color:#ffe2a5;font-weight:normal}#navigator .go{background:#b47d37;color:#fff8dc}#navigator #detail button{margin:2px 3px 3px 0;padding:7px 9px}
@@ -3840,7 +3840,7 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 <section id="pins21" aria-label="Manage waypoints" hidden></section></div>
 <div id="navright"><div id="navhead"><b>The Homeland</b><button id="navback">Return  ×</button></div>
 <input id="navsearch" type="search" placeholder="Find a place, resident or Q01–80" aria-label="Search this world">
-<div id="navtabs"><button data-tab="places">Cities</button><button data-tab="wild">Wilds</button><button data-tab="sites21">Gather</button><button data-tab="mines52" title="Quarries with furnaces and anvils">Mines</button><button data-tab="quests">Quests</button></div>
+<div id="navtabs"><button data-tab="places">Cities</button><button data-tab="wild">Wilds</button><button data-tab="sites21">Gather</button><button data-tab="mines52" title="Quarries with furnaces and anvils">Mines</button><button data-tab="wood64" title="Logging camps with Fletching storage">Logging</button><button data-tab="quests">Quests</button></div>
 <div id="detail"></div><div id="results"></div>
 <small>Offline · <a href="#" id="surEnd" style="color:#ffe3af">Back to game</a></small></div></section>
 <div id="boot" role="status" aria-live="polite">
@@ -5804,7 +5804,7 @@ if(paySwing(j,seamRoll(n))){newSwing(j);save()}
   jobHud();return true
 }
 if(!paySwing(job,5))return true;burst(n.x,n.y,'#ffd580',26,86,16);sound('loot');
-if(!canGather(n)){cancelWork();log('Pack full · visit the bank in town')}
+if(!canGather(n)){cancelWork();log(n.evergreen64?'Pack full · deposit logs at Fletching storage under the striped awning.':'Pack full · visit the bank in town')}
  save();return true
 }
 function attemptResource(j){
@@ -5814,7 +5814,7 @@ if(!canGather(j))return packStop();
 }
 const n=j.n,isOre=n.kind==='ore',r=resource(n),s=data.stock;
 if(n.spent||!trained(n)){cancelWork();return}
-if(!canGather(n)){cancelWork();log('Pack full · visit the bank in town');return}
+if(!canGather(n)){cancelWork();log(n.evergreen64?'Pack full · deposit logs at Fletching storage under the striped awning.':'Pack full · visit the bank in town');return}
 if(n.meteor28&&!meteorStart28(n,Date.now())){cancelWork();return}
 const chance=dropChance(n);
 if(!chance||n.spent){cancelWork();return}
@@ -5822,7 +5822,7 @@ if(!chance||n.spent){cancelWork();return}
 if(!j.precise&&Math.random()>=min(.985,chance+.048*max(0,j.misses-3))){j.misses++;return}
  j.misses=0;
 if(!paySwing(j,(isOre&&n.grade===3&&mainland8()&&n.remaining==null?fuel60(lv(1)):1)+(isOre?(rushing()?rushBonus():0):fieldPower('wood')),j.precise))return;
-if(!isOre){
+if(!isOre&&!n.evergreen64){
 if(!n.left)n.left=(run.world?s.left[n.id]:0)||3+floor(Math.random()*4)+floor(r[1]/30);
   n.left--;
 if(run.mine&&n.key){
@@ -5837,7 +5837,7 @@ if(!Object.hasOwn(s.left,n.id)&&Object.keys(s.left).length>=19999)delete s.left[
 else delete s.left[n.id]
 }
 }
-if(!isOre&&n.left===0){
+if(!isOre&&!n.evergreen64&&n.left===0){
   n.spent=true;n.ready=Date.now()+respawnDelay(n)*1000;
 if(run.world){
 const rest=data.estate.rest;
@@ -5846,7 +5846,7 @@ if(Object.keys(rest).length>512)for(const key in rest)if(rest[key]<=Date.now())d
 }
   burst(n.x,n.y,'#d19752',20,69,32);
   cancelWork();if(run.mine){log(r[0]+' depleted');save();return}log(r[0]+' depleted · '+respawnDelay(n)+'s to return')
-}else if(!canGather(n)){cancelWork();log('Pack full · visit the bank in town')}
+}else if(!canGather(n)){cancelWork();log(n.evergreen64?'Pack full · deposit logs at Fletching storage under the striped awning.':'Pack full · visit the bank in town')}
  save()
 }
 function repeatGather(j,dt){
@@ -7361,8 +7361,9 @@ function recipeMultiplier(r){
 return r.skill===12&&r.id?.startsWith('arr')?1+giftStacks(14):r.skill===15?1+giftStacks(15):1
 }
 function packStop(){
+const campTree=job?.n?.evergreen64;
 if(job)cancelWork();
- feedback='Inventory full · free space to continue.';
+ feedback=campTree?'Pack full · take logs to the striped Fletching awning.':'Inventory full · free space to continue.';
  notice(feedback);return false
 }
 function outputSlots(cost,out,gear=false){
@@ -8594,6 +8595,7 @@ return ''
 }
 function atRack28(key){
 if(!run.world)return false;
+if(key==='fletcher'&&mainland8()&&homeland.timberRack64)return true;
 if(key==='anvil'||key==='furnace')return !!atBench(benchFor(key));
 return key===currentRack28()
 }
@@ -29382,7 +29384,7 @@ const wood=k==='wood',src=homeland.gatherSites44(wood,a.grade);
 const sites=src.sort((p,q)=>dist(p,hero)-dist(q,hero)).slice(0,2);
 return sites.map(v=>{
 // Aim at an actual matching rock on the correct face, or the centre of four trees.
-const p=wood?{x:v.x-179*v.side,y:v.y-173}:v.objects.find(e=>e.t==='rock'&&e.ore8===a.grade);
+const p=v.logging64?v.objects.find(o=>o.t==='tree'&&o.grade8===a.grade):wood?{x:v.x-179*v.side,y:v.y-173}:v.objects.find(e=>e.t==='rock'&&e.ore8===a.grade);
 if(!p)return '';
 const dest={X:p.x,Y:p.y,n:v.n+' · '+fieldLabel44(k,a),arrive21:75};
 return btn('Mark '+v.n+' · '+fmt(dist(p,hero)/10)+' m',()=>homeland.waypoint20(dest))
@@ -37623,7 +37625,7 @@ const watch=watchedStations={list:nodes,count:nodes.length,rest:data.estate.rest
 for(const n of nodes){
 if(n.expires<watch.fire)watch.fire=n.expires;
 // Remove legacy respawn timers on first visit, even on old characters.
-if(n.kind==='fish'||n.kind==='ore'){
+if(n.kind==='fish'||n.kind==='ore'||n.evergreen64){
 if(data.estate.rest[n.id]||data.shoals[n.id]||data.stock.left[n.id]){
     delete data.estate.rest[n.id];delete data.shoals[n.id];delete data.stock.left[n.id];dirty=true
 }
@@ -37664,7 +37666,7 @@ if(n.kind==='freight')return n.hall.title;
 if(n.hall)return n.hall.name+' · '+n.hall.role+(n.hall.index===1?' & Junker':'');
 if(n.spent)return 'Returns in '+Math.ceil((data.estate.rest[n.id]-worldTime)/1000)+'s';
 if(n.kind==='fish')return schoolName(n)+' · '+methodNames(n);
-if(collecting(n))return resourceHint(n);
+if(collecting(n))return resourceHint(n)+(n.evergreen64?' · Never depletes':'');
 if(n.kind==='farm')return n.timber?.spent&&data.estate.plots[n.id]?'Fruit tree regrowing · '+stationName(n.timber):plotHint(n);
 if(n.kind==='fire')return 'Cook at campfire · '+ripeTime(n.expires-Date.now());
 if(n.host)return ({furnace:'Furnace · Smelt bars or cast rings',anvil:'Anvil · Smith gear or visit the Junker',range:'Range · Cook food'})[n.kind];
@@ -37872,7 +37874,7 @@ if(n.kind==='portal')chosen=data.high;
 if(n.kind==='forge')craft=3;
   menu(n.kind);return
 }
-if(collecting(n)&&!canGather(n)){log('Pack full · visit the bank in town');return}
+if(collecting(n)&&!canGather(n)){log(n.evergreen64?'Pack full · deposit logs at Fletching storage under the striped awning.':'Pack full · visit the bank in town');return}
 if(collecting(n)){startWork(n,n.kind);return}
 if(n.kind==='fish'){run.station=n;menu('fishing')}
 }
@@ -50558,7 +50560,7 @@ if(mode==='workshop'&&workshopDraft?.seq&&!workshopDraft.result&&!workshopDraft.
   menu('library');return
 }
 if(mode==='routing28'){sendItems28=[];menu('vault');return}
-if(mode==='rack28'){mode=rackSource28;feedback='';renderMenu();return}
+if(mode==='rack28'){if(!rackSource28){closeMenu();return}mode=rackSource28;feedback='';renderMenu();return}
 if(sanctuaryWilds.visible){sanctuaryWilds.leave('exit');return}
 if(mode==='lootFilter'){menu('pause');return}
 if(mode==="forge"&&guideOrigin){returnToGuide();return}
@@ -87135,7 +87137,7 @@ function streamCamps14(l,t,r,b){
   if(a.x<l-2100||a.x>r+2100||a.y<t-2100||a.y>b+2100)continue;
   for(let i=vis.length-1;i>=0;i--){
    const e=vis[i];
-   if(e.info||e.field8||e.site8||e.ec||e.monument||!(e.t==='tree'||e.t==='rock'||e.t==='scenic8'||e.t==='fawn8'))continue;
+   if(e.evergreen64||e.info||e.field8||e.site8||e.ec||e.monument||!(e.t==='tree'||e.t==='rock'||e.t==='scenic8'||e.t==='fawn8'))continue;
    if(abs(e.x-a.x)<211&&e.y>a.y-146&&e.y<a.y+270||
     abs(e.x-a.mine[0])<122&&abs(e.y-a.mine[1])<146||
     abs(e.x-a.field[0])<134&&abs(e.y-a.field[1])<142||
@@ -87179,6 +87181,8 @@ function radarCamps14(g,hx,hy,extent){
 }
 function campHint14(){
  if(room||flight||closeTo?.t==='gate14')return '';
+ const grove= logging64.at(hero.x,hero.y);
+ if(grove)return closeTo?.prop64==='locker'?'E · Fletching storage':'Fletching storage · '+bearing8(grove);
  const a=nearbyCamp14();if(!a)return '';
  return '◆  Hunts & mining  ·  '+bearing8({X:a.x,Y:a.y})
 }
@@ -87556,6 +87560,7 @@ const reserves21=(()=>{
   c.save();c.scale(1,1/Y);c.drawImage(tile,round(p.x)-x,round(p.y*Y)-y);c.restore()
  }
  function excavate22(p){
+  if(p.kind==='logging')return logging64.ground(p);
   const R=seeded(p.seed),big=p.kind==='main',x=p.x,y=p.y,w=p.w,d=p.d;
   c.save();c.lineJoin='round';
   const zone=biome8(x,y),cold=zone==='Ice Shelf',desert=zone==='Salt Desert',coal=zone==='Black Stair';
@@ -87713,7 +87718,283 @@ const reserves21=(()=>{
    return row(p,text+'   /   '+bearing8(p))
   }).join('')
  }
- return {catalog,stage,wet,clear,shelter,trim,ground,waves,depth,radar,guide,makeSmithy,old22,cutAt22}
+ return {catalog,stage,wet,clear,shelter,trim,ground,waves,depth,radar,guide,makeSmithy,old22,cutAt22,register22}
+})();
+
+// Managed stands share the quarry protection grid and the normal world stream.
+const logging64=(()=>{
+ const catalog=[],cells=new Map(),art=new Map(),species=['lime','oak','willow','maple','holly','redwood','ghost'];
+ const stands=[[-362,-229],[-285,-165],[-365,-38],[-299,103],[-392,221],[-275,316]];
+ for(const [h,x,y,name,grades,cloth] of [
+  ['E',-624,-2934,'Northcut',[0,1,2,3],'#167472'],
+  ['H',-23931,4807,'Ciderwood',[0,1,2,3],'#a3442d'],
+  ['A',-51580,1963,'Hookwood',[1,3,4,5],'#456788'],
+  ['C',24254,-8699,'Kingsmill',[0,2,3,4],'#94482b'],
+  ['R',50080,8766,'Reedbank',[1,2,4,5],'#175f57'],
+  ['T',98596,37473,'Rainwood',[3,4,5,6],'#724768']
+ ]){
+  const seed=hash(x,y,639),title=name+' Camp',n=byId[h].n+' · '+title,reg=biome8(x,y);
+  const woods=grades.map(g=>(g?timbers[g][0]:'Regular')+' ('+timbers[g][1]+')').join(' · ');
+  const info=woods+'. '+(h==='E'?'Head northwest from the north gate. ':'')+'Camp trees never run out. Store logs under the striped awning or use the Fletching bench inside the lodge. All Fletching storage is shared.';
+  const p={x,y,X:x+118,Y:y+49,h,title,n,reg,grades,cloth,info,key:'camp64_'+catalog.length,arrive21:53,
+   lookup:(n+' '+reg+' logging lumberjack logs trees woodcutting '+info).toLowerCase(),kind:'Logging camp',survey21:true,logging64:true,objects:[]};
+  catalog.push(p);
+  reserves21.register22(x,y,482,407,'logging',x,y,529,470);
+  const shop=reserves21.makeSmithy(x-22,y-143,seed,h,title,122);
+  Object.assign(shop,{mine21:false,tag:'fletcher',roof:'gable',n:name+' Fletchery',owner:'Camp fletcher',txt:'The awning outside shares our log store.',
+   units:units14('fletcher',[{tag:'fletcher',n:'Fletching',bench:'fletching bench'}])});
+  shop.shade.kind=shop.tag;shop.shade.title=shop.n;p.objects.push(shop);
+  for(const sign of [1,-1])stands.forEach(([a,b],i)=>{
+   const grade8=grades[(sign===1?0:2)+(i<3?0:1)];
+   p.objects.push({x:x+a*sign,y:y+b+(sign===1?0:i%2?13:-10),t:'tree',v:1,size:(grade8===2?.76:.87)+(i%3)*.048,
+    w:15,d:13,solid:true,half:113,grade8,grove8:[0,0,'chalk',[species[grade8]]],evergreen64:true})
+  });
+  function prop(prop64,u,v,w,d,flip=1){
+   const e={x:x+u,y:y+v,t:'timber64',prop64,cloth,w,d,flip,half:135,solid:!!w};
+   if(prop64==='locker')e.n='Fletching storage';
+   p.objects.push(e)
+  }
+  prop('locker',118,6,59,47);
+  prop('logs',173,-151,54,41);
+  prop('gantry',-152,15,73,40);
+  prop('saw',-117,137,53,27);
+  prop('cart',142,201,56,41);
+  prop('stump',224,54,17,19);
+  prop('stump',-198,218,17,19,-1);
+  prop('logs',-146,316,44,42);
+  prop('logs',168,320,44,42,-1);
+  for(const sign of [-1,1]){
+   prop('rail',sign*160,394,80,6,sign);
+   prop('flag',sign*62,391,6,8,sign);
+  }
+  for(let i=floor((x-508)/B);i<=floor((x+508)/B);i++)
+  for(let j=floor((y-432)/B);j<=floor((y+432)/B);j++){
+   const objects=p.objects.filter(e=>floor(e.x/B)===i&&floor(e.y/B)===j);
+   cells.set(i*4096+j,{p,objects})
+  }
+ }
+ function at(x,y){
+  const p=cells.get(floor(x/B)*4096+floor(y/B))?.p;
+  return p&&abs(x-p.x)<482&&abs(y-p.y)<407?p:null
+ }
+ function stage(cell,i,j){
+  const block=cells.get(i*4096+j);if(!block)return;
+  const {p,objects}=block;
+  for(let k=cell.list.length-1;k>=0;k--){
+   const e=cell.list[k];
+   if(abs(e.x-p.x)<477&&abs(e.y-p.y)<402&&!e.info&&!e.field8&&!e.site8&&!e.ec&&['tree','rock','shrub','fawn8','scenic8'].includes(e.t))cell.list.splice(k,1)
+  }
+  cell.list.push(...objects)
+ }
+ function radar(g,x,y,r){
+  for(const p of catalog){
+   if(abs(x-p.x)>r+482||abs(y-p.y)>r+407)continue;
+   g.fillStyle='#386245';g.fillRect(p.x-443,p.y-370,886,740);
+   g.fillStyle='#b99361';g.fillRect(p.x-216,p.y-310,432,654);
+   g.fillStyle='#613d32';g.fillRect(p.x-145,p.y-298,245,155);
+   g.fillStyle='#f1be6d';g.fillRect(p.x+56,p.y-62,125,74);
+   g.save();g.translate(p.x,p.y+73);g.scale(25,25);pine(g);g.restore()
+  }
+ }
+ function pine(g){
+  g.fillStyle='#aaffad';g.beginPath();
+  for(const [x,y]of [[0,-7],[-4,-1],[-2,-1],[-6,4],[-1,4],[-1,7],[1,7],[1,4],[6,4],[2,-1],[4,-1]])g.lineTo(x,y);
+  g.closePath();g.strokeStyle='#15322b';g.lineWidth=1.6;g.stroke();g.fill()
+ }
+ function ground(p){
+  const R=seeded(p.seed),dust=['#f9d2807a','#593b2899','#47363552','#c99b5470','#f7d8a747','#98744d8a'];
+  const smear=(x,y,w,h,b)=>{
+   const f=c.createRadialGradient(x,y,0,x,y,w);
+   f.addColorStop(0,b+'ef');f.addColorStop(.56,b+'cd');f.addColorStop(.85,b+'42');f.addColorStop(1,b+'00');
+   c.save();c.translate(x,y);c.scale(1,h/w);c.translate(-x,-y);oval(x,y,w,w,f);c.restore()
+  };
+  // Interrupted tracks fade naturally into the meadow.
+  smear(0,0,465,390,'#776838');
+  for(let i=0;i<112;i++){
+   const a=TAU*R(),u=R()**.54,x=366*cos(a)*u,y=317*sin(a)*u;
+   smear(x,y,61+R()*63,40+R()*63,abs(x)<227?['#976d48','#b18b55','#967047','#84633e'][i%4]:['#747837','#585f32','#808941'][i%3])
+  }
+  for(let s of [-1,1])for(let [a,b] of stands){
+   const x=a*s;
+   for(let i=0;i<=9;i++)smear(x*(.43+i*.056),b*(.53+i*.047),43,49,'#a67e4d');
+   smear(x,b,67,63,'#67522e');
+   for(let j=0;j<42;j++){
+    const angle=TAU*R(),r=29+R()*31,u=x+cos(angle)*r,v=b+sin(angle)*r;
+    box(u,v,2+R()*4,2,j%3?'#dca360a0':'#ffe9a3bf')
+   }
+  }
+  for(let i=-140;i<=405;i+=25)smear(-12+sin(i/77)*13,i,96,82,'#b0895b');
+  for(let j=0;j<8600;j++){
+   const x=R()*934-467,y=R()*810-405;
+   if(abs(x)+abs(y)>673+R()*100)continue;
+   const edge=abs(x)>272+R()*96;
+   box(x,y,1+R()**3*8,1+R()*3,dust[floor(R()*6)]);
+   if(edge&&j%4===0){
+    const b=R()*7;
+    line('#3c4d2a95',2,x-3,y-b,x,y+2,x+2,y-b*1.4);
+    box(x-1,y-b-1,1.6,b,'#c5c455bd')
+   }
+  }
+  for(let s of [-1,1])for(let i=-119;i<413;i+=7){
+   const u=s*27-6+sin(i/78)*11;
+   box(u,i,6,6,'#69472f39');box(u+6,i,2,6,'#ecc17969')
+  }
+  function deck(x,y,w,d){
+   box(x,y,w,d,'#352629');
+   for(let i=0;i<d;i+=11){
+    box(x+1,y+i,w-2,9,i%2?'#805132':'#885a39');box(x+1,y+i,w-2,2,'#c6975b');
+    for(let k=0;k<14;k++)box(x+R()*(w-20),y+i+3+R()*5,3+R()*15,1,k%2?'#3d1e235c':'#edb0694d');
+    for(const a of [7,w-9])box(x+a,y+i+4,2,2,'#352629')
+   }
+  }
+  deck(-119,-159,195,44);deck(48,-48,144,88);
+  for(const [x,y]of [[-123,122],[-166,14],[227,57],[-197,216],[154,280]]){
+   smear(x,y,94,74,'#c39456');
+   for(let k=0;k<220;k++){
+    const a=R()*TAU,u=x+cos(a)*R()*85,v=y+sin(a)*R()*64;
+    line(k%3?'#ffda8e94':'#79532f96',1+R(),u,v,u+R()*7-3,v+R()*6-3)
+   }
+  }
+ }
+ function draw(e,x,y){
+  const cat=e.prop64,key=cat+e.flip+(['locker','flag','gantry'].includes(cat)?e.cloth:'');
+  let img=art.get(key);
+  if(!img){
+   img=buffer(224,168,()=>{c.translate(112,143);c.scale(e.flip,1);make(cat,e.cloth)});
+   art.set(key,img)
+  }
+  const a=c.globalAlpha;
+  if(e.y>hero.y&&(e.y-hero.y)*Y<(cat==='gantry'||cat==='flag'||cat==='locker'?110:51)&&abs(e.x-hero.x)<e.w+12)c.globalAlpha*=.56;
+  stamp(img,x-112,y-143);c.globalAlpha=a;
+  if(cat==='locker'||cat==='flag'||cat==='gantry'){
+   const u=cat==='flag'?-14*e.flip:cat==='locker'?53:-61,v=cat==='flag'?-57:cat==='locker'?-48:-68;
+   glow(x+u,y+v,32,'#ffb431',.43+.04*sin(time*5+x))
+  }
+ }
+
+ function make(type,fabric){
+  const ink='#281b24',oak='#824228',mid='#b16632',tan='#e99d4c',gold='#ffd877',metal='#53616a',edge='#d6ebe6',rope='#d9ae71',R=seeded(214);
+  c.lineJoin='round';
+  function post(x,y,w,h){
+   box(x-w/2-1,y-h-1,w+2,h+3,ink);box(x-w/2,y-h,w,h,oak);
+   box(x-w/2,y-h,w*.55,h-1,mid);box(x-w/2,y-h,2,h-1,tan);box(x-w/2,y-h,w,3,rope);
+   for(let a of [y-4,y-h+6]){box(x-w/2-1,a,w+2,4,ink);box(x-w/2,a,w,2,metal);box(x-2,a,2,1,edge)}
+  }
+  function beam(x,y,u,v,w){
+   for(const [a,b,z] of [[ink,0,w+3],[oak,0,w],[mid,-w*.15,w*.53],[tan,-w*.33,1.5]])line(a,z,x,y+b,u,v+b)
+  }
+  function lamp(x,y){
+   line(ink,2,x,y-17,x,y-5);box(x-6,y-7,12,15,ink);box(x-4,y-5,8,11,'#f7982b');box(x-3,y-4,5,8,'#fffaaf');
+   box(x-6,y-7,12,2,'#b6803b');box(x-3,y+7,6,1,gold)
+  }
+  function trunk(x,y,w,r){
+   box(x,y-r-1,w,r*2+3,ink);box(x,y-r,w,r*2,oak);box(x,y-r,w,r*.72,mid);box(x,y-r,w,1,tan);
+   for(let i=0;i<10;i++)box(x+R()*(w-15),y-r+R()*r*1.8,5+R()*10,1,i%2?'#410f1a94':'#f6a65174');
+   oval(x+w,y,r*.75+2,r+1,ink);oval(x+w,y-1,r*.75,r,'#965632');oval(x+w,y-1,r*.67,r*.89,'#ffd382');
+   oval(x+w,y-1,r*.45,r*.63,'#bf7438');oval(x+w,y-1,r*.34,r*.48,'#f4b557');box(x+w-1,y-3,2,4,'#ab6230')
+  }
+  function pile(x,y,w){
+   for(let j=0;j<3;j++)trunk(x+3*j,y-j*15-10,w+21,9);
+   for(let row=0;row<3;row++)for(let i=0;i<4-row;i++){
+    const u=x+w-12+15*i+8*row,v=y-14*row-3;
+    oval(u,v,8,9,ink);oval(u,v-1,7,8,'#964b26');oval(u,v-1,6,7,'#f3be75');
+    oval(u,v-1,4,5,mid,1);oval(u,v-1,2,2,mid);
+    line('#ad5931',1,u+1,v-3,u+3,v-7)
+   }
+   for(let a of [-47,-16])for(let j=0;j<4;j++)line(j%2?rope:ink,2,a+j,-50,a+j-6,-10)
+  }
+  function wheel(x,y,r){
+   oval(x,y,r+3,r+3,ink,3);oval(x,y,r,r,mid,5);oval(x,y,r-3,r-3,tan,1);
+   for(let k=0;k<8;k++){const a=TAU*k/8;line(oak,4,x,y,x+cos(a)*r,y+sin(a)*r);line(tan,1,x-1,y-1,x+cos(a)*r-1,y+sin(a)*r-1)}
+   oval(x,y,7,7,ink);oval(x,y,5,5,metal);box(x-3,y-3,4,3,edge)
+  }
+  function pennant(x,y,w,h){
+   for(let [k,z] of [[ink,2],[gold,1],[fabric,-1]]){
+    const a=w+z;
+    poly(k,x-a,y,x+a,y,x+a,y+h-7+z,x,y+h+z,x-a,y+h-7+z)
+   }
+   line(gold,2,x-7,y+21,x+6,y+7);line(gold,2,x+7,y+21,x-6,y+7);
+   for(let s of [-1,1])poly(edge,x+4*s,y+10,x+7*s,y+5,x+11*s,y+10,x+7*s,y+13)
+  }
+  oval(3,-7,type==='stump'?26:type==='flag'?12:75,type==='flag'?6:18,'#28192259');
+  if(type==='locker'){
+   // Timber-framed log store with a feather crest, arrow bins and a brass lock.
+   box(-61,-74,122,70,ink);
+   for(let i=0;i<8;i++){
+    box(-56+i*14,-72,12,66,i%2?'#553024':'#45282a');box(-55+i*14,-70,2,60,'#74412c')
+   }
+   beam(-59,-8,54,-59,7);
+   for(let s of [-1,1])post(s*58,0,10,78);
+   for(let j=0;j<3;j++)trunk(-50,-10-11*j,22,6);
+   for(let j=0;j<7;j++){
+    const x=25+j*4,y=-43-round(R()*15);
+    line(tan,2,x,-18,x+3,y);line(j%2?gold:edge,3,x+2,y+8,x+4,y)
+   }
+   for(let i=0;i<4;i++)beam(23,-4-i*6,49,-4-i*6,6);
+   box(-28,-37,55,37,ink);
+   for(let i=0;i<5;i++){box(-26,-34+i*7,51,6,i<2?'#b85128':'#92361c');box(-24,-34+i*7,48,2,tan)}
+   for(let a of [-23,16]){box(a,-35,6,33,ink);box(a,-35,4,33,'#dca347');box(a,-35,2,32,gold);box(a+1,-6,2,2,ink)}
+   box(-28,-22,55,4,ink);box(-27,-23,53,2,gold);box(-7,-25,14,15,ink);box(-5,-24,10,12,gold);box(-1,-21,3,6,ink);
+   beam(-70,-68,70,-68,9);
+   poly(ink,-73,-67,-55,-105,55,-105,73,-67,73,-56,-73,-56);
+   for(let i=0;i<11;i++){
+    const a=-71+i*13,b=-54+i*10,k=i%4===1?'#ffdb92':fabric;
+    poly(k,a,-69,b,-103,b+10,-103,a+13,-69);
+    poly('#ffffff26',a,-69,b,-103,b+4,-103,a+4,-69);
+    poly('#16162b38',a+9,-69,b+8,-103,b+10,-103,a+13,-69);
+    poly(k,a,-67,a+12,-67,a+12,-60,a+6,-56,a,-60);
+    box(a,-70,13,2,gold)
+   }
+   beam(-56,-104,56,-104,5);
+   diamond(0,-73,22,ink);diamond(0,-73,20,gold);diamond(0,-73,18,'#12393b');
+   line(gold,2,-10,-63,8,-81);
+   poly('#c4f1e3',-5,-71,-4,-77,4,-83,10,-83,9,-77,3,-71,-5,-69);
+   line('#458384',1,-5,-69,7,-81);lamp(53,-48);
+   box(-42,-114,84,20,ink);box(-41,-113,82,18,'#d69751');box(-39,-111,78,14,'#3a2522');
+   c.font='bold 12px Georgia, serif';c.textAlign='center';c.fillStyle='#ffebb2';c.fillText('Log store',0,-100)
+  }else if(type==='gantry'){
+   beam(-72,-7,-40,-66,8);beam(72,-7,40,-66,8);
+   for(let s of [-1,1])post(s*68,-2,11,96);
+   beam(-81,-93,81,-93,13);
+   for(let a of [-74,-68,63,69])line(rope,2,a,-101,a+2,-86);
+   for(let a of [-1,1])line(ink,4,3*a,-91,3*a,-68);
+   for(let a of [-1,1]){line(rope,2,3*a,-90,3*a,-68);line(ink,4,0,-65,36*a,-33);line(rope,2,0,-65,36*a,-33)}
+   wheel(0,-95,11);oval(0,-64,6,6,ink);oval(0,-65,4,4,tan);
+   for(let i=0;i<2;i++)trunk(-47,-21-15*i,91,9);
+   for(let a of [-36,31])for(let i=0;i<6;i++)line(i%2?rope:ink,2,a+i,-45,a+i+2,-12);
+   lamp(-61,-68);pennant(48,-85,12,33);wheel(67,-22,19)
+  }else if(type==='cart'){
+   beam(-54,-15,96,-8,5);beam(-54,-25,93,-17,5);
+   for(let i=-1;i<=1;i++)post(38*i,-19,7,46);
+   wheel(32,-23,19);
+   for(let k=0;k<3;k++)trunk(-52+k*3,-29-k*14,97,9);
+   for(let a of [-43,43])post(a,-15,7,49);
+   beam(-52,-20,53,-20,9);wheel(-28,-9,20);wheel(29,-9,20)
+  }else if(type==='logs'){
+   pile(-59,-8,68);post(-53,0,7,31);post(55,0,7,22)
+  }else if(type==='saw'){
+   for(let a of [-36,36]){beam(a-10,0,a+9,-33,6);beam(a+10,0,a-9,-33,6)}
+   beam(-53,-17,53,-17,7);trunk(-55,-31,107,11);
+   // Two-man crosscut saw.
+   poly(ink,-34,-42,28,-61,31,-50,-32,-32);poly(metal,-32,-42,28,-59,30,-51,-31,-33);
+   line(edge,2,-32,-41,27,-59);
+   for(let k=0;k<15;k++)poly(edge,-31+k*4,-34-k*1.2,-28+k*4,-35-k*1.2,-29+k*4,-31-k*1.2);
+   for(let a of [-1,1])beam(32*a-3,-49-a*10,32*a+3,-32-a*10,4)
+  }else if(type==='stump'){
+   for(let i=-3;i<=3;i++)beam(i*7,0,i*4,-15,7);
+   oval(0,-17,18,9,ink);oval(0,-18,16,8,tan);oval(0,-18,14,6,'#fcd483');oval(0,-18,9,4,mid,1);
+   beam(-8,-22,21,-51,4);poly(ink,-17,-29,-7,-36,5,-23,-8,-17);
+   poly(metal,-15,-29,-8,-34,3,-24,-7,-19);line(edge,2,-7,-19,3,-24)
+  }else if(type==='rail'){
+   for(let i of [-22,-10])beam(-80,i,80,i,5);
+   for(let a of [-78,0,78])post(a,0,8,34)
+  }else if(type==='flag'){
+   post(0,0,7,92);beam(-20,-76,38,-76,6);pennant(18,-70,13,43);lamp(-14,-57);diamond(0,-94,6,tan);diamond(0,-96,3,gold)
+  }
+ }
+
+
+ return {catalog,at,stage,ground,draw,radar,pine}
 })();
 
 const markers18=new Map();
@@ -87758,7 +88039,7 @@ function rural(i,j){
   const e=cell.list[k];
   if(!e.site8&&e.ore8==null&&!e.field8&&!e.info&&!e.harvest8&&['tree','rock','scenic8','fawn8'].includes(e.t)&&trailHit22(e.x,e.y,18))cell.list.splice(k,1)
  }
- chunks.set(key,cell);return cell
+ logging64.stage(cell,i,j);chunks.set(key,cell);return cell
 }
 let queued18=false,idle18=false;
 function idleSurface18(deadline){
@@ -88727,6 +89008,7 @@ function crown7(e,x,y){
 }
 
 function blit(e){
+ if(e.t==='timber64'){logging64.draw(e,round(e.x),round(e.y*Y));return}
  if(e.t==='front8'&&e.site8.kind==='Fishing'&&!e.site8.den||e.t==='pool8')return;
  if(e.t==='notice21'){fieldArt8({t:'sign8'},round(e.x),round(e.y*Y));return}
  if(e.school21){if(e.harvest8)fishingSpot(e);return}
@@ -89339,6 +89621,7 @@ function interactHere(){
   service(room.e.tag==='anvil'&&hero.x<room.x?'furnace':room.e.tag);return
  }
  const n=closeTo;if(!n){if(!job)say('Move closer to interact.');return}
+ if(n.prop64==='locker'){cancelWork();supplyAct28('supplies28-open-fletcher');return}
  if(n.t==='gate14'){openExtra8(n.role,n.camp14);return}
  if(n.t==='core16'){if(n.kind==='waystone')openAtlas(true);else openExtra8(n.kind==='surveyor'?'survey':n.kind);return}
  if(n.t==='turn10'){waypoint20(n.dest10);return}
@@ -94742,7 +95025,7 @@ function wayArrow20(ox,oy){
  arrow20.style.transform='translate3d('+round(px-20)+'px,'+round(py-16)+'px,0) rotate('+a+'rad) scale(.55)'
 }
 // Use the same field, quarry and map records that the player sees in the atlas.
-function gatherSites44(wood,grade){return wood?routes8.filter(v=>v.grade===grade):reserves21.catalog.filter(v=>v.beds?.includes(grade))}
+function gatherSites44(wood,grade){return wood?logging64.catalog.filter(v=>v.grades.includes(grade)).concat(routes8.filter(v=>v.grade===grade)):reserves21.catalog.filter(v=>v.beds?.includes(grade))}
 function gatherGuide43(t,wood,btn){
  const sections=[];
  const groups=wood?[[t,1]]:metals[t][2];
@@ -94751,15 +95034,16 @@ function gatherGuide43(t,wood,btn){
   const label=wood?(grade?timbers[grade][0]+' logs':'Logs'):minerals[grade][0];
   const src=gatherSites44(wood,grade);
   const order=src.sort((a,b)=>dist(a,hero)-dist(b,hero));
-  const alt=wood&&grade===4?src.find(v=>v.h.id==='O'):!wood&&grade>=5?src.find(v=>v.n.startsWith('Rimewatch')):null;
+  const alt=wood?order.find(v=>v.logging64):!wood&&grade>=5?src.find(v=>v.n.startsWith('Rimewatch')):null;
   const choices=[...new Set([order[0],alt,order[1]].filter(Boolean))];
   const buttons=choices.map(v=>{
-   const dest=wood?{X:v.x-179*v.side,Y:v.y-173,n:v.n+' · '+label,arrive21:75}:{X:v.X,Y:v.Y,n:v.n+' · '+label,arrive21:114};
+   const log=v.logging64&&v.objects.find(o=>o.t==='tree'&&o.grade8===grade);
+   const dest=log?{X:log.x,Y:log.y,n:v.title+' · '+label,arrive21:54}:wood?{X:v.x-179*v.side,Y:v.y-173,n:v.n+' · '+label,arrive21:75}:{X:v.X,Y:v.Y,n:v.n+' · '+label,arrive21:114};
    return btn(v.n+' · '+fmt(dist(v,hero)/10)+' m',()=>waypoint20(dest),true,'Mark '+dest.n)
   });
   sections.push('<section><b>'+label+(wood?'':' · '+amount+' per bar')+'</b><br>'+buttons.join('')+'</section>')
  }
- return '<details class="ledger42"><summary>Gathering sites<span>Mark on map</span></summary><p>Distances are in a straight line. Use a town gate or ferry if a wall or coast blocks the way. '+(wood?'Wild creatures can interrupt cutting.':'The quarry floor is protected.')+'</p>'+sections.join('')+'</details>'
+ return '<details class="ledger42"><summary>Gathering sites<span>Mark on map</span></summary><p>Distances are in a straight line. Use a town gate or ferry if a wall or coast blocks the way. '+(wood?'Logging camps have permanent trees and shared Fletching storage. Wild creatures can interrupt cutting elsewhere.':'The quarry floor is protected.')+'</p>'+sections.join('')+'</details>'
 }
 
 function waypoint20(p){
@@ -95011,7 +95295,7 @@ function status(force){
  if(!K('gate22').hidden&&(run.complete||hero.hp<=0||room||mode))show(false);
  current=found(hero.x,hero.y);proximity();exploration22.scan(force);
  const farm17=!room&&hero.x>=146&&hero.x<=1115&&hero.y>=870&&hero.y<1988;
- const h=current,place=farm17?'Honeyfields Farm':room?room.e.n:(h?h.n:biome8(hero.x,hero.y)),area=farm17?(hero.x<426?'Kitchen gardens':hero.y<1130?'Farmyard':hero.y<1485?'Poppy Yard':'Russet Pasture'):room?(room.royal?(room.royal.courts?provincialRoom(room.royal,level):courtRoom(room.royal,room.x+(hero.x-room.x)/room.royal.sx,hero.y))+' · Floor '+(level+1)+' of 3':room.e.ec?room.e.owner+' · Floor '+(level+1)+' of '+room.e.fl:level?'Upper floor':'Ground floor'):h?district(h,hero.x,hero.y):ways16.close(hero.x,hero.y,340)?.n||onRoute(hero.x,hero.y,cell7(hero.x,hero.y)?.road||[],162)?.n||'Wilderness';
+ const h=current,lodge64=!room&&logging64.at(hero.x,hero.y),place=lodge64?lodge64.title:farm17?'Honeyfields Farm':room?room.e.n:(h?h.n:biome8(hero.x,hero.y)),area=lodge64?'Logging camp · Fletching storage':farm17?(hero.x<426?'Kitchen gardens':hero.y<1130?'Farmyard':hero.y<1485?'Poppy Yard':'Russet Pasture'):room?(room.royal?(room.royal.courts?provincialRoom(room.royal,level):courtRoom(room.royal,room.x+(hero.x-room.x)/room.royal.sx,hero.y))+' · Floor '+(level+1)+' of 3':room.e.ec?room.e.owner+' · Floor '+(level+1)+' of '+room.e.fl:level?'Upper floor':'Ground floor'):h?district(h,hero.x,hero.y):ways16.close(hero.x,hero.y,340)?.n||onRoute(hero.x,hero.y,cell7(hero.x,hero.y)?.road||[],162)?.n||'Wilderness';
  const s=place+'|'+area;
  if(shown!==s||force){K('surPlace').textContent=place;K('surWard').textContent=area;shown=s}
  trailStatus7(h);
@@ -95065,7 +95349,7 @@ function minimap(){
   }
   g.fillStyle=awake?'#ff5d36':'#cf683e';g.fill()
  }
- if(!room)reserves21.radar(g,hx,hy,extent);radarCamps14(g,hx,hy,extent);coach18.radar(g,hx,hy,extent);
+ if(!room){reserves21.radar(g,hx,hy,extent);logging64.radar(g,hx,hy,extent)}radarCamps14(g,hx,hy,extent);coach18.radar(g,hx,hy,extent);
  if(realm.live)realm.marks62(g,hx,hy,z,w);
  trailPin7(g);
  if(mark&&!room){
@@ -95085,9 +95369,9 @@ function row(p,id){
 }
 function refresh(){
  const query=K('navsearch').value.trim().toLowerCase().replace('embercrest','embercross');
- const sites=reserves21.catalog.concat(forges52).sort((a,b)=>dist(hero,a)-dist(hero,b));
+ const sites=reserves21.catalog.concat(forges52,logging64.catalog).sort((a,b)=>dist(hero,a)-dist(hero,b));
  const visits=[...exploration22.known.values()].sort((a,b)=>hypot(hero.x-a.X,hero.y-a.Y)-hypot(hero.x-b.X,hero.y-b.Y));
- resultItems=tab==='mines52'?sites.filter(p=>(p.smith||p.smith52)&&(!query||p.n.toLowerCase().includes(query)||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):query?[...settles,...quests,...sites,...visits,...records.filter(p=>!p.id&&!p.legacy&&!wild.includes(p))].filter(p=>p.n.toLowerCase().includes(query)||p.lookup?.includes(query)||p.reg?.toLowerCase().includes(query)||p.spots&&('q'+p.i===query||'q'+String(p.i).padStart(2,'0')===query)):tab==='places'?settles:tab==='quests'?quests:tab==='sites21'?sites.filter(p=>!p.smith52):visits;
+ resultItems=tab==='wood64'?sites.filter(p=>p.logging64&&(!query||p.lookup.includes(query))):tab==='mines52'?sites.filter(p=>(p.smith||p.smith52)&&(!query||p.n.toLowerCase().includes(query)||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):query?[...settles,...quests,...sites,...visits,...records.filter(p=>!p.id&&!p.legacy&&!wild.includes(p))].filter(p=>p.n.toLowerCase().includes(query)||p.lookup?.includes(query)||p.reg?.toLowerCase().includes(query)||p.spots&&('q'+p.i===query||'q'+String(p.i).padStart(2,'0')===query)):tab==='places'?settles:tab==='quests'?quests:tab==='sites21'?sites.filter(p=>!p.smith52):visits;
  K('results').innerHTML=resultItems.slice(0,350).map(row).join('')||(tab==='wild'&&!query?'<p>Approach landmarks to add them to your map. A stone arch marks a dungeon entrance.</p>':'<p>No matches.</p>');K('results').scrollTop=0;
  for(let b of K('navtabs').children)b.classList.toggle('on',b.dataset.tab===tab)
 }
@@ -95466,7 +95750,7 @@ function drawCharter9(g,sx,sy,scale,font,circ){
    g.restore()
   }
  }
- const mining52=tab==='mines52';
+ const mining52=tab==='mines52',loggingMap64=tab==='wood64';
  // Draw the capitals first so minor labels never cover them.
  for(const p of settles){
   const x=sx(p.X),y=sy(p.Y),hub=p.id[0]!=='v',ham=p.kind==='Hamlet';
@@ -95504,14 +95788,14 @@ function drawCharter9(g,sx,sy,scale,font,circ){
  }
  for(const p of reserves21.catalog){
   const x=sx(p.X),y=sy(p.Y);
-  if(p.smith||tab==='mines52'||!view(x,y)||tab!=='sites21'&&zoom<5)continue;
+  if(loggingMap64||p.smith||tab==='mines52'||!view(x,y)||tab!=='sites21'&&zoom<5)continue;
   labels.push({x,y,p});circ(x,y,tab==='sites21'?4:3,p.beds?'#ffb250':'#7af0f2');
   if(zoom>6)label(p.n.split(' · ').pop(),x,y+13,11,p.beds?'#ffce8a':'#a6f9fc')
  }
  for(const supply60 of [frontier8.dens60(),exploration22.known.values()])for(const p of supply60){
   if(p.den&&p.source22)continue;
   const x=sx(p.X),y=sy(p.Y);
-  if(mining52||!view(x,y)||zoom<(p.den?.65:p.source22[0]==='r'?5:3))continue;
+  if(loggingMap64||mining52||!view(x,y)||zoom<(p.den?.65:p.source22[0]==='r'?5:3))continue;
   labels.push({x,y,p});
   g.save();g.translate(x,y);g.lineWidth=1.5;g.strokeStyle='#251c24';
   if(p.den){
@@ -95525,25 +95809,28 @@ function drawCharter9(g,sx,sy,scale,font,circ){
   if(zoom>(p.den?3:6))label(p.den?p.n+' · Lv '+p.level:p.n,x,y+15,12,p.den?'#ffe2b6':'#f4ffdd')
  }
  const pins52=[];
- for(const group of [reserves21.catalog,forges52])for(const p of group){
-  if(!p.smith&&!p.smith52||mining52&&K('navsearch').value.trim()&&!resultItems.includes(p))continue;
-  const x=sx(p.X),y=sy(p.Y),all=mining52||tab==='sites21',r=zoom<2?(mining52?(w<520?6:7):5):9;
+ for(const group of [logging64.catalog,reserves21.catalog,forges52])for(const p of group){
+  if((p.logging64?mining52:tab==='wood64'||!p.smith&&!p.smith52)||(mining52||tab==='wood64')&&K('navsearch').value.trim()&&!resultItems.includes(p))continue;
+  const x=sx(p.X),y=sy(p.Y),all=p.logging64||mining52||tab==='sites21',r=p.logging64?(loggingMap64?12:zoom<2?7:10):zoom<2?(mining52?(w<520?6:7):5):9;
   if(!view(x,y)||p.smith52&&!mining52&&zoom<4)continue;
   let u=x,v=y;
   for(let k=0;k<128;k++){
    if(view(u,v,-r)&&!pins52.some(a=>Math.hypot(u-a.x,v-a.y)<2*r+2)&&!occupied.some(a=>abs(u-a[0])<a[2]+r&&abs(v-a[1])<r+7)&&!labels.some(a=>a.p.id&&Math.hypot(u-a.x,v-a.y)<r+7))break;
    if(!all&&zoom<2.5&&p.key!=='site21_0'){u=null;break}
-   const d=(r+2)*Math.sqrt(k+1)*.77;u=x+d*cos(k*2.4);v=y+d*sin(k*2.4)
+   const d=(r+2)*Math.sqrt(k+1)*.77;
+   const a=p.logging64?Math.atan2(p.Y-byId[p.h].Y,p.X-byId[p.h].X)+[0,.42,-.42,.92,-.92,1.39,-1.39][k%7]:k*2.4;
+   u=x+d*cos(a);v=y+d*sin(a)
   }
   if(u==null)continue;
-  const col=p.smith?'#ffcf63':'#ff9873';
+  const col=p.logging64?'#aaffad':p.smith?'#ffcf63':'#ff9873';
   if(u!==x){g.strokeStyle='#221a16';g.lineWidth=2.7;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();g.strokeStyle=col;g.lineWidth=1;g.stroke()}
   const tag={x:u,y:v,p};pins52.push(tag);labels.unshift(tag);
-  g.save();g.translate(u,v);g.scale(r/9,r/9);circ(0,0,9.5,'#1a1722');g.strokeStyle=col;g.lineWidth=1.3;g.stroke();
+  g.save();g.translate(u,v);g.scale(r/9,r/9);circ(0,0,9.5,p.logging64?'#0b342a':'#1a1722');g.strokeStyle=col;g.lineWidth=1.3;g.stroke();
+  if(p.logging64){logging64.pine(g);g.restore();continue}
   g.fillStyle=col;g.beginPath();g.moveTo(-6,-4);g.quadraticCurveTo(4,-8,6,5);g.lineTo(1,-1);g.lineTo(-4,6);g.lineTo(-6,4);g.lineTo(-1,-2);g.closePath();g.fill();g.restore();
  }
  for(const a of pins52)occupied.push([a.x,a.y,10]);
- if(zoom>2.5)for(const {p,x,y} of pins52)label(p.smith?p.smith.n:'Old Quarry Forge',x,y+18,11,'#ffde97');
+ if(zoom>2.5)for(const {p,x,y} of pins52)label(p.logging64?p.title:p.smith?p.smith.n:'Old Quarry Forge',x,y+18,11,p.logging64?'#aaffad':'#ffde97');
  g.restore()
 }
 function paintMap(){
@@ -95567,7 +95854,9 @@ function paintMap(){
   g.beginPath();g.strokeStyle='#ffed9b';g.lineWidth=2.2;g.setLineDash([6,4]);
   for(const p of chosenRoute.spots)g.lineTo(sx(p.X),sy(p.Y));g.stroke();g.setLineDash([]);
   chosenRoute.spots.forEach((p,i)=>{let x=sx(p.X),y=sy(p.Y);circ(x,y,10,'#a14527');font(i+1,x,y,13);labels.unshift({x,y,p})})
- }else if(selectedPin){let x=sx(selectedPin.X),y=sy(selectedPin.Y);g.beginPath();g.arc(x,y,11,0,7);g.strokeStyle='#ffdf7e';g.lineWidth=2;g.stroke();if(!selectedPin.id&&!local)font(selectedPin.n,x,y-19)}
+ }else if(selectedPin){
+  const pin64=selectedPin.logging64&&!local&&labels.find(a=>a.p===selectedPin);
+  let x=pin64?pin64.x:sx(selectedPin.X),y=pin64?pin64.y:sy(selectedPin.Y);g.beginPath();g.arc(x,y,pin64?16:11,0,7);g.strokeStyle='#ffdf7e';g.lineWidth=2;g.stroke();if(!selectedPin.id&&!local&&!pin64)font(selectedPin.n,x,y-19)}
  circ(sx(hero.x),sy(hero.y),6,'#83fcff')
 }
 function changeZoom(s,x,y){
@@ -95670,6 +95959,8 @@ function guideOpen8(tab=0){
   K('info8').textContent='Each city has seven training grounds. Start at the crofts for farm plots, copper, tin and level 1 combat. Mark a trail and follow the gold arrow.';
   const a14=closest14();
   out+=row({X:a14.x,Y:a14.y+120,n:a14.name+' · Guild camp'},'Mercenary Master & Mining Prospector   /   '+bearing8({X:a14.x,Y:a14.y}));
+  const grove64=logging64.catalog.find(p=>p.h===near.id)||logging64.catalog.slice().sort((a,b)=>distTo(a)-distTo(b))[0];
+  out+=row(grove64,'Permanent trees · '+grove64.grades.map(i=>i?timbers[i][0]:'Regular').join(', ')+' · Fletching storage / '+bearing8(grove64));
   for(const a of training){
    const n=a.grade,ore=n?minerals[Math.min(6,n+1)][0]:'Copper & tin';
    out+=row(a,'Lv '+a.level+'  ·  '+species[a.s][0]+'   /   '+timbers[n][0]+'  ·  '+ore+'  ·  '+waters[a.water].name+'   /   '+bearing8(a))
@@ -95769,13 +96060,13 @@ function wire(){book22.wire();K('objective').append(K('surNav'));bindPins21();gu
   xa=(X(768)-hero.x)*z;ya=(Z(512)-hero.y)*z;paintMap()
  };
  K('navreset').onclick=()=>plan(local);K('maptype').onclick=()=>plan(local?null:choice?.id?choice:D.hubs[choice?.h]||current||D.hubs.E);
- K('navsearch').oninput=()=>{refresh();if(tab==='mines52')paintMap()};K('clearpin').onclick=()=>{show(false);clear21()};
- K('navtabs').onclick=e=>{if(!e.target.dataset.tab)return;if(e.target.dataset.tab==='quests'){book22.open();return}tab=e.target.dataset.tab;K('navsearch').value='';refresh();K('detail').innerHTML=tab==='mines52'?'<small>Mining hubs</small><h2>Quarries &amp; forges</h2><p>Gold picks mark protected quarries. Copper picks mark old forges. Select a site for directions to its furnace and anvil.</p>':'';choice=null;selectedPin=chosenRoute=null;plan(null)};
+ K('navsearch').oninput=()=>{refresh();if(tab==='mines52'||tab==='wood64')paintMap()};K('clearpin').onclick=()=>{show(false);clear21()};
+ K('navtabs').onclick=e=>{if(!e.target.dataset.tab)return;if(e.target.dataset.tab==='quests'){book22.open();return}tab=e.target.dataset.tab;K('navsearch').value='';refresh();K('detail').innerHTML=tab==='wood64'?'<small>Woodcutting</small><h2>Logging camps</h2><p>Green pines mark protected camps. Trees here never run out. Select a camp to see tree levels and mark its Fletching storage.</p>':tab==='mines52'?'<small>Mining hubs</small><h2>Quarries &amp; forges</h2><p>Gold picks mark protected quarries. Copper picks mark old forges. Select a site for directions to its furnace and anvil.</p>':'';choice=null;selectedPin=chosenRoute=null;plan(null)};
  K('navigator').addEventListener('click',e=>{
   const a=e.target.closest('button')?.dataset;if(!a)return;
   if(a.leg12!=null){trail12(choice?.id,+a.leg12);return}
   if(a.ref!=null){const p=resultItems[+a.ref];if(p?.spots)book22.open(p);else pick(p)}
-  if(a.stop!=null)waypoint20({...choice.spots[+a.stop],quest23:choice.i});if(a.go!=null)waypoint20(a.go.startsWith('known22_')?exploration22.waypoints.get(a.go):a.go.startsWith('forge52_')?forges52[+a.go.slice(8)]:a.go.startsWith('site21_')?reserves21.catalog[+a.go.slice(7)]:records[+a.go]);
+  if(a.stop!=null)waypoint20({...choice.spots[+a.stop],quest23:choice.i});if(a.go!=null)waypoint20(a.go.startsWith('known22_')?exploration22.waypoints.get(a.go):a.go.startsWith('forge52_')?forges52[+a.go.slice(8)]:a.go.startsWith('camp64_')?logging64.catalog[+a.go.slice(7)]:a.go.startsWith('site21_')?reserves21.catalog[+a.go.slice(7)]:records[+a.go]);
 
   if(a.q)book22.open(quests[+a.q-1]);if(a.plan!=null)plan(records[+a.plan])
  });
@@ -95817,7 +96108,7 @@ function handle(e){
  if(k==='Space'&&hero.dashCd<=0){hero.dash=.23;hero.dashCd=1.1;e.preventDefault()}
  keys[k]=true
 }
-return {dead62(e,delay){const id=spawnIds8.get(e);if(id!=null)dead8.set(id,run.elapsed+max(1,delay));},dens60:frontier8.dens60,biome8,depthTile19,weights8,show22:show,interiorBeacons22,book22,exploration22,onRoad31:localRoad7,mineBoundary22:reserves21.cutAt22,coach18,ec,pin41:i=>wildlifePins17[i],markSpecies17,camps14,track14,mapStart15,bearing8,shelter14,road12:(x,y)=>localRoad7(x,y,102)||onSpan7(x,y,45),origin8:()=>return8,restore8:pos=>{return8=pos},gatherGuide43,gatherSites44,waypoint20,guideTarget20,openExtra8,north8,fieldSite8,storm8,taskSite8,guideOpen8,guideClose8,home8,resource8,fields:routes8,syncWild8,fell8,beginTest,enter8,snapshot8,backup8,innLabel8,import8,remember8,preferUse29,interact8,slide,door15,route15,steer15,town8,frontierSites8,frontierPacks8,frontierLevel8,wet,map8,hud8,draw,tick:tickMap,can,to,get current(){return current},get near(){return closeTo},get room(){return room},get active(){return !!hero&&started},status,openAtlas,service,interactHere,records,quests,settles,vis,stream,setPosition,show,plan,step:()=>speed(),street:cityBlock,get flying(){return flight},within,paintMap,pick,location:()=>[hero.x,hero.y],measure:()=>lastResult}
+return {dead62(e,delay){const id=spawnIds8.get(e);if(id!=null)dead8.set(id,run.elapsed+max(1,delay));},get timberRack64(){return !room&&!flight&&closeTo?.prop64==='locker'&&dist(hero,closeTo)<90},dens60:frontier8.dens60,biome8,depthTile19,weights8,show22:show,interiorBeacons22,book22,exploration22,onRoad31:localRoad7,mineBoundary22:reserves21.cutAt22,coach18,ec,pin41:i=>wildlifePins17[i],markSpecies17,camps14,track14,mapStart15,bearing8,shelter14,road12:(x,y)=>localRoad7(x,y,102)||onSpan7(x,y,45),origin8:()=>return8,restore8:pos=>{return8=pos},gatherGuide43,gatherSites44,waypoint20,guideTarget20,openExtra8,north8,fieldSite8,storm8,taskSite8,guideOpen8,guideClose8,home8,resource8,fields:routes8,syncWild8,fell8,beginTest,enter8,snapshot8,backup8,innLabel8,import8,remember8,preferUse29,interact8,slide,door15,route15,steer15,town8,frontierSites8,frontierPacks8,frontierLevel8,wet,map8,hud8,draw,tick:tickMap,can,to,get current(){return current},get near(){return closeTo},get room(){return room},get active(){return !!hero&&started},status,openAtlas,service,interactHere,records,quests,settles,vis,stream,setPosition,show,plan,step:()=>speed(),street:cityBlock,get flying(){return flight},within,paintMap,pick,location:()=>[hero.x,hero.y],measure:()=>lastResult}
 }
 
 const homeland=window.inHomeland?buildHomeland():null;
