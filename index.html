@@ -3611,8 +3611,8 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 #passage6 button:hover,#passage6 button:focus-visible{background:#775030;border-color:#ffe2a3;color:white;outline:1px solid #ffd085}
 #passage6 footer{font:12px system-ui;color:#b9cec6}
 #passage6 .passageKey{color:#ffe5ad}
-#surTools #surTravel{border-color:#dcb369;color:#ffe1a2}
-#expedition8.airborne #surTools #surTravel{display:block!important}
+
+
 @media(max-height:735px){#passage6 .book{gap:7px;padding:15px 18px}#passage6 .destination{min-height:44px;padding-block:5px}#passage6 #routeList{gap:5px}}
 @media(max-width:850px){#passage6 #routeList{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:650px){#passage6 #routeList{grid-template-columns:repeat(2,minmax(0,1fr))}#passage6 .filter{flex-wrap:wrap;gap:5px}#passage6 .filter button{padding:7px}#passage6 #routeFilter{min-width:100%}#passage6 h2{font-size:20px}#passage6 .book{padding:15px}#passage6 footer span{display:none}}
@@ -3633,7 +3633,7 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 </section>
 <section id="expedition8" hidden>
 <div id="surBox"><small><span id="surClock"></span>   ·   Homeland</small><b id="surPlace">Embercross</b><span id="surWard">Market Square</span></div>
-<div id="surTools"><canvas width="224" height="224" id="surRadar"></canvas><button id="surAtlas">M  ·  World atlas</button><button id="surLocal">Shift G · City plan</button><button id="field8">F2 · Field guide</button><button id="surTravel">J  ·  Towns</button><button id="surSun">T  ·  Time of day</button><button id="surFly" aria-pressed="false">Shift F · Fly</button><button id="surCraft">Makers’ Court</button></div>
+<div id="surTools"><canvas width="224" height="224" id="surRadar"></canvas><button id="surAtlas">M  ·  World atlas</button><button id="surLocal">Shift G · City plan</button><button id="surSun">T  ·  Time of day</button><button id="surFly" aria-pressed="false">Shift F · Fly</button><button id="surCraft">Makers’ Court</button></div>
 <style>
 #objective #surNav{transform:none;position:static;text-align:right;font:inherit;font-size:.78em;white-space:normal;max-width:min(325px,33vw);width:auto;padding:3px 0;margin:0;background:none;border:0;box-shadow:none;color:#9ee8dc;pointer-events:none}
 #game:has(#expedition8[hidden]) #surNav,#objective #surNav:empty{display:none}
@@ -6370,11 +6370,31 @@ const text=tradeReq43(r);
 return text?'<span class="'+([r.train,r.gather43].some(i=>i!=null&&lv(i)<r.level)?'negative':'positive')+'">'+text+'</span> · ':''
 }
 function canMake(r){return r&&lv(r.skill)>=r.level&&(r.gather43==null||lv(r.gather43)>=r.level)&&(r.train==null||lv(r.train)>=r.level)&&Object.entries(r.cost).every(([id,n])=>materialCount(id)>=n)}
+function cookedMeal71(r){return r.skill===7&&!r.gear&&r.id?.startsWith('food')}
+function cookInPlace71(r,output){
+ const slots=packLayout();
+ let remaining=output;
+ for(const [id,n] of Object.entries(r.cost)){
+  const held=carry(id);
+  spendMaterial(id,n,true);
+  let freed=goods[id][2]?Number(held>0&&held<=n):min(n,held);
+  for(let i=0;freed&&i<slots.length;i++){
+   if(slots[i]!==id)continue;
+   slots[i]=remaining?r.id:null;
+   if(remaining)remaining--;
+   freed--
+  }
+ }
+ // lootGood accounts for the actual items, including any extra portions
+ // made from bags or storage. The layout above only reserves positions.
+}
 function manufacture(r){
 if(!canMake(r))return false;
 const output=r.gear?0:r.n*recipeMultiplier(r);
-if(!cutFits27(r)&&!canOutput(r.cost,r.gear?{}:{[r.id]:output},!!r.gear))return false;
-for(const [id,n] of Object.entries(r.cost))spendMaterial(id,n);
+const meal=cookedMeal71(r);
+if(!cutFits27(r)&&!canOutput(r.cost,r.gear?{}:{[r.id]:output},!!r.gear,meal))return false;
+if(meal)cookInPlace71(r,output);
+else for(const [id,n] of Object.entries(r.cost))spendMaterial(id,n);
 if(r.gear){const piece=blessPiece(rollGear({...r.gear},r.gear.kit));give(piece);credit42(piece,r.skill)}
  else{
   lootGood(r.id,output);
@@ -7399,8 +7419,8 @@ if(notes&&cost[id]-qty>=notes)free++
 }
 return free-Number(gear)
 }
-function canOutput(cost,out,gear=false){
-if(used()>=capacity25()&&!Object.keys(cost).some(id=>/^b[0-6]$/.test(id)))return packStop();
+function canOutput(cost,out,gear=false,replacesInput=false){
+if(!replacesInput&&used()>=capacity25()&&!Object.keys(cost).some(id=>/^b[0-6]$/.test(id)))return packStop();
 return outputSlots(cost,out,gear)>=0||packStop()
 }
 function spill(id,n,pos=hero,overflow=false){
@@ -8784,9 +8804,9 @@ if(!moved)return;
 
 function materialCount(id){return heldMaterial(id)+extraSupply28(id)+benchNotes(id)+(benchStorage(id)?.[id[1]]||0)}
 // Costs are checked as a group before spending. Use loose items first to free slots.
-function spendMaterial(id,n){
+function spendMaterial(id,n,deferPack=false){
 let held=min(carry(id),n);
-if(held)adjust(id,-held);
+if(held)adjust(id,-held,data,deferPack);
 if(n<=held)return;
 const notes=min(n-held,benchNotes(id));
 if(notes){adjust('note_'+id,-notes);held+=notes}
@@ -42446,6 +42466,11 @@ return d
 function farmMeadow29(x,y){
 return x>359&&x<640&&y>813&&y<1070?min(x-359,640-x,y-813,1070-y):0
 }
+function westApron71(x,y){
+ if(x< -1206||x> -867||y< -598||y> -450)return Infinity;
+ return min(hypot(max(0,-1152-x,x+916),y+504),
+            hypot(x+1152,max(0,-552-y,y+504)))-30
+}
 function pathEdge(x,y,painted=false){
 const radius=run.reach?hypot(x,y):0;
 if(radius>=3260)return mergePath(x,y,radius,145);
@@ -42458,6 +42483,10 @@ const grass=farmMeadow29(x,y);
 if(grass>0&&edge<grass+bend)return max(edge,grass+bend)
 }
 const heart=!run.avenues||edge>40?edge:max(edge,58-1.95*avenueDistance(x,y,run.avenues.verge));
+if(painted&&!run.land&&run.avenues&&x< -867&&y< -450){
+ const apron=westApron71(x,y);
+ if(apron<48)return min(heart,apron+bend*.35)
+}
 return radius>2060?mergePath(x,y,radius,heart):heart
 }
 // Terrain material pass. Reuse the collision, road and province distance fields.
@@ -42558,7 +42587,8 @@ const X=i*14+(j&1)*7,Z=j*8/Y;
 const zone=grade(1360,1080,max(abs(X),abs(Z)*1.32));
 if(!zone||farmMeadow29(X,Z))continue;
 const d=road(X,Z,false),street=avenueDistance(X,Z),verge=avenueDistance(X,Z,run.avenues.verge);
-const edge=min(d-43,street-28),noise=landNoise(X/59,Z/63),u=grade(8,-4,edge+noise*3)*grade(3,19,verge)*zone;
+const apron=westApron71(X,Z),edge=min(d-43,street-28,apron),noise=landNoise(X/59,Z/63);
+const u=grade(8,-4,edge+noise*3)*max(grade(3,19,verge),grade(8,-3,apron))*zone;
 if(u<.025||coastDistance(X,Z)<14)continue;
 const R=scatterSeed(i,j),curb=edge>-9&&edge<-2,x=X-ox-7,y=j*8-oy-4;
     c.globalAlpha=u;
@@ -42717,7 +42747,7 @@ const old=c,prior=nearbyWater;
 function terrainWorkerSource(){
 const {edge,lamps,basin,bank}=lilySpring.bake;
 const common=[seeded,nativeInk,placeSprite,at,box,path,markShape,line,oval,poly,rock,makeHaloMask,haloSheet,glow,grade,hfDist,hfPlot,hfFieldDetails,basin,bank,tintGround,landNoise,southLane,avenueDistance,road,
-  coastDistance,biomeTint,farmMeadow29,pathEdge,sampleGround,groundWash,scatterSeed,flagstones,wildPatch,scatterGround,groundLayers,
+  coastDistance,biomeTint,farmMeadow29,westApron71,pathEdge,sampleGround,groundWash,scatterSeed,flagstones,wildPatch,scatterGround,groundLayers,
   cwSea,cwNearest,provincePoint,cwZone,cwWater,cwField,mergePath];
 return ["'use strict';",
  'const {PI,cos,sin,floor,round,abs,min,max,sqrt,atan2,hypot,pow}=Math,TAU=PI*2,Y='+Y+',grid='+grid+';',
@@ -51785,11 +51815,14 @@ if(run.freight&&outside)cta+=action('find-office','Shipping House · '+(data.rif
 const chart=(title,keys)=>'<article><h3>'+title+'</h3>'+keys.map(([k,v])=>'<div class="advKey"><kbd>'+k+'</kbd>'+v+'</div>').join('')+'</article>';
   content=chart('On the road',[['E','Interact or collect'],['V','Collect all'],[caps8.map+' / '+caps8.atlas,'Map / atlas'],[caps8.recall,'Home teleport to your inn'],['Alt + 1–5','Find a gathering or cooking site']])+chart('In battle',[...controls.bar29.skills.map((id,i)=>[cap29(controls.bar29.keys[i]),name29(id)]),['Space','Dash'],['F','Eat'],['G / X','Life / fury remedy']])+chart('Your character',[[caps8.abilities5,'Combat Abilities'],[caps8.sky,'Skill Tree'],[caps8.skill,'Skill manuals'],[caps8.combat+' / '+'Y','Combat / focus'],[caps8.pack+' / '+caps8.gear,'Inventory / equipment'],[caps8.trainer,'Pet journal or build at home']])+chart('Menus and chat',[[caps8.guide25,'Adventurer’s Guide'],['/','Items and drop sources'],[caps8.journal,'Hunt journal'],[caps8.multiplayer,'Multiplayer'],['Enter','Open chat or send'],[caps8.sound,'Toggle sound'],[caps8.full,'Fullscreen'],[caps8.pause,'Settings'],['Esc','Back']])
 }
-return '<section class="adventure25"><header><h2>Adventurer’s Guide</h2><small>'+caps8.guide25+' · Open or close</small></header><nav>'+guideChapters25.map((s,j)=>action('adv-'+j,s,true,j===guideTab25)).join('')+'</nav><div class="advCover"><div><small>'+guideChapters25[guideTab25]+'</small><h3>'+cover+'</h3><p>'+intro+'</p></div><aside>'+cta+'</aside></div><div class="advGrid">'+content+'</div></section>'
+return '<section class="adventure25"><header><h2>Adventurer’s Guide</h2>'+(mainland8()?'<aside>'+action('adv-field71','Field guide')+action('adv-towns71','Towns')+'</aside>':'')+'<small>'+caps8.guide25+' · Open or close</small></header><nav>'+guideChapters25.map((s,j)=>action('adv-'+j,s,true,j===guideTab25)).join('')+'</nav><div class="advCover"><div><small>'+guideChapters25[guideTab25]+'</small><h3>'+cover+'</h3><p>'+intro+'</p></div><aside>'+cta+'</aside></div><div class="advGrid">'+content+'</div></section>'
 }
 function actGuide25(k){
 if(mode!=='guide25'||!k.startsWith('adv-'))return false;
 if(arrivalCommand44(k))return true;
+if(mainland8()&&(k==='adv-field71'||k==='adv-towns71')){
+ closeMenu();if(k==='adv-field71')homeland.guideOpen8();else homeland.routes(true);return true
+}
 const id=k.slice(4);
 if(/^[0-5]$/.test(id)){guideTab25=+id;renderMenu()}
 if(id==='online'){closeMenu();if(accounts.online)realm.showPanel();else if(mainland8())homeland.guideOpen8()}
@@ -53154,15 +53187,15 @@ return r.cost[input]===1&&canMake(r)&&(bagSpace('gem')>0||!carry(input))
 function recipeCapacity(r){
 if(!canMake(r))return 0;
 const cost=Object.entries(r.cost),maxCount=min(...cost.map(([id,n])=>floor(materialCount(id)/n)));
-const output=r.gear?0:r.n*recipeMultiplier(r),smith=r.skill===2;
+const output=r.gear?0:r.n*recipeMultiplier(r),replacesInput=r.skill===2||cookedMeal71(r);
 if(cutFits27(r))return maxCount;
-if(!smith&&used()>=capacity25())return 0;
+if(!replacesInput&&used()>=capacity25())return 0;
 // A stack that fits once can only lose ingredients on later iterations.
 const stacks=!r.gear&&goods[r.id][2];
 for(let i=1;i<=maxCount;i++){
 const left=outputSlots(Object.fromEntries(cost.map(([id,n])=>[id,n*i])),r.gear?{}:{[r.id]:output*i},r.gear?i:0);
 if(left<0)return i-1;
-if(!left&&!smith)return i;
+if(!left&&!replacesInput)return i;
 if(stacks)return maxCount
 }
 return maxCount
@@ -53229,7 +53262,7 @@ function queueRecipe(r,kind='',pose='cut',seconds=1.8){
 if(!canMake(r))return;
 const amount=min(batchLimit,recipeCapacity(r));
 if(!amount){packStop();return}
- startOrder(kind,r.gear?.name||goods[r.id][0],seconds,amount,()=>manufacture(r),pose,kind==='anvil'?()=>canMake(r)&&outputSlots(r.cost,r.gear?{}:{[r.id]:r.n*recipeMultiplier(r)},!!r.gear)>=0:cutFits27(r)?()=>cutFits27(r):null)
+ startOrder(kind,r.gear?.name||goods[r.id][0],seconds,amount,()=>manufacture(r),pose,kind==='anvil'||cookedMeal71(r)?()=>canMake(r)&&outputSlots(r.cost,r.gear?{}:{[r.id]:r.n*recipeMultiplier(r)},!!r.gear)>=0:cutFits27(r)?()=>cutFits27(r):null)
 }
 function queuePiece(page,r){
 if(!r)return;
@@ -71185,19 +71218,6 @@ const el=e.target;get('entry28').value='';el.blur();
   get('players28').onclick=()=>{toggle(true);choose('players')};
   get('prefs28').onclick=()=>showMix70(get('settings28').hidden);
   chatSettings70(dock);
-  // The field buttons are in a different stacking context. Only collapse
-  // them when the chat actually consumes that space, keeping F2 / J active.
-  const guides=$('surTools');
-  if(guides&&window.ResizeObserver){
-   const prefs=get('settings28');
-   function fitChat70(){
-    const r=guides.getBoundingClientRect(),a=dock.getBoundingClientRect();
-    const top=prefs.hidden?a.top:Math.min(a.top,prefs.getBoundingClientRect().top);
-    guides.style.visibility=a.height&&r.height&&r.bottom>top&&r.top<a.bottom&&r.left<a.right?'hidden':''
-   }
-   const fit=new ResizeObserver(fitChat70);
-   for(const el of [dock,prefs,guides,$('game')])fit.observe(el)
-  }
   get('min28').onclick=()=>{compact28=true;showMix70(false);dockChat28()};
   get('restore28').onclick=()=>{compact28=false;filter28(feed28)};
   get('entry28').oninput=()=>chatStatus28();
@@ -77553,11 +77573,17 @@ function trailHit22(x,y,pad){
  if(a)for(const t of a)if(distLine(x,y,t)<(t.surf16*.44+pad)**2)return true;
  return false
 }
+// Footbridges use the same deck for painting, navigation and the atlas.
+// Keep their dry landings separate from the cart routes and town canals.
+const footbridges71=[[[-59118.1,-14551.4],[-59329.2,-14406.4]],[[-57096.8,-11458.9],[-57353.3,-11306.1]],[[-55535.8,-8475.3],[-55848.3,-8348.5]],[[-54262.6,3235.8],[-54622.2,3381.5]],[[-51030.5,7176.2],[-51254.3,7502.9]],[[-46949.1,8601.5],[-46991.3,9003.3]],[[-43760.4,8653.6],[-43745.6,9061.4]],[[-36319.1,9241.2],[-36458.9,9637.2]],[[-33286.5,10776.8],[-33523.3,11130.9]],[[-30883.3,12739.3],[-31184.6,13046.1]],[[-28527.6,15565.1],[-28886.7,15812.3]],[[-26960.3,18109.5],[-27344.2,18324.5]],[[-25057,21665.6],[-25452.1,21876.8]],[[-23195,24856.7],[-23575.5,25104.2]],[[-21344.2,27458.1],[-21707.5,27737]],[[-35642.5,-25734.7],[-35871.3,-25783.4]],[[-36153.7,-22749.3],[-36400.7,-22779.9]],[[-36286.3,-19594.5],[-36549.9,-19580.7]],[[-35650.7,-16381.3],[-35913.9,-16285.6]],[[-32217.2,-10767.8],[-32465.6,-10579]],[[-30042.6,-7880.6],[-30311.8,-7689.7]],[[-27831.1,-4184],[-28147.7,-4035.6]],[[-26767.4,-1342.7],[-27117.6,-1246.3]],[[-26226,10839.7],[-26614.7,10778]],[[-26681.5,16789.6],[-27090.5,16848.8]],[[45480.5,9799.5],[45120.3,9497.4]],[[81000.2,24252.4],[81112.2,23976]],[[39751.6,-25718.1],[39474.5,-25649.4]],[[-18682.3,-30736.4],[-18896.1,-30656.2]],[[-15946.2,-24174.3],[-16169,-24068.9]],[[-14339.6,-21126.8],[-14558.9,-20994.8]],[[-12109.1,-18163.7],[-12298.2,-17979.5]],[[-8717.2,-15804.5],[-8833.7,-15554.2]],[[-5923.2,-14773.5],[-6003.8,-14503.3]],[[-2299.9,-13856.7],[-2365.6,-13572.2]],[[1301.8,-12977.4],[1221.1,-12688.5]],[[4424.1,-11880.2],[4296.2,-11600]],[[7002.1,-10278.7],[6796,-10039.3]],[[9370.6,-7027],[9078.3,-6882]],[[13360.1,-996.6],[13152.1,-720.1]],[[16430.8,816.5],[16268.7,1131.2]],[[18601.4,1966.1],[18421.5,2277.9]],[[21750,4635.7],[21447.7,4849]],[[-17656.5,-20123.6],[-17750.8,-19907.3]],[[-14980.7,-18918.6],[-15090.3,-18689.2]],[[-12551.5,-17691.8],[-12682.1,-17452.9]],[[-7983.5,-14723.5],[-8176.1,-14483.3]],[[-6131.2,-13058.7],[-6362.3,-12834.3]],[[-3041.4,-8884],[-3274.2,-8624.3]],[[-1564.3,-7887.1],[-1794.3,-7635.4]],[[612.4,-6987.1],[488.3,-6681.2]],[[1479.4,-4922.2],[1200.6,-4765.8]],[[-2318.4,4605.5],[-2702.2,4619.9]],[[-3253.8,6757.9],[-3498.6,6462.1]],[[-4883.5,7714.4],[-5045.6,7366.3]],[[-8259.5,9221.9],[-8422,8874]],[[-10500.1,10345.9],[-10684.9,10009.3]],[[-12753.4,11821.8],[-13000.6,11528]],[[-13777,14034.2],[-14125.2,14196.1]],[[-12396.7,15449.5],[-12628.6,15755.7]],[[-8133.9,19109.6],[-8460.3,19311.9]],[[28027.3,-26301.8],[27833.8,-26077.4]],[[31183.6,-23133.2],[30900.2,-22938.1]],[[33000.3,4546.9],[32637.6,4733.6]],[[34916.2,11335.6],[34471,11385.5]],[[54450.9,-28987.7],[54112.9,-29182.1]],[[50623.3,-22287.7],[50232.1,-22379.8]],[[50435.7,-18212.5],[50029.6,-18173.8]],[[51095,-14225.1],[50690.2,-14141.7]],[[52198.2,-5889.5],[51774.7,-5908.5]],[[51621.7,-2065.4],[51204.8,-2170.8]],[[50436.9,1455.8],[50034.4,1288]],[[46958.8,7839.1],[46592.4,7584.8]],[[43803.3,11594.9],[43487.1,11271.9]],[[41003.5,14002.6],[40726.6,13637.7]],[[58212,-2959.6],[57942,-2993.8]],[[58468.2,1020.4],[58148.5,1087.1]],[[58644.7,18211.1],[58257.5,18119.3]],[[57585,21303.2],[57215.7,21129.8]],[[55505.2,24463],[55190.8,24184.5]],[[53041.6,26721],[52782.9,26377.5]],[[49481.6,28948.1],[49275.5,28557.1]],[[46225.2,30503],[46044,30087.6]],[[83333.4,-30627.9],[83124.1,-30727.9]],[[82134.3,-27180.4],[81892.1,-27223.3]],[[82871.4,-23167.5],[82644,-23033.4]],[[87771.3,-17675],[87557.1,-17476.5]],[[90222.2,-14425.6],[89957.2,-14272.5]],[[92115.9,-10288.1],[91812.8,-10173.6]],[[93389.5,-6880.2],[93074.6,-6757.3]],[[94961.1,-3495],[94652.9,-3325]],[[97515.5,383.9],[97220.1,606.8]],[[65174.4,-25061.8],[64886.5,-25145.8]],[[64037.7,-21075.3],[63707.9,-21158.3]],[[63801,-9362.7],[63419.7,-9316.9]],[[64682.8,-5096.5],[64313.5,-4991.4]],[[65752.2,-1508.6],[65382.8,-1403.9]],[[69511,10954.2],[69316.9,11322.2]],[[72618.7,12880.9],[72339.6,13215.8]],[[95917.4,26240.4],[95699.4,26108.3]],[[93746.6,28974.5],[93545.4,28746.5]],[[88871,43663.3],[88559.1,43429.2]],[[84804.7,46790.8],[84612.1,46442.4]],[[80331.3,49074.4],[80154.8,48708.8]],[[77420.6,50477.7],[77240.8,50108.6]],[[74335.3,52054.5],[74137.2,51688.6]],[[70268.6,54275.4],[70081.1,53895.1]],[[66907,55528.6],[66811.7,55109.3]],[[62666.3,55751.9],[62715.2,55316.7]],[[58826.8,54829.4],[58978.3,54409.9]],[[54778.4,52938.1],[55000.7,52544.4]],[[51514.8,50890.8],[51773.7,50513]],[[83418.3,25320.1],[83529.7,25090.9]],[[78962.3,23569.3],[79033.9,23274.9]],[[76962.5,32837.2],[76595.6,32975.2]],[[78002.3,35868.2],[77615.4,35961.5]],[[77340.6,41702.8],[76965.5,41537.2]],[[75991.3,44059.8],[75654.7,43818.8]],[[73588.7,46627.5],[73326,46299.9]],[[71314.7,48040.7],[71136.7,47653.7]],[[66052.8,49125.1],[66051.2,48687.7]],[[62179.2,48745.1],[62261,48308.7]],[[57563.7,47531.6],[57705,47101.4]],[[54287.8,46350.3],[54454.3,45923.6]],[[98660.7,55684.9],[98453.3,55580.8]],[[97359.3,59132.1],[97117.5,59076.9]],[[97210.2,62430.4],[96949.2,62460.9]],[[98191.5,69719.5],[97899.8,69682.6]],[[96485.8,73352.3],[96241.9,73155.3]],[[93413.5,76451],[93190.5,76206]],[[90430,79375.9],[90168.5,79146.2]],[[88276,82955.2],[87931.8,82830.9]],[[66250.2,62004.1],[66123.4,61775.7]],[[62928.8,64250.8],[62738.7,64019.2]],[[60133,67280.4],[59851.6,67093.1]],[[57140.4,79033.7],[56857.9,78739.3]],[[53804.3,81327.1],[53603.2,80951.6]],[[50197.2,83094.7],[50012.3,82691]],[[6010,47161.9],[5866.3,46907.4]],[[4428.4,59232.6],[4016.3,59347]],[[-6728.4,8528.8],[-6883.5,8177.5]],[[86607.7,45700.9],[86387.3,45374.3]],[[82499.2,48004.2],[82317.9,47645.5]],[[78193.8,38605.9],[77792.1,38563.4]],[[68575,48899.8],[68497.4,48474.8]]];
+for(const banks of footbridges71){
+ spans7.push(banks);deckWidths16.push(112)
+}
 for(let i=0;i<spans7.length;i++){
  const a=spans7[i],w=deckWidths16[i]||179,scale=w/179;
  const planks=a.map(([x,y])=>[x/scale,y/scale]);planks.scale16=scale;
  let j=decks7.length;course7(a,'span','Bridge',decks7);
- for(;j<decks7.length;j++){decks7[j].deck8=planks;decks7[j].span16=w*.5}
+ for(;j<decks7.length;j++){decks7[j].deck8=planks;decks7[j].span16=w*.5;decks7[j].foot71=i>=spans7.length-footbridges71.length}
 }
 for(const [n,a]of courses7)course7(a,'river',n,waterways,true);
 const joins18=new Set();
@@ -79274,7 +79300,8 @@ const ec=(()=>{
     c.drawImage(job.tile,0,0)
    }else{
     for(const [,w,a]of geo.lanes)stroke(c,a,pattern('stone'),w);
-    for(const a of geo.walk)stroke(c,a,pattern('stone'),32)
+    for(const a of geo.walk)stroke(c,a,pattern('stone'),32);
+    stroke(c,[[-1152,-552],[-1152,-504],[-916,-504]],pattern('stone'),60)
    }
    c.restore()
   }
@@ -82352,7 +82379,7 @@ function blockRoof8(e,design,court){
    const depth=3;
    if(abs(x)<2600&&abs(z)<2700){
     if(barrier(x,z)||x>970&&x<1650&&abs(z)<2640&&riverEdge(x,z)<15)return 0;
-    if(town(x,z)&&run.avenues&&road(x,z)<49)return 0
+    if(town(x,z)&&run.avenues&&(road(x,z)<49||westApron71(x,z)<8))return 0
    }
    if(!depth)return 0;
    if(localRoad7(x,z,84+hash(x,z,96)%36)||riverHit7(x,z,26))return 0;
@@ -88929,6 +88956,15 @@ function rural(i,j){
  if(cell7(i*B,j*B)?.path22)for(let k=cell.list.length-1;k>=0;k--){
   const e=cell.list[k];
   if(!e.site8&&e.ore8==null&&!e.field8&&!e.info&&!e.harvest8&&['tree','rock','scenic8','fawn8'].includes(e.t)&&trailHit22(e.x,e.y,18))cell.list.splice(k,1)
+ }
+ const spans=cell7(x,y)?.span;
+ if(spans?.some(s=>s.foot71)){
+  for(let k=list.length-1;k>=0;k--){
+   const e=list[k];
+   if((e.t!=='tree'&&e.t!=='rock')||e.site8||e.ore8!=null||e.field8||e.info||e.harvest8)continue;
+   // Allow a full step off either end, with room to pass the rail posts.
+   if(spans.some(s=>s.foot71&&distLine(e.x,e.y,s)<128*128))list.splice(k,1)
+  }
  }
  logging64.stage(cell,i,j);chunks.set(key,cell);return cell
 }
@@ -96289,7 +96325,7 @@ function hud8(){
  if(!flight&&!room)wildHealth19(e);
  const local8=current?null:routes8.find(t=>abs(t.x-hero.x)<640&&abs(t.y-hero.y)<530);
  dom('task',current?'Homeland':local8?local8.n:'Wilds · Lv '+frontierLevel8(hero.x,hero.y));
- dom('goal',local8?'Lv '+huntLevel(species[choice10(local8)][4])+' · '+species[choice10(local8)][0]:'M · Atlas &nbsp; F2 · Field guide');
+ dom('goal',local8?'Lv '+huntLevel(species[choice10(local8)][4])+' · '+species[choice10(local8)][0]:caps8.map+' · Atlas &nbsp; '+caps8.guide25+' · Guide');
  if(!flight&&run.south&&hero.x>90&&hero.x<1160&&hero.y>850&&hero.y<2500){
   const f=run.south;
   if(f.roost.boss||f.roost.kills||f.dairy||f.herd||data.south.stage>0&&data.south.stage<4||override?.southMob||f.marks.henhouse)southHud()
@@ -97024,7 +97060,7 @@ function journey(p){
  const [X,Y]=p.profile?.spawn||[p.X,p.Y];waypoint20({X,Y,n:p.n,town20:p.id})
 }
 function travelWire(){
- K('surTravel').onclick=()=>routes(true);
+
  K('routeClose').onclick=()=>routes(false);
  K('routeMap').onclick=()=>{routes(false);openAtlas()};
  K('routeFilter').oninput=routeUpdate;
@@ -97170,7 +97206,7 @@ function pinPoint8(){
  guideClose8();waypoint20({X:+m[1],Y:+m[2],n:'Atlas pin'})
 }
 function guideWire8(){
- K('field8').onclick=()=>guideOpen8();
+
  K('guide8').onclick=e=>{
   const b=e.target.closest('button');
   if(!b){if(e.target===K('guide8'))guideClose8();return}
@@ -97252,7 +97288,7 @@ function handle(e){
  if(k==='Space'&&hero.dashCd<=0){hero.dash=.23;hero.dashCd=1.1;e.preventDefault()}
  keys[k]=true
 }
-return {dead62(e,delay){const id=spawnIds8.get(e);if(id!=null)dead8.set(id,run.elapsed+max(1,delay));},get fishAccess65(){return !room&&!flight&&(closeTo?.role65==='store'||closeTo?.role65==='stove')&&dist(hero,closeTo)<90},get timberRack64(){return !room&&!flight&&closeTo?.prop64==='locker'&&dist(hero,closeTo)<90},dens60:frontier8.dens60,biome8,depthTile19,weights8,show22:show,interiorBeacons22,book22,exploration22,onRoad31:localRoad7,mineBoundary22:reserves21.cutAt22,coach18,ec,pin41:i=>wildlifePins17[i],markSpecies17,camps14,track14,mapStart15,bearing8,shelter14,road12:(x,y)=>localRoad7(x,y,102)||onSpan7(x,y,45),origin8:()=>return8,restore8:pos=>{return8=pos},gatherGuide43,gatherSites44,waypoint20,guideTarget20,openExtra8,north8,fieldSite8,storm8,taskSite8,guideOpen8,guideClose8,home8,resource8,fields:routes8,syncWild8,fell8,beginTest,enter8,snapshot8,backup8,innLabel8,import8,remember8,preferUse29,interact8,slide,door15,route15,steer15,town8,frontierSites8,frontierPacks8,frontierLevel8,wet,map8,hud8,draw,tick:tickMap,can,to,get current(){return current},get near(){return closeTo},get room(){return room},get active(){return !!hero&&started},status,openAtlas,service,interactHere,records,quests,settles,vis,stream,setPosition,show,plan,step:()=>speed(),street:cityBlock,get flying(){return flight},within,paintMap,pick,location:()=>[hero.x,hero.y],measure:()=>lastResult}
+return {dead62(e,delay){const id=spawnIds8.get(e);if(id!=null)dead8.set(id,run.elapsed+max(1,delay));},get fishAccess65(){return !room&&!flight&&(closeTo?.role65==='store'||closeTo?.role65==='stove')&&dist(hero,closeTo)<90},get timberRack64(){return !room&&!flight&&closeTo?.prop64==='locker'&&dist(hero,closeTo)<90},dens60:frontier8.dens60,biome8,depthTile19,weights8,show22:show,interiorBeacons22,book22,exploration22,onRoad31:localRoad7,mineBoundary22:reserves21.cutAt22,coach18,ec,pin41:i=>wildlifePins17[i],markSpecies17,camps14,track14,mapStart15,bearing8,shelter14,road12:(x,y)=>localRoad7(x,y,102)||onSpan7(x,y,45),origin8:()=>return8,restore8:pos=>{return8=pos},gatherGuide43,gatherSites44,waypoint20,guideTarget20,openExtra8,north8,fieldSite8,storm8,taskSite8,guideOpen8,guideClose8,routes,home8,resource8,fields:routes8,syncWild8,fell8,beginTest,enter8,snapshot8,backup8,innLabel8,import8,remember8,preferUse29,interact8,slide,door15,route15,steer15,town8,frontierSites8,frontierPacks8,frontierLevel8,wet,map8,hud8,draw,tick:tickMap,can,to,get current(){return current},get near(){return closeTo},get room(){return room},get active(){return !!hero&&started},status,openAtlas,service,interactHere,records,quests,settles,vis,stream,setPosition,show,plan,step:()=>speed(),street:cityBlock,get flying(){return flight},within,paintMap,pick,location:()=>[hero.x,hero.y],measure:()=>lastResult}
 }
 
 const homeland=window.inHomeland?buildHomeland():null;
