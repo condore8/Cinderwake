@@ -1258,6 +1258,15 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #game #panel .packLift{opacity:.32}
 #game .packGhost{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;filter:drop-shadow(0 4px 4px #000c) drop-shadow(0 0 4px #ffc56277)}
 #game .packGhost[data-ground74]::after{content:attr(data-ground74);position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#111925ed;border:1px solid #b59253;border-radius:3px;color:#ffe2a3;font:600 13px/1.4 system-ui;white-space:nowrap;padding:1px 7px}
+.fields75 .workbar{flex-wrap:wrap}
+.crop75{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:9px;margin:5px 0;padding:7px 10px;background:#101926bb;border:1px solid #63758b55;border-radius:4px}
+.crop75.picked75{background:#163032c4;border-color:#659881}
+.crop75 b{color:#ffe4ad;font:600 15px Georgia,serif}
+.crop75 small{display:block;font:13px/1.4 system-ui;color:#c4d2dd;margin-top:3px}
+.crop75 img{width:38px;height:38px;image-rendering:pixelated}
+.cropActions75{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.cropActions75 button{font-size:14px;padding:7px 11px}
+@media(max-width:590px){.crop75{grid-template-columns:34px 1fr}.cropActions75{grid-column:2;justify-content:start}.crop75 b{font-size:14px}}
 #game .packGhost img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 
 /* Crosshair controls */
@@ -3614,7 +3623,7 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 #zoomtools{position:absolute;bottom:12px;display:flex;gap:5px;left:12px;flex-wrap:wrap}
 #navright{display:flex;flex-direction:column;gap:10px;padding:18px;border-left:1px solid #947042;background:#102028;min-height:0}#navhead{display:flex;align-items:center;justify-content:space-between}
 #navhead b{font-size:22px;font-weight:normal}#navright input{width:100%;font:14px system-ui;padding:10px;color:#ffefcf;background:#09171e;cursor:text}
-#navtabs{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}#navtabs button:nth-child(-n+4){grid-column:span 3}#navtabs button{grid-column:span 4;padding:8px 2px;min-width:0}@media(max-width:740px){#navtabs button{font-size:11px}}
+#navtabs{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}#navtabs button:nth-child(-n+4){grid-column:span 3}#navtabs button{grid-column:span 3;padding:8px 2px;min-width:0}@media(max-width:740px){#navtabs button{font-size:11px}}
 #results,#detail{overflow:auto;scrollbar-color:#977346 #0c1b24;min-height:0}#results{flex:1}#detail{max-height:52%;border-bottom:1px solid #674f37;padding-bottom:9px}#detail:empty{display:none}
 #navigator .row{display:flex;text-align:left;align-items:center;width:100%;gap:9px;border-color:#415052;padding:9px 11px;margin-bottom:4px}
 #navigator .row span{font:12px system-ui;color:#e3c88e;margin-left:auto;text-align:right}#navigator p{font:13px/1.45 system-ui;color:#c6d6d7;margin:8px 0}#navigator h2{margin:4px 0;color:#ffe2a5;font-weight:normal}#navigator .go{background:#b47d37;color:#fff8dc}#navigator #detail button{margin:2px 3px 3px 0;padding:7px 9px}
@@ -3931,7 +3940,7 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 <section id="pins21" aria-label="Manage waypoints" hidden></section></div>
 <div id="navright"><div id="navhead"><b>The Homeland</b><button id="navback">Return  ×</button></div>
 <input id="navsearch" type="search" placeholder="Find a place, resident or Q01–80" aria-label="Search this world">
-<div id="navtabs"><button data-tab="places">Cities</button><button data-tab="wild">Wilds</button><button data-tab="sites21">Gather</button><button data-tab="quests">Quests</button><button data-tab="mines52" title="Quarries with furnaces and anvils">Mines</button><button data-tab="wood64" title="Logging camps with Fletching storage">Logging</button><button data-tab="fish65" title="Fishing camps with cooking and storage">Fishing</button></div>
+<div id="navtabs"><button data-tab="places">Cities</button><button data-tab="wild">Wilds</button><button data-tab="sites21">Gather</button><button data-tab="quests">Quests</button><button data-tab="mines52" title="Quarries with furnaces and anvils">Mines</button><button data-tab="wood64" title="Logging camps with Fletching storage">Logging</button><button data-tab="farm75" title="Farming camps, looms and seed contracts">Farming</button><button data-tab="fish65" title="Fishing camps with cooking and storage">Fishing</button></div>
 <div id="detail"></div><div id="results"></div>
 <small>Offline · <a href="#" id="surEnd" style="color:#ffe3af">Back to game</a></small></div></section>
 <div id="boot" role="status" aria-live="polite">
@@ -5019,11 +5028,16 @@ const provisions=(()=>{
   commissions.forEach(([name,part,ids,train,skill,tier],j)=>{
    add(book,'token'+j,part,palette[tier],['fang','fang','bud','cell','fang','fang'][j],'A trophy used to make '+name+'.','Materials',tier)
   });
+  for(const p of fiberCrops75){
+   crops[p.id]=p;
+   add(book,p.id,p.name,p.color,'fiber75','Weave 3 into 2 '+clothGrades[p.i].toLowerCase()+' cloth at a camp loom. '+fiberSource75(p),'Materials',p.i)
+  }
+  add(book,'fleece75','Sheep wool','#fbe8bf','fleece75','Shear sheep at a farming camp. Weave 3 wool into 2 linen cloth.');
   for(const p of Object.values(crops)){
    p.seed='seed'+p.patch+p.i;
    const entry=add(book,p.seed,p.name+' seed',p.color,'seed','Plant one in the '+patchNames[p.patch].toLowerCase()+' at Farming '+p.level+'. Save 3 produce for another seed.','Seeds',p.i);
    entry.plant=p;seeds.push(entry);
-   if(p.i<3)entry.ask=[6,14,27][p.i]+p.patch*3
+   if(p.patch!==3&&p.i<3)entry.ask=[6,14,27][p.i]+p.patch*3
   }
   // Mirror the canonical recipes for the ordinary bench, custom workshop and guide.
   for(const [i,id] of [[2,'glint'],[3,'shellchip'],[4,'pearldust'],[5,'fireglass'],[6,'deepink'],[7,'starshard']]){
@@ -5299,6 +5313,10 @@ const provisions=(()=>{
    const p=prizes[i],a={id:'chase'+i,name:p[0]+' essence',tint:p[8],shape:'chase',grade:i,group:'Chase',from:[],via:[],uses:[],text:signature(p,p[6])+' → '+signature(p,p[6]+p[7])};
    cards.push(a)
   }
+  for(const a of fields){
+   const tier=species[a.i][4],grade=tier>=21?6:tier>=16?5:tier>=11?4:tier>=7?3:tier>=4?2:tier>=2?1:0;
+   a.items.push({id:'seed3'+grade,chance:a.kind==='Guardian'?.12:.04,n:1})
+  }
   for(const a of sources){
    if(a.fabric)a.fabric*=.5;
    for(const x of a.items)if(common41(x.id))x.chance*=.5;
@@ -5329,6 +5347,7 @@ const provisions=(()=>{
    }
   }
   for(let p=4;p<=9;p++)for(let i=0;i<(p===6?8:7);i++)for(const r of recipesFor(p,i))route(r,'bench-'+p+'-'+i);
+  for(const r of loomRecipes75)route(r,'farm75');
   for(const r of cuts())route(r,'openCuts');
   for(const [i,m] of metals.entries())route({skill:2,level:m[1],id:'b'+i,n:1,cost:Object.fromEntries(m[2].map(([k,n])=>['m'+k,n]))},'bench-3-'+i);
   route(recipesFor(6,8)[0],'bench-6-8');
@@ -5395,6 +5414,17 @@ const provisions=(()=>{
     diamond(29,8,3,iv);diamond(8,26,2,t);return
    }
    switch(a.shape){
+    case 'fiber75':
+     for(let i=-3;i<=3;i++){
+      const x=20+i*4,y=9+abs(i)*2;
+      line('#234337',4,20+i*1.8,36,x,y);line('#9acc64',1.7,19+i*1.8,35,x,y);
+      oval(x,y,5,5,'#32263a');oval(x,y,4,4,t);oval(x-1,y-2,2,1.6,iv)
+     }
+     box(12,23,16,6,'#773c26');box(12,24,16,3,'#efb351');break;
+    case 'fleece75':
+     for(const [x,y] of [[11,19],[19,11],[27,14],[30,22],[23,28],[13,28],[19,20]]){
+      oval(x,y,8,8,'#885f46');oval(x,y-1,7,7,'#e8c7a1');oval(x-1,y-3,6,5,iv)
+     }break;
     case 'seed':
      poly(d,5,6,32,3,36,34,9,37);poly('#ca9259',7,7,31,5,34,32,10,35);
      poly('#e6bd78',8,10,29,8,32,31,11,33);line('#765034',2,8,12,31,9);
@@ -5465,7 +5495,7 @@ const provisions=(()=>{
   accounts.record('parcel');data.seedParcel=true;feedback='Two seeds each for Grain, Sunmint and Apple.';save();return true
  }
  function seedCost(p){
-  const note='note_'+p.id,n=Math.min(3,carry(note));
+  const note='note_'+p.id,n=p.patch===3?0:Math.min(3,carry(note));
   return n===3?{[note]:3}:n?{[note]:n,[p.id]:3-n}:{[p.id]:3}
  }
  function canSave(p){
@@ -5520,7 +5550,7 @@ const provisions=(()=>{
   if(id==='meatHen')return '<p>Yard hens in Poppy Yard always drop raw chicken. Defeat 100 without leaving the pen to challenge the Turducken for 100 more and unlock Father Turducken in the Grand Henhouse east of the pen.</p>';
   if(id==='meatSteer')return '<p>Steers in Russet Pasture always drop raw beef.</p>';
   if(id==='meat')return '<p>Butcher’s game from the food stall or a previous hunt. Wild animals now yield their own cuts.</p>';
-  if(id==='cloth')return '<p>Make two cloth from three loom scraps. You can also recover cloth from fallen foes.</p>';
+  if(id==='cloth')return '<p>Weave 3 flax or wool into 2 cloth at a farming camp. Loom scraps and enemy drops still work.</p>';
   if(id==='dust'||id==='ore')return '<p>Choose Junker storage at the bank. Salvage stored or carried gear at Ironbell Smithy. Refine elder cores in the Backpack.</p>';
   if(id==='seal')return '<p>Defeat a rift warden or bind three sovereign embers.</p>';
   if(id==='ember')return '<p>Each private lair boss drops a sovereign ember.</p>';
@@ -5531,6 +5561,7 @@ const provisions=(()=>{
  let selected='hide',tab=0,query='';
  function entry(id){return own[id]||classic[id]||cards.find(o=>o.id===id)}
  function actionTo(where,label){
+  if(where==='farm75')return mainland8()?action('fiber75-find','Find loom'):'';
   if(where==='cook')return run.world?action('locate-range',label):'';
   if(where==='openTonics'||where==='openCuts'||String(where).startsWith('formula25-'))return action(where,label);
   return action('fb-'+where,label)
@@ -5553,13 +5584,17 @@ const provisions=(()=>{
  }
  function parts(a){
   let s=a.group==='Goods'?standardInfo(a):'';
-  if(a.plant){
+  if(a.plant?.patch===3){
+   const p=a.plant;
+   s+='<div class="fbNote">Farming '+p.level+' · '+p.minutes+' min · 8–12 per bed<br>'+fiberSource75(p)+' Save 3 fibers to replant. Contracts and hunting also award seeds.</div>'+
+    action('fb-save-'+p.id,'Save 3 for a seed',canSave(p))+(mainland8()?action('fiber75-find','Find farming camp'):'')
+  }else if(a.plant){
    const p=a.plant;
    s+='<div class="fbNote">'+patchNames[p.patch]+' · Farming '+p.level+' · '+p.minutes+' min<br>Harvest '+p.min+'–'+p.max+' '+p.name.toLowerCase()+'. '+(a.ask?'General store · '+a.ask+' coins per seed.':'Collect from a hunt or save your harvest.')+'</div>'+
     '<div class="actions compact">'+parcelLink()+action('fb-save-'+p.id,'Save 3 '+p.name+' → 1 seed',canSave(p))+(run.world?action('openGardens','Find beds'):'')+'</div>'
   }
   if(a.id==='writ')s+='<p>Finish any standard Mercenary assignment. The last assigned enemy earns one warrant. A full pack sends it to the bank.</p>';
-  if(a.id==='hide')s+='<p>Steers at Russet Pasture always drop a hide. Tan the hide into leather or braid it into sinew.</p>';
+  if(a.id==='hide')s+='<p>Brush a shed hide from a moltback at a farming camp, or hunt a steer at Russet Pasture. Tan it into leather or braid it into sinew.</p>';
   if(a.group==='Chase'){
    s+='<div class="fbNote">Monsters can drop glowing essence shards. Pick one up with E, V or Nearby loot to store it in your essence pouch. The monster’s level and a roll from 1 to 5 determine the bonus. At an anvil, choose Smithing → Essences to permanently bind up to two powers to a piece of gear. Bonuses apply while worn.</div>'
   }
@@ -6442,7 +6477,7 @@ function manufacture(r){
 if(!canMake(r))return false;
 const output=r.gear?0:r.n*recipeMultiplier(r);
 const meal=cookedMeal71(r);
-if(!cutFits27(r)&&!canOutput(r.cost,r.gear?{}:{[r.id]:output},!!r.gear,meal))return false;
+if(!cutFits27(r)&&!canOutput(r.cost,r.gear?{}:{[r.id]:output},!!r.gear,meal||r.skill===14&&loomRecipes75.includes(r)))return false;
 if(meal)cookInPlace71(r,output);
 else for(const [id,n] of Object.entries(r.cost))spendMaterial(id,n);
 if(r.gear){const piece=blessPiece(rollGear({...r.gear},r.gear.kit));give(piece);credit42(piece,r.skill)}
@@ -6921,9 +6956,18 @@ if(p>.75)fishSprite(tx,ty,1,-.5)
 }
 
 // Patch IDs and absolute deadlines survive a reload, a rift or a return to town.
-const patchNames=['Allotment','Herb patch','Fruit tree patch'],seedLevels=[1,5,12,23,38,56,75];
+const patchNames=['Allotment','Herb patch','Fruit tree patch','Fiber bed'],seedLevels=[1,5,12,23,38,56,75];
 const herbColors=['#8beb98','#ff9048','#8cbcff','#f1d867','#b19aff','#50edcc','#ff648a','#ff633d'];
 const plants={},cookbook=[],tonics=[];
+const fiberCrops75=['Flax','Sage flax','Willow fiber','Dusk cotton','Moon cotton','Sunweave','Starbloom'].map((name,i)=>({
+ name,i,patch:3,id:'fiber'+i,level:seedLevels[i],minutes:[12,16,20,25,30,40,55][i],min:8,max:12,
+ color:['#8fbcff','#a7df84','#6de2c7','#e7adff','#bfe6ff','#ffcc55','#ff88bb'][i]
+}));
+const loomRecipes75=fiberCrops75.map(p=>({skill:14,id:p.i?'bolt'+p.i:'cloth',level:p.level,xp:[36,65,126,260,520,1150,2050][p.i],cost:{[p.id]:3},n:2}));
+loomRecipes75.push({skill:14,id:'cloth',level:1,xp:36,cost:{fleece75:3},n:2});
+function fiberSource75(p){
+ return p.i<=3?'Pick '+p.name.toLowerCase()+' in a camp field for a chance at seeds.':'Deliver 6 '+fiberCrops75[p.i-1].name.toLowerCase()+' to the camp board for 2 seeds.'
+}
 // The three beds run concurrently. The allotment, herb and orchard each
 // earn one third of the hourly budget using their own growth time.
 function plotXP60(p){
@@ -6940,6 +6984,7 @@ function dryList60(){
 let s='<h3>Dry provisions for the infirmary</h3><p class="hint">Use fresh or noted produce for Apothecary XP. Each order uses one item. Save three for your next seed before drying the rest.</p>';
 let found=false;
 for(const p of Object.values(plants)){
+if(p.patch===3)continue;
 const n=carry(p.id)+carry('note_'+p.id);
 if(n){found=true;s+=action('dry60-'+p.id,p.name+' × '+Math.min(n,batchLimit)+' · Lv '+seedLevels[Math.max(0,p.i-1)]+' · '+fmt(earnedXp72(15,dryXP60(p)))+' XP each',lv(15)>=seedLevels[Math.max(0,p.i-1)])}
 }
@@ -7079,10 +7124,10 @@ if(!p||harvest&&e.plots[id]>Date.now()||!harvest&&(p.patch!==n.patch||lv(6)<p.le
 const points=plotXP60(p);
 if(harvest){
 const amount=p.min+floor(Math.random()*(p.max-p.min+1));
-const note='note_'+p.id;if(used()>=capacity25()||!roomFor(note))return packStop();
+const note=p.patch===3?p.id:'note_'+p.id;if(!roomFor(note))return packStop();
   delete e.plots[id];delete data.cropSpecies[id];
   accounts.record('supplies',note,amount,'farm');lootGood(note,amount);
-const label=p.name+' (noted)';
+const label=p.name+(p.patch===3?'':' (noted)');
   floating(hero,'+'+amount+' '+label,p.color,true);
   xp(6,plotYield60(p,amount))
 }else{
@@ -8698,13 +8743,15 @@ for(const r of satchels25)cost('leather',r);
 for(const id of ['core','ember','seal','dust'])add('anvil',id);
 for(const key of ['arcane','gem','fletcher'])add(key,'dust');
  for(const f of fishBook){add('fish65',f.id);add('fish65',f.food)}
+ for(const r of loomRecipes75){cost('cloth75',r);add('cloth75',r.id)}
  rackCatalog28.table=routes;return routes
 }
-const rackNames28={fish65:'Fish',gem:'Crafting',arcane:'Arcanism',leather:'Leatherworking',fletcher:'Fletching',anvil:'Smithing',furnace:'Furnace'};
+const rackNames28={cloth75:'Cloth',fish65:'Fish',gem:'Crafting',arcane:'Arcanism',leather:'Leatherworking',fletcher:'Fletching',anvil:'Smithing',furnace:'Furnace'};
 let rack28='',rackSource28='',rackQty28=0,sendItems28=[];
 function isBar28(id){return /^b[0-6]$/.test(id)}
 function currentRack28(){
 if(!run?.world||!hero)return '';
+if(mainland8()&&run.station?.farm75&&atCamp75(run.station)&&['loom','store','board','bed'].includes(run.station.farm75))return 'cloth75';
 if(run.station?.role65==='stove'&&mainland8()&&homeland.fishAccess65&&atBench(run.station))return 'fish65';
 if(benchContext==='furnace'&&(mode==='forge'&&craft===7||mode==='workshop'&&workshopDraft?.p===7||mode==='rack28'&&rack28==='gem')&&atBench(benchFor('furnace')))return 'gem';
 const room=hero.room?.workshop||(mainland8()?homeland.room?.e.tag:null);
@@ -8788,10 +8835,10 @@ if(bank)stash(id,n);else adjust(id,n);
 function rackLink28(k){
 if(!k||!Object.hasOwn(rackNames28,k)||!atRack28(k))return '';
 let tools='<small>Materials shared across compatible stations</small>';
-if(k==='fish65'&&mode==='cook'){
+if(k==='fish65'&&mode==='cook'||k==='cloth75'&&mode==='farm75'){
  let carried=0,stored=0;
  for(const id of rackIds28(k)){carried+=rackSupply28(id);stored+=rackCount28(k,id)}
- tools=action('supplies28-all','Deposit all fish',carried>0,true)+
+ tools=action('supplies28-all',k==='cloth75'?'Deposit all fibers & cloth':'Deposit all fish',carried>0,true)+
   '<small role="status">'+fmt(carried)+' carried · '+fmt(stored)+' stored</small>'
 }
 return '<div class="workbar">'+action('supplies28-open-'+k,rackNames28[k]+' storage',true,true)+tools+'</div>'
@@ -8826,7 +8873,7 @@ function rackView28(){
 const k=rack28,ids=rackIds28(k),qty=amountBar8(rackQty28,'supplies28-qty-');
 const rows=ids.map(id=>({id,n:rackCount28(k,id),have:rackSupply28(id)})).filter(r=>r.n||r.have);
 return '<div class="route28"><h2>'+rackNames28[k]+' storage</h2>'+(k==='fish65'?'<p>All camps share this store. Deposit raw fish to empty your fishing bag and keep your cooked meals. Deposit all fish also stores your grilled fish.</p>':'<p>Choose how many to deposit, withdraw or send to the bank. Deposits include notes and gathering bags. Shared materials have one balance across all compatible stations.</p>')+
- qty+'<div class="workbar">'+(k==='fish65'?action('supplies28-raw','Deposit raw fish',rows.some(r=>r.have&&fishSlots.has(r.id)),true):'')+action('supplies28-all',k==='fish65'?'Deposit all fish':'Deposit all',rows.some(r=>r.have),k!=='fish65')+action('back','Back')+'</div>'+
+ qty+'<div class="workbar">'+(k==='fish65'?action('supplies28-raw','Deposit raw fish',rows.some(r=>r.have&&fishSlots.has(r.id)),true):'')+action('supplies28-all',k==='cloth75'?'Deposit all fibers & cloth':k==='fish65'?'Deposit all fish':'Deposit all',rows.some(r=>r.have),k!=='fish65')+action('back','Back')+'</div>'+
  (rows.length?rows.map(({id,n,have})=>'<div class="rackEntry28">'+itemArt(id)+'<span class="flex"><b>'+goods[id][0]+'</b><small>'+fmt(have)+' carried · '+fmt(n)+' stored'+(rackCatalog28()[id].length>1?' · shared':'')+'</small></span>'+
  action('supplies28-put-'+id,'Deposit',have>0)+action('supplies28-get-'+id,'Withdraw',n>0&&roomFor(id)>0)+action('supplies28-bank-'+id,'To bank',n>0)+'</div>').join(''):
  k==='fish65'?'<div class="info">Bring a catch to store it here. All fishing camps share this icehouse. Raw fish can go straight from storage to the range.</div>':
@@ -8876,13 +8923,13 @@ if(op==='open'&&Object.hasOwn(rackNames28,x)&&atRack28(x)){
   rack28=x;rackSource28=mode;rackQty28=0;menu('rack28');return
 }
 // The range can deposit without entering storage or changing the selected cooking batch.
-const fromRange=mode==='cook'&&op==='all'&&currentRack28()==='fish65';
+const fromRange=op==='all'&&(mode==='cook'&&currentRack28()==='fish65'||mode==='farm75'&&currentRack28()==='cloth75');
 if(!fromRange&&(mode!=='rack28'||!atRack28(rack28)))return;
 let moved=0;
 if(op==='qty')return chooseAmount8(x);
 else if(op==='raw'&&rack28==='fish65'){for(const f of fishBook)moved+=rackPut28(rack28,f.id,Infinity)}
 else if(op==='all'){
- const target=fromRange?'fish65':rack28;
+ const target=fromRange?currentRack28():rack28;
  for(const id of rackIds28(target))moved+=rackPut28(target,id,Infinity)
 }
 else if(op==='put')moved=rackPut28(rack28,x,transferLimit8(rackQty28));
@@ -21981,6 +22028,7 @@ if(!validMail25(d?.riftMail25))return false;
 if(d?.satchels25!==undefined&&(!nonnegative(d.satchels25)||d.satchels25>4))return false;
 if(!validKennel(d?.kennel)||!sanctuaryWilds.valid(d.kennel)||!Array.isArray(d.splicePouch)||d.splicePouch.length>500||!d.splicePouch.every(validStrand))return false;
 if(!validLook(d?.look)||!provisions.validPouch(d)||!validFieldNotes(d.fieldNotes)||!validPatterns(d.workPatterns)||!validWorkNotes(d.workNotes))return false;
+if(d.farmOrder75!=null&&(!Number.isInteger(d.farmOrder75)||!fiberCrops75[d.farmOrder75]))return false;
 if(typeof d.seedParcel!=='boolean')return false;
 if(d?.stores&&typeof d.stores==='object'&&!('homeScroll' in d.stores))d.stores.homeScroll=0;
 if(d?.stores&&typeof d.stores==='object')for(const id of ['egg',cookbook.find(r=>r.cost.egg).id]){
@@ -38061,7 +38109,7 @@ if(collecting(n))n.left=data.stock.left[n.id]||0
 }
 }
 function growing(n){return (data.estate.plots[n.id]||0)>worldTime}
-function stationRange(n){if(n.role65==='stove')return 90;if(window.inHomeland&&n.previewTool)return 109;if(n.kind==='court')return n.name?46:42;if(n.kind==='keep')return 128;if(n.hall?.civic)return n.hall.h+10;return n.deck!=null?(n.action==='exit'?18:n.action==='suite'?24:32):n.indoor?(n.action==='exit'?23:n.action==='suite'?24:44):n.door?52:n.cw==='townsfolk'?40:n.cw&&n.kind==='post'?63:n.south?54:n.hall?52:['forge','cook','market','portal','deed','vault','return','lair'].includes(n.kind)?54:n.kind==='farm'?(n.wide?56:39):47}
+function stationRange(n){if(n.farm75)return 91;if(n.role65==='stove')return 90;if(window.inHomeland&&n.previewTool)return 109;if(n.kind==='court')return n.name?46:42;if(n.kind==='keep')return 128;if(n.hall?.civic)return n.hall.h+10;return n.deck!=null?(n.action==='exit'?18:n.action==='suite'?24:32):n.indoor?(n.action==='exit'?23:n.action==='suite'?24:44):n.door?52:n.cw==='townsfolk'?40:n.cw&&n.kind==='post'?63:n.south?54:n.hall?52:['forge','cook','market','portal','deed','vault','return','lair'].includes(n.kind)?54:n.kind==='farm'?(n.wide?56:39):47}
 function stationName(n){
 if(run.home&&n.kind==='gem')return 'Gem bench';
 if(run.home&&localCraft[n.kind])return localCraft[n.kind][0];
@@ -38326,7 +38374,7 @@ function tickWork(dt){
 if(!job)return;
 const j=job,n=j.n,k=j.kind;
 if(j.task){tickOrder(j,dt);return}
-if(k==='fish'&&!canGather(j)||k==='harvest'&&used()>=capacity25()){packStop();return}
+if(k==='fish'&&!canGather(j)||k==='harvest'&&used()>=capacity25()&&!(n.patch===3&&roomFor(cropOf(n).id))){packStop();return}
 if(k==='fish'&&baitId(j.recipe)&&!carry(baitId(j.recipe))){baitWarning(baitId(j.recipe));cancelWork();return}
 if(dist(hero,n)>(run.world?stationRange(n):caveReach(n))||n.spent){cancelWork();return}
 if(collecting(n)){repeatGather(j,dt);return}
@@ -51242,7 +51290,7 @@ if(mode==='guide25'&&!run.welcome44)head='<div class="title-row bookHead73"><spa
 if(mode==='forge'&&guideOrigin)head='<div class="title-row"><button data-do="sg-return" class="sgLink">‹ '+disciplines[guideOrigin.id]+' guide</button><div class="wallet">'+purse(true)+'</div><button class="close" data-do="sg-exit" aria-label="Close">×</button></div>';
 if(mode==='mineDesk'||mode==='mouth')head='<div class="title-row"><span class="label">'+(mode==='mineDesk'?'Mining assignment':'Sinkhole entrance')+'</span>'+close+'</div>';
 if(mode in tabNames&&!(mode==='forge'&&benchContext))head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
-let body=({junker15:junker15.view,routing28:sendView28,rack28:rackView28,relic28:shrineView28,guide25:guide25,catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,petKit26:petKitView26,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+let body=({farm75:farmView75,junker15:junker15.view,routing28:sendView28,rack28:rackView28,relic28:shrineView28,guide25:guide25,catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,petKit26:petKitView26,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
 const teller=workingShop();
 if(teller&&mode===teller.kind&&mode!=='vault')body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide&&mode!=='guide25'?`<div class="actions">${action('back',mode==='junker15'?'Back to smithy':journal10?'Back to archives':mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='catalog22'||mode==='records22'||mode==='traceBook'?'Return':run.complete?'Back to results':run.home?'Return to estate':run.isle?'Return to island':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
@@ -51816,7 +51864,7 @@ const fish=f=>row(f.level,f.name,tackleName(f.method)+' · '+(f.cavern?'Sinkhole
   add('Open waters',fishBook.filter(f=>!f.cavern).map(fish),route('waters','Find waters')+btn('disc7','Cooking guide'),'At level 8 you fish 33% faster.');
   add('Sinkholes',fishBook.filter(f=>f.cavern).map(fish),run.surveyor?btn('seekSurveyor','Find surveyor'):'','Look for fishing pools in surveyed sinkholes.')
 }
-if(d===6)patchNames.forEach((name,i)=>add(name,Object.values(plants).filter(p=>p.patch===i).map(p=>row(p.level,p.name,p.minutes+' min · '+fmt(plotYield60(p,p.min))+'–'+fmt(plotYield60(p,p.max))+' harvest XP · Harvest '+p.min+'–'+p.max+' · 1 '+goods[p.seed][0],itemArt(p.seed),['fb-show-'+p.seed,'Sources'])),run.world?btn('openGardens','Find patches'):''));
+if(d===6)patchNames.forEach((name,i)=>add(name,Object.values(plants).filter(p=>p.patch===i).map(p=>row(p.level,p.name,p.minutes+' min · '+fmt(plotYield60(p,p.min))+'–'+fmt(plotYield60(p,p.max))+' harvest XP · Harvest '+p.min+'–'+p.max+' · 1 '+goods[p.seed][0],itemArt(p.seed),['fb-show-'+p.seed,'Sources'])),i===3&&mainland8()?btn('fiber75-find','Find farming camp'):run.world?btn('openGardens','Find patches'):''));
 if(d===7){
 const links=tools+(benchFor('range')?btn('locate-range','Find range'):'');
 const seafood=r=>r.seafood||r.id==='food13';
@@ -51854,6 +51902,7 @@ const all=tiers(5);
   add('Arrows',all.filter(r=>r.id).map(make),btn('fl-arrow','Arrow range')+btn('fl-book','Fletching journal'))
 }
 if(d===14){
+  add('Camp looms',loomRecipes75.map(make),mainland8()?btn('fiber75-find','Find farming camp'):'');
   add('Jewelry',tiers(7).filter(r=>r.gear).map(make),btn('work-open-7','Experiment')+(workSite(7)?btn('work-find-7','Find Crafting Hall'):'')+btn('bench7','Make jewelry')+btn('lap-open','Gem workshop'));
   add('Gem cutting',cuts().map(make),btn('openCuts','Cut gems')+btn('lap-book','Jewelry journal'));
   add('Practice',tiers(7).filter(r=>r.practice).map(make),btn('bench7','Open crafting'))
@@ -52530,6 +52579,7 @@ const p=activePet28();if(p)kitManage(p,k.slice(6),Number(k.match(/[0-9]+$/)[0]))
 }
 if(k.startsWith('jc-'))return junker15.command(k.slice(3));
 if(k.startsWith('shelf-'))return shelfAction10(k);
+if(k.startsWith('fiber75-'))return farmCommand75(k);
 if(k.startsWith('supplies28-'))return supplyAct28(k);
 if(k.startsWith('relic28-'))return shrineAct28(k);
 if(k.startsWith('petbags28-'))return handleBag28(k);
@@ -53468,7 +53518,7 @@ if(job)job.task={label,finish,count,done:0,fits}
 function tickOrder(j,dt){
 const task=j.task,n=j.n;
 if(orderBlocked(task)){packStop();return}
-if(task.court?(!inCourt(n)||dist(hero,n)>stationRange(n)):n.kind!=='kit'&&!atBench(n)){cancelWork();return}
+if(task.at75?!atCamp75(task.at75):task.court?(!inCourt(n)||dist(hero,n)>stationRange(n)):n.kind!=='kit'&&!atBench(n)){cancelWork();return}
  j.t+=dt*(1+.4*giftStacks(13));hero.charge=j.t;j.phase=min(1,j.t/j.duration);
 const beat=floor(j.phase*2+.24);
 if(beat>j.beats){
@@ -53517,6 +53567,140 @@ return '<h2>Apothecary</h2>'+skillMeter(15)+'<p class="hint">Brew in your pack. 
 function cutView(){
 return '<h2>Gem cutting</h2>'+skillMeter(14)+'<p class="hint">Cut rough stones anywhere. Make earrings and pendants by hand or cast rings in the Crafting Hall or at a furnace.</p>'+action('bench7','Make jewelry')+lapLink()+batchButtons()+recipeList(cuts(),'cutGem')
 }
+// Fieldwork, contracts and loom orders all recheck their physical station.
+function atCamp75(n){
+ return !!(n?.farm75&&mainland8()&&hero.hp>0&&!run.complete&&homeland.farmAccess75===n&&dist(hero,n)<90)
+}
+function campHint75(n){
+ if(n.farm75==='field'){
+  const p=fiberCrops75[n.k];
+  return n.n+' · Farming '+p.level
+ }
+ if(n.farm75==='bed'&&data.estate.plots[n.id])return plotHint(n);
+ if(n.farm75==='sheep'||n.farm75==='molt'){
+  const wait=farmTime(n);
+  if(wait)return (n.farm75==='sheep'?'Wool':'Shed hide')+' in '+ripeTime(wait*1000)
+ }
+ if(n.farm75==='board'&&fiberCrops75[data.farmOrder75])return 'Deliver for '+fiberCrops75[data.farmOrder75].name+' seeds';
+ return n.n
+}
+function fieldJob75(n,label,duration,count,finish,fits){
+ startOrder('',label,duration,count,finish,'cut',fits);
+ if(job?.task){job.task.at75=n;job.n=n;hero.node=n}
+}
+function interactCamp75(n){
+ if(!atCamp75(n))return;
+ if(job){cancelWork();return}
+ run.station=n;
+ const role=n.farm75;
+ if(role==='store'){supplyAct28('supplies28-open-cloth75');return}
+ if(role==='field'){
+  const p=fiberCrops75[n.k];
+  if(n.k>3||lv(6)<p.level)return notice(p.name+' needs Farming '+p.level+'. Pick flax in the northwest field.');
+  const fits=()=>roomFor(p.id)>=1;
+  if(!fits())return packStop();
+  fieldJob75(n,'Pick '+p.name.toLowerCase(),3.6+.2*n.k,28,()=>{
+   if(!fits())return false;
+   adjust(p.id,1);xp(6,[7,15,32,68][n.k]);floating(hero,'+1 '+p.name,p.color,true);
+   if(Math.random()<.12){
+    const held=roomFor(p.seed)>0;
+    lootGood(p.seed,1);log(held?'+1 '+goods[p.seed][0]+' · Plant in a fiber bed.':goods[p.seed][0]+' dropped at your feet · Pack full.','#ffe295')
+   }
+   return true
+  },fits);
+  return
+ }
+ if(role==='sheep'||role==='molt'){
+  if(farmTime(n))return notice(campHint75(n));
+  const wool=role==='sheep',id=wool?'fleece75':'hide',qty=wool?3:1;
+  const fits=()=>roomFor(id)>=qty;
+  if(!fits())return packStop();
+  fieldJob75(n,wool?'Shear sheep':'Brush moltback',2.8,1,()=>{
+   if(farmTime(n)||!fits())return false;
+   (data.harvestTimes??={})[n.id]=Date.now()+(wool?90000:120000);
+   adjust(id,qty);xp(6,wool?24:18);
+   floating(hero,'+'+qty+' '+goods[id][0],'#ffdf9f',true);return true
+  },fits);
+  return
+ }
+ if(role==='bed'&&data.estate.plots[n.id]){
+  if(data.estate.plots[n.id]>Date.now())return notice(campHint75(n));
+  if(!roomFor(cropOf(n).id))return packStop();
+  startWork(n,'harvest',1.6);return
+ }
+ menu('farm75')
+}
+function contract75(i){
+ const p=fiberCrops75[i],src=fiberCrops75[max(0,i-1)];
+ return {p,src,amount:6,reward:2,pay:[18,26,48,90,165,380,760][i]}
+}
+function farmView75(){
+ const n=run.station;
+ if(!atCamp75(n))return '<h2>Farming camp</h2><p>Move closer to use this station.</p>';
+ const role=n.farm75,loom=role==='loom',board=role==='board',active=fiberCrops75[data.farmOrder75];
+ const row=(id,title,detail,buttons,selected=false)=>'<div class="crop75'+(selected?' picked75':'')+'">'+itemArt(id)+'<div><b>'+title+'</b><small>'+detail+'</small></div><div class="cropActions75">'+buttons+'</div></div>';
+ const lvls=(p,i=6)=>lv(i)>=p.level?'':'Lv '+p.level;
+ const header='<h2>'+(loom?'Weaver’s loom':board?'Farming contracts':n.n)+'</h2>'+skillMeter(loom?14:6);
+ let html='';
+ if(loom){
+  html+=rackLink28('cloth75')+'<p class="hint">Weave from your pack or shared storage. Finished cloth goes into your pack.</p>'+batchButtons();
+  for(const [i,r]of loomRecipes75.entries()){
+   const id=Object.keys(r.cost)[0],count=min(batchLimit,floor(materialCount(id)/3)),locked=lvls(r,14),full=count>0&&outputSlots(r.cost,{[r.id]:r.n})<0;
+   html+=row(r.id,'2 × '+(r.id==='cloth'?'Linen cloth':goods[r.id][0]),'3 '+goods[id][0].toLowerCase()+' · '+fmt(materialCount(id))+' available · +'+fmt(earnedXp72(14,r.xp))+' XP',
+    action('fiber75-weave-'+i,locked||(full?'Pack full':'Weave'+(count>1?' × '+count:'')),!locked&&!full&&count>0,true),!locked&&!full&&count>0)
+  }
+ }else if(board){
+  html+='<p class="hint">Choose a seed reward. Deliver fibers from your pack or cloth storage at any camp. You can repeat orders.</p>';
+  const orders=active?[active]:fiberCrops75;
+  for(const p of orders){
+   const {src,amount,reward,pay}=contract75(p.i),held=materialCount(src.id),locked=lvls(p);
+   const ready=held>=amount&&outputSlots({[src.id]:amount},{[p.seed]:reward})>=0;
+   html+=row(p.seed,reward+' × '+p.name+' seed','Deliver '+amount+' '+src.name.toLowerCase()+' · '+fmt(held)+' held · +'+earnedXp72(6,pay)+' Farming XP',
+    active?action('fiber75-deliver-'+p.i,held>=amount&&!ready?'Pack full':'Deliver',ready&&!locked,true):action('fiber75-take-'+p.i,locked||'Accept',!locked,!locked&&ready),!!active)
+   if(active)html+='<div class="workbar"><small>'+(src.i<4?'Pick '+src.name.toLowerCase()+' in the west fields.':'Grow '+src.name.toLowerCase()+' in the east beds.')+'</small>'+action('fiber75-cancel','Cancel order')+'</div>'
+  }
+  html+='<p class="hint">Shear sheep for wool or brush the moltback for shed hide in the southeast pasture.</p>';
+ }else{
+  html+='<p class="hint">Each bed grows 8–12 fibers, even offline. Save 3 fibers for a seed or earn seeds at the contract board.</p>';
+  for(const p of fiberCrops75){
+   const have=carry(p.seed),held=materialCount(p.id),locked=lvls(p);
+   const safe=held>=3&&outputSlots({[p.id]:3},{[p.seed]:1})>=0;
+   html+=row(p.seed,p.name+' · '+p.minutes+' min',have+' seeds · '+fmt(held)+' fibers · Farming '+p.level,
+    action('fiber75-save-'+p.i,'Save seed',safe)+action('fiber75-plant-'+p.i,locked||'Plant',!locked&&have>0,true),!locked&&have>0)
+  }
+ }
+ return header+'<div class="fields75">'+html+'</div>'
+}
+function farmCommand75(k){
+ const [,op,num]=k.split('-'),i=Number(num),n=run.station;
+ if(op==='find'){if(mainland8()){closeMenu();homeland.findFarm75()}return}
+ if(mode!=='farm75'||!atCamp75(n))return;
+ const role=n.farm75,p=fiberCrops75[i];
+ if(role==='loom'&&op==='weave'){
+  const r=loomRecipes75[i];if(!r||!canMake(r))return;
+  const id=Object.keys(r.cost)[0],count=min(batchLimit,floor(materialCount(id)/3));
+  const fits=()=>canMake(r)&&outputSlots(r.cost,{[r.id]:r.n})>=0;
+  if(!fits())return explainItem('Free a slot for the finished cloth.');
+  fieldJob75(n,'Weave '+(r.id==='cloth'?'linen cloth':goods[r.id][0]),1.9,count,()=>manufacture(r),fits);return
+ }
+ if(role==='board'){
+  if(op==='cancel')delete data.farmOrder75;
+  else{
+   if(!p||lv(6)<p.level)return;
+   const {src,amount,reward,pay}=contract75(i);
+   if(op==='take'&&data.farmOrder75==null)data.farmOrder75=i;
+   else if(op==='deliver'&&data.farmOrder75===i&&materialCount(src.id)>=amount&&outputSlots({[src.id]:amount},{[p.seed]:reward})>=0){
+    spendMaterial(src.id,amount);delete data.farmOrder75;adjust(p.seed,reward);xp(6,pay);
+    feedback='Delivered · +'+reward+' '+p.name+' seeds · +'+earnedXp72(6,pay)+' Farming XP';log(feedback,'#ffe19a');sound('loot')
+   }else return
+  }
+ }else if(role==='bed'&&p&&!data.estate.plots[n.id]){
+  if(op==='plant'&&carry(p.seed)&&lv(6)>=p.level){closeMenu();startWork(n,'farm',1.35,p.id);return}
+  if(op!=='save'||materialCount(p.id)<3||outputSlots({[p.id]:3},{[p.seed]:1})<0)return;
+  spendMaterial(p.id,3);adjust(p.seed,1);feedback='Saved 1 '+p.name+' seed.'
+ }else return;
+ dirty=true;save();renderMenu()
+}
 function plantView(){
 const n=run.station;
 return '<h2>'+patchNames[n.patch]+'</h2>'+skillMeter(6)+'<p class="hint">One seed per bed. Growth continues offline. Save three matching produce for another seed. Notes count. The apothecary accepts surplus harvests for training.</p>'+
@@ -53530,7 +53714,7 @@ return rank(a)-rank(b)||dist(hero,a)-dist(hero,b)
 }
 function gardenView(){
  refreshStations();
-return '<h2>Kitchen gardens</h2>'+skillMeter(6)+'<p class="hint">'+(run.south?'Honeyfields · West of the animal pens. ':'')+'Press E beside a patch. Bring one seed per bed. Save three produce for another seed.</p>'+provisions.parcelLink()+action('fb-show-seed00','Seed guide')+patchNames.map((name,i)=>{
+return '<h2>Kitchen gardens</h2>'+skillMeter(6)+'<p class="hint">'+(run.south?'Honeyfields · West of the animal pens. ':'')+'Press E beside a patch. Bring one seed per bed. Save three produce for another seed.</p>'+provisions.parcelLink()+action('fb-show-seed00','Seed guide')+(mainland8()?action('fiber75-find','Fiber beds & looms'):'')+patchNames.slice(0,3).map((name,i)=>{
 const a=fieldList(i),planted=a.filter(n=>data.estate.plots[n.id]);
 return '<div class="card">'+itemArt(['grain','herb0','fruit0'][i])+'<span class="flex"><b>'+name+'</b><small>'+['12–55 min','30 min · 14–20 herbs','90–270 min'][i]+' · '+(a.length?(a.length-planted.length)+' free':'Build with H')+'</small></span>'+action('plotTo'+i,'Find',!!a.length,true)+'</div>'+
    planted.map(n=>action('visit-'+n.id,plotHint(n))).join('')
@@ -88056,6 +88240,8 @@ function radarCamps14(g,hx,hy,extent){
 }
 function campHint14(){
  if(room||flight||closeTo?.t==='gate14')return '';
+ const croft=farmCamps75.here(hero.x,hero.y);
+ if(croft)return closeTo?.farm75?'E · '+campHint75(closeTo):'West · Pick fibers     East · Plant & tend livestock     North · Loom';
  const pier=fishCamps65.at(hero.x,hero.y);
  if(pier)return closeTo?.role65?'E · '+closeTo.n:'Fish storage west · Cooking east';
  const grove= logging64.at(hero.x,hero.y);
@@ -88749,6 +88935,7 @@ const reserves21=(()=>{
  }
  function excavate22(p){
   if(p.kind==='fishing')return fishCamps65.shore(p);
+  if(p.kind==='farm75')return farmCamps75.ground(p);
   if(p.kind==='logging')return logging64.ground(p);
   const R=seeded(p.seed),big=p.kind==='main',x=p.x,y=p.y,w=p.w,d=p.d;
   c.save();c.lineJoin='round';
@@ -89186,6 +89373,363 @@ const logging64=(()=>{
  return {catalog,at,stage,ground,draw,radar,pine}
 })();
 
+// Permanent farming camps. The stream owns the props, the character owns growth.
+const farmCamps75=(()=>{
+ const catalog=[],cells=new Map(),art=new Map();
+ for(const [h,x,y,title,tone] of [
+  ['E',-2516,1338,'Bluebell Croft',0],['H',-29792,10084,'Ciderbank Fields',1],
+  ['A',-52596,-7362,'Willowbend Farm',2],['K',-20804,-15452,'Coppergate Croft',1],
+  ['R',56157,3912,'Reedvale Pastures',2],['T',87072,35008,'Dawnsilk Fields',0]
+ ]){
+  const idx=catalog.length,n=byId[h].n+' · '+title,reg=biome8(x,y);
+  const info=(h==='E'?'Leave through the west gate and head southwest. ':'')+'Pick flax (1), Sage flax (5), Willow fiber (12) or Dusk cotton (23) in the west fields. Grow all seven crops in the east beds. The board pays seeds. Loom and cloth storage to the north.';
+  const p={x,y,X:x,Y:y+49,h,n,title,reg,info,key:'farm75_'+idx,arrive21:44,kind:'Farming camp',survey21:true,farm75:true,objects:[],
+   lookup:(n+' '+reg+' farming crops loom flax fields cloth storage wool sheep moltback livestock hide fiber bed farming contracts seed linen silk '+fiberCrops75.map(t=>t.name).join(' ')+' '+info).toLowerCase()};
+  catalog.push(p);
+  reserves21.register22(x,y,465,390,'farm75',x,y,515,450);
+  function prop(role,u,v,n,w=0,d=0,k=0){
+   const o={t:'farm75',farm75:role,x:x+u,y:y+v,w,d,k,solid:!!w,half:130,tone,n,id:'n'+(98200+idx*20+p.objects.length)};
+   p.objects.push(o);return o
+  }
+  prop('loom',-119,-145,'Weave cloth',80,59);
+  prop('store',119,-145,'Cloth storage',80,59);
+  prop('board',0,-9,'Farming contracts',29,15);
+  for(let k=0;k<4;k++)prop('field',-342+(k%2)*151,4+floor(k/2)*190,'Pick '+fiberCrops75[k].name,0,0,k);
+  for(let k=0;k<2;k++)Object.assign(prop('bed',183+150*k,4,'Fiber bed '+(k+1),0,0,k),{patch:3,kind:'farm'});
+  prop('sheep',181,207,'Shear sheep',18,16);
+  prop('molt',331,213,'Brush moltback',23,22);
+  for(const side of [-1,1]){
+   prop('clothes',side*323,-154,'',0,0,side);
+   prop('post',side*67,337,'',6,9,side);
+  }
+  for(let i=floor((x-502)/B);i<=floor((x+502)/B);i++)
+   for(let j=floor((y-432)/B);j<=floor((y+432)/B);j++)
+    cells.set(i*4096+j,{p,objects:p.objects.filter(e=>floor(e.x/B)===i&&floor(e.y/B)===j)})
+ }
+ function here(x,y){
+  const p=cells.get(floor(x/B)*4096+floor(y/B))?.p;
+  return p&&abs(x-p.x)<465&&abs(y-p.y)<390?p:null
+ }
+ function stage(cell,i,j){
+  const b=cells.get(i*4096+j);if(!b)return;
+  const {p,objects}=b;
+  for(let k=cell.list.length-1;k>=0;k--){
+   const e=cell.list[k];
+   if(abs(e.x-p.x)<454&&abs(e.y-p.y)<380&&!e.info&&!e.field8&&!e.site8&&!e.ec&&['tree','rock','shrub','bush','fawn8','scenic8'].includes(e.t))cell.list.splice(k,1)
+  }
+  cell.list.push(...objects)
+ }
+ function icon(g){
+  g.fillStyle='#ffe398';g.fillRect(-.8,-6,1.6,13);
+  for(let i=0;i<3;i++)for(let s of [-1,1]){
+   const y=-4+i*3.6;
+   g.beginPath();g.moveTo(0,y+3);g.lineTo(s*4.7,y+1);g.lineTo(s*5,y-2);g.lineTo(s*1.6,y);g.closePath();g.fill()
+  }
+  g.beginPath();g.ellipse(0,-5.3,1.6,2.7,0,0,TAU);g.fill()
+ }
+ function radar(g,x,y,r){
+  const p=cells.get(floor(x/B)*4096+floor(y/B))?.p;
+  if(!p&&r<36)return;
+  for(const a of catalog){
+   if(abs(x-a.x)>r+465||abs(y-a.y)>r+390)continue;
+   g.fillStyle='#78884a';g.fillRect(a.x-402,a.y-310,804,615);
+   g.fillStyle='#c49a61';g.fillRect(a.x-100,a.y-310,200,650);
+   for(const o of a.objects){
+    if(o.farm75==='field'||o.farm75==='bed'){
+     g.fillStyle=o.patch?'#90613b':fiberCrops75[o.k].color;
+     g.fillRect(o.x-56,o.y-42,112,84)
+    }else if(o.farm75==='loom'||o.farm75==='store'){
+     g.fillStyle=o.farm75==='loom'?'#465486':'#844439';g.fillRect(o.x-80,o.y-92,160,92)
+    }
+   }
+  }
+ }
+ function find(){
+  if(!mainland8()||flight)return;
+  let closest=catalog[0];for(const p of catalog)if(dist(hero,p)<dist(hero,closest))closest=p;
+  waypoint20(closest)
+ }
+ function ground(p){
+ const R=seeded(p.seed);
+ function wash(x,y,w,h,color){
+  c.save();c.translate(x,y);c.scale(1,h/w);
+  const g=c.createRadialGradient(0,0,0,0,0,w);
+  g.addColorStop(0,color+'ed');g.addColorStop(.62,color+'be');g.addColorStop(1,color+'00');
+  oval(0,0,w,w,g);c.restore()
+ }
+ wash(0,0,492,400,'#69723c');
+ for(let i=0;i<162;i++){
+  const x=R()*800-400,y=R()*614-307;
+  wash(x,y,48+R()*58,55+R()*52,['#566634','#747c38','#899349','#5a713c'][i%4])
+ }
+ for(const [x,y,u,v] of [[0,345,0,-120],[-406,100,337,100],[-110,-116,110,-116],[0,44,-118,-116],[0,44,118,-116]]){
+  for(let i=0;i<=18;i++)wash(x+(u-x)*i/18,y+(v-y)*i/18,52+R()*20,58+R()*22,['#946f40','#aa8453','#a0824f'][i%3])
+ }
+ for(let i=0;i<6600;i++){
+  const x=R()*860-430,y=R()*670-335;
+  if(abs(x)<47||abs(y-100)<36||abs(y+111)<43&&abs(x)<180){
+   box(x,y,2+R()*6,1+R()*3,['#ffdb9480','#eedda368','#582f2552','#76452064'][i%4])
+  }else{
+   line(i%3?'#29382469':'#e9da747a',1.4,x,y,x-3+R()*6,y-R()*10)
+  }
+ }
+ for(let i=0;i<29;i++){
+  const x=sin(i*.81)*8,y=315-i*16;
+  for(let j=-1;j<2;j++){
+   if(R()<.25)continue;
+   const a=x+j*18+R()*4,b=y+R()*4;
+   oval(a,b,8,6,'#49332487');oval(a,b-2,8,5,i%3?'#b19975':'#a7895f');
+   line('#e8d3a87a',2,a-6,b-4,a+3,b-6)
+  }
+ }
+ for(const s of [-1,1]){
+  wash(s*120,-192,144,95,'#4c382c');
+  for(const y of [-252,306]){
+   const x=s>0?114:-420;
+   for(const k of [0,1]){
+    box(x,y+k*11,306,5,'#563421');box(x,y+k*11,306,2,'#cf8e44')
+   }
+   for(let j=0;j<=6;j++){
+    const u=x+j*51;
+    oval(u,y+21,13,6,'#32242861');box(u-5,y-6,10,26,'#48232a');
+    box(u-3,y-4,6,22,'#a76432');box(u-4,y-5,8,5,'#e6ab61');
+    for(let i=0;i<22;i++){
+     const a=u-24+48*R(),b=y+15+14*R();
+     line(i%2?'#365328':'#a5ae41',2,a,b,a+4,b-9);
+     if(i%3===0){oval(a+3,b-10,3,3,['#ff9479','#ffdb74','#fcdfbc'][i%5%3]);box(a+3,b-11,2,2,'#bf7128')}
+    }
+   }
+  }
+ }
+ for(let i=0;i<520;i++){
+  const a=R()*TAU,x=254+cos(a)*R()*146,y=208+sin(a)*R()*72;
+  line(i%3?'#e0b754a6':'#ffe49e7d',1+R(),x,y,x+R()*14-7,y+R()*9-4)
+ }
+}
+function draw(e,x,y){
+ const r=e.farm75,live=r==='sheep'||r==='molt',bed=r==='bed';
+ const until=bed&&data.estate.plots[e.id],level=until?cropOf(e).i:e.k;
+ const state=bed?(until?(until<=Date.now()?2:1):0):live?+!!farmTime(e):0;
+ const pose=live?floor(time*.84+e.x)%3===0?1:0:0;
+ const key=r+'_'+level+'_'+state+'_'+pose+'_'+e.tone;
+ let img=art.get(key);
+ if(!img){
+  img=buffer(224,224,()=>{c.translate(112,158);make(r,level,state,e.tone,pose)});
+  img.cwStatic=true;art.set(key,img)
+ }
+ const alpha=c.globalAlpha;
+ if(e.y>hero.y&&(e.y-hero.y)*Y<(r==='store'||r==='loom'?142:68)&&abs(e.x-hero.x)<(r==='clothes'?78:e.w+10)&&r!=='field'&&!bed)c.globalAlpha*=.5;
+ stamp(img,x-112,y-158);c.globalAlpha=alpha;
+ if(r==='store'||r==='loom'||r==='post'){
+  const u=r==='post'?0:r==='store'?69:-69;
+  glow(x+u,y-(u?57:68),41,'#ffbb4c',.46+.04*sin(time*5+x))
+ }
+ if(bed&&state===2){
+  const v=y-68+sin(time*3)*3;
+  line('#4c342a',5,x-6,v-6,x,v,x+6,v-6);line('#ffe79b',3,x-6,v-6,x,v,x+6,v-6)
+ }
+}
+function make(r,k,state,tone,pose){
+ const R=seeded(k*125+447),ink='#33212a',deep='#593128',oak='#92502b',light='#c88845',honey='#f2bf6a',cream='#fff1c2';
+ const cloth=['#356994','#a94445','#498772'][tone],shade=['#1b3952','#622d36','#28504b'][tone],shine=['#75b1c1','#e98a5d','#7dbea0'][tone];
+ c.lineJoin='round';
+ function wood(x,y,w,h){
+  box(x,y,w,h,ink);box(x+1,y+1,w-2,h-2,deep);
+  box(x+2,y+1,w-4,h-3,oak);box(x+2,y+1,w-4,2,light);box(x+2,y+2,2,h-4,light);
+  if(w>18)for(let a=x+5;a<x+w-3;a+=12)box(a,y+h-4,5,1,deep)
+ }
+ function lantern(x,y){
+  box(x-2,y-13,4,8,ink);box(x-7,y-8,14,17,ink);box(x-5,y-6,10,12,'#ff9a3c');
+  box(x-3,y-5,6,10,'#ffea85');box(x-2,y-3,4,7,'#fffce1');
+  for(const b of [y-10,y+6]){box(x-8,b,16,4,deep);box(x-6,b,12,2,honey)}
+ }
+ function awning(x,y,w,n){
+  const a=x-w/2;
+  for(let i=0;i<n;i++){
+   const u=a+5*i,v=y-i*9,b=w-10*i;
+   box(u,v,b,13,ink);box(u+2,v+1,b-4,10,shade);
+   for(let j=0;j<b-5;j+=13){
+    const dx=u+j+2,dw=min(12,b-j-4);
+    box(dx,v+1,dw,8,cloth);box(dx,v+7,dw,2,R()<.42?shine:shade);box(dx,v+2,2,4,'#ffffff27')
+   }
+  }
+  wood(a+5*(n-1)-3,y-9*(n-1)-4,w-10*(n-1)+6,7);
+  for(const s of [-1,1]){
+   const x1=x+s*(w/2+1),x2=x1-s*5*(n-1);
+   line(ink,7,x1,y+10,x2,y-n*9+8);line(light,4,x1,y+10,x2,y-n*9+8)
+  }
+ }
+ if(r==='bed'||r==='field'){
+  const bed=r==='bed';
+  oval(1,6,72,50,'#211a204a');
+  if(bed){wood(-66,-43,132,92);wood(-66,36,132,14)}
+  box(-60,-40,120,81,'#483027');
+  for(let j=0;j<6;j++){
+   const a=-59+j*20;
+   box(a,-39,17,79,'#76452d');box(a+1,-39,5,79,'#985c32');
+   for(let i=0;i<114;i++){
+    const u=a+R()*16,v=R()*80-39;
+    box(u,v,2+R()*4,1+R()*2,i%2?'#d2954e88':'#4f281c85')
+   }
+  }
+  for(let i=0;i<150;i++){
+   const u=(R()-.5)*132,v=(R()<.5?-1:1)*(43+R()*7);
+   if(abs(u)>37||!bed)line(i%3?'#6a872f':'#afad48',2,u,v,u+R()*7-4,v-R()*9)
+  }
+  if(!bed||state){
+   const color=fiberCrops75[k].color,young=bed&&state===1;
+   for(let j=0;j<5;j++)for(let i=0;i<6;i++){
+    const x=-50+i*20+R()*6-3,y=-24+j*15+R()*5;
+    oval(x,y,10,4,'#201d1c88');
+    for(let f=-2;f<=2;f++){
+     const h=(young?6:16)+R()*(young?5:13),u=x+f*4+R()*3-2,v=y-h;
+     line('#293d26',4,x,y,u,v);line('#9eae46',2,x-1,y,u-1,v);
+     const s=f%2?1:-1;
+     poly(k===2?'#348f68':'#598835',u,v+6,u+s*8,v+2,u+s*5,v+9,x,y);
+     line('#b7cb59',1.5,u,v+9,u+s*7,v+3);
+     if(young||abs(f)===2)continue;
+     const z=k>=3?5:3;
+     oval(u,v+1,z+1,z+1,k>=3?'#774975':'#36463f');
+     oval(u,v,z,z,color);oval(u-1,v-2,z*.68,z*.57,k>=3?'#fff0fe':'#dcffed');
+     if(k<3)box(u,v,2,2,'#ffdb73')
+    }
+   }
+  }
+  if(bed){
+   wood(42,16,6,31);wood(33,12,24,17);box(37,15,16,9,cream);
+   line('#446344',2,45,23,45,19,40,17);line('#839749',3,45,20,49,17)
+  }return
+ }
+ if(r==='post'){
+  oval(0,1,12,5,'#25162288');wood(-5,-67,10,69);
+  c.scale(k,1);wood(-6,-59,41,6);
+  poly(shade,7,-53,31,-53,31,-16,19,-24,7,-16);
+  poly(cloth,9,-53,29,-53,29,-20,19,-27,9,-20);
+  c.save();c.translate(19,-38);icon(c);c.restore();lantern(0,-68);return
+ }
+ if(r==='clothes'){
+  for(const s of [-1,1]){oval(72*s,2,13,5,'#1e14235e');wood(s*72-4,-67,8,69)}
+  line('#43272b',3,-72,-59,-34,-52,0,-50,34,-52,72,-59);
+  line('#dab474',1,-72,-60,-34,-53,0,-51,34,-53,72,-60);
+  for(let j=0;j<5;j++){
+   const x=j*26-63,y=-51-abs(j-2)*3,h=37+(j%2)*8;
+   box(x,y,21,h,ink);box(x+1,y,19,h-2,[shine,cream,cloth,'#bd5461','#da973f'][(j+tone+(k+1)*2)%5]);
+   box(x+4,y,3,h-3,'#fffed043');box(x+16,y,2,h-3,'#45263c5c');
+   for(const a of [0,15])box(x+2+a,y-4,3,8,light);
+   box(x+1,y+h-8,19,2,shade);box(x+1,y+h-5,19,2,honey)
+  }return
+ }
+ if(r==='sheep'||r==='molt'){
+  const sheep=r==='sheep';
+  oval(1,1,sheep?24:34,9,'#211c2270');
+  if(sheep)c.scale(-1,1);
+  if(!sheep)c.scale(1.31,1.24);
+  for(const i of [-15,-8,7,14]){
+   wood(i-3,-15,7,15);box(i-3,-4,7,4,ink)
+  }
+  line(deep,3,-15,-23,-22,-20,-24,-12);oval(-24,-11,3,4,sheep?cream:ink);
+  oval(-2,-17,20,13,ink);oval(-2,-18,19,11,sheep?'#c3a693':'#744736');
+  if(sheep){
+   for(let j=0;j<3;j++)for(let i=0;i<5;i++){
+    const x=-17+i*7+2*R(),y=-26+j*7+(i-2)**2*.8+2*R(),z=state?4:7;
+    oval(x,y,z+1,z,'#8f7062');oval(x,y-1,z,z-1,state?'#dec1a3':'#f3dfbe');
+    oval(x-1,y-3,z-2,z-3,state?'#f7d9ba':'#fffae0')
+   }
+  }else{
+   for(let j=0;j<2;j++)for(let i=0;i<5;i++){
+    const x=-21+i*7,y=-28+j*8+abs(i-2)*1.5;
+    poly(ink,x,y,x+5,y-4,x+12,y,x+6,y+11,x-1,y+8);
+    poly(state?'#84402d':'#aa6440',x,y,x+5,y-3,x+10,y,x+6,y+9,x,y+7);
+    line(state?light:'#ecb366',2,x+1,y,x+6,y-2,x+9,y)
+   }
+  }
+  c.translate(15,pose?-12:-20);
+  for(let s of [-1,1]){
+   oval(s*10,-4,6,3,ink);oval(s*11,-4,3,1.5,'#db8571');
+   if(!sheep){
+    line(ink,6,s*7,-6,s*12,-10,s*13,-16);line('#edcc96',4,s*7,-6,s*12,-10,s*13,-16)
+   }
+  }
+  oval(0,0,10,11,ink);oval(0,0,9,9,sheep?'#453840':'#8d4f32');
+  oval(0,6,7,5,sheep?'#816465':'#c38761');
+  for(let s of [-1,1]){
+   oval(5*s,-1,2,3,'#25121c');box(5*s-1,-3,2,2,cream);box(3*s-1,6,2,2,ink)
+  }
+  for(let i=-1;i<=1;i++)oval(i*5,-9+abs(i)*2,5,4,sheep?cream:light);
+  return
+ }
+ if(r==='board'){
+  oval(2,1,41,9,'#30212a70');
+  for(const s of [-1,1])wood(s*26-4,-61,9,63);
+  wood(-35,-55,70,41);
+  for(let i=0;i<3;i++){
+   const x=-28+19*i,y=i===1?-46:-49;
+   box(x+1,y+1,16,23,ink);box(x,y,16,23,i===1?'#fff2cd':'#f4c887');
+   for(let j=0;j<3;j++)box(x+3,y+6+j*3,10-j,1,'#a4603f');
+   oval(x+11,y+17,3,3,'#b53e3e');box(x+7,y,3,3,ink)
+  }
+  awning(0,-66,79,2);oval(0,-65,11,11,ink);oval(0,-65,10,10,oak);
+  c.translate(0,-65);icon(c);return
+ }
+ const loom=r==='loom',s=loom?-1:1;
+ oval(0,-9,102,28,'#1f192375');
+ wood(-84,-95,168,94);box(-75,-88,150,77,'#41222a');
+ for(let i=0;i<7;i++)wood(-87,-40+7*i,174,8);
+ for(let j=0;j<2;j++){
+  const u=j?75:-75;
+  wood(u-6,-94,13,98);wood(u-10,-17,21,22);
+  line(ink,10,u,-48,u*.62,-77);line(light,6,u,-48,u*.62,-77);
+  box(u-8,-9,17,5,'#4a4040');box(u-8,-9,17,1,'#ad9482')
+ }
+ if(loom){
+  const x=-10;
+  for(let j=0;j<2;j++)wood(x+(j?32:-38),-71,8,68);
+  for(let i=0;i<20;i++)line(i%2?cream:'#c0a481',2,x-28+i*3,-63,x-28+i*3,-16);
+  wood(x-41,-65,85,8);wood(x-42,-32,87,8);
+  for(let i=0;i<9;i++)box(x-26,-36+i*4,53,4,[shade,cloth,shine,cream,'#b65342',honey,'#b65342',cream,shade][i]);
+  for(let i=0;i<11;i++)box(x-26+i*5,-1,3,5,cream);
+  line(deep,5,x-17,-43,x+14,-49);line(honey,2,x-17,-44,x+14,-50);
+  wood(37,-29,8,28);wood(55,-36,8,35);
+  for(let i=0;i<6;i++){
+   const a=i*TAU/6;
+   line(light,3,50,-28,50+cos(a)*17,-28+sin(a)*17)
+  }
+  oval(50,-28,17,17,ink,6);oval(50,-28,17,17,light,3);oval(50,-28,4,4,honey)
+ }else{
+  for(let j=0;j<3;j++){
+   const y=-52+j*19;
+   wood(-56,y,109,6);
+   for(let i=0;i<5;i++){
+    const x=-50+i*20;
+    const col=[cream,cloth,'#65b7ad','#db7962','#9d7db6',honey,shine][(i+3*j+tone)%7];
+    box(x,y-11,17,11,col);box(x,y-3,17,3,'#56223461');
+    oval(x+8,y-9,8,6,col);oval(x+8,y-9,5,3,'#673937');oval(x+8,y-9,3,2,cream);
+    box(x+1,y-6,2,4,'#fff3c48c')
+   }
+  }
+  wood(-63,-22,40,26);wood(-64,-21,42,9);box(-46,-15,7,9,honey);box(-44,-13,3,4,ink)
+ }
+ wood(-91,-86,182,11);
+ awning(0,-96,190,6);
+ for(let i=0;i<12;i++){
+  const a=-89+i*15;
+  box(a,-87,15,10,i%2?cream:shine);oval(a+7.5,-77,7.5,4,i%2?'#e3bc7d':cloth)
+ }
+ lantern(s*69,-57);
+ oval(0,-96,21,21,ink);oval(0,-96,19,19,honey);oval(0,-96,16,16,shade);
+ if(loom){
+  for(let i=0;i<6;i++)box(-8+i*3,-105,2,19,cream);
+  wood(-12,-107,24,5);wood(-12,-91,24,5);
+  line('#cb593b',5,-10,-94,10,-99);line(honey,2,-10,-95,10,-100)
+ }else{
+  for(let i=0;i<3;i++){
+   box(-10+i,-106+i*7,20,6,[honey,shine,cream][i]);box(-5,-106+i*7,3,6,oak)
+  }
+ }
+}
+
+ return {catalog,here,stage,radar,ground,draw,icon,find}
+})();
 const markers18=new Map();
 let indexed18=false;
 function rural(i,j){
@@ -89237,7 +89781,7 @@ function rural(i,j){
    if(spans.some(s=>s.foot71&&distLine(e.x,e.y,s)<128*128))list.splice(k,1)
   }
  }
- logging64.stage(cell,i,j);chunks.set(key,cell);return cell
+ logging64.stage(cell,i,j);farmCamps75.stage(cell,i,j);chunks.set(key,cell);return cell
 }
 let queued18=false,idle18=false;
 function idleSurface18(deadline){
@@ -90206,6 +90750,7 @@ function crown7(e,x,y){
 }
 
 function blit(e){
+ if(e.t==='farm75'){farmCamps75.draw(e,round(e.x),round(e.y*Y));return}
  if(e.t==='landing65'){fishCamps65.draw(e,round(e.x),round(e.y*Y));return}
  if(e.t==='timber64'){logging64.draw(e,round(e.x),round(e.y*Y));return}
  if(e.t==='front8'&&e.site8.kind==='Fishing'&&!e.site8.den||e.t==='pool8')return;
@@ -90807,6 +91352,7 @@ function interactHere(){
   service(room.e.tag==='anvil'&&hero.x<room.x?'furnace':room.e.tag);return
  }
  const n=closeTo;if(!n){if(!job)say('Move closer to interact.');return}
+ if(n.farm75){interactCamp75(n);return}
  if(n.role65==='store'){cancelWork();supplyAct28('supplies28-open-fish65');return}
  if(n.role65==='stove'){
   cancelWork();run.station=n;
@@ -96514,6 +97060,7 @@ const places70=(()=>{
   waystone:['#8dd9ff','M0 -7L5 0L0 7L-5 0Z M0 -3L-2 0L0 3L2 0Z'],
   trainer:['#ffd19b','M-6 -3H-3V0H-6ZM-2 -6H2V-2H-2ZM3 -3H6V0H3ZM-5 5L-2 0H2L5 5L0 4Z'],
   quarry:['#e4f2ff','M-4 -6Q5 -7 6 4L1 -2L-5 -4Z','M0 -4L3 -2L-4 6L-6 4Z','#e19b51'],
+  farm75:['#ffe398','M-1 7V-1L-5-3V-6L0-3L5-6V-3L1-1V7ZM-1 4L-5 2V-1L0 2L5-1V2L1 4Z'],
   wood:['#91e589','M0 -7L6 0H3L7 4H-7L-3 0H-6Z','M-1 2H1V7H-1Z','#ffc36d'],
   fish:['#62e4fe','M-7 0Q-2 -8 4 -2L7 -4V4L4 2Q-2 8 -7 0Z','M-4 -2H-2V0H-4Z','#1a3254'],
   den:['#ff8d6f','M-6 5V-1A6 6 0 1 1 6 -1V5H3V-1A3 3 0 1 0 -3 -1V5Z'],
@@ -96545,6 +97092,7 @@ const places70=(()=>{
   }
   for(const p of reserves21.catalog)if(p.beds)add('quarry',p.n,p.x,p.y);
   for(const p of forges52)add('anvil',p.n,p.X,p.Y);
+  for(const p of farmCamps75.catalog)add('farm75',p.n,p.x,p.y);
   for(const p of logging64.catalog)add('wood',p.n,p.x,p.y);
   for(const p of fishCamps65.camps)add('fish',p.n,p.x,p.y);
   for(const p of frontier8.dens60())add('den',p.n,p.X,p.Y);
@@ -96753,11 +97301,11 @@ function status(force){
  if(!K('gate22').hidden&&(run.complete||hero.hp<=0||room||mode))show(false);
  current=found(hero.x,hero.y);proximity();exploration22.scan(force);
  const farm17=!room&&hero.x>=146&&hero.x<=1115&&hero.y>=870&&hero.y<1988;
- const h=current,pier65=!room&&fishCamps65.at(hero.x,hero.y),lodge64=!room&&logging64.at(hero.x,hero.y),place=pier65?pier65.title:lodge64?lodge64.title:farm17?'Honeyfields Farm':room?room.e.n:(h?h.n:biome8(hero.x,hero.y)),area=pier65?'Fishing camp · Fish storage & cooking':lodge64?'Logging camp · Fletching storage':farm17?(hero.x<426?'Kitchen gardens':hero.y<1130?'Farmyard':hero.y<1485?'Poppy Yard':'Russet Pasture'):room?(room.royal?(room.royal.courts?provincialRoom(room.royal,level):courtRoom(room.royal,room.x+(hero.x-room.x)/room.royal.sx,hero.y))+' · Floor '+(level+1)+' of 3':room.e.ec?room.e.owner+' · Floor '+(level+1)+' of '+room.e.fl:level?'Upper floor':'Ground floor'):h?district(h,hero.x,hero.y):ways16.close(hero.x,hero.y,340)?.n||onRoute(hero.x,hero.y,cell7(hero.x,hero.y)?.road||[],162)?.n||'Wilderness';
+ const h=current,croft75=!room&&farmCamps75.here(hero.x,hero.y),pier65=!room&&fishCamps65.at(hero.x,hero.y),lodge64=!room&&logging64.at(hero.x,hero.y),place=croft75?croft75.title:pier65?pier65.title:lodge64?lodge64.title:farm17?'Honeyfields Farm':room?room.e.n:(h?h.n:biome8(hero.x,hero.y)),area=croft75?'Farming camp · Loom & cloth storage':pier65?'Fishing camp · Fish storage & cooking':lodge64?'Logging camp · Fletching storage':farm17?(hero.x<426?'Kitchen gardens':hero.y<1130?'Farmyard':hero.y<1485?'Poppy Yard':'Russet Pasture'):room?(room.royal?(room.royal.courts?provincialRoom(room.royal,level):courtRoom(room.royal,room.x+(hero.x-room.x)/room.royal.sx,hero.y))+' · Floor '+(level+1)+' of 3':room.e.ec?room.e.owner+' · Floor '+(level+1)+' of '+room.e.fl:level?'Upper floor':'Ground floor'):h?district(h,hero.x,hero.y):ways16.close(hero.x,hero.y,340)?.n||onRoute(hero.x,hero.y,cell7(hero.x,hero.y)?.road||[],162)?.n||'Wilderness';
  const s=place+'|'+area;
  if(shown!==s||force){K('surPlace').textContent=place;K('surWard').textContent=area;shown=s}
  trailStatus7(h);
- const prompt=flight?'Flight   ·   WASD move     Shift boost     F land     Esc return':room?roomHint():closeTo?.floor?'Walk in   ↑   '+closeTo.n:closeTo?'E   ·   '+trailAction7(closeTo):'WASD   Walk     Space   Dash     E   Interact     F   Fly';
+ const prompt=flight?'Flight   ·   WASD move     Shift boost     F land     Esc return':room?roomHint():closeTo?.floor?'Walk in   ↑   '+closeTo.n:closeTo?'E   ·   '+(closeTo.farm75?campHint75(closeTo):trailAction7(closeTo)):'WASD   Walk     Space   Dash     E   Interact     F   Fly';
  const cue10=closeTo?.t==='sign8'&&outing10?.post===closeTo.field8?'E · Hunts · '+species[outing10.s][0]+' · Lv '+outing10.lv:prompt;
  if(K('surPrompt').textContent!==cue10)K('surPrompt').textContent=cue10;
  if(mark?.packStart20&&Math.hypot(hero.x-mark.X,hero.y-mark.Y)<72){
@@ -96807,7 +97355,7 @@ function minimap(){
   }
   g.fillStyle=awake?'#ff5d36':'#cf683e';g.fill()
  }
- if(!room){reserves21.radar(g,hx,hy,extent);logging64.radar(g,hx,hy,extent)}radarCamps14(g,hx,hy,extent);coach18.radar(g,hx,hy,extent);
+ if(!room){reserves21.radar(g,hx,hy,extent);logging64.radar(g,hx,hy,extent);farmCamps75.radar(g,hx,hy,extent)}radarCamps14(g,hx,hy,extent);coach18.radar(g,hx,hy,extent);
  places70.paint(g,backdrop13.services,hx,hy,z,w);
  if(realm.live)realm.marks62(g,hx,hy,z,w);
  trailPin7(g);
@@ -96828,9 +97376,9 @@ function row(p,id){
 }
 function refresh(){
  const query=K('navsearch').value.trim().toLowerCase().replace('embercrest','embercross');
- const sites=reserves21.catalog.concat(forges52,logging64.catalog).sort((a,b)=>dist(hero,a)-dist(hero,b));
+ const sites=reserves21.catalog.concat(forges52,logging64.catalog,farmCamps75.catalog).sort((a,b)=>dist(hero,a)-dist(hero,b));
  const visits=[...exploration22.known.values()].sort((a,b)=>hypot(hero.x-a.X,hero.y-a.Y)-hypot(hero.x-b.X,hero.y-b.Y));
- resultItems=tab==='fish65'?sites.filter(p=>p.pier65&&(!query||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):tab==='wood64'?sites.filter(p=>p.logging64&&(!query||p.lookup.includes(query))):tab==='mines52'?sites.filter(p=>(p.smith||p.smith52)&&(!query||p.n.toLowerCase().includes(query)||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):query?[...settles,...quests,...sites,...visits,...records.filter(p=>!p.id&&!p.legacy&&!wild.includes(p))].filter(p=>p.n.toLowerCase().includes(query)||p.lookup?.includes(query)||p.reg?.toLowerCase().includes(query)||p.spots&&('q'+p.i===query||'q'+String(p.i).padStart(2,'0')===query)):tab==='places'?settles:tab==='quests'?quests:tab==='sites21'?sites.filter(p=>!p.smith52):visits;
+ resultItems=tab==='farm75'?sites.filter(p=>p.farm75&&(!query||p.lookup.includes(query))):tab==='fish65'?sites.filter(p=>p.pier65&&(!query||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):tab==='wood64'?sites.filter(p=>p.logging64&&(!query||p.lookup.includes(query))):tab==='mines52'?sites.filter(p=>(p.smith||p.smith52)&&(!query||p.n.toLowerCase().includes(query)||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):query?[...settles,...quests,...sites,...visits,...records.filter(p=>!p.id&&!p.legacy&&!wild.includes(p))].filter(p=>p.n.toLowerCase().includes(query)||p.lookup?.includes(query)||p.reg?.toLowerCase().includes(query)||p.spots&&('q'+p.i===query||'q'+String(p.i).padStart(2,'0')===query)):tab==='places'?settles:tab==='quests'?quests:tab==='sites21'?sites.filter(p=>!p.smith52):visits;
  K('results').innerHTML=resultItems.slice(0,350).map(row).join('')||(tab==='wild'&&!query?'<p>Approach landmarks to add them to your map. A stone arch marks a dungeon entrance.</p>':'<p>No matches.</p>');K('results').scrollTop=0;
  for(let b of K('navtabs').children)b.classList.toggle('on',b.dataset.tab===tab)
 }
@@ -97218,7 +97766,7 @@ function drawCharter9(g,sx,sy,scale,font,circ){
    g.restore()
   }
  }
- const mining52=tab==='mines52',fishingMap65=tab==='fish65',loggingMap64=tab==='wood64';
+ const farmingMap75=tab==='farm75',mining52=tab==='mines52',fishingMap65=tab==='fish65',loggingMap64=tab==='wood64';
  // Draw the capitals first so minor labels never cover them.
  for(const p of settles){
   const x=sx(p.X),y=sy(p.Y),hub=p.id[0]!=='v',ham=p.kind==='Hamlet';
@@ -97256,14 +97804,14 @@ function drawCharter9(g,sx,sy,scale,font,circ){
  }
  for(const p of reserves21.catalog){
   const x=sx(p.X),y=sy(p.Y);
-  if(fishingMap65||p.pier65||loggingMap64||p.smith||tab==='mines52'||!view(x,y)||tab!=='sites21'&&zoom<5)continue;
+  if(farmingMap75||fishingMap65||p.pier65||loggingMap64||p.smith||tab==='mines52'||!view(x,y)||tab!=='sites21'&&zoom<5)continue;
   labels.push({x,y,p});circ(x,y,tab==='sites21'?4:3,p.beds?'#ffb250':'#7af0f2');
   if(zoom>6)label(p.n.split(' · ').pop(),x,y+13,11,p.beds?'#ffce8a':'#a6f9fc')
  }
  for(const supply60 of [frontier8.dens60(),exploration22.known.values()])for(const p of supply60){
   if(p.den&&p.source22)continue;
   const x=sx(p.X),y=sy(p.Y);
-  if(fishingMap65||loggingMap64||mining52||!view(x,y)||zoom<(p.den?.65:p.source22[0]==='r'?5:3))continue;
+  if(farmingMap75||fishingMap65||loggingMap64||mining52||!view(x,y)||zoom<(p.den?.65:p.source22[0]==='r'?5:3))continue;
   labels.push({x,y,p});
   g.save();g.translate(x,y);g.lineWidth=1.5;g.strokeStyle='#251c24';
   if(p.den){
@@ -97277,11 +97825,11 @@ function drawCharter9(g,sx,sy,scale,font,circ){
   if(zoom>(p.den?3:6))label(p.den?p.n+' · Lv '+p.level:p.n,x,y+15,12,p.den?'#ffe2b6':'#f4ffdd')
  }
  const pins52=[];
- for(const group of [logging64.catalog,reserves21.catalog,forges52])for(const p of group){
-  const camp=p.logging64||p.pier65;
-  if(fishingMap65?!p.pier65:loggingMap64?!p.logging64:mining52?camp:!camp&&!p.smith&&!p.smith52)continue;
-  if((mining52||loggingMap64||fishingMap65)&&K('navsearch').value.trim()&&!resultItems.includes(p))continue;
-  const x=sx(p.X),y=sy(p.Y),all=camp||mining52||tab==='sites21',r=camp?(loggingMap64||fishingMap65?12:zoom<2?7:10):zoom<2?(mining52?(w<520?6:7):5):9;
+ for(const group of [farmCamps75.catalog,logging64.catalog,reserves21.catalog,forges52])for(const p of group){
+  const camp=p.farm75||p.logging64||p.pier65;
+  if(farmingMap75?!p.farm75:fishingMap65?!p.pier65:loggingMap64?!p.logging64:mining52?camp:!camp&&!p.smith&&!p.smith52)continue;
+  if((farmingMap75||mining52||loggingMap64||fishingMap65)&&K('navsearch').value.trim()&&!resultItems.includes(p))continue;
+  const x=sx(p.X),y=sy(p.Y),all=camp||mining52||tab==='sites21',r=camp?(farmingMap75||loggingMap64||fishingMap65?12:zoom<2?7:10):zoom<2?(mining52?(w<520?6:7):5):9;
   if(!view(x,y)||p.smith52&&!mining52&&zoom<4)continue;
   let u=x,v=y;
   for(let k=0;k<128;k++){
@@ -97292,16 +97840,17 @@ function drawCharter9(g,sx,sy,scale,font,circ){
    u=x+d*cos(a);v=y+d*sin(a)
   }
   if(u==null)continue;
-  const col=p.pier65?'#87ebff':p.logging64?'#aaffad':p.smith?'#ffcf63':'#ff9873';
+  const col=p.farm75?'#ffe398':p.pier65?'#87ebff':p.logging64?'#aaffad':p.smith?'#ffcf63':'#ff9873';
   if(u!==x){g.strokeStyle='#221a16';g.lineWidth=2.7;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();g.strokeStyle=col;g.lineWidth=1;g.stroke()}
   const tag={x:u,y:v,p};pins52.push(tag);labels.unshift(tag);
-  g.save();g.translate(u,v);g.scale(r/9,r/9);circ(0,0,9.5,p.pier65?'#07314b':p.logging64?'#0b342a':'#1a1722');g.strokeStyle=col;g.lineWidth=1.3;g.stroke();
+  g.save();g.translate(u,v);g.scale(r/9,r/9);circ(0,0,9.5,p.farm75?'#452b20':p.pier65?'#07314b':p.logging64?'#0b342a':'#1a1722');g.strokeStyle=col;g.lineWidth=1.3;g.stroke();
+  if(p.farm75){farmCamps75.icon(g);g.restore();continue}
   if(p.pier65){fishCamps65.icon(g);g.restore();continue}
   if(p.logging64){logging64.pine(g);g.restore();continue}
   g.fillStyle=col;g.beginPath();g.moveTo(-6,-4);g.quadraticCurveTo(4,-8,6,5);g.lineTo(1,-1);g.lineTo(-4,6);g.lineTo(-6,4);g.lineTo(-1,-2);g.closePath();g.fill();g.restore();
  }
  for(const a of pins52)occupied.push([a.x,a.y,10]);
- if(zoom>2.5)for(const {p,x,y} of pins52)label(p.pier65||p.logging64?p.title:p.smith?p.smith.n:'Old Quarry Forge',x,y+18,11,p.pier65?'#9eedff':p.logging64?'#aaffad':'#ffde97');
+ if(zoom>2.5)for(const {p,x,y} of pins52)label(p.farm75||p.pier65||p.logging64?p.title:p.smith?p.smith.n:'Old Quarry Forge',x,y+18,11,p.pier65?'#9eedff':p.logging64?'#aaffad':'#ffde97');
  g.restore()
 }
 function paintMap(){
@@ -97326,7 +97875,7 @@ function paintMap(){
   for(const p of chosenRoute.spots)g.lineTo(sx(p.X),sy(p.Y));g.stroke();g.setLineDash([]);
   chosenRoute.spots.forEach((p,i)=>{let x=sx(p.X),y=sy(p.Y);circ(x,y,10,'#a14527');font(i+1,x,y,13);labels.unshift({x,y,p})})
  }else if(selectedPin){
-  const pin64=(selectedPin.logging64||selectedPin.pier65)&&!local&&labels.find(a=>a.p===selectedPin);
+  const pin64=(selectedPin.farm75||selectedPin.logging64||selectedPin.pier65)&&!local&&labels.find(a=>a.p===selectedPin);
   let x=pin64?pin64.x:sx(selectedPin.X),y=pin64?pin64.y:sy(selectedPin.Y);g.beginPath();g.arc(x,y,pin64?16:11,0,7);g.strokeStyle='#ffdf7e';g.lineWidth=2;g.stroke();if(!selectedPin.id&&!local&&!pin64)font(selectedPin.n,x,y-19)}
  circ(sx(hero.x),sy(hero.y),6,'#83fcff')
 }
@@ -97430,6 +97979,8 @@ function guideOpen8(tab=0){
   K('info8').textContent='Each city has seven training grounds. Start at the crofts for farm plots, copper, tin and level 1 combat. Mark a trail and follow the gold arrow.';
   const a14=closest14();
   out+=row({X:a14.x,Y:a14.y+120,n:a14.name+' · Guild camp'},'Mercenary Master & Mining Prospector   /   '+bearing8({X:a14.x,Y:a14.y}));
+  const croft75=farmCamps75.catalog.find(p=>p.h===near.id)||farmCamps75.catalog.slice().sort((a,b)=>distTo(a)-distTo(b))[0];
+  out+=row(croft75,'Farming · Seed contracts, livestock, loom & cloth storage / '+bearing8(croft75));
   const grove64=logging64.catalog.find(p=>p.h===near.id)||logging64.catalog.slice().sort((a,b)=>distTo(a)-distTo(b))[0];
   out+=row(grove64,'Permanent trees · '+grove64.grades.map(i=>i?timbers[i][0]:'Regular').join(', ')+' · Fletching storage / '+bearing8(grove64));
   for(const a of training){
@@ -97535,13 +98086,13 @@ function wire(){book22.wire();K('objective').append(K('surNav'));bindPins21();gu
   xa=(X(768)-hero.x)*z;ya=(Z(512)-hero.y)*z;paintMap()
  };
  K('navreset').onclick=()=>plan(local);K('maptype').onclick=()=>plan(local?null:choice?.id?choice:D.hubs[choice?.h]||current||D.hubs.E);
- K('navsearch').oninput=()=>{refresh();if(tab==='mines52'||tab==='wood64'||tab==='fish65')paintMap()};K('clearpin').onclick=()=>{show(false);clear21()};
- K('navtabs').onclick=e=>{if(!e.target.dataset.tab)return;if(e.target.dataset.tab==='quests'){book22.open();return}tab=e.target.dataset.tab;K('navsearch').value='';refresh();K('detail').innerHTML=tab==='fish65'?'<small>Fishing camps</small><h2>Fishing &amp; cooking</h2><p>Blue fish mark the landings. Search by species or select a dock to see its catches and mark a waypoint.</p>':tab==='wood64'?'<small>Woodcutting</small><h2>Logging camps</h2><p>Green pines mark protected camps. Trees here never run out. Select a camp to see tree levels and mark its Fletching storage.</p>':tab==='mines52'?'<small>Mining hubs</small><h2>Quarries &amp; forges</h2><p>Gold picks mark protected quarries. Copper picks mark old forges. Select a site for directions to its furnace and anvil.</p>':'';choice=null;selectedPin=chosenRoute=null;plan(null)};
+ K('navsearch').oninput=()=>{refresh();if(tab==='mines52'||tab==='wood64'||tab==='fish65'||tab==='farm75')paintMap()};K('clearpin').onclick=()=>{show(false);clear21()};
+ K('navtabs').onclick=e=>{if(!e.target.dataset.tab)return;if(e.target.dataset.tab==='quests'){book22.open();return}tab=e.target.dataset.tab;K('navsearch').value='';refresh();K('detail').innerHTML=tab==='farm75'?'<small>Farming camps</small><h2>Fields &amp; looms</h2><p>Gold wheat marks each camp. Pick fibers through Dusk cotton, grow seven crops, shear sheep or take a seed contract. Select a camp to mark its board.</p>':tab==='fish65'?'<small>Fishing camps</small><h2>Fishing &amp; cooking</h2><p>Blue fish mark the landings. Search by species or select a dock to see its catches and mark a waypoint.</p>':tab==='wood64'?'<small>Woodcutting</small><h2>Logging camps</h2><p>Green pines mark protected camps. Trees here never run out. Select a camp to see tree levels and mark its Fletching storage.</p>':tab==='mines52'?'<small>Mining hubs</small><h2>Quarries &amp; forges</h2><p>Gold picks mark protected quarries. Copper picks mark old forges. Select a site for directions to its furnace and anvil.</p>':'';choice=null;selectedPin=chosenRoute=null;plan(null)};
  K('navigator').addEventListener('click',e=>{
   const a=e.target.closest('button')?.dataset;if(!a)return;
   if(a.leg12!=null){trail12(choice?.id,+a.leg12);return}
   if(a.ref!=null){const p=resultItems[+a.ref];if(p?.spots)book22.open(p);else pick(p)}
-  if(a.stop!=null)waypoint20({...choice.spots[+a.stop],quest23:choice.i});if(a.go!=null)waypoint20(a.go.startsWith('known22_')?exploration22.waypoints.get(a.go):a.go.startsWith('forge52_')?forges52[+a.go.slice(8)]:a.go.startsWith('camp64_')?logging64.catalog[+a.go.slice(7)]:a.go.startsWith('site21_')?reserves21.catalog[+a.go.slice(7)]:records[+a.go]);
+  if(a.stop!=null)waypoint20({...choice.spots[+a.stop],quest23:choice.i});if(a.go!=null)waypoint20(a.go.startsWith('known22_')?exploration22.waypoints.get(a.go):a.go.startsWith('forge52_')?forges52[+a.go.slice(8)]:a.go.startsWith('farm75_')?farmCamps75.catalog[+a.go.slice(7)]:a.go.startsWith('camp64_')?logging64.catalog[+a.go.slice(7)]:a.go.startsWith('site21_')?reserves21.catalog[+a.go.slice(7)]:records[+a.go]);
 
   if(a.q)book22.open(quests[+a.q-1]);if(a.plan!=null)plan(records[+a.plan])
  });
@@ -97583,7 +98134,7 @@ function handle(e){
  if(k==='Space'&&hero.dashCd<=0){hero.dash=.23;hero.dashCd=1.1;e.preventDefault()}
  keys[k]=true
 }
-return {dead62(e,delay){const id=spawnIds8.get(e);if(id!=null)dead8.set(id,run.elapsed+max(1,delay));},get fishAccess65(){return !room&&!flight&&(closeTo?.role65==='store'||closeTo?.role65==='stove')&&dist(hero,closeTo)<90},get timberRack64(){return !room&&!flight&&closeTo?.prop64==='locker'&&dist(hero,closeTo)<90},dens60:frontier8.dens60,biome8,depthTile19,weights8,show22:show,interiorBeacons22,book22,exploration22,onRoad31:localRoad7,mineBoundary22:reserves21.cutAt22,coach18,ec,pin41:i=>wildlifePins17[i],markSpecies17,camps14,track14,mapStart15,bearing8,shelter14,road12:(x,y)=>localRoad7(x,y,102)||onSpan7(x,y,45),origin8:()=>return8,restore8:pos=>{return8=pos},gatherGuide43,gatherSites44,waypoint20,guideTarget20,openExtra8,north8,fieldSite8,storm8,taskSite8,guideOpen8,guideClose8,routes,home8,resource8,fields:routes8,syncWild8,fell8,beginTest,enter8,snapshot8,backup8,innLabel8,import8,remember8,preferUse29,interact8,slide,door15,route15,steer15,town8,frontierSites8,frontierPacks8,frontierLevel8,wet,map8,hud8,draw,tick:tickMap,can,to,get current(){return current},get near(){return closeTo},get room(){return room},get active(){return !!hero&&started},status,openAtlas,service,interactHere,records,quests,settles,vis,stream,setPosition,show,plan,step:()=>speed(),street:cityBlock,get flying(){return flight},within,paintMap,pick,location:()=>[hero.x,hero.y],measure:()=>lastResult}
+return {dead62(e,delay){const id=spawnIds8.get(e);if(id!=null)dead8.set(id,run.elapsed+max(1,delay));},findFarm75:farmCamps75.find,get farmAccess75(){return !room&&!flight&&closeTo?.farm75?closeTo:null},get fishAccess65(){return !room&&!flight&&(closeTo?.role65==='store'||closeTo?.role65==='stove')&&dist(hero,closeTo)<90},get timberRack64(){return !room&&!flight&&closeTo?.prop64==='locker'&&dist(hero,closeTo)<90},dens60:frontier8.dens60,biome8,depthTile19,weights8,show22:show,interiorBeacons22,book22,exploration22,onRoad31:localRoad7,mineBoundary22:reserves21.cutAt22,coach18,ec,pin41:i=>wildlifePins17[i],markSpecies17,camps14,track14,mapStart15,bearing8,shelter14,road12:(x,y)=>localRoad7(x,y,102)||onSpan7(x,y,45),origin8:()=>return8,restore8:pos=>{return8=pos},gatherGuide43,gatherSites44,waypoint20,guideTarget20,openExtra8,north8,fieldSite8,storm8,taskSite8,guideOpen8,guideClose8,routes,home8,resource8,fields:routes8,syncWild8,fell8,beginTest,enter8,snapshot8,backup8,innLabel8,import8,remember8,preferUse29,interact8,slide,door15,route15,steer15,town8,frontierSites8,frontierPacks8,frontierLevel8,wet,map8,hud8,draw,tick:tickMap,can,to,get current(){return current},get near(){return closeTo},get room(){return room},get active(){return !!hero&&started},status,openAtlas,service,interactHere,records,quests,settles,vis,stream,setPosition,show,plan,step:()=>speed(),street:cityBlock,get flying(){return flight},within,paintMap,pick,location:()=>[hero.x,hero.y],measure:()=>lastResult}
 }
 
 const homeland=window.inHomeland?buildHomeland():null;
