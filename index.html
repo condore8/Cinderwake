@@ -2672,12 +2672,101 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 #vaultSearch::-webkit-search-cancel-button{display:none}
 #game #panel #vaultMatches{color:#f1d79c}
 </style><style>
-#game #panel .wayFrom83{text-align:center;color:#a9e8ea;margin:0 0 12px}
-#game #panel .wayRow83,#game #panel .wayPage83{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:1px solid #ad947940}
-#game #panel .wayRow83 b{color:#ffe1ab;font:600 15px Georgia}
-#game #panel .wayRow83 small{display:block;color:#afc5d0;font:12px/1.5 system-ui}
-#game #panel .wayPage83{border-bottom:0;margin-top:7px}
-#game #panel .wayRow83 button,#game #panel .wayPage83 button{min-width:90px;padding:7px 11px;margin:0}
+#game #panel.map84{
+ width:min(1270px,96vw,calc(142vh - 172px));max-height:95vh;overflow:hidden;padding:2px 8px 5px;
+ color:#f2e4c5;--aqua84:#89fff1;--gold84:#ffda81;--rim84:#9b8050
+}
+.map84 .wmHead,.map84 .wmFoot,.map84 .wmKey,.map84 .wmScale,.map84 .wmHead h2{display:flex;align-items:center}
+#game #panel.map84 .wmHead h2{font:small-caps bold 23px/1 Georgia;gap:10px;letter-spacing:.055em;margin:0;color:#ffe5b2}
+.map84 .wmHead{min-height:50px;gap:14px;flex-wrap:wrap;padding:0 1px 6px 5px}
+.map84 .wmHead svg{display:block;width:30px;height:35px;filter:drop-shadow(0 0 6px #1cd6b272)}
+.map84 .wmHead .wmCount{padding-left:14px;border-left:1px solid #a88d606e;font-size:13px;color:#b9c9ce;font-variant-numeric:tabular-nums}
+.map84 .wmCount b{color:var(--aqua84)}
+.map84 .wmKey{font-size:13px;gap:9px;margin-left:auto;padding-right:9px;color:#d2d9df}
+.map84 .wmKey i{margin-left:9px}
+.map84 .wmView{
+ position:relative;isolation:isolate;overflow:clip;background:#062733;aspect-ratio:3 / 2;width:100%;
+ box-shadow:0 0 0 1px var(--rim84),0 0 0 3px #070d16;cursor:grab;touch-action:none;user-select:none
+}
+.map84 .wmView::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 26px #020a16c9;z-index:4}
+.map84 .wmView.drag,.map84 .wmView.drag *{cursor:grabbing!important}
+.map84 .wmLand{position:absolute;left:0;top:0;transform-origin:0 0;width:100%;height:100%}
+.map84 .wmLand canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+#game #panel.map84 .wmNode{
+ --dot:7px;position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%) rotate(45deg);z-index:1;
+ background:none;border:0;padding:0;margin:0;width:calc(var(--dot) + 4px);height:calc(var(--dot) + 4px);
+ border-radius:2px;box-shadow:none;outline:none;cursor:help
+}
+.map84 .wmKey i,.map84 .wmNode:before{
+ content:'';width:var(--dot,9px);height:var(--dot,9px);display:block;box-sizing:border-box;border-radius:1px;
+ border:1px solid #bcbec0;background:linear-gradient(130deg,#a6a9ae 0 48%,#70737c 50%);box-shadow:0 0 0 1.4px #17212b,1px 1px 3px #000c
+}
+.map84 .wmKey i{transform:rotate(45deg)}
+#game #panel.map84 .wmNode.wmLit{z-index:2;cursor:pointer}
+.map84 .wmKey .wmLit,.map84 .wmNode.wmLit:before{
+ border-color:#e1ffff;background:linear-gradient(135deg,#d9fffd 5%,#52fff1 32%,#09e5d6 50%,#0282bb 51%,#49ffef 98%);
+ box-shadow:0 0 0 2px #04384a,0 0 0 3px #49f7f8,0 0 10px 3px #00eaffaa
+}
+#game #panel.map84 .wmNode.wmHere{cursor:default;z-index:3}
+.map84 .wmKey .wmHere,.map84 .wmNode.wmHere:before{
+ border-color:#fff5ce;background:linear-gradient(135deg,#fff7c1,#ffc04a 52%,#c26516 53%,#ffae28);
+ box-shadow:0 0 0 2px #3e250c,0 0 0 3px #ffcf66,0 0 12px 3px #ffa72f99
+}
+.map84 .wmNode.wmHere:after,.map84 .wmNode:is(:hover,:focus-visible,.chosen):after{
+ content:'';position:absolute;inset:-5px;border-radius:50%;border:1.5px solid #ffe49a;box-shadow:0 0 2px 1px #131721d6
+}
+.map84 .wmNode:is(:hover,:focus-visible,.chosen):after{border-color:white}
+.map84 .wmLand.dense .wmNode.wmLit:before{box-shadow:0 0 0 1.5px #01232e,0 0 0 2px #73fff5,0 0 5px #00eaff55}
+.map84 .wmMark{flex-shrink:0}
+.map84 .wmRead{overflow-wrap:anywhere}
+.map84 .wmName,.map84 .wmTip{
+ position:absolute;pointer-events:none;white-space:nowrap;z-index:4;font:bold 13px/1.2 Georgia;color:#ffdd90;
+ text-shadow:0 1px 3px #000,0 0 4px #000,1px 1px 2px #000,-1px -1px 1px #12141c;
+}
+.map84 .wmName{transform:translate(-50%,0);padding:3px 7px;border-radius:2px;background:linear-gradient(90deg,transparent,#0b1625d6 13% 87%,transparent)}
+.map84 .wmTip{z-index:6;color:#ffebc1;background:#0c1727f7;border:1px solid #c0a16a;padding:8px 13px;text-align:center;box-shadow:0 3px 9px #0009;max-width:97%;white-space:normal;border-radius:3px;font-size:15px}
+.map84 .wmTip small{display:block;font:12px/1.5 'Segoe UI',sans-serif;color:#d2dbe3;margin-top:2px}
+.map84 .wmTip.lit small{color:var(--aqua84)}
+.map84 .wmFoot{padding:12px 1px 0;gap:12px;min-height:48px;font:13px/1.4 'Segoe UI',sans-serif;color:#c8d4dd}
+.map84 .wmFoot b{font:bold 15px Georgia;color:#ffe5b2}
+.map84 .wmFoot button{border:1px solid #88724b;color:#ffe6b6;border-radius:3px;background:linear-gradient(#26394c,#101827);padding:6px 10px;font:600 13px/1.3 Georgia}
+.map84 .wmFoot button:hover:enabled{background:var(--iron-teal);border-color:#f6d28d}
+.map84 .wmFoot button:disabled{opacity:.48;cursor:default}
+.map84 .wmScale{margin-left:auto;gap:5px;flex-shrink:0}
+.map84 .wmScale button{padding:0 10px;height:30px}
+.map84 .wmScale button:not([data-zoom="0"]){font:22px/1 Georgia;width:32px;padding:0}
+.map84 .wmFoot .wmAlert{color:#ffbe88}
+@media(max-width:860px),(max-height:630px){
+ #game #panel.map84{width:min(96vw,calc(142vh - 145px));padding:0 4px 4px;border-width:11px;border-image-width:28px}
+ #game #panel.map84 .wmHead h2{font-size:17px;gap:5px}
+ .map84 .wmHead{min-height:35px;gap:6px;padding:0 0 5px}
+ .map84 .wmHead .wmCount{font-size:11px;padding-left:6px}
+ .map84 .wmHead svg{width:20px;height:25px}
+ .map84 .wmFoot{min-height:38px;font-size:12px;padding:8px 0 0;gap:5px}
+ .map84 .wmKey{font-size:11px;gap:6px;padding-right:2px}
+ .map84 .wmKey i{margin-left:7px}
+ .map84 .wmScale{gap:3px}
+ .map84 .wmScale button{padding:0 6px}
+ .map84 .wmHead .close{margin-left:auto}
+}
+@media(max-width:680px),(max-height:560px){
+ .map84 .wmHead .wmCount,.map84 .wmFoot .wmHelp{display:none}
+ .map84 .wmKey{font-size:10px}
+ .map84 .wmFoot{font-size:11px;flex-wrap:wrap}
+ .map84 .wmFoot b{font-size:12px}
+ .map84 .wmScale button{height:25px}
+ .map84 .wmHead{flex-wrap:nowrap}
+ #game #panel.map84 .wmHead h2{font-size:15px;letter-spacing:0}
+}
+@media(max-width:490px),(max-height:450px){
+ .map84 .wmKey{display:none}
+ .map84 .wmFoot .wmMark{font-size:11px;padding:4px}
+ .map84 .wmHead .close{margin-left:auto}
+ #game #panel.map84{width:min(96vw,calc(142vh - 172px))}
+ .map84 .wmScale button{padding:0 3px}
+ .map84 .wmScale button:not([data-zoom="0"]){width:22px;font-size:17px}
+}
+
 #game #panel .quick28{font: bold 12px Arial;padding:5px 9px;border-radius:4px;color:#cedae3;background:#172533;border:1px solid #556176}
 #game #panel .quick28[aria-pressed=true]{color:#fff3c6;background:#773b27;border-color:#ffb86b}
 #game #panel .receipt28{margin:5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
@@ -35351,7 +35440,7 @@ return ''
 // A projectile fired by a skill still checks its own flight segment.
 const groundSkills37=new Set([13,14,15,17,18,20,21,23,38,43,45]);
 function focusPoint(ground=false,limit59=295){
-const manual=ground&&mouse.active&&!keys.KeyJ;
+const manual=(ground||data.training.style===1)&&mouse.active&&!keys.KeyJ;
 let p=manual?cursorPoint():attackable(tracking)?tracking:keys.KeyJ||!mouse.active?nearVisible():underMouse()||cursorPoint();
 if(!p)p={x:hero.x+140*cos(hero.a),y:hero.y+140*sin(hero.a)};
 const length=dist(hero,p);
@@ -36130,6 +36219,9 @@ const n=d2Combat(e,hero);if(n<(d+e.radius)**2){best=e;d=n**.5-e.radius}
 return best
 }
 function aim(){
+if(mouse.active&&!keys.KeyJ&&data.training.style===1){
+ const p=cursorPoint();return d2Combat(hero,p)>1e-8?angle(hero,p):hero.a
+}
 if(mouseMoves()&&attackable(tracking))return angle(hero,tracking);
 let e=nearVisible(),a=hero.a;
 if(mouse.active){
@@ -36140,9 +36232,6 @@ const target=underMouse();
 return target?angle(hero,target):a
 }
 }
-// Pointer-aimed bows should fire along the crosshair even during a
-// secondary cast with a nearer monster standing off to the side.
-if(mouse.active&&!keys.KeyJ&&data.training.style===1)return a;
 if(e&&d2Combat(e,hero)<(cached.reach+e.radius+14)**2&&(!mouse.active||cos(angle(hero,e)-a)>-.15||keys.KeyJ))a=angle(hero,e);
 else if(e&&keys.KeyJ)a=angle(hero,e);
 return a
@@ -51440,6 +51529,7 @@ function keepWorldAction(){
 return !run?.complete&&(!!tracking||!!pathTarget&&(!interacting||collecting(interacting)))
 }
 function menu(m,skillId=-1,recipePage=-1){
+if(mode==='stones83'&&m!==mode)homeland.travel83.dispose();
 if(mainland8()&&(m==='map'||m==='atlas')){homeland.openAtlas(false);return}
 if(mainland8()&&m==='results'){homeland.guideClose8();$('passage6').hidden=true;homeland.show(false)}
 if(run?.isle?.lesson46&&m!==run.isle.lesson46.screen)endShoreLesson46(run.isle);
@@ -51489,6 +51579,7 @@ if(m==='results'||!keepWorldAction())clearTarget();
  mode=m;confirmAction='';feedback='';$('tip').hidden=true;$('modal').hidden=false;renderMenu()
 }
 function closeMenu(){
+if(mode==='stones83')homeland.travel83.dispose();
 release76=null;
 if(run?.isle?.lesson46)endShoreLesson46(run.isle);
 if(run?.welcome44)run.welcome44=false;
@@ -51585,6 +51676,7 @@ if(sanctuaryWilds.visible)sanctuaryWilds.hide();
  hideGearPeek();
 if(mode==='district'&&run.reach){wardPanel();return}
  $('tip').hidden=true;
+if(mode==='stones83'){homeland.travel83.render();return}
 if(mode==='sky'){starTree.render();return}
 if(mode==='skill')return renderSkills($('panel'));
 if(atCounter())return renderCounter($('panel'));
@@ -51596,7 +51688,7 @@ if(mode==='guide25'&&!run.welcome44)head='<div class="title-row bookHead73"><spa
 if(mode==='forge'&&guideOrigin)head='<div class="title-row"><button data-do="sg-return" class="sgLink">‹ '+disciplines[guideOrigin.id]+' guide</button><div class="wallet">'+purse(true)+'</div><button class="close" data-do="sg-exit" aria-label="Close">×</button></div>';
 if(mode==='mineDesk'||mode==='mouth')head='<div class="title-row"><span class="label">'+(mode==='mineDesk'?'Mining assignment':'Sinkhole entrance')+'</span>'+close+'</div>';
 if(mode in tabNames&&!(mode==='forge'&&benchContext))head+=`<div class="tabs">${Object.entries(tabNames).map(([k,v])=>`<button class="tab ${mode===k?'on':''}" data-do="${k}">${v}</button>`).join('')}</div>`;
-let body=({stones83:()=>homeland.travel83.view(),farm75:farmView75,junker15:junker15.view,routing28:sendView28,rack28:rackView28,relic28:shrineView28,guide25:guide25,catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,petKit26:petKitView26,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
+let body=({farm75:farmView75,junker15:junker15.view,routing28:sendView28,rack28:rackView28,relic28:shrineView28,guide25:guide25,catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,petKit26:petKitView26,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
 const teller=workingShop();
 if(teller&&mode===teller.kind&&mode!=='vault')body=merchantCard(teller,!!teller.store)+body;
  panel.innerHTML=(mode==='fishing'?'':head)+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide&&mode!=='guide25'?`<div class="actions">${action('back',mode==='junker15'?'Back to smithy':journal10?'Back to archives':mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='catalog22'||mode==='records22'||mode==='traceBook'?'Return':run.complete?'Back to results':run.home?'Return to estate':run.isle?'Return to island':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
@@ -76508,7 +76600,7 @@ const practice47=id===18&&el===0&&(run.isle?.step===7||run.isle?.step===8)&&data
 if(id===18&&!practice47&&carry('cast'+el)<1){notice('Need 1 × '+goods['cast'+el][0]);return}
 const ground=groundSkills37.has(id),o=copy(hero),point=focusPoint(ground,v===1&&!g?bowAuto59:295);
 if(!point&&g&&(v||id===34||id===35)){notice('Aim at visible ground.');return}
-const p=point||at(o,aim(),100),s=starTree.bind(cached,i,n),f=currentFocus(),a=angle(o,p),k=!g&&held[keys.main29||'Mouse0']?(keys.main29||'Mouse0'):pressKey;
+const p=point||at(o,aim(),100),s=starTree.bind(cached,i,n),f=currentFocus(),a=v===1&&mouse.active&&!keys.KeyJ?aim():angle(o,p),k=!g&&held[keys.main29||'Mouse0']?(keys.main29||'Mouse0'):pressKey;
 const r=[0],mask=s.inscription29||0;
 for(let j=1;j<=15;j++)r[j]=!!(mask&1<<(j-1));
 const X=r[d.pair[0]]&&r[d.pair[1]],t=X?d.hue:swatch15[id],hold=()=>!!k&&!!held[k],area=s.area;
@@ -91764,7 +91856,11 @@ function to(p){
   // rows before registering the next set of spawns in the combat grid.
   combatGrid.expire();pruneDead()
  }
- if(mode)closeMenu();leaveFlight();if(job)cancelWork();run.station=null;nodes.length=0;room=departing=hero.room=null;level=0;lastResult='';keys={};selectedPin=null;mark=p.id?null:p;show(false);
+ if(mode)closeMenu();leaveFlight();if(job)cancelWork();run.station=null;
+ // The farm is built once per mainland visit. Retain its real interaction
+ // objects, including the unlocked Henhouse door, across local returns.
+ nodes=nodes.filter(n=>n.south);
+ room=departing=hero.room=null;level=0;lastResult='';keys={};selectedPin=null;mark=p.id?null:p;show(false);
  let [x,y]=p.profile?.spawn||[p.X,p.Y];
  if(p.tag==='keep'||p.tag==='barracks'||p.tag==='chapel'||services.includes(p.tag))y+=0;
  else if(p.kind==='City gate')x+=p.n==='West Gate'?1e-7:p.n==='East Gate'?-1e-7:0;
@@ -91775,7 +91871,7 @@ function to(p){
   if(!ok&&p.offshore){x=p.X;y=p.Y}
   setPosition(x,y)
  }
- current=found(x,y);syncWild8(true);say(p.n+(p.kind==='City gate'?'  ·  Follow the avenue into the city':''));status(true);return true
+ current=found(x,y);resources8(true);syncWild8(true);say(p.n+(p.kind==='City gate'?'  ·  Follow the avenue into the city':''));status(true);return true
 }
 function stay13(){
  const e=room?.e;if(!e||e.tag!=='inn'||hero.hp<=0)return;
@@ -92052,7 +92148,7 @@ const travel83=(()=>{
   if(way83!=='E'){if(!bins.has(tile))bins.set(tile,[]);bins.get(tile).push(p)}
   return p
  });
- let save83=null,known,origin,page=0,group=0,prev=null;
+ let save83=null,known,origin,prev=null;
  function ready(){
   if(save83===data)return;
   save83=data;prev=null;
@@ -92079,33 +92175,149 @@ const travel83=(()=>{
  function stage(cell,i,j){const entries=bins.get(i*4096+j);if(entries)cell.list.push(...entries)}
  function open(key){
   origin=byKey.get(key);if(!origin||dist(hero,origin)>100)return;
-  unlock(key);group=page=0;menu('stones83')
+  unlock(key);menu('stones83')
  }
- function view(){
-  if(!origin)return '';
-  const entries=points.filter(p=>p!==origin&&p.wild===group)
-   .sort((a,b)=>Number(known.has(b.way83))-Number(known.has(a.way83))||dist(a,origin)-dist(b,origin));
-  const pages=Math.ceil(entries.length/6);
-  page=clamp(page,0,pages-1);
-  let html='<h2>Waystones</h2><div class="wayFrom83">'+clean(origin.name)+' · '+known.size+' / '+points.length+' unlocked</div>';
-  html+=tabs(['Towns','Shrines'],group,'stone83-tab')+'<p>Visit a town or approach a shrine to unlock it. Travel is free outside combat.</p>';
-  for(const p of entries.slice(page*6,page*6+6)){
-   const seen=known.has(p.way83);
-   html+='<div class="wayRow83"><span><b>'+clean(p.name)+'</b><small>'+ (seen?'Unlocked':'Undiscovered')+' · '+clean(bearing8(p))+'</small></span>'+action('stone83-'+(seen?'go':'pin')+p.i,seen?'Teleport':'Mark',true,seen)+'</div>'
+ let ui84=null;
+ function dispose(){
+  ui84?.stop();ui84=null
+ }
+ function render(){
+  if(!origin)return;
+  const panel=K('panel');
+  if(ui84?.source===origin&&panel.contains(ui84.view))return;
+  dispose();ready();
+  panel.className='map84';
+  panel.innerHTML=`<div class="wmHead">
+   <h2><svg aria-hidden="true" viewBox="0 0 32 36"><path d="M16 1L30 18 16 35 2 18Z" fill="#0c202c" stroke="#eac787" stroke-width="1.6"/><path d="M16 6L25 18 16 30 7 18Z" fill="#2ed2c5" stroke="#a9fff6"/><path d="M16 6V18H7Z" fill="#dbfffe"/><path d="M16 18V30L25 18Z" fill="#08799b"/></svg>Waystone travel</h2>
+   <div class="wmCount"><b>${known.size}</b> / ${points.length} unlocked</div>
+   <div class="wmKey"><i class="wmHere"></i>You are here<i class="wmLit"></i>Unlocked<i></i>Locked</div>
+   <button data-do="back" class="close" aria-label="Close">×</button></div>
+   <div class="wmView" role="group" aria-label="Waystones. Scroll to zoom and drag to pan."><div class="wmLand"><canvas width="1536" height="1024"></canvas><span class="wmName">${clean(origin.name)}</span></div><div class="wmTip" hidden></div></div>
+   <div class="wmFoot"><div class="wmRead" role="status"></div><button class="wmMark" hidden>Mark waypoint</button>
+   <div class="wmScale"><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="0">Reset</button><button data-zoom="1" aria-label="Zoom in">+</button></div></div>`;
+  const find=sel=>panel.querySelector(sel),view=find('.wmView'),land=find('.wmLand'),tip=find('.wmTip'),caption=find('.wmName'),read=find('.wmRead'),pin=find('.wmMark');
+  const canvas=find('canvas'),g=canvas.getContext('2d');
+  g.filter="saturate(.85) brightness(.81)";
+  g.drawImage(painting22.naturalWidth?painting22:(chart9??=charterArt9()),0,0,1536,1024);
+  let w=0,h=0,z=1,tx=0,ty=0,drag=null,moved=false,chosen=null;
+  const marks=points.map(p=>{
+   const here=p===origin,lit=known.has(p.way83),el=document.createElement('button');
+   el.className='wmNode'+(here?' wmHere':lit?' wmLit':'');el.dataset.idx=p.i;
+   el.setAttribute('aria-label',p.name+' · '+(here?'You are here':lit?'Teleport':'Locked'));
+   land.appendChild(el);
+   return {p,here,lit,el,u:mx(p.x)/1536,v:my(p.y)/1024,priority:here?-1:(lit?0:2)+Number(p.wild)}
+  });
+  const order=marks.slice().sort((a,b)=>a.priority-b.priority);
+  function pan(x,y){
+   tx=clamp(x,w*(1-z),0);ty=clamp(y,h*(1-z),0);
+   land.style.transform='translate3d('+tx+'px,'+ty+'px,0)';tip.hidden=true
   }
-  return html+'<div class="wayPage83">'+action('stone83-prev','‹ Prev',page>0)+'<span>'+(page+1)+' / '+pages+'</span>'+action('stone83-next','Next ›',page+1<pages)+'</div>'
+  function layout(){
+   const width=w*z,height=h*z,scale=clamp(width/960,.52,1.25),cells=new Map(),step=42;
+   const dense=known.size>70&&z<2;land.classList.toggle("dense",dense);
+   land.style.width=width+'px';land.style.height=height+'px';
+   find('[data-zoom="-1"]').disabled=z<=1;find('[data-zoom="1"]').disabled=z>=32;
+   // Keep nearby stones individually selectable. Restore true positions as they separate on zoom.
+   for(const m of order){
+    const size=Math.max(m.lit?6:4,Math.round((m.here?14:m.lit?(dense?(m.p.wild?6:8):10):m.p.wild?5.5:7)*scale)),r=(size+4)*.71+(m.lit?1:0);
+    let x,y,key;
+    for(let j=0;j<700;j++){
+     const a=j*2.39996,d=2.5*Math.sqrt(j);
+     x=clamp(width*m.u+d*Math.cos(a),r,width-r);y=clamp(height*m.v+d*Math.sin(a),r,height-r);
+     key=Math.floor(x/step)+Math.floor(y/step)*8192;
+     let hit=false;
+     for(let k=-1;k<=1&&!hit;k++)for(let l=-1;l<=1;l++){
+      const near=cells.get(key+k*8192+l);
+      if(near&&near.some(b=>Math.abs(x-b.x)+Math.abs(y-b.y)<r+b.r+1)){hit=true;break}
+     }
+     if(!hit)break
+    }
+    if(!cells.has(key))cells.set(key,[]);
+    cells.get(key).push(m);m.x=x;m.y=y;m.r=r;
+    m.el.style.cssText='--dot:'+size+'px;left:'+x+'px;top:'+y+'px'
+   }
+   const here=order[0],half=caption.offsetWidth/2,ch=caption.offsetHeight;
+   const labelX=clamp(here.x,half,width-half);
+   const labelY=[here.y+here.r+5,here.y-here.r-5-ch].find(y=>y>0&&y+ch<height&&!marks.some(m=>!m.here&&Math.abs(labelX-m.x)<half+m.r&&m.y+m.r>y&&m.y-m.r<y+ch));
+   caption.style.visibility=labelY==null?'hidden':'visible';
+   caption.style.left=labelX+'px';caption.style.top=(labelY||0)+'px'
+  }
+  function fit(){
+   const nw=view.clientWidth,nh=view.clientHeight;if(!nw||!nh||nw===w&&nh===h)return;
+   const x=w?tx*nw/w:0,y=h?ty*nh/h:0;
+   w=nw;h=nh;layout();pan(x,y)
+  }
+  function zoom(dir,x=w/2,y=h/2){
+   const before=z;z=dir?clamp(z*2**dir,1,32):1;
+   if(z===before)return;
+   layout();pan(x-(x-tx)*z/before,y-(y-ty)*z/before)
+  }
+  function select(m){
+   read.classList.remove('wmAlert');chosen?.el.classList.remove('chosen');chosen=m;pin.hidden=!m||m.lit;
+   if(!m||m.here){
+    read.innerHTML='<b>'+clean(origin.name)+'</b><span class="wmHelp"> · Click a turquoise waystone to travel. Scroll to zoom.</span>'
+   }else{
+    m.el.classList.add('chosen');
+    read.innerHTML='<b>'+clean(m.p.name)+'</b> · Locked<span class="wmHelp"> · '+(m.p.wild?'Approach the shrine':'Visit the town')+' to unlock.</span>'
+   }
+  }
+  const target=e=>marks[e.target.closest('.wmNode')?.dataset.idx];
+  function describe(e){
+   const m=target(e);
+   if(!m||drag){tip.hidden=true;return}
+   if(e.type==='focusin'&&m.el.matches(':focus-visible')&&(tx+m.x<14||ty+m.y<14||tx+m.x>w-14||ty+m.y>h-14))pan(w/2-m.x,h/2-m.y);
+   tip.classList.toggle('lit',m.lit);tip.hidden=false;
+   tip.innerHTML=clean(m.p.name)+'<small>'+(m.here?'You are here':m.lit?'Click to teleport':m.p.wild?'Locked · Approach this shrine':'Locked · Visit this town')+'</small>';
+   const x=m.x+tx,y=m.y+ty,t=tip.offsetHeight;
+   tip.style.left=clamp(x-tip.offsetWidth/2,4,w-tip.offsetWidth-4)+'px';
+   tip.style.top=(y>t+22?y-t-18:y+18)+'px'
+  }
+  view.onfocusin=view.onpointerover=describe;
+  view.onfocusout=view.onpointerout=()=>{tip.hidden=true};
+  view.onclick=e=>{
+   if(moved&&e.detail)return;
+   const m=target(e);
+   if(m?.lit&&!m.here)click('stone83-go'+m.p.i);
+   else select(m)
+  };
+  pin.onclick=()=>{if(chosen&&!chosen.lit)click('stone83-pin'+chosen.p.i)};
+  view.onpointerdown=e=>{
+   if(e.button||!e.isPrimary)return;
+   moved=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,tx,ty,rect:view.getBoundingClientRect()}
+  };
+  view.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!moved){
+    if(dx*dx+dy*dy<25)return;
+    moved=true;view.setPointerCapture(e.pointerId);view.classList.add('drag')
+   }
+   pan(drag.tx+dx*w/drag.rect.width,drag.ty+dy*h/drag.rect.height)
+  };
+  view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+   if(drag?.id===e.pointerId){drag=null;view.classList.remove('drag')}
+  };
+  view.onpointerleave=()=>{if(!moved)drag=null;tip.hidden=true};
+  view.onwheel=e=>{
+   e.preventDefault();e.stopPropagation();if(drag||!e.deltaY)return;
+   const rect=view.getBoundingClientRect();
+   zoom(e.deltaY<0?1:-1,(e.clientX-rect.left)*w/rect.width,(e.clientY-rect.top)*h/rect.height)
+  };
+  find('.wmScale').onclick=e=>{const d=e.target.dataset.zoom;if(d!=null)zoom(+d)};
+  const observer=new ResizeObserver(fit);
+  ui84={source:origin,view,stop(){observer.disconnect();if(view.parentNode===panel)panel.replaceChildren()},message(s){select(null);read.textContent=s;read.classList.add('wmAlert')}};
+  select(null);fit();observer.observe(view)
  }
+
  function click(k){
   if(mode!=='stones83'||!origin||!mainland8())return;
   const cmd=k.slice(8);
-  if(cmd==='tab0'||cmd==='tab1'){group=+cmd[3];page=0;renderMenu();return}
-  if(cmd==='next'||cmd==='prev'){page+=cmd==='next'?1:-1;renderMenu();return}
   if(!/^(pin|go)[0-9]+$/.test(cmd))return;
   const p=points[+cmd.replace(/^(pin|go)/,'')];if(!p||p===origin)return;
   if(cmd.startsWith('pin')){waypoint20(p);return}
   if(!known.has(p.way83)||!known.has(origin.way83)||room||hero.room||run.inside||flight||run.coach18?.moving||run.complete||hero.hp<=0||dist(hero,origin)>100){closeMenu();return}
   if(run.ambush27||immediateThreat()||active.some(e=>e.hp>0&&e.awake&&!e.returning)||hero.dash>0||hero.spin>0||hero.swing>0){
-   feedback='Finish the fight before teleporting.';renderMenu();return
+   if(ui84)ui84.message('Finish the fight before teleporting.');return
   }
   const x=hero.x,y=hero.y;
   closeMenu();endWorldPursuit();
@@ -92114,7 +92326,7 @@ const travel83=(()=>{
   resources8(true);syncWild8(true);status(true);snapshot8(true);
   say(ok?'Arrived · '+p.name:'Blocked landing · You stayed at the waystone.')
  }
- return {points,stage,discover,unlock,view,click,open,has(key){ready();return known.has(key)}}
+ return {points,stage,discover,unlock,render,dispose,click,open,has(key){ready();return known.has(key)}}
 })();
 function proximity(){
  closeTo=null;if(room||flight)return;
