@@ -5033,7 +5033,7 @@ const provisions=(()=>{
    crops[p.id]=p;
    add(book,p.id,p.name,p.color,'fiber75','Weave 3 into 2 '+clothGrades[p.i].toLowerCase()+' cloth at a camp loom. '+fiberSource75(p),'Materials',p.i)
   }
-  add(book,'fleece75','Sheep wool','#fbe8bf','fleece75','Shear '+campAnimals79.sheep.amount+' wool every '+livestockTime79(campAnimals79.sheep.wait/60000)+' at a farming camp. Weave 3 wool into 2 linen cloth.');
+  add(book,'fleece75','Sheep wool','#fbe8bf','fleece75','Shear '+campAnimals79.sheep.amount+' wool every '+farmDuration79(campAnimals79.sheep.wait/60000)+' at a farming camp. Weave 3 wool into 2 linen cloth.');
   for(const p of Object.values(crops)){
    p.seed='seed'+p.patch+p.i;
    const entry=add(book,p.seed,p.name+' seed',p.color,'seed','Plant one in the '+patchNames[p.patch].toLowerCase()+' at Farming '+p.level+'. Save 3 produce for another seed.','Seeds',p.i);
@@ -5513,7 +5513,7 @@ const provisions=(()=>{
   return data.seedParcel?'':action('fb-parcel','Claim starter seeds',true,true)
  }
  function seedLine(p){
-  return '<div class="card">'+art(own[p.seed])+'<span class="flex"><b>'+p.name+' · '+p.minutes+' min</b><small>'+carry(p.seed)+' seeds · Yields '+p.min+'–'+p.max+' · '+goods[p.id][3]+'</small></span>'+
+  return '<div class="card">'+art(own[p.seed])+'<span class="flex"><b>'+p.name+' · '+plotTime82(p)+'</b><small>'+carry(p.seed)+' seeds · Yields '+plotRange82(p)+' · '+goods[p.id][3]+'</small></span>'+
    action('fb-show-'+p.seed,'Sources')+action('seed-'+p.id,lv(6)<p.level?'Lv '+p.level:carry(p.seed)?'Plant':'Need seed',lv(6)>=p.level&&carry(p.seed)>0,true)+'</div>'
  }
  function odds(a){return '1 in '+a.odds}
@@ -5587,17 +5587,17 @@ const provisions=(()=>{
   let s=a.group==='Goods'?standardInfo(a):'';
   if(a.plant?.patch===3){
    const p=a.plant;
-   s+='<div class="fbNote">Farming '+p.level+' · '+p.minutes+' min · 8–12 per bed<br>'+fiberSource75(p)+' Save 3 fibers to replant. Contracts and hunting also award seeds.</div>'+
+   s+='<div class="fbNote">Farming '+p.level+' · '+plotTime82(p)+' · '+plotRange82(p)+' per bed<br>'+fiberSource75(p)+' Save 3 fibers to replant. Contracts and hunting also award seeds.</div>'+
     action('fb-save-'+p.id,'Save 3 for a seed',canSave(p))+(mainland8()?action('fiber75-find','Find farming camp'):'')
   }else if(a.plant){
    const p=a.plant;
-   s+='<div class="fbNote">'+patchNames[p.patch]+' · Farming '+p.level+' · '+p.minutes+' min<br>Harvest '+p.min+'–'+p.max+' '+p.name.toLowerCase()+'. '+(a.ask?'General store · '+a.ask+' coins per seed.':'Collect from a hunt or save your harvest.')+'</div>'+
+   s+='<div class="fbNote">'+patchNames[p.patch]+' · Farming '+p.level+' · '+plotTime82(p)+'<br>Harvest '+plotRange82(p)+' '+p.name.toLowerCase()+'. '+(a.ask?'General store · '+a.ask+' coins per seed.':'Collect from a hunt or save your harvest.')+'</div>'+
     '<div class="actions compact">'+parcelLink()+action('fb-save-'+p.id,'Save 3 '+p.name+' → 1 seed',canSave(p))+(run.world?action('openGardens','Find beds'):'')+'</div>'
   }
   if(a.id==='writ')s+='<p>Finish any standard Mercenary assignment. The last assigned enemy earns one warrant. A full pack sends it to the bank.</p>';
   const breed76=herdBreeds76.find(b=>b.raw===a.id);
   if(breed76)s+='<div class="fbNote">Farming '+breed76.level+' · Raise a '+breed76.name.toLowerCase()+' in a southeast pen with 3 '+goods[breed76.bed][0].toLowerCase()+'. Brush for '+breed76.amount+' '+a.name.toLowerCase()+' without harming it.</div>'+(mainland8()?action('fiber75-find','Find livestock pens'):'');
-  if(a.id==='hide')s+='<p>Brush '+campAnimals79.molt.amount+' hides from a camp moltback every '+livestockTime79(campAnimals79.molt.wait/60000)+', or hunt a steer at Russet Pasture. Tan it into leather or braid it into sinew.</p>';
+  if(a.id==='hide')s+='<p>Brush '+campAnimals79.molt.amount+' hides from a camp moltback every '+farmDuration79(campAnimals79.molt.wait/60000)+', or hunt a steer at Russet Pasture. Tan it into leather or braid it into sinew.</p>';
   if(a.group==='Chase'){
    s+='<div class="fbNote">Monsters can drop glowing essence shards. Pick one up with E, V or Nearby loot to store it in your essence pouch. The monster’s level and a roll from 1 to 5 determine the bonus. At an anvil, choose Smithing → Essences to permanently bind up to two powers to a piece of gear. Bonuses apply while worn.</div>'
   }
@@ -6969,7 +6969,7 @@ const campAnimals79={
  sheep:{id:'fleece75',amount:3*livestockScale79,wait:90000*livestockScale79,xp:24*livestockScale79},
  molt:{id:'hide',amount:livestockScale79,wait:120000*livestockScale79,xp:18*livestockScale79}
 };
-function livestockTime79(minutes){
+function farmDuration79(minutes){
  const h=Math.floor(minutes/60),m=minutes%60;
  return h?h+'h'+(m?' '+m+'m':''):m+'m'
 }
@@ -6982,8 +6982,15 @@ loomRecipes75.push({skill:14,id:'cloth',level:1,xp:36,cost:{fleece75:3},n:2});
 function fiberSource75(p){
  return p.i<=3?'Pick '+p.name.toLowerCase()+' in a camp field for a chance at seeds.':'Deliver 6 '+fiberCrops75[p.i-1].name.toLowerCase()+' to the camp board for 2 seeds.'
 }
-// The three beds run concurrently. The allotment, herb and orchard each
-// earn one third of the hourly budget using their own growth time.
+// Planted crops use a longer cycle. Keep the original per-item values for
+// drying, animal growth and seed costs. Saved plots already have a deadline.
+const plotScale82=4;
+function plotWait82(p){return p.minutes*plotScale82*60000}
+function plotTime82(p){return farmDuration79(p.minutes*plotScale82)}
+function plotRange82(p){return (p.min*plotScale82)+'–'+(p.max*plotScale82)}
+function plotItem82(p){return p.patch===3?p.id:'note_'+p.id}
+function plotSowXP82(p){return plotScale82*Math.round(plotXP60(p)/10)}
+// Apply the scale after rounding one cycle, including the three-produce seed allowance.
 function plotXP60(p){
 return Math.round([27,59,180,527,1364,3399,4971][p.i]*p.minutes/3.3)
 }
@@ -6992,7 +6999,7 @@ const net=(p.min+p.max)/2-3;
 return processXP60((plotXP60(p)+Math.round(plotXP60(p)/10))/net)
 }
 function plotYield60(p,n){
-return Math.max(1,Math.round(dryXP60(p)*(n-3)*.9)-Math.round(plotXP60(p)/10))
+return plotScale82*Math.max(1,Math.round(dryXP60(p)*(n-3)*.9)-Math.round(plotXP60(p)/10))
 }
 function dryList60(){
 let s='<h3>Dry provisions for the infirmary</h3><p class="hint">Use fresh or noted produce for Apothecary XP. Each order uses one item. Save three for your next seed before drying the rest.</p>';
@@ -7135,19 +7142,24 @@ return !t?patchNames[n.patch]+' · Plant':growing(n)?cropOf(n).name+' · '+ripeT
 function finishField(n,seed){
 const id=n.id,e=data.estate,harvest=!!e.plots[id],p=harvest?cropOf(n):plants[seed];
 if(!p||harvest&&e.plots[id]>Date.now()||!harvest&&(p.patch!==n.patch||lv(6)<p.level||!carry(p.seed)))return;
-const points=plotXP60(p);
 if(harvest){
-const amount=p.min+floor(Math.random()*(p.max-p.min+1));
-const note=p.patch===3?p.id:'note_'+p.id;if(!roomFor(note))return packStop();
-  delete e.plots[id];delete data.cropSpecies[id];
-  accounts.record('supplies',note,amount,'farm');lootGood(note,amount);
-const label=p.name+(p.patch===3?'':' (noted)');
-  floating(hero,'+'+amount+' '+label,p.color,true);
-  xp(6,plotYield60(p,amount))
+  const amount=harvestPlot82(id,p);
+  if(!amount)return packStop();
+  const label=p.name+(p.patch===3?'':' (noted)');
+  floating(hero,'+'+amount+' '+label,p.color,true)
 }else{
-  adjust(p.seed,-1);data.cropSpecies[id]=seed;e.plots[id]=Date.now()+p.minutes*60000;
-  xp(6,round(points/10))
+  adjust(p.seed,-1);data.cropSpecies[id]=seed;e.plots[id]=Date.now()+plotWait82(p);
+  xp(6,plotSowXP82(p))
 }
+}
+function harvestPlot82(id,p){
+ const item=plotItem82(p);
+ if(!roomFor(item))return 0;
+ const roll=p.min+floor(Math.random()*(p.max-p.min+1)),amount=roll*plotScale82;
+ delete data.estate.plots[id];delete data.cropSpecies[id];
+ accounts.record('supplies',item,amount,'farm');lootGood(item,amount);
+ xp(6,plotYield60(p,roll));
+ return amount
 }
 
 // The carried stack and its old crafting field always refer to the same quantity.
@@ -38424,7 +38436,7 @@ function tickWork(dt){
 if(!job)return;
 const j=job,n=j.n,k=j.kind;
 if(j.task){tickOrder(j,dt);return}
-if(k==='fish'&&!canGather(j)||k==='harvest'&&used()>=capacity25()&&!(n.patch===3&&roomFor(cropOf(n).id))){packStop();return}
+if(k==='fish'&&!canGather(j)||k==='harvest'&&!roomFor(plotItem82(cropOf(n)))){packStop();return}
 if(k==='fish'&&baitId(j.recipe)&&!carry(baitId(j.recipe))){baitWarning(baitId(j.recipe));cancelWork();return}
 if(dist(hero,n)>(run.world?stationRange(n):caveReach(n))||n.spent){cancelWork();return}
 if(collecting(n)){repeatGather(j,dt);return}
@@ -42238,9 +42250,7 @@ let moved=0;
 for(const p of run.retired||[]){
 const id=p.id,t=data.estate.plots[id];
 if(t&&t<=worldTime){
-const crop=cropOf(p);
-if(used()>=capacity25()||!roomFor('note_'+crop.id))continue;const qty28=crop.min+floor(Math.random()*(1+crop.max-crop.min));accounts.record('supplies',crop.id,qty28,'farm');adjust('note_'+crop.id,qty28);
-   delete data.estate.plots[id];delete data.cropSpecies[id];dirty=true;moved++
+   if(harvestPlot82(id,cropOf(p)))moved++
 }
 }
 if(moved)log('Harvest from '+moved+' former beds added to your inventory.')
@@ -47313,7 +47323,7 @@ let f=(time*19+i*8)%31;oval(sin(f*.3+i)*6,-19-f,1+f*.13,2+f*.12,'#fffada50')
 })
 }
 function garden(n){
-const p=cropOf(n),ready=data.estate.plots[n.id],grain=ready&&!growing(n),s=grain?1:ready?clamp(1-(ready-worldTime)/(p.minutes*60000),.18,.82):0;
+const p=cropOf(n),ready=data.estate.plots[n.id],grain=ready&&!growing(n),s=grain?1:ready?clamp(1-(ready-worldTime)/plotWait82(p),.18,.82):0;
  at(n.x,n.y*Y,()=>{
 if(!n.soil)n.soil=ploughedEarth(n);
 if(n.wide){if(!nativeInk()?.imageAt(n.soil,-74,-29,1,0,148,58))c.drawImage(n.soil,-74,-29,148,58)}
@@ -51917,8 +51927,8 @@ const fish=f=>row(f.level,f.name,tackleName(f.method)+' · '+(f.cavern?'Sinkhole
   add('Open waters',fishBook.filter(f=>!f.cavern).map(fish),route('waters','Find waters')+btn('disc7','Cooking guide'),'At level 8 you fish 33% faster.');
   add('Sinkholes',fishBook.filter(f=>f.cavern).map(fish),run.surveyor?btn('seekSurveyor','Find surveyor'):'','Look for fishing pools in surveyed sinkholes.')
 }
-if(d===6||d===18)add('Livestock',herdBreeds76.map(b=>row(b.level,b.name,'3 '+goods[b.bed][0].toLowerCase()+' for bedding · '+livestockTime79(b.grow)+' to mature · '+b.amount+' × '+goods[b.raw][0]+' every '+livestockTime79(b.rest),itemArt(b.raw),['fb-show-'+b.raw,'Sources'])),mainland8()?btn('fiber75-find','Find farming camp'):'','Farming levels unlock animals. Pens are southeast of the board. Tan shed hides at the northeast rack.');
-if(d===6)patchNames.forEach((name,i)=>add(name,Object.values(plants).filter(p=>p.patch===i).map(p=>row(p.level,p.name,p.minutes+' min · '+fmt(plotYield60(p,p.min))+'–'+fmt(plotYield60(p,p.max))+' harvest XP · Harvest '+p.min+'–'+p.max+' · 1 '+goods[p.seed][0],itemArt(p.seed),['fb-show-'+p.seed,'Sources'])),i===3&&mainland8()?btn('fiber75-find','Find farming camp'):run.world?btn('openGardens','Find patches'):''));
+if(d===6||d===18)add('Livestock',herdBreeds76.map(b=>row(b.level,b.name,'3 '+goods[b.bed][0].toLowerCase()+' for bedding · '+farmDuration79(b.grow)+' to mature · '+b.amount+' × '+goods[b.raw][0]+' every '+farmDuration79(b.rest),itemArt(b.raw),['fb-show-'+b.raw,'Sources'])),mainland8()?btn('fiber75-find','Find farming camp'):'','Farming levels unlock animals. Pens are southeast of the board. Tan shed hides at the northeast rack.');
+if(d===6)patchNames.forEach((name,i)=>add(name,Object.values(plants).filter(p=>p.patch===i).map(p=>row(p.level,p.name,plotTime82(p)+' · Harvest '+plotRange82(p)+' · '+fmt(earnedXp72(6,plotSowXP82(p)))+' planting XP · '+fmt(earnedXp72(6,plotYield60(p,p.min)))+'–'+fmt(earnedXp72(6,plotYield60(p,p.max)))+' harvest XP'+' · 1 '+goods[p.seed][0],itemArt(p.seed),['fb-show-'+p.seed,'Sources'])),i===3&&mainland8()?btn('fiber75-find','Find farming camp'):run.world?btn('openGardens','Find patches'):''));
 if(d===7){
 const links=tools+(benchFor('range')?btn('locate-range','Find range'):'');
 const seafood=r=>r.seafood||r.id==='food13';
@@ -53779,7 +53789,7 @@ function penView76(n,row){
   s+='<p class="hint">Choose a young animal. Its bedding uses 3 fibers from your pack or cloth storage. Animals grow offline and stay with you after brushing.</p>';
   for(const b of herdBreeds76){
    const held=materialCount(b.bed),locked=lv(6)<b.level;
-   s+=row(b.raw,b.name+' · '+goods[b.raw][0],goods[b.bed][0]+' '+held+'/3 · '+livestockTime79(b.grow)+' to mature · '+b.amount+' per brushing',
+   s+=row(b.raw,b.name+' · '+goods[b.raw][0],goods[b.bed][0]+' '+held+'/3 · '+farmDuration79(b.grow)+' to mature · '+b.amount+' per brushing',
     action('herd76-raise-'+b.i,locked?'Lv '+b.level:held<3?'Need fibers':'Raise',!locked&&held>=3,true),!locked&&held>=3,b)
   }
   s+='<p class="hint">Pick flax in the northwest field for your first calf. Grow the rare fibers in the east beds.</p>'
@@ -53795,7 +53805,7 @@ function penView76(n,row){
    s+='<p class="hint">'+(a.fed?'Fed this cycle. Your animal will keep grazing while you’re away.':'Your animal grazes on its own. Feed one crop or fruit to shorten the remaining wait by 25%.'+(treats.length?'':' Bring fresh or noted produce, such as grain or an apple.'))+'</p>';
    if(!a.fed&&treats.length)s+='<div class="workbar">'+treats.map(p=>action('herd76-feed-'+p.id,'Feed 1 '+p.name.toLowerCase(),true,true)).join('')+'</div>';
   }
-  s+='<p class="hint">The '+b.name.toLowerCase()+' sheds again '+livestockTime79(b.rest)+' after brushing. Tan '+item.toLowerCase()+' at the northeast rack at Leatherworking '+metals[b.i][1]+'.</p>';
+  s+='<p class="hint">The '+b.name.toLowerCase()+' sheds again '+farmDuration79(b.rest)+' after brushing. Tan '+item.toLowerCase()+' at the northeast rack at Leatherworking '+metals[b.i][1]+'.</p>';
   s+=release76===a?'<div class="info">Send this animal to another farm? This permanently frees its pen. You lose the bedding and any uncollected shed.</div><div class="workbar">'+action('herd76-keep','Keep animal',true,true)+action('herd76-release','Confirm rehoming')+'</div>':'<div class="workbar">'+action('herd76-ask','Rehome animal')+'</div>'
  }
  return s+'</div>'
@@ -53834,7 +53844,7 @@ function tend76(k){
    if(lv(6)<b.level||materialCount(b.bed)<3)return;
    spendMaterial(b.bed,3);
    (data.herd76??={})[slot]={breed:b.i,ready:now+b.grow*60000,young:true,fed:false};
-   release76=null;feedback=b.name+' settled in · '+livestockTime79(b.grow)+' to maturity.'
+   release76=null;feedback=b.name+' settled in · '+farmDuration79(b.grow)+' to maturity.'
   }else if(a){
    const b=herdBreeds76[a.breed];
    if(op==='feed'){
@@ -53963,11 +53973,11 @@ function farmView75(){
   }
   html+='<p class="hint">Raise livestock in the two southeast pens. Bring 3 flax for a calf. Brush adults for hides, then tan them at the northeast rack.</p>';
  }else{
-  html+='<p class="hint">Each bed grows 8–12 fibers, even offline. Save 3 fibers for a seed or earn seeds at the contract board.</p>';
+  html+='<p class="hint">Each bed grows '+plotRange82(fiberCrops75[0])+' fibers, even offline. Save 3 fibers for a seed or earn seeds at the contract board.</p>';
   for(const p of fiberCrops75){
    const have=carry(p.seed),held=materialCount(p.id),locked=lvls(p);
    const safe=held>=3&&outputSlots({[p.id]:3},{[p.seed]:1})>=0;
-   html+=row(p.seed,p.name+' · '+p.minutes+' min',have+' seeds · '+fmt(held)+' fibers · Farming '+p.level,
+   html+=row(p.seed,p.name+' · '+plotTime82(p),have+' seeds · '+fmt(held)+' fibers · Farming '+p.level,
     action('fiber75-save-'+p.i,'Save seed',safe)+action('fiber75-plant-'+p.i,locked||'Plant',!locked&&have>0,true),!locked&&have>0)
   }
  }
@@ -54018,7 +54028,9 @@ function gardenView(){
  refreshStations();
 return '<h2>Kitchen gardens</h2>'+skillMeter(6)+'<p class="hint">'+(run.south?'Honeyfields · West of the animal pens. ':'')+'Press E beside a patch. Bring one seed per bed. Save three produce for another seed.</p>'+provisions.parcelLink()+action('fb-show-seed00','Seed guide')+(mainland8()?action('fiber75-find','Fiber beds & looms'):'')+patchNames.slice(0,3).map((name,i)=>{
 const a=fieldList(i),planted=a.filter(n=>data.estate.plots[n.id]);
-return '<div class="card">'+itemArt(['grain','herb0','fruit0'][i])+'<span class="flex"><b>'+name+'</b><small>'+['12–55 min','30 min · 14–20 herbs','90–270 min'][i]+' · '+(a.length?(a.length-planted.length)+' free':'Build with H')+'</small></span>'+action('plotTo'+i,'Find',!!a.length,true)+'</div>'+
+const crops=Object.values(plants).filter(p=>p.patch===i),first=crops[0],last=crops.at(-1);
+const duration=plotTime82(first)+(first.minutes===last.minutes?'':'–'+plotTime82(last));
+return '<div class="card">'+itemArt(['grain','herb0','fruit0'][i])+'<span class="flex"><b>'+name+'</b><small>'+duration+' · Harvest '+plotRange82(first)+' · '+(a.length?(a.length-planted.length)+' free':'Build with H')+'</small></span>'+action('plotTo'+i,'Find',!!a.length,true)+'</div>'+
    planted.map(n=>action('visit-'+n.id,plotHint(n))).join('')
 }).join('')+action('openTonics','Apothecary')
 }
