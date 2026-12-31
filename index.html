@@ -9088,12 +9088,8 @@ const kind=storeBench,store=data.stock[kind],prefix=metalStoreTypes[kind].prefix
 if(!atBench(benchFor(kind)))return true;
 let moved=0;
 function deposit(i,limit){
-const id=prefix+i,n=min(limit,depositable(id));
-if(!n||!Number.isSafeInteger(store[i]+n))return;
-const physical=min(n,heldMaterial(id));
-if(physical)spendMaterial(id,physical);
-if(n>physical)adjust('note_'+id,physical-n);
-  store[i]+=n;moved+=n
+// A deposit moves loose items, bag contents and notes once each.
+  moved+=rackPut28(kind,prefix+i,limit)
 }
 let m;
 if(k==='rackAll')store.forEach((_,i)=>deposit(i,Infinity));
@@ -18232,6 +18228,11 @@ if(d.stores&&typeof d.stores==='object'&&!('brew7' in d.stores)){
   d.stores.brew7=0;d.stores.note_brew7=0
 }
 if(d.stores&&typeof d.stores==='object'){
+// Older furnace deposits could spend the same note twice when the ore bag was in use.
+for(let i=0;i<minerals.length;i++){
+ const key='note_m'+i;
+ if(Number.isSafeInteger(d.stores[key])&&d.stores[key]<0)d.stores[key]=0
+}
 for(const id of Object.keys(tackleStock))if(!(id in d.stores))d.stores[id]=0;
 for(const f of fishBook.slice(1))for(const key of [f.id,f.food,'note_'+f.id,'note_'+f.food])if(!(key in d.stores))d.stores[key]=0;
 // Raw game now stacks directly. Redeem old notes once without touching bank stock.
