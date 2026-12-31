@@ -1257,6 +1257,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 }
 #game #panel .packLift{opacity:.32}
 #game .packGhost{position:fixed;top:0;left:0;z-index:9999;pointer-events:none;filter:drop-shadow(0 4px 4px #000c) drop-shadow(0 0 4px #ffc56277)}
+#game .packGhost[data-ground74]::after{content:attr(data-ground74);position:absolute;left:50%;top:100%;transform:translateX(-50%);background:#111925ed;border:1px solid #b59253;border-radius:3px;color:#ffe2a3;font:600 13px/1.4 system-ui;white-space:nowrap;padding:1px 7px}
 #game .packGhost img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 
 /* Crosshair controls */
@@ -5585,7 +5586,7 @@ const provisions=(()=>{
  }
  function kitDetails(r){
   const cap=recipeCapacity(r);
-  return '<section class="fbPage"><header>'+recipeArt(r)+'<div><small>'+recipeSkill(r)+' · +'+r.xp+' XP</small><h2>'+(r.gear?'':r.n*recipeMultiplier(r)+' × ')+recipeName(r)+'</h2></div></header><p>'+(r.gear?describe(r.gear)+' · '+affixes[r.gear.affix]+' · Equip at '+requiredLevel(r.gear):goods[r.id][3])+'</p><h4>Ingredients</h4>'+
+  return '<section class="fbPage"><header>'+recipeArt(r)+'<div><small>'+recipeSkill(r)+' · +'+earnedXp72(r.skill,r.xp)+' XP</small><h2>'+(r.gear?'':r.n*recipeMultiplier(r)+' × ')+recipeName(r)+'</h2></div></header><p>'+(r.gear?describe(r.gear)+' · '+affixes[r.gear.affix]+' · Equip at '+requiredLevel(r.gear):goods[r.id][3])+'</p><h4>Ingredients</h4>'+
    Object.keys(r.cost).map(id=>'<div class="fbLine">'+itemArt(id)+'<div><b>'+goods[id][0]+'</b><small>'+materialCount(id)+' held · '+r.cost[id]+' needed</small></div>'+(entry(id)?action('fb-show-'+id,'Sources'):'')+'</div>').join('')+
    '<div class="fbNote">'+(r.skill===2?'Work at the anvil in a smithy.':'Make in your pack. Each batch takes two seconds.')+'</div>'+batchButtons()+action('fb-make',lv(r.skill)<r.level||r.train!=null&&lv(r.train)<r.level||r.gather43!=null&&lv(r.gather43)<r.level?'Requires '+recipeSkill(r):cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Missing materials',cap>0,true)+'</section>'
  }
@@ -6053,14 +6054,14 @@ const r=metals[i];
 if(!Number.isSafeInteger(amount)||amount<=0||smeltLimit(i)<amount)return false;
 for(let [id,cost] of r[2])spendMaterial('m'+id,amount*cost);
  accounts.record('smelt',i,amount,boost28(2));adjust('b'+i,amount);xp(2,r[3]*amount,true);
- feedback='Smelted '+amount+' × '+r[0]+' · +'+fmt(r[3]*amount*surveyXpMultiplier(2))+' Smithing XP';
+ feedback='Smelted '+amount+' × '+r[0]+' · +'+fmt(earnedXp72(2,r[3]*amount))+' Smithing XP';
 return true
 }
 function makeTool(i,type){
 const r=metals[i],s=data.stock;
 if(!r||!['pick','axe'].includes(type)||s[type]>=i+1||lv(2)<r[1]||materialCount('b'+i)<2||!materialCount(provisions.handle(i,type)))return false;
  accounts.record('tool',type,i,boost28(2));s[type]=i+1;spendMaterial('b'+i,2);spendMaterial(provisions.handle(i,type),1);xp(2,r[3],true);
- feedback=r[0]+(type==='pick'?' pickaxe':' axe')+' equipped · +'+r[3]+' Smithing XP';
+ feedback=r[0]+(type==='pick'?' pickaxe':' axe')+' equipped · +'+earnedXp72(2,r[3])+' Smithing XP';
 return true
 }
 
@@ -6940,7 +6941,7 @@ let s='<h3>Dry provisions for the infirmary</h3><p class="hint">Use fresh or not
 let found=false;
 for(const p of Object.values(plants)){
 const n=carry(p.id)+carry('note_'+p.id);
-if(n){found=true;s+=action('dry60-'+p.id,p.name+' × '+Math.min(n,batchLimit)+' · Lv '+seedLevels[Math.max(0,p.i-1)]+' · '+fmt(dryXP60(p))+' XP each',lv(15)>=seedLevels[Math.max(0,p.i-1)])}
+if(n){found=true;s+=action('dry60-'+p.id,p.name+' × '+Math.min(n,batchLimit)+' · Lv '+seedLevels[Math.max(0,p.i-1)]+' · '+fmt(earnedXp72(15,dryXP60(p)))+' XP each',lv(15)>=seedLevels[Math.max(0,p.i-1)])}
 }
 return s+(found?'':'<p>Bring a harvest from your garden.</p>')
 }
@@ -7169,7 +7170,7 @@ return tabs(['Armour & hides','Bags'],+bagsTab28,'petbags28-tab')
 }
 function bagCraft28(){
 const r=petBagRecipe28(),p=activePet28(),n=p?.bags28?.length||0,t=hatchTier(p),spare=data.kennel.spares28||0;
-return bagTabs28()+'<div class="info"><h3>Pet bag · 10 slots</h3><p>Normal pets carry one bag, Rare pets two, Super Rare pets three and Mythical pets four. Each equipped bag adds 10 inventory slots while that pet is active.</p><div class="card"><div class="flex"><b>Leatherworking 5 · +60 XP</b><small>Leather '+materialCount('leather')+' / 4 · Sinew '+materialCount('sinew')+' / 2</small></div>'+action('petbags28-stitch','Stitch bag',canMake(r),true)+'</div><div class="card"><div class="flex"><b>'+spare+' spare</b><small>'+(p?ownName(data.kennel.active)+' · '+n+' / '+(t+1)+' equipped':'Bring a battle pet along to equip a bag.')+'</small></div>'+action('petbags28-fit','Equip bag',!!p&&spare>0&&n<t+1)+'</div></div>'+bagRecipes25().replace('<details ','<details open ')
+return bagTabs28()+'<div class="info"><h3>Pet bag · 10 slots</h3><p>Normal pets carry one bag, Rare pets two, Super Rare pets three and Mythical pets four. Each equipped bag adds 10 inventory slots while that pet is active.</p><div class="card"><div class="flex"><b>Leatherworking 5 · +'+earnedXp72(18,r.xp)+' XP</b><small>Leather '+materialCount('leather')+' / 4 · Sinew '+materialCount('sinew')+' / 2</small></div>'+action('petbags28-stitch','Stitch bag',canMake(r),true)+'</div><div class="card"><div class="flex"><b>'+spare+' spare</b><small>'+(p?ownName(data.kennel.active)+' · '+n+' / '+(t+1)+' equipped':'Bring a battle pet along to equip a bag.')+'</small></div>'+action('petbags28-fit','Equip bag',!!p&&spare>0&&n<t+1)+'</div></div>'+bagRecipes25().replace('<details ','<details open ')
 }
 function handleBag28(key){
 const [,cmd,x]=key.split('-'),p=activePet28(),k=data.kennel;
@@ -7190,7 +7191,7 @@ if(mode)renderMenu()
 function bagRecipes25(){
 const n=bagCount25()-1;
 return '<details class="info" id="bagRecipes25"><summary><b>Travel bags · '+(n+1)+' / 5</b> · '+capacity25()+' slots</summary><p>Stitch each bag once, in order. Each adds 28 permanent slots. Use the arrows above Inventory or expand all bags.</p>'+satchels25.map((r,i)=>
- '<div class="card"><div class="flex"><b>'+r.name+' · Leatherworking '+r.level+'</b><small>'+Object.entries(r.cost).map(([id,q])=>goods[id][0]+' '+materialCount(id)+' / '+q).join(' · ')+' · +'+r.xp+' XP</small></div>'+action('bags25-make-'+i,i<n?'Attached':i>n?'Requires bag '+(i+1):'Stitch bag '+(i+2),i===n&&canMake(r),i===n)+'</div>').join('')+'</details>'
+ '<div class="card"><div class="flex"><b>'+r.name+' · Leatherworking '+r.level+'</b><small>'+Object.entries(r.cost).map(([id,q])=>goods[id][0]+' '+materialCount(id)+' / '+q).join(' · ')+' · +'+earnedXp72(18,r.xp)+' XP</small></div>'+action('bags25-make-'+i,i<n?'Attached':i>n?'Requires bag '+(i+1):'Stitch bag '+(i+2),i===n&&canMake(r),i===n)+'</div>').join('')+'</details>'
 }
 function stitch25(i){
 const r=satchels25[i];
@@ -11077,7 +11078,8 @@ const extra=workYield(p,n,a,b,xpmt);
   accounts.record('supplies',r.id,n+extra,'craft');lootGood(r.id,n+extra);if(r.fusion)recordFusion25(d,r);chargeStack(r.id,stackCrown(d),n+extra);d.result={id:r.id,n,extra}
 }
 if(xpmt)rememberPattern(d,xpmt);finishLog22(d);
-const bonus=d.result.bonus41=discovery41(r.gear,r.skill,r.xp,d.result.first||d.designFirst41);
+const bonus=discovery41(r.gear,r.skill,r.xp,d.result.first||d.designFirst41);
+ d.result.bonus41=earnedXp72(r.skill,r.xp+bonus)-earnedXp72(r.skill,r.xp);
  run.showCraftPack=true;xp(r.skill,r.xp+bonus);sound('forge');save()
 }
 function workCommand(k){
@@ -11162,7 +11164,7 @@ if(p===8&&bagsTab28)return header+bagCraft28();
 return header+(p===8?bagTabs28():'')+'<div class="workHeader">'+also+(p===6?'First element':'')+choices(names,'tier',p===6?primary25(d):t)+'</div><div class="workLayout"><section>'+(p===6?fusionChoices25(d,r):'<h3>Choose a piece</h3>'+orderedRecipes22(list).map(([q,j])=>'<button class="entry '+(j===i?'chosen':'')+'" data-do="work-piece-'+j+'">'+(q.gear?gearArt(q.gear):itemArt(q.id))+'<b>'+item(q)+'</b></button>').join('')+styleList(d,r))+'</section>'+
  '<section><div class="cwGuide"><h3>'+(d.quick?'Quick craft':'Experiment')+'</h3>'+action('work-quick',d.quick?'Use patterns':'Quick craft')+'</div>'+
  (d.quick?'':patternView(d,w,e,gear))+'<h3>Technique</h3>'+choices(methods,'a',a,biasText)+'<h3>Finish</h3>'+choices(workFinish,'b',b,finishText)+
- '<div class="workBill"><b>'+item(r)+'</b>'+(gear?'':chargeNotice(d,r.id))+'<p>'+detail+'</p><small>'+disciplines[r.skill]+' '+r.level+' · +'+fmt(r.xp)+' XP</small><p>'+need+'</p>'+
+ '<div class="workBill"><b>'+item(r)+'</b>'+(gear?'':chargeNotice(d,r.id))+'<p>'+detail+'</p><small>'+disciplines[r.skill]+' '+r.level+' · +'+fmt(earnedXp72(r.skill,r.xp))+' XP</small><p>'+need+'</p>'+
  (!place?(workSite(7)?action('work-find-7','Find Crafting Hall'):'')+action('locate-furnace','Find furnace',run.world):action('work-make',blocked?'Review tracked pattern':r.needsPattern?'Use patterns to discover this design':!ready?'Complete the pattern':canMake(r)?'Craft once':lv(r.skill)<r.level?'Requires level '+r.level:'Missing materials',ready&&canMake(r),true))+'</div>'+
  '<small>Earn 5× base trade XP for each new named combat gear technique or design. Motifs alone and repeat rolls give regular XP.</small></section></div>'
 }
@@ -14700,13 +14702,13 @@ if(guildResult){
 const {g,first,research,bank}=guildResult;
 const label=g?nameOf(g):guildResult.n+' × '+goods[p.id][0];
 return guildWindow(t,first?'New discovery':'Pattern repeated','<div class="gwReveal">'+guildArt(k)+'<h3>'+label+'</h3><div>'+guildRank(k)+' · '+(bank?'On the ground × '+bank:'In your pack')+'</div>'+
-  (g?gearTraits(g):'<p>'+spells[8+(+k.slice(1))][8]+'</p>')+'<p>+'+fmt(p.xp+(guildResult.bonus41||0))+' '+guildNames[t]+' XP'+(research?' &nbsp; ◆ &nbsp; +'+fmt(research)+' Research XP':'')+'</p><div class="actions">'+
+  (g?gearTraits(g):'<p>'+spells[8+(+k.slice(1))][8]+'</p>')+'<p>+'+fmt(earnedXp72(p.skill,p.xp+(guildResult.bonus41||0)))+' '+guildNames[t]+' XP'+(research?' &nbsp; ◆ &nbsp; +'+fmt(research)+' Research XP':'')+'</p><div class="actions">'+
   action('gw-repeat','Repeat pattern',true,true)+action('gw-new','New design')+(g?action('gear','Equipment'):action('gw-equip','Select spell',carry(p.id)>0&&lv(13)>=p.level))+'</div></div>')
 }
 const recipe=k?(t==='F'&&!known&&!ready?'Unknown fusion':guildLabel(k)):'No resonance';
 const preview=p?'<div class="gwPreview">'+(t==='F'&&!known&&!ready?'<b>?</b>':guildArt(k))+'<div><strong>'+recipe+'</strong><small>'+guildRank(k)+(known?' · Recorded':' · Undiscovered')+'</small></div></div>'+
   (v?'<div class="gwBonus">'+finishSummary(v)+(v.transformed?' · Transformed':'')+(v.pierce?' · Arc Bolt +1 pierce':'')+'</div>':ready||known?'<div class="gwBonus">'+spells[+k[1]+8][8]+'</div>':'')+
-  '<div class="gwCost">'+guildCosts(p)+'<br><span class="'+(lv(p.skill)<p.level?'negative':'')+'">'+guildNames[t]+' '+p.level+'</span> · +'+fmt(p.xp)+' XP'+(t==='F'?' · '+p.n+' casts':'')+'</div>':'';
+  '<div class="gwCost">'+guildCosts(p)+'<br><span class="'+(lv(p.skill)<p.level?'negative':'')+'">'+guildNames[t]+' '+p.level+'</span> · +'+fmt(earnedXp72(p.skill,p.xp))+' XP'+(t==='F'?' · '+p.n+' casts':'')+'</div>':'';
 const schools=t==='F'?'':'<div class="gwChoices">'+guildSchools.map((s,i)=>guildBtn('school-'+i,s['LWS'.indexOf(t)],i===d.school,i===0||!!(data.guild.notes&(1<<i)),s['LWS'.indexOf(t)]+' · '+realms[i].city+' library')).join('')+'</div><div class="gwChoices">'+guildBtn('infuse-0','Standard',!d.infuse)+guildBtn('infuse-1',({L:'Pristine hide',W:'Dust infusion',S:'Gem inlay'})[t],d.infuse)+'</div>';
 const state=d.replay?'Same pattern, fresh roll.':ready?'Pattern complete. '+(t==='F'?'Extra casts':'Affixes')+' roll on finish.':d.hint||'Optional named design. Experiment to roll without solving.';
 return guildWindow(t,guildTitles[t],guildOptions(d)+'<div class="gwBench"><div>'+({L:hideFrame,W:loomBoard,S:channelBoard,F:fusionBoard})[t](d)+
@@ -28054,6 +28056,33 @@ if(frameScene)frameScene.finish();
 if(frameLog.active){frameLog.mark(8);frameLog.endScene()}
 }
 const sceneRoot={a:1,b:0,c:0,d:1,e:0,f:0};
+// Every town uses the same six merchant roles. Share their small sign textures
+// across settlements and get the symbol from the shop that actually opens.
+const stallSigns74=new Map();
+function stallRole74(m){
+ return m.tools73?'tool':m.angler?'fish':m.specialty??'goods'
+}
+function stallEmblem74(role){
+ if(role==='tool')at(-5,6,()=>{c.rotate(.57);workTool('ore')},.57,.57);
+ else if(role==='fish')fishSprite(0,0,1.03,-.4);
+ else if(role==='goods')at(0,0,()=>pouch(0,0),.6,.6);
+ else at(-9,-9,()=>drawEquipmentIcon(['Blade','Bow','Staff'][role],4),.45,.45)
+}
+function stallSign74(stall,merchant){
+ if(!merchant||!onScreen(stall.x,stall.y,110))return;
+ const role=stallRole74(merchant);
+ let sign=stallSigns74.get(role);
+ if(!sign){
+  sign=buffer(32,32,()=>{
+   const edge=role==='fish'?'#77e6db':role==='tool'?'#ffce80':role==='goods'?'#edbb70':kitTints[role];
+   oval(16,16,12,12,'#101622');oval(16,16,12,12,edge,1.4);
+   at(16,16,()=>stallEmblem74(role))
+  });
+  sign.cwStatic=true;stallSigns74.set(role,sign)
+ }
+ const x=round(stall.x)-16,y=round(stall.y*Y)-92;
+ if(!nativeInk()?.imageAt(sign,x,y))c.drawImage(sign,x,y)
+}
 function drawWorldLayers(){if(mainland8())return homeland.draw();
 const matrix=packCamera,diagnostic=frameProbe.active;
 const sx=detailArgs.sx,sy=detailArgs.sy,ox=detailArgs.ox,oy=detailArgs.oy;
@@ -28308,16 +28337,7 @@ if(useLabelAtlas)scene.closePage()
 if(run.world&&!run.home){
   vortexConversation();
 if(!hero.room){
-for(const n of run.stalls||noActors){
-const style=n.merchant.specialty,f=n.stall;
-if(n.merchant.angler&&onScreen(f.x,f.y,110)){
-const y=f.y*Y-76;oval(f.x,y,12,12,'#101622');oval(f.x,y,12,12,'#77e6db',1.4);fishSprite(f.x,y,1.03,-.4)
-}
-if(style==null||!onScreen(f.x,f.y,110))continue;
-const x=f.x,y=f.y*Y-76;
-    oval(x,y,12,12,'#101622');oval(x,y,12,12,kitTints[style],1.4);
-    at(x-9,y-9,()=>drawEquipmentIcon(['Blade','Bow','Staff'][style],4),.45,.45)
-}
+for(const n of run.stalls||noActors)stallSign74(n.stall,n.merchant);
 const npc=run.surveyor;
 if(npc&&onScreen(npc.x,npc.y,100))surveySignal(npc.x,npc.y*Y-62)
 }
@@ -28765,7 +28785,7 @@ if(was[0]===row[0]&&was[1]===row[1])return;
  dirty=true;
 for(const v of terms42(skill,t)){
 if(count42(was[v.mask])>=v.target||count42(row[v.mask])<v.target)continue;
-const show=v.name+' · '+disciplines[skill]+(lv(skill)<99?' +'+fmt(v.xp)+' XP':' · Completed');
+const show=v.name+' · '+disciplines[skill]+(lv(skill)<99?' +'+fmt(earnedXp72(skill,v.xp))+' XP':' · Completed');
   xp(skill,v.xp);notice(show);log(show,'#9ff6d2')
 }
 }
@@ -28927,7 +28947,7 @@ function rankLabel41(i){return 'Tier '+(i+1)+' · '+metals[i][0]+' / '+(i?timber
 function discovery41(gear,skill,base,first){
 if(!gear||!first||![2,3,12,18].includes(skill))return 0;
 const bonus=4*base;
- log('First equipment discovery · +'+fmt(bonus)+' '+disciplines[skill]+' XP','#98f4c7');
+ log('First equipment discovery · +'+fmt(earnedXp72(skill,base+bonus)-earnedXp72(skill,base))+' '+disciplines[skill]+' XP','#98f4c7');
 return bonus
 }
 function guard31(){
@@ -29274,7 +29294,7 @@ const req=[0,12,22,38,54,82][tier],pay=2+tier*tier*2;
 let xpAll=0,gap=-data.skills[skill].x;
 for(let i=metals[tier-1][1];i<end;i++){xpAll+=need(i);if(i>=at)gap+=need(i)}
 const amount=Math.ceil(xpAll/req);
-return {tier,end,pay,amount,n:Math.ceil(gap/amount),label:'Distill field antiseptic'}
+return {tier,end,pay,amount,n:Math.ceil(gap/earnedXp72(skill,amount)),label:'Distill field antiseptic'}
 }
 function study31(skill,count){
 const a=term31(skill);
@@ -29347,7 +29367,7 @@ const r=commission43(t,skill);
 const n=min(100,...Object.entries(r.cost).map(([k,q])=>floor(materialCount(k)/q)));
 const have=Object.entries(r.cost).map(([k,q])=>goods[k][0]+' '+materialCount(k)+' / '+q).join(' + ');
 const ok=billeted31()&&canMake(r);
-  ui+='<section><b>'+r.name+' · '+disciplines[skill]+' '+r.level+'</b><small>'+have+' · +'+fmt(r.xp)+' XP · '+r.seconds+'s each</small>'+btn('Do one',()=>tradeOrder43(t,skill,1),ok)+(n>1?btn('Do '+n,()=>tradeOrder43(t,skill,n),ok):'')+'</section>'
+  ui+='<section><b>'+r.name+' · '+disciplines[skill]+' '+r.level+'</b><small>'+have+' · +'+fmt(earnedXp72(r.skill,r.xp))+' XP · '+r.seconds+'s each</small>'+btn('Do one',()=>tradeOrder43(t,skill,1),ok)+(n>1?btn('Do '+n,()=>tradeOrder43(t,skill,n),ok):'')+'</section>'
 }
 return ui+'</details>'
 }
@@ -29356,14 +29376,14 @@ function masteryView42(t,st,btn){
 const skills=st===0?[2]:st===1?[12,18]:[3];
 const head='Mastery contracts';
 let ui='<details class="ledger42"><summary>'+head+'<span>Tier '+(t+1)+'</span></summary>'+
- '<p>Each milestone pays 3% of the XP between this tier and the next, once per trade. The final tier counts up to level 99. Use a bench or the company workshop. You keep the finished gear.</p>';
+ '<p>Each milestone pays 7.5% of the XP between this tier and the next, once per trade before shrine bonuses. The final tier counts up to level 99. Use a bench or the company workshop. You keep the finished gear.</p>';
 for(const skill of skills){
 const masks=data.orders42?.[skill+':'+t]||[0,0],parts=contractParts42(skill),unit=skill===12?'bow styles':'pieces';
   ui+='<h3>'+disciplines[skill]+' · '+lv(skill)+'</h3>';
   ui+='<div class="pieces42">'+parts.map((name,i)=>name?'<span class="'+(masks[0]&(1<<i)?'done42':'')+'">'+(masks[1]&(1<<i)?'◆ ':masks[0]&(1<<i)?'✓ ':'')+name+'</span>':'').join('')+'</div>';
 for(const term of terms42(skill,t)){
 const have=min(term.target,count42(masks[term.mask])),paid=have===term.target;
-   ui+='<div class="line42'+(paid?' done42':'')+'"><div>'+term.name+'<small>'+have+' / '+term.target+' '+(term.mask?'experimental ':'different ')+unit+'</small></div><span>'+(paid?'✓ Earned':'+'+fmt(term.xp)+' XP')+'</span></div>'
+   ui+='<div class="line42'+(paid?' done42':'')+'"><div>'+term.name+'<small>'+have+' / '+term.target+' '+(term.mask?'experimental ':'different ')+unit+'</small></div><span>'+(paid?'✓ Earned':'+'+fmt(earnedXp72(skill,term.xp))+' XP')+'</span></div>'
 }
 }
  ui+='<p>◆ Experiment at a bench. Try a different slot or bow school to earn another mark. A basic and an experimental copy of one item still count as a single type.</p></details>';
@@ -34644,7 +34664,9 @@ function recoverDrops(){if(recoverRift25())save();drops=[]}
 // Drops live for two real minutes, including time spent in menus or another tab.
 // Keep each stack's deadline independent even when two enemies die together.
 const groundLife=120;
+let groundSerial74=0;
 function groundStamp(o){
+ groundSerial74++;
  o.expiresAt=Date.now()+groundLife*1000;
  o.age=0;return o
 }
@@ -40559,7 +40581,7 @@ return '<h2>'+n.title+'</h2>'+rackLink28(key)+skillMeter(key==='arcane'?3:18)+'<
 const cap=recipeCapacity(r),verb=r.id==='cloth'?'Spin':r.id==='sinew'?'Braid':r.id==='dust'?'Bind':key==='leather'?'Tan':'Weave';
 const need=lv(r.skill)<r.level,what=disciplines[r.skill]+' '+r.level;
 const costs=Object.entries(r.cost).map(([id,q])=>'<span class="'+(materialCount(id)>=q?'positive':'negative')+'">'+goods[id][0]+' '+materialCount(id)+' / '+q+'</span>').join(' · ');
-return '<div class="card supplyLine">'+itemArt(r.id)+'<div class="flex"><b>'+r.n+' × '+goods[r.id][0]+'</b> · '+what+'<small>'+costs+' · '+r.xp+' XP</small></div>'+action('prep14-'+i,need?'Locked':cap?verb+batchLabel(cap):canMake(r)?'Pack full':verb,!!cap,true)+'</div>'
+return '<div class="card supplyLine">'+itemArt(r.id)+'<div class="flex"><b>'+r.n+' × '+goods[r.id][0]+'</b> · '+what+'<small>'+costs+' · '+earnedXp72(r.skill,r.xp)+' XP</small></div>'+action('prep14-'+i,need?'Locked':cap?verb+batchLabel(cap):canMake(r)?'Pack full':verb,!!cap,true)+'</div>'
 }).join('')
 }
 function prepCommand14(k){
@@ -46887,18 +46909,77 @@ if(abs(dy)>1)for(let i=l;i<=r;i++)push(i,h);
 if(abs(dx)>abs(dy))edge19.reverse();
 if(!pending19&&edge19.length){pending19=true;setTimeout(grow19,0)}
 }
+// A clearing follows each item's painted position, including piles whose icons
+// have been spread apart. Only the visible root buffer changes, never the terrain.
+const lootCells74=new Map();
+function visibleSites74(ox,oy,mx,my){
+ const sites=new Set();
+ for(const list of [drops,run.discards]){
+  if(!list)continue;
+  for(const o of list){
+   if(!onDropFloor(o))continue;
+   const x=o.x+ox,y=o.y*Y+oy;
+   if(x< -mx-100||x>W+mx+100||y< -my-100||y>H+my+100)continue;
+   sites.add(restingSite(o))
+  }
+ }
+ return sites.size?sites:null
+}
+function indexSites74(sites){
+ lootCells74.clear();
+ if(!sites)return;
+ for(const site of sites){
+  const x=site.x,y=site.y*Y;
+  // Include clumps on the neighboring cell whose outer tufts reach the clearing.
+  for(let j=floor((y-48)/64);j<=floor((y+48)/64);j++){
+   for(let i=floor((x-64)/64);i<=floor((x+64)/64);i++){
+    const key=i+j*65536;
+    let bin=lootCells74.get(key);
+    if(!bin)lootCells74.set(key,bin=[]);
+    bin.push(x,y)
+   }
+  }
+ }
+}
+function trimTufts74(p,bin){
+ const kept=[];
+ for(const t of p.tufts){
+  const x=p.x+t[0],y=p.y+t[1];
+  let cut=false;
+  for(let k=0;k<bin.length;k+=2){
+   const dx=x-bin[k],dy=(y-bin[k+1])/Y;
+   if(dx*dx+dy*dy<34*34){cut=true;break}
+  }
+  if(!cut)kept.push(t)
+ }
+ return kept.length===p.tufts.length?p.tufts:kept
+}
 function meadow(gpu=false){
 const q=weather.current;if(!q||!controls.graphics.grass)return;
 if(lastWorld!==run){lastWorld=run;grassCache.clear();grassFrame=null}
 const f=grassFrame;
-if(f&&f.density===controls.graphics.grass&&f.gpu===gpu&&f.w===W&&f.h===H&&f.mode===controls.weather&&time>=f.t&&
-     abs(q.ox-f.x)<(gpu?68:86)&&abs(q.oy-f.y)<(gpu?45:66)){
+const mx=gpu?150:grassX+32,my=gpu?123:grassY+32;
+const outside=run.world&&!run.home&&!run.inside&&!run.reach?.cave&&!hero.room&&!run.instance;
+const count74=outside?drops.length+(run.discards?.length||0):0;
+const serial74=count74?groundSerial74:0;
+const reuse=f&&f.density===controls.graphics.grass&&f.gpu===gpu&&f.w===W&&f.h===H&&f.mode===controls.weather&&time>=f.t&&
+     abs(q.ox-f.x)<(gpu?68:86)&&abs(q.oy-f.y)<(gpu?45:66);
+let sites74=f?.sites74,changed74=false;
+if(!reuse||f.serial74!==serial74||f.count74!==count74){
+ sites74=count74?visibleSites74(q.ox,q.oy,mx,my):null;
+ const old=f?.sites74;
+ changed74=(sites74?.size||0)!==(old?.size||0);
+ if(!changed74&&sites74)for(const spot of sites74)if(!old.has(spot)){changed74=true;break}
+ if(changed74&&!gpu){windOwner=null;discardWind()}
+ if(reuse&&!changed74){f.serial74=serial74;f.count74=count74}
+}
+if(reuse&&!changed74){
 if(gpu||time-f.t>=.04&&(!f.still||q.motion||q.breeze||f.hx!==hero.x||f.hy!==hero.y*Y||f.walk13!==!!(hero.walk||hero.dash>0)||regrowth49.events.length||f.touched49))updateWind(f,q);
 if(gpu)return f;
 if(f.count)showGrass(f);
    return
 }
-const mx=gpu?150:grassX+32,my=gpu?123:grassY+32;
+indexSites74(sites74);
 const left=floor((-q.ox-mx)/gs),right=floor((W-q.ox+mx)/gs),top=floor((-q.oy-my)/gs),bottom=floor((H-q.oy+my)/gs);
 const size=grassLimit=max(144,(right-left+6)*(bottom-top+6));
 if(mainland8())preGrow19(left,right,top,bottom,q);
@@ -46926,10 +47007,12 @@ for(const p of list){
 if(p.tier>(leanVisuals()?1:controls.graphics.grass))continue;
 const {x,y,style}=p;
 if(x+q.ox< -mx||x+q.ox>W+mx||y+q.oy< -my||y+q.oy>H+my)continue;
-if(!gpu)blades(style);
-if(!gpu)clumps.push(p);
-for(let k=0;k<p.tufts.length;k++){
-const tuft=p.tufts[k];
+const bin=sites74&&lootCells74.get(floor(x/64)+floor(y/64)*65536);
+const tufts=bin?trimTufts74(p,bin):p.tufts;
+if(!tufts.length)continue;
+if(!gpu){blades(style);clumps.push(tufts===p.tufts?p:{x,y,tufts})}
+for(let k=0;k<tufts.length;k++){
+const tuft=tufts[k];
 if(ptr===instances.length){const next=new Float32Array(ptr*2);next.set(instances);instances=next}
      instances[ptr++]=x+tuft[0];instances[ptr++]=y+tuft[1];
      instances[ptr++]=style;instances[ptr++]=tuft[2]
@@ -46939,7 +47022,7 @@ if(ptr===instances.length){const next=new Float32Array(ptr*2);next.set(instances
 if(gpu||!windAt18||windAt18.owner!==run||windAt18.w!==W||windAt18.h!==H||windAt18.density!==controls.graphics.grass||windAt18.mode!==controls.weather||
     abs(windAt18.x-q.ox)>grassX-4||abs(windAt18.y-q.oy)>grassY-4)discardWind();
 if(!gpu&&bendColumns.length<ptr/4)bendColumns=new Uint8Array(instances.length/4);
-  grassFrame={density:controls.graphics.grass,w:W,h:H,mode:controls.weather,x:q.ox,y:q.oy,gpu,instances,count:ptr/4,bendColumns,roots:++rootGeneration,windID:0};
+  grassFrame={sites74,serial74,count74,density:controls.graphics.grass,w:W,h:H,mode:controls.weather,x:q.ox,y:q.oy,gpu,instances,count:ptr/4,bendColumns,roots:++rootGeneration,windID:0};
   updateWind(grassFrame,q);
 if(gpu)return grassFrame;
 if(ptr)showGrass(grassFrame)
@@ -48199,7 +48282,7 @@ let [x,y,z]=toolCost();for(let i=0;i<timbers.length&&x;i++){
 const plain=min(x,heldMaterial('l'+i)),notes=min(x-plain,carry('note_l'+i));
    spendMaterial('l'+i,plain);adjust('note_l'+i,-notes);x-=plain+notes
 }data.ore-=y;data.gold-=z;a.tools++;
-  accounts.record('estate',a.tools,boost28(2));xp(2,90,true);sound('forge');feedback='Tools upgraded · +90 Smithing XP'
+  accounts.record('estate',a.tools,boost28(2));xp(2,90,true);sound('forge');feedback='Tools upgraded · +'+earnedXp72(2,90)+' Smithing XP'
 }else return false;
  save();renderMenu();return true
 }
@@ -48277,7 +48360,7 @@ function foundryView(){
 const s=data.stock,i=alloyChoice,r=metals[i],qty=barCount(i),fits=smeltLimit(i,run.isle?.lesson46?min(2,qty):qty),open=lv(2)>=r[1],have=materialCount('b'+i);
 return '<div class="columns foundry"><div><h3>Smelting · Smithing '+lv(2)+'</h3>'+
  metals.map(([name,l],j)=>'<button class="entry '+(i===j?'chosen':'')+'" data-do="metal'+j+'">'+metalIcon(j)+'<span><b>'+name+'</b><small>Level '+l+(lv(2)<l?' · Locked':barCount(j)?' · Can make '+barCount(j):'')+'</small></span><span class="end">'+materialCount('b'+j)+' bars</span></button>').join('')+
- '</div><div><h3 style="color:'+r[5]+'">'+r[0]+' bar</h3><p class="subtle">Loose ore → notes → ore bag → furnace storage<br>2.4s per bar · Smithing '+r[1]+' · +'+r[3]+' XP per bar</p>'+
+ '</div><div><h3 style="color:'+r[5]+'">'+r[0]+' bar</h3><p class="subtle">Loose ore → notes → ore bag → furnace storage<br>2.4s per bar · Smithing '+r[1]+' · +'+earnedXp72(2,r[3])+' XP per bar</p>'+
  r[2].map(([id,cost])=>'<div class="card"><span class="flex"><b style="color:'+minerals[id][3]+'">'+minerals[id][0]+'</b><small>'+(id===7?'Rare meteor or random survey':mineSites[pitsForOre[id]][0])+' · Mining '+minerals[id][1]+'</small></span><b class="'+(materialCount('m'+id)>=cost?'positive':'negative')+'">'+materialCount('m'+id)+' / '+cost+'</b>'+(run.world?action('oreTo'+id,'Find'):'')+'</div>').join('')+
  batchButtons()+'<div class="actions compact">'+action('pour'+i,open?'Smelt'+(fits?batchLabel(fits):''):'Smithing '+r[1],fits>0,true)+'</div>'+
  (fits<qty?'<p class="hint">'+(fits?fits===1?'Only one bar fits.':'Only '+fits+' bars fit.':'Pack full.')+' Store bars at an anvil to free space.</p>':'')+
@@ -48442,7 +48525,7 @@ return bar+'<div class="slotGrid carryGrid26'+(wide?' allSlots26':'')+'"'+(mode=
 }
 function packView(){
 const id=inventoryFocus,g=id.startsWith('item')?data.bag[+id.slice(4)]:null;
-let desc='<h3>Carried items</h3>Drag to move or swap items. Right-click any item to use, drop or examine it. Visit Nessa inside the bank northwest of the plaza to deposit or withdraw supplies.';
+let desc='<h3>Carried items</h3>Drag to swap. Shift-click or drag outside the window to drop an item or stack. Right-click for more options. Visit Nessa inside the bank northwest of the plaza to deposit or withdraw supplies.';
 if(g)desc=itemRow(g)+power(g)+action('seeGear'+id.slice(4),'Compare and equip');
 else if(goods[id]&&carry(id))desc='<h3>'+goods[id][0]+' · '+fmt(carry(id))+'</h3><p>'+goods[id][3]+'</p>'+(action('useItem-'+id,/^(brew|balm|spark)/.test(id)?'Drink':id.startsWith('food')?'Eat':'Use',!run.complete,true)+(/^l\d$/.test(id)?action('light-'+id,'Light log',run.world):''));
 const list=items=>Object.entries(items).map(([id,n])=>n+' '+goods[id][0].toLowerCase()).join(' + ');
@@ -49924,7 +50007,7 @@ const pieces=orderedRecipes22(recipesFor(craft,i)).map(([r,j])=>{
 if(benchContext==='furnace'&&j>1)return '';
 const price=Object.entries(r.cost).map(([k,n])=>'<span class="'+(materialCount(k)>=n?'positive':'negative')+'">'+goods[k][0]+' '+materialCount(k)+' / '+n+'</span>').join(' + ');
 const g=r.gear,cap=recipeCapacity(r);
-return '<button class="entry" '+(cap?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+tradeNote43(r)+price+'</small><small>'+(g?(qualities[g.q]?qualities[g.q]+' base · ':'')+describe(g)+' · '+(jewels?slots[g.s]:requiredLevel(g))+' · +'+fmt(r.xp)+' XP':'+'+fmt(r.xp)+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:r.train!=null&&lv(r.train)<r.level?tradeReq43(r):cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Make')+'</small></button>'
+return '<button class="entry" '+(cap?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+tradeNote43(r)+price+'</small><small>'+(g?(qualities[g.q]?qualities[g.q]+' base · ':'')+describe(g)+' · '+(jewels?slots[g.s]:requiredLevel(g))+' · +'+fmt(earnedXp72(r.skill,r.xp))+' XP':'+'+fmt(earnedXp72(r.skill,r.xp))+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:r.train!=null&&lv(r.train)<r.level?tradeReq43(r):cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Make')+'</small></button>'
 }).join('');
 const hint=benchContext==='furnace'?'Choose a gem and a ring. Each cast uses a matching bar and a cut gem.':leather?'Tan the matching hide at the top of each tier. Use the item guide to find its hunting grounds.':robes?'Weave cloth with the tier ingredient at the bottom of each list. Robes need matching cloth. Only staves require logs.':jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Uses loose bars, then notes, then stored bars. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
 const sub=!benchContext&&(craft===6||robes)?'<div class="actions compact">'+action('bench6','Spells',robes,!robes)+action('bench9','Staves & robes',!robes,robes)+'</div>':'';
@@ -51680,7 +51763,7 @@ const points=(q=guideMilestones[d])=>q.map(([l,t])=>row(l,t));
 const tiers=p=>metals.flatMap((m,i)=>recipesFor(p,i).map((r,index)=>({...r,tier:i,page:p,index})));
 const make=r=>{
 const g=r.gear,name=g?g.name:(r.n>1?r.n+' × ':'')+goods[r.id][0];
-const desc=[guideCost(r.cost),fmt(r.xp)+' XP'];if(tradeReq43(r))desc.push(tradeReq43(r));
+const desc=[guideCost(r.cost),fmt(earnedXp72(r.skill,r.xp))+' XP'];if(tradeReq43(r))desc.push(tradeReq43(r));
 if(g)desc.push('Equip at '+requiredLevel(g));
 if(r.heal)desc.push('Heals '+r.heal+'%');
 if(r.effect)desc.push(r.effect+' · '+(r.minutes||10)+' min');
@@ -51713,7 +51796,7 @@ const list=(ore?minerals:timbers).map(([name,l],i)=>row(l,ore?goods['m'+i][0]:i?
 }
 if(d===2){
 const all=tiers(4),smith=btn('bench4','Open smithing');
-  add('Bars',metals.map(([name,l,cost,xp],i)=>row(l,name+' bar',guideCost(Object.fromEntries(cost.map(([id,n])=>['m'+id,n])))+' · '+xp+' XP',metalIcon(i),bench(3,i))),btn('bench3','Smelting'));
+  add('Bars',metals.map(([name,l,cost,xp],i)=>row(l,name+' bar',guideCost(Object.fromEntries(cost.map(([id,n])=>['m'+id,n])))+' · '+earnedXp72(2,xp)+' XP',metalIcon(i),bench(3,i))),btn('bench3','Smelting'));
   add('Weapons',all.filter(r=>r.gear?.s===0||r.id).map(make),smith,'Greatswords use both hands. Fit arrowheads using Fletching.');
   add('Plate & shields',all.filter(r=>r.gear&&r.gear.s!==0).map(make),smith);
   add('Tools',[...toolsAt('pickaxe'),...toolsAt('axe')],btn('toolbench28','Pickaxes & axes'));
@@ -52031,7 +52114,7 @@ if(!craft)body=`<div class="columns"><div><h3>Equipped gear</h3>${data.gear.map(
  ${action('temper',g.r>=temperCap(g)?'Fully tempered':g.r>=limit?'Raise Smithing':'Temper item',!g.empty&&g.r<limit&&data.gold>=gold&&data.ore>=ore,true)}
  ${g.affix>=0?'<div class="actions">'+action('roll','Reroll rare bonus · 2 dust',data.dust>=2)+'</div>':''}</div>
  ${attuneView(g)}
- <p class="subtle">Trade bars for shards under Smelting or salvage unwanted gear. Tempering keeps every special effect and awards 40 Smithing XP.</p></section></div>`;
+ <p class="subtle">Trade bars for shards under Smelting or salvage unwanted gear. Tempering keeps every special effect and awards ${earnedXp72(2,40)} Smithing XP.</p></section></div>`;
 else if(craft===1){
 const [a,b,k]=mythCost();
  body=`<p class="hint">Smithing 3 required · Each choice costs ${a} gold, ${b} shards and ${k} seals. Earn seals by defeating wardens.</p>
@@ -52041,7 +52124,7 @@ const [a,b,k]=mythCost();
 else if(craft===4&&provisions.infusing)body=provisions.infusionView();
 else if(craft>=4)body=benchView();
  else{
- body=`<p class="hint">Bind one rune to your character. Each inscription costs ${dust} dust and grants 65 Arcanism XP. Salvage gear for dust.</p>
+ body=`<p class="hint">Bind one rune to your character. Each inscription costs ${dust} dust and grants ${earnedXp72(3,65)} Arcanism XP. Salvage gear for dust.</p>
  ${runes.map(([t,desc,l],i)=>`<div class="card">${iconRune(i)}<span class="flex"><b>${t}</b><small>${desc}</small></span>${action('rune'+i,data.rune===i?'Bound':lv(3)<l?'Arcanism '+l:'Bind rune',data.rune!==i&&lv(3)>=l&&data.dust>=dust)}</div>`).join('')}`
 }
 return stationTabs()+prepNav14(benchContext)+rackLink28(benchContext==='anvil'?'anvil':({5:'fletcher',6:'arcane',7:'gem',8:'leather',9:'arcane'})[craft])+(benchContext==='anvil'?shrineLink28():'')+'<canvas id="forgeMotion" width="246" height="54" aria-hidden="true"></canvas>'+benchStrip()+body
@@ -52543,13 +52626,13 @@ if(k==='equip'&&held)equipFromPack(selection);
 if(k==='roll'){
 let g=data.gear[forging];if(g.affix>=0&&data.dust>=2){
 const before28=structuredClone(g);data.dust-=2;g.affix=(g.affix+1+floor(range(0,affixes.length-1)))%affixes.length;
- accounts.record('roll',before28,g.affix,boost28(3));xp(3,45,true);sound('forge');feedback='New bonus applied. +45 Arcanism XP.'
+ accounts.record('roll',before28,g.affix,boost28(3));xp(3,45,true);sound('forge');feedback='New bonus applied. +'+earnedXp72(3,45)+' Arcanism XP.'
 }
 }
 if(k.startsWith('rune')){
 let cost=lv(3)>=25?1:3;
 if(data.dust>=cost&&data.rune!==n&&lv(3)>=runes[n][2]){
- accounts.record('rune',n,boost28(3));data.dust-=cost;data.rune=n;xp(3,65,true);sound('level');feedback=runes[n][0]+' bound. +65 Arcanism XP.'
+ accounts.record('rune',n,boost28(3));data.dust-=cost;data.rune=n;xp(3,65,true);sound('level');feedback=runes[n][0]+' bound. +'+earnedXp72(3,65)+' Arcanism XP.'
 }
 }
 if(mode==='forge'&&feedback)forgeStrike=performance.now();
@@ -52790,7 +52873,7 @@ if(!entry){
      keys+='<span data-pack-slot="'+i+'" style="position:absolute;left:'+left/unit+'%;top:'+100*top/sheetHeight()+'%;width:'+63/unit+'%;height:'+4200/sheetHeight()+'%"></span>';return
 }
 const {g,id,n}=entry;
-    keys+=dockKey('p'+i,left,top,63,42,g?nameOf(g):goods[id][0]+(n>1?' × '+fmt(n):''),(g?gearHint(g):goodHint(id))+'<br>Drag to move or swap',false,g?gearColor(g):'',i)
+    keys+=dockKey('p'+i,left,top,63,42,g?nameOf(g):goods[id][0]+(n>1?' × '+fmt(n):''),(g?gearHint(g):goodHint(id))+'<br>Drag to move or swap'+(g?.lock?'<br>Locked':run.isle&&g&&slotFor(g)===0?'':'<br>Shift-click or drag outside to drop'+(n>1?' stack':'')),false,g?gearColor(g):'',i)
 })
 }
 if(pocket==='gear'){
@@ -53424,7 +53507,7 @@ function recipeList(list,key,offset=0){
 return list.map((r,i)=>{
 const cap=recipeCapacity(r);
 const price=Object.entries(r.cost).map(([id,n])=>'<span class="'+(materialCount(id)>=n?'positive':'negative')+'">'+goods[id][0]+' '+materialCount(id)+' / '+n+'</span>').join(' + ');
-return '<div class="card">'+itemArt(r.id)+'<span class="flex"><b>'+(r.n>1?r.n+' × ':'')+goods[r.id][0]+'</b><small>'+(r.effect||goods[r.id][3])+'</small><small>'+price+' · +'+fmt(r.xp)+' XP</small></span>'+
+return '<div class="card">'+itemArt(r.id)+'<span class="flex"><b>'+(r.n>1?r.n+' × ':'')+goods[r.id][0]+'</b><small>'+(r.effect||goods[r.id][3])+'</small><small>'+price+' · +'+fmt(earnedXp72(r.skill,r.xp))+' XP</small></span>'+
    action(key+(i+offset),lv(r.skill)<r.level?'Lv '+r.level:cap?(key==='tonic'?'Brew':key==='dish'?'Cook':'Cut')+batchLabel(cap):canMake(r)?'Pack full':key==='tonic'?'Brew':key==='dish'?'Cook':'Cut',cap>0,true)+'</div>'
 }).join('')
 }
@@ -55507,10 +55590,11 @@ const current=giftStatus();
 const hint=current?'<div class="giftWarning">Gifts stack. Each timer shows when the next stack expires.<div>'+current+'</div></div>':'<p>Choose one gift. Your blessings stack and travel back to town with you.</p>';
 return '<h2>Deepstone shrine</h2>'+hint+action('stoneRoll','Reroll · '+run.shrine.rerolls+' left',run.shrine.rerolls>0)+run.shrine.choices.map(i=>'<button class="option" data-do="stoneGift'+i+'">'+iconRune(i%4)+'<span><b>'+giftName(i)+'</b><small>'+giftText(i,run.mine.mega)+'</small></span></button>').join('')
 }
+// Smithing, Arcanism, Cooking, Fletching, Crafting, Apothecary and Leatherworking.
+// Recipes can share gathering budgets. Apply each rate once, at the XP award.
+const productionSkills74=new Set([2,3,7,12,14,15,18]);
 function surveyXpMultiplier(i){
-// Mining, Woodcutting, Fishing and Mercenary. Recipes reuse the unscaled
-// resource values, so processing XP stays independent of gathering rates.
-const rate=i===16?.5:(i===1||i===4||i===5)?2:1;
+const rate=productionSkills74.has(i)?2.5:i===16?.5:(i===1||i===4||i===5)?2:1;
 const index=giftSkills.indexOf(i);
 return rate*(index>0?1+.3*giftStacks(index):1)
 }
@@ -56473,7 +56557,7 @@ if(result){
 const {g,first,newFinish,hint,research,bank}=result,v=itemFinish(g);
 return `<section class="artUI"><h2>${newFinish?(v.form?'Transformation discovered':'New finish discovered'):first?'Technique discovered':g.art!=null?'Technique repeated':'Forging complete'}</h2>
   <div class="artReveal ${first||newFinish?'artRare':''}">${gearArt(g)}<h3 style="color:${gearColor(g)}">${nameOf(g)}</h3><small>${qualityName(g)} · ${describe(g)}</small>${receipt22(e)}${gearTraits(g,true)}<p>${hint}</p>
-  <code>${seqText(seq)}</code>${newFinish?'<small> · Saved in Finishes</small>':''}<p>+${r.xp+(experiment.result.bonus41||0)} ${disciplines[r.skill]} XP ${research?' · +'+research+' Research XP':''} · ${bank?'On the ground':'In backpack'}</p>
+  <code>${seqText(seq)}</code>${newFinish?'<small> · Saved in Finishes</small>':''}<p>+${earnedXp72(r.skill,r.xp+(experiment.result.bonus41||0))} ${disciplines[r.skill]} XP ${research?' · +'+research+' Research XP':''} · ${bank?'On the ground':'In backpack'}</p>
   ${first?'Your first sequence is saved in the forge journal.'+(match.rank>=4?' Your mark has entered the Chronicle at '+archives[match.city][0]+'.':''):''}</div>
   <div class="actions compact">${(head?action('art-branch','Keep opening',true,true):'')+action('art-notes','Forge journal')}</div></section>`
 }
@@ -56748,7 +56832,7 @@ return `<section class="artUI lapUI"><h2>${title}</h2>
  <div class="artReveal ${first?'artRare':''}">${gearArt(g)}
  <h3 style="color:${gearColor(g)}">${nameOf(g)}</h3><small>${qualityName(g)} · ${describe(g)}</small>
  ${gearTraits(g,true)}<p>${v?lapRecipeText(d):'Light every opposite pair before setting to awaken an ability.'}</p>
- <small>+${fmt(craftXP)} Crafting XP${research?' · +'+fmt(research)+' Research XP':''} · ${bank?'On the ground':'In backpack'}</small>
+ <small>+${fmt(earnedXp72(14,craftXP))} Crafting XP${research?' · +'+fmt(research)+' Research XP':''} · ${bank?'On the ground':'In backpack'}</small>
  ${first?'<p>Saved in the jewelry journal.'+(v.rare?' The '+archives[d.cut][0]+' has recorded your mark.':'')+'</p>':''}</div>
  <div class="actions compact">${action('lap-remount','Keep cut',true,true)+action('lap-replay','Repeat design')+action('lap-fresh','New design')+action('lap-book','Jewelry journal')}</div></section>`
 }
@@ -56765,7 +56849,7 @@ return `<section class="lapUI"><div class="lapHeader"><div><div class="lapKicker
  <div class="lapTurn">${stage?action('lap-left','↶ 45°')+'<b>'+d.turn*45+'°</b>'+action('lap-right','45° ↷'):'<b>'+lapCuts[d.cut][0]+' cut</b> · '+gems[i][0]}</div></div>
  <div class="lapGuide">${stage?lapSetView(d):lapCutView(d)}</div></div>
  <div class="lapBill"><div>${action('lap-raw','Rough',true,lapRaw)+action('lap-polished','Cut',true,!lapRaw)}</div>
- <div>${price}<br><small>Crafting ${recipe.level} · ${ring?(station?'Furnace ready':'Furnace required'):'Set by hand'} · +${fmt(recipe.xp)} XP</small></div></div>
+ <div>${price}<br><small>Crafting ${recipe.level} · ${ring?(station?'Furnace ready':'Furnace required'):'Set by hand'} · +${fmt(earnedXp72(14,recipe.xp))} XP</small></div></div>
  <small class="lapHelp">Only the final setting spends supplies. ${lapRaw?'Rough gems also earn cutting XP.':'Recutting an existing gem gives no extra cutting XP.'} ${data.lap.draft?'Draft saved.':''}</small></section>`
 }
 function lapEntries(){
@@ -57187,7 +57271,7 @@ return `<section class="flUI" style="--school:${bow?s[3]:flFeathers[d.school]}">
  '<div class="flNote">'+flHints(d)+'</div>':
  '<div class="flNote">'+(flTest?(flWind(d).perfect?'All three centered · Trueflight':flWind(d).score+' / 3 gates cleared'):'Clear two gates for a special bundle. Center all three for Trueflight.')+'</div>'+flBadge(d)}
  </div><div class="flGuide">${bow?flBowGuide(d):flArrowGuide(d)}</div></div>
- <div class="flFooter"><div>${costs}<br><small>Fletching ${plan.level} · +${fmt(plan.xp)} XP · ${bow?'Two logs per bow':d.head?'20 shafts per bundle':'One log per bundle'}</small></div>
+ <div class="flFooter"><div>${costs}<br><small>Fletching ${plan.level} · +${fmt(earnedXp72(12,plan.xp))} XP · ${bow?'Two logs per bow':d.head?'20 shafts per bundle':'One log per bundle'}</small></div>
  ${bow?action('fl-pluck','Test draw'):'<div class="flBatch">Bundles '+[1,5,10].map(n=>action('fl-batch-'+n,'×'+n,true,n===flBatch)).join('')+'</div>'}</div>
  <small class="flHelp">Practice is free. Only finishing spends materials. ${bow?'Each cut cycles from 0 to 4.':'Special arrows are separate stacks. Choose them in Combat with C.'}</small></section>`
 }
@@ -57199,7 +57283,7 @@ return `<section class="artUI"><h2>${first?(v.myth?'Mythic bow discovered':'Flet
  <h3 style="color:${col}">${name}</h3>
  ${bow?'<small>'+qualityName(g)+' · '+describe(g)+'</small>'+gearTraits(g,true):'<p>'+goods[id][3]+'</p>'}
  <p>${flInstructions(flWork)}</p>
- <small>+${fmt(xp)} Fletching XP${research?' · +'+fmt(research)+' Research XP':''} · ${bank?bank+' on the ground':'In backpack'}</small>
+ <small>+${fmt(earnedXp72(12,xp))} Fletching XP${research?' · +'+fmt(research)+' Research XP':''} · ${bank?bank+' on the ground':'In backpack'}</small>
  ${first?'<p>Recorded in the Fletching journal.'+(v.myth?' The capital library has preserved this pattern.':'')+'</p>':''}</div>
  <div class="actions compact">${action('fl-repeat','Repeat design',true,true)+(bow?action('fl-rebind','Keep cut'):(v&&carry(id)?action('fl-choose-'+v.ammo.j,'Equip arrows',canSwitchTo(1)&&lv(11)>=ammoLevel(v.ammo.tier)):''))+action('fl-new','New design')+action('fl-book','Journal')+action(bow?'fl-arrow':'fl-bow',bow?'Arrow range':'Bow experiment')}</div></section>`
 }
@@ -61173,14 +61257,8 @@ for(const y of [-40,-8,-3]){
   box(-15,-38,30,2,'#ffcc75');
 for(const s of [-1,1])diamond(s*13,-37,2,'#ffdd90');
   diamond(0,-10,1.7,'#ffd372');
-if(p.variant===4){
-for(let i=0;i<6;i++)oval(6*cos(i*PI/3),-23+6*sin(i*PI/3),3.8,3.6,i%2?'#f9bfdc':ivory);
-   oval(0,-23,4,4,'#ac5842');oval(0,-23,2.8,2.8,'#ffcf56');box(-1,-25,2,2,ivory)
-}else{
-   poly('#ffe89e',-9,-28,-2,-23,-9,-18);oval(2,-23,7.6,4.7,'#91e0dc');
-   poly(ivory,-5,-23,3,-24,9,-23,5,-20,1,-19);
-   box(5,-25,2,2,ink);line('#f5ca7e',1,-7,-17,-4,-18,0,-17,4,-18,7,-17)
-}
+const role=p.merchant?stallRole74(p.merchant):(['goods','fish',0,'tool',1,2][p.variant]??'goods');
+  at(0,-23,()=>stallEmblem74(role),-.92,.92)
 });
 const u=side*34;
  poly(ink,...pt(u,-30,44),...pt(u,-12,58),...pt(u,6,44));
@@ -61581,8 +61659,33 @@ window.addEventListener('wheel',wheelZoom,{passive:false});
 // player's side of banks and shops. A short press retains the normal action.
 
 const slotAt=el=>el?.closest?.('[data-pack-slot]');
-function dragTarget(d,x,y){
-const hit=document.elementFromPoint(x,y);
+// Banks, shops and worn equipment have their own click and drag actions.
+function inventorySource74(source){
+ if(!source?.isConnected||source.disabled||!source.dataset.do)return false;
+ return !mode?pocket==='pack'&&source.closest('#dock'):mode==='pack'&&source.closest('#panel .carryGrid26')
+}
+function groundTarget74(d,hit){
+ return hit&&(hit===canvas||mode==='pack'&&hit===$('modal'))&&!itemMenu&&!run.complete&&hero.hp>0&&inventorySource74(d.source)
+}
+function dropSlot74(source,expected){
+ if(run.complete||hero.hp<=0)return;
+ const slot=+source.dataset.packSlot,key=packLayout()[slot],ref=itemTarget(source.dataset.do);
+ if(!key||!ref||key!==(ref.g||ref.id)||expected!==undefined&&key!==expected)return;
+ const {g,id}=ref;
+ if(g?.lock){log('Unlock this item before dropping it.');if(!mode)paintDock();return}
+ // Use the same accounting, training protection, floor and lifetime as right-click Drop.
+ fromSlot(slot,()=>dropPersonal({g,id,name:g?nameOf(g):goods[id][0]},!g&&goods[id][2]));
+ $('tip').hidden=true;bagHover=null;
+ save();
+ if(!mode)updateDock(true);
+ else{
+  inventoryFocus='';inventorySlot=-1;
+  const panel=$('panel'),scroll=panel.scrollTop;
+  renderMenu();panel.scrollTop=scroll
+ }
+}
+
+function dragTarget(d,x,y,hit){
 if(mode==='vault'){
 if(!d.bank&&hit?.closest?.('.stashGrid'))return hit.closest('.stashGrid');
 if(d.bank)return slotAt(hit)||hit?.closest?.('.vaultLayout .slotGrid:not(.stashGrid)')||null
@@ -61602,9 +61705,14 @@ const d=packDrag;
 if(!d||e&&d.pointer!==e.pointerId)return;
  packDrag=null;
 if(!d.ghost)return;
-const target=commit&&d.view===mode&&d.page===pocket&&d.grid.isConnected&&dragTarget(d,e.clientX,e.clientY);
+const valid=commit&&d.view===mode&&d.page===pocket&&d.grid.isConnected;
+const hit=valid&&document.elementFromPoint(e.clientX,e.clientY);
+const target=valid&&dragTarget(d,e.clientX,e.clientY,hit);
  blockPackClick=true;
  d.ghost.remove();d.target?.classList.remove('packOver');d.source.classList.remove('packLift');
+if(valid&&!target&&groundTarget74(d,hit)){
+  dropSlot74(d.source,d.key);return
+}
 if(target&&mode==='vault'&&(d.bank||target.classList.contains('stashGrid'))){
 if(d.bank){
 const v=+target.dataset.packSlot,prior=packLayout().slice();
@@ -61657,7 +61765,14 @@ if(!mode)paintDock();
 }
  e.preventDefault();
  d.ghost.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0) translate(-50%,-50%)';
-const target=dragTarget(d,e.clientX,e.clientY);
+const hit=document.elementFromPoint(e.clientX,e.clientY);
+const target=dragTarget(d,e.clientX,e.clientY,hit);
+if(!target&&groundTarget74(d,hit)){
+  if(!d.ghost.hasAttribute('data-ground74')){
+    const g=typeof d.key==='string'?null:d.key;
+    d.ghost.dataset.ground74=g?.lock?'Locked':g&&run.isle&&slotFor(g)===0?'Training weapon':!g&&goods[d.key][2]&&carry(d.key)>1?'Drop stack':'Drop'
+  }
+}else d.ghost.removeAttribute('data-ground74');
 if(target!==d.target){
   d.target?.classList.remove('packOver');
   d.target=target;target?.classList.add('packOver')
@@ -61670,7 +61785,12 @@ if(packDrag?.ghost&&e.code==='Escape'){endPackDrag();e.preventDefault();e.stopIm
 },true);
 document.addEventListener('dragstart',e=>{if(slotAt(e.target)||e.target.closest?.('[data-bank-key]'))e.preventDefault()});
 document.addEventListener('click',e=>{
-if(blockPackClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();blockPackClick=false}
+if(blockPackClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();blockPackClick=false;return}
+if(!e.shiftKey||e.button!==0||itemMenu)return;
+const source=slotAt(e.target);
+if(!inventorySource74(source))return;
+e.preventDefault();e.stopImmediatePropagation();
+dropSlot74(source)
 },true);
 
 window.addEventListener('pointermove',e=>{
@@ -90288,6 +90408,7 @@ if(run.south&&cam.x<W+1290&&cam.x> -W&&cam.y>800-H/Y&&cam.y<2500+H/Y){
  }
  }
  if(frameLog.active)frameLog.source('Loot');
+ if(!room&&!hero.room&&!run.inside&&run.discards?.length)discardArt(null);
  for(const o of drops)if(onDropFloor(o)&&onScreen(o.x,o.y,161)&&riftView39.sees(o))dropArt(o);
  if(frameLog.active)frameLog.source('Effects');
  if(challenge)drawCounters();
@@ -90342,25 +90463,9 @@ if(run.south&&cam.x<W+1290&&cam.x> -W&&cam.y>800-H/Y&&cam.y<2500+H/Y){
  }
  flush8(Infinity);if(scene)actorPass.interleave11();book22.drawWorld();regrowth49.layers(ox,oy,true);
  if(!cut&&activeCity?.lines16?.length&&run.festoons===activeCity.lines16)festivalStrings();
- if(abs(cam.x)<W*.5+510&&abs(cam.y)<H+540){
-  festivalStrings();
-  // The fair ribbon crosses two awnings. Stamp their signs last, as in
-  // the original marker pass, without painting them inside a shop.
-  if(!cut)for(let j=0;j<6;j++){
-   const e=ec.booths[j],style=e.merchant?.specialty,fish=e.merchant?.angler,tools=e.merchant?.tools73;
-   if((style==null&&!fish&&!tools)||!onScreen(e.x,e.y,110))continue;
-   if(!e.vendorSign15){
-    e.vendorSign15=buffer(32,32,()=>{
-     oval(16,16,12,12,'#101622');oval(16,16,12,12,fish?'#77e6db':tools?'#ffce80':kitTints[style],1.4);
-     if(tools)at(11,22,()=>{c.rotate(.57);workTool('ore')},.57,.57);
-     else if(fish)fishSprite(16,16,1.03,-.4);
-     else at(7,7,()=>drawEquipmentIcon(['Blade','Bow','Staff'][style],4),.45,.45)
-    });
-    e.vendorSign15.cwStatic=true
-   }
-   stamp(e.vendorSign15,round(e.x)-16,round(e.y*Y)-92)
-  }
- }
+ if(abs(cam.x)<W*.5+510&&abs(cam.y)<H+540)festivalStrings();
+ // Draw above the bunting and awnings, and hide signs in shop interiors.
+ if(!cut&&activeCity)for(const stall of activeCity.booths)stallSign74(stall,stall.merchant);
  if(!cut&&onScreen(ec.surveyPost.x,ec.surveyPost.y,100))surveySignal(ec.surveyPost.x,ec.surveyPost.y*Y-62);
  if(!cut&&abs(hero.x-226)<1900&&abs(hero.y-96)<1900)fishingSpot(jetty15,c.getTransform());
  if(!cut&&!flight)mineralArt14.names();
@@ -90371,6 +90476,7 @@ if(run.south&&cam.x<W+1290&&cam.x> -W&&cam.y>800-H/Y&&cam.y<2500+H/Y){
   stamp(cut.im,cx-cut.w-28,cy-cut.im.height+30);
   if(cut.fade>.03){
    interiorBeacons22();
+   if(room&&hero.room&&run.discards?.length)discardArt(hero.room);
    if(cut.royal)royalLive(cut,cut.royal.storey,room?()=>{drawActor();if(scene)actorPass.interleave11()}:null);
    else{
     ec.roomPeople(cut);if(room===cut)book22.drawWorld(true);
@@ -94111,7 +94217,7 @@ function travel34(id,cmd){
   if(isDone(6))html+='<h3>Colm’s kitchen</h3><div class="buttons22">'+button('co33-bread','1 grain → 2 stonebread')+button('co33-trout','1 fish → 2 grilled trout')+'</div>';
   if(isDone(30)){
    html+='<h3>Return expeditions</h3><p>Start outdoors and out of combat. Return here after the fight. Your first-clear items and decisions are safe.</p><div class="buttons22">'+button('co33-mint','Sunken Mint')+(isDone(44)?button('co33-widow','Widow in Leaves'):'')+(isDone(52)?button('co33-stag','Many-Mouthed Stag'):'')+(isDone(70)?button('co33-vault','Royal vault'):'')+(isDone(79)?button('co33-choir','Choir · '+(record+1))+button('co33-iven','Stillpoint memory · '+(record+1)):'')+'</div>';
-   if(isDone(79))html+='<h3>The Unsent Letters</h3><p>'+(loans===0?'Ise heard a courier singing inside the Choir. Return to the Choir and free the voice.':loans===1?'The courier hid a pouch beneath the broken frame. Revisit the last battle and recover the mail.':loans===2?'The pouch is yours. Deliver the final letter to the schoolhouse.':"Kit reads the letters aloud. One by one, the families take them home. You earned 1,500 gold and 1,500 Crafting XP.")+'</p>'+(loans===2?'<div class="buttons22">'+button('co33-mail','Deliver at schoolhouse')+'</div>':'')
+   if(isDone(79))html+='<h3>The Unsent Letters</h3><p>'+(loans===0?'Ise heard a courier singing inside the Choir. Return to the Choir and free the voice.':loans===1?'The courier hid a pouch beneath the broken frame. Revisit the last battle and recover the mail.':loans===2?'The pouch is yours. Deliver the final letter to the schoolhouse.':"Kit reads the letters aloud. One by one, the families take them home. You earned 1,500 gold and "+earnedXp72(14,1500).toLocaleString()+" Crafting XP.")+'</p>'+(loans===2?'<div class="buttons22">'+button('co33-mail','Deliver at schoolhouse')+'</div>':'')
   }
   html+=company38(button)+'<h3>Company benefits</h3>'+Object.entries(perks).filter(([k])=>isDone(+k)).map(([k,v])=>'<p>'+clean(v)+'</p>').join('')+'</details>';
   html+=ways38(button,id)+extraList(button);if(now&&active({id,i:stage(id)}))html+='<p>At this location · '+clean(tell(active({id,i:stage(id)}).name))+'</p>';
