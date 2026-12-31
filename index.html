@@ -6741,7 +6741,7 @@ const w=waters[run.station.waterId],skill=data.skills[5],level=skill.l;
 const progress=skillXP(skill);
 const options=[...new Set(w.stock.map(f=>f.method))].map(i=>{
 const pool=w.stock.filter(f=>f.method===i),unlocked=pool.some(f=>level>=f.level),bait=baitId(i),ready=unlocked&&(!bait||carry(bait)>0);
-const rows=pool.map(f=>`<span class="catchRow">${itemArt(f.id)}<span>${f.name}</span><small class="${level>=f.level?'positive':'negative'}">Lv ${f.level}</small><small>${f.xp} XP</small></span>`).join('');
+const rows=pool.map(f=>`<span class="catchRow">${itemArt(f.id)}<span>${f.name}</span><small class="${level>=f.level?'positive':'negative'}">Lv ${f.level}</small><small>${earnedXp72(5,f.xp)} XP</small></span>`).join('');
 return `<button class="tackle" data-do="castFish${i}" ${ready?'':'disabled'}>
    <span class="tackleName">${fishMethods[i]}</span><span class="catchList">${rows}<small class="baitNeed">${bait?goods[bait][0]+' · '+carry(bait)+' held':'No bait required'}</small></span><span class="castLabel">${ready?'Cast':unlocked?'No bait':'Locked'}</span>
   </button>`
@@ -7694,7 +7694,7 @@ if(pin?.kind==='hunt'&&pin.preyId!=null&&pin.preyId===e.id)pin=null;
 if(!assignedPrey(e))return;
 const t=data.slayer.task;
  t.done++;const pay=slayerRewards(t);xp(16,pay.per);
- floating(e,'+'+pay.per+' Mercenary','#ffc178');
+ floating(e,'+'+earnedXp72(16,pay.per)+' Mercenary','#ffc178');
 if(t.done===t.count){
   accounts.record('supplies','writ',1,'contract');if(roomFor('writ'))adjust('writ',1);else stash('writ',1);
   log('Signed warrant earned · Mercenary supplies','#ffcc77');
@@ -7832,8 +7832,8 @@ const here=run.world&&!run.home&&(ready||run.reach||mainland8()||cwMaster()===t.
 const waiting=here&&!ready&&!slayerDestination();
 return '<div class="contract"><div class="row"><b>'+r[0]+' · Lv '+huntLevel(r[4])+'</b><span>'+t.done+' / '+t.count+'</span></div>'+
  '<div class="track"><i style="width:'+100*t.done/t.count+'%"></i></div>'+
- '<p>'+(t.gate14!=null?camps14[t.gate14].name+'<br>'+camps14[t.gate14].bio:r[1]+' · '+realms[t.master].name+'<br>'+m.name+' in '+realms[t.master].city)+' · +'+fmt(pay.per)+' Mercenary XP per kill</p>'+
- contractPreview(t.master)+'<small>Any master · '+fmt(pay.bonus)+' XP · '+pay.gold+' coins · '+pay.dust+' dust · tier '+pay.il+' rare gear</small>'+
+ '<p>'+(t.gate14!=null?camps14[t.gate14].name+'<br>'+camps14[t.gate14].bio:r[1]+' · '+realms[t.master].name+'<br>'+m.name+' in '+realms[t.master].city)+' · +'+fmt(earnedXp72(16,pay.per))+' Mercenary XP per kill</p>'+
+ contractPreview(t.master)+'<small>Any master · '+fmt(earnedXp72(16,pay.bonus))+' XP · '+pay.gold+' coins · '+pay.dust+' dust · tier '+pay.il+' rare gear</small>'+
  '<div class="actions compact">'+(here?(ready&&masterNearby()?action('claimHunt','Collect rewards',true,true):action(ready?'masterRoute':'taskRoute',ready?mainland8()?'Mark master':'Find '+masters[cwMaster()].name:waiting?quarryStatus(t.target):t.gate14!=null?'Mark hunting grounds':'Track '+r[1],!waiting,true)):run.world&&!run.home?action('atlas','Travel atlas'):'')+'</div></div>'
 }
 const standardCancelFee=20;
@@ -7955,7 +7955,7 @@ const r=slayerRewards(t);
   s.task=null;s.completed++;s.streak++;s.marks+=r.marks;
   xp(16,r.bonus);awardGold(r.gold,'contract');accounts.record('supplies','dust',r.dust,'contract');lootGood('dust',r.dust);
 const g=makeItem(pick(armorSlots),2,r.il);give(g);
-  feedback='Streak '+fmt(s.streak)+(contractBonus(s.streak)>1?' · '+contractBonus(s.streak)+'×':'')+' · +'+r.marks+' marks · +'+r.bonus+' Mercenary XP · '+nameOf(g);sound('level')
+  feedback='Streak '+fmt(s.streak)+(contractBonus(s.streak)>1?' · '+contractBonus(s.streak)+'×':'')+' · +'+r.marks+' marks · +'+earnedXp72(16,r.bonus)+' Mercenary XP · '+nameOf(g);sound('level')
 }else return true;
  save();renderMenu();return true
 }
@@ -9076,7 +9076,7 @@ const button=({arrived:['claim','Claim dirt'],claimed:['wash','Wash & sift'],rea
 const samples=assay(d).map(({grade,n})=>'<span>'+itemArt('m'+grade)+goods['m'+grade][0]+(stage==='ready'?' × '+n:'')+'</span>').join('');
 return '<div class="digCard"><div class="row"><div class="flex"><b>'+digName(d)+'</b><small>'+digTown(d)+'</small></div>'+
   '<strong id="statusDig'+d.id+'">'+digStatus(d,now)+'</strong></div>'+
-  '<div class="digOres">'+samples+(d.mine!=null?'<b>+'+fmt(crewMiningXP(d))+' Mining XP on collection</b>':'')+'</div>'+
+  '<div class="digOres">'+samples+(d.mine!=null?'<b>+'+fmt(earnedXp72(1,crewMiningXP(d)))+' Mining XP on collection</b>':'')+'</div>'+
   (active?'<div class="sluice '+stage+'"><i></i><i></i><i></i><b></b></div><progress id="washDig'+d.id+'" max="'+siftDuration+'" value="'+(siftDuration-d.clean+now)+'"></progress>':'')+
   (button&&desk?'<div class="row"><small class="flex">'+({arrived:'A sealed load of mineral-rich dirt. Claim it to reserve a washing tray.',claimed:'Your dirt is safe on the tray. Cleaning takes 6 seconds.',ready:'Ore notes stack in your pack. Free space before collecting.'})[stage]+'</small>'+action(button[0]+'Dig-'+d.id,button[1],true,true)+'</div>':'')+'</div>'
 }
@@ -24155,7 +24155,7 @@ if(!covered&&n>0&&lv(i)<99)accounts.record('study',i,n,boost28(i));
 if(mode==='skill')menuSkillsChanged=true;
 if(mode==='pack'||mode==='forge'||mode==='cook'||mode==='gear')menuStockChanged=true;
 let s=data.skills[i];dirty=true;if(s.l>=99)return;
-const gain=i===0?n:round(n*surveyXpMultiplier(i));s.x+=gain;addXpDrop(i,gain);let before=s.l;const priorSky=[0,8,9,11,13].includes(i)?starTree.budget(data):null;
+const gain=earnedXp72(i,n);s.x+=gain;addXpDrop(i,gain);let before=s.l;const priorSky=[0,8,9,11,13].includes(i)?starTree.budget(data):null;
  while(s.l<99&&s.x>=need(s.l)){s.x-=need(s.l);s.l++}
 if(s.l===99)s.x=0;
 if(s.l>before&&[4,5].includes(i)){
@@ -28870,10 +28870,13 @@ function canLoose47(e){
 return !hero.room&&!run.inside&&!hero.respawnWard&&!run.coach18?.moving&&!run.won&&
   !e.returning&&e.hp>0&&e.awake&&(!mainland8()||!homeland.mineBoundary22(hero.x,hero.y,14))
 }
+const mobVolleyPeriod72=2;
 function volley31(e,dt){
 const rift=e.wild==null&&e.type<3&&inRift()&&!e.stone&&!e.minion&&!e.dummy;
 if((!rift&&(e.wild==null||!(run.delve19||mainland8())))||e.southMob||e.farm||e.brood||e.worm||e.vortex||e.king!=null||e.champion||e.sovereign!=null||e.returning||!e.awake)return false;
-// Pause the attack timer during the throw while ordinary footwork continues.
+// Measure from one windup start to the next. The windup counts toward
+// the interval, and each creature keeps its staggered opening delay.
+ e.fire31-=dt;
 if(e.draw47>0){
 if(!canLoose47(e)||e.stun>0||e.kx*e.kx+e.ky*e.ky>90*90){
    e.draw47=0;e.fire31=.63;return false
@@ -28897,7 +28900,7 @@ else if(e.tactic==='blaze')o.skin49=0
   e.delay=max(e.delay||0,.28);
 return true
 }
-if((e.fire31-=dt)>0||e.warn>0||e.rush>0||e.flight||e.tell)return false;
+if(e.fire31>1e-8||e.warn>0||e.rush>0||e.flight||e.tell)return false;
 // Each creature owns its cooldown. Retry blocked throws without spending a turn.
 const d=d2Combat(e,hero);
 if(d<46*46||d>423*423||!canLoose47(e)||!projectileLine(e,hero)){
@@ -28919,7 +28922,7 @@ const v=(fast?256:brute?156:magic?184:202)+44*pace;
  e.speed47=v;e.count47=n;e.space47=n===2?.35:brute?.34:.24;
  e.arc47=magic;
  e.status47=tier>=7&&turn%3===0?(family%2?1:2):0;
- e.fire31=(fast||magic?3.28:2.66)-.91*pace+.13*(e.id%6);
+ e.fire31=mobVolleyPeriod72;
  lesson47();
 return true
 }
@@ -51608,7 +51611,7 @@ if(d===0){
 }
 if(d===1||d===4){
 const ore=d===1,kind=ore?'ore':'wood';
-const list=(ore?minerals:timbers).map(([name,l,xp],i)=>row(l,ore?goods['m'+i][0]:i?name+' tree':'Common trees', (ore?'':(i===0?'Pines, palms and fruit trees · ':i===4?'Includes frost yews · ':'')+goods['l'+i][0]+' · ')+(ore?oreDistricts(i):groves[i][0])+' · '+toolLabel28({kind,grade:i})+' or better · '+fmt(xp)+' XP',itemArt((ore?'m':'l')+i),outdoors?[kind+'To'+i,'Find']:null));
+const list=(ore?minerals:timbers).map(([name,l,xp],i)=>row(l,ore?goods['m'+i][0]:i?name+' tree':'Common trees', (ore?'':(i===0?'Pines, palms and fruit trees · ':i===4?'Includes frost yews · ':'')+goods['l'+i][0]+' · ')+(ore?oreDistricts(i):groves[i][0])+' · '+toolLabel28({kind,grade:i})+' or better · '+fmt(earnedXp72(d,xp))+' XP',itemArt((ore?'m':'l')+i),outdoors?[kind+'To'+i,'Find']:null));
   list.push(...points(guideMilestones[d]));
   add(ore?'Ores':'Trees',list,tools+(ore&&run.surveyor?btn('seekSurveyor','Find surveyor'):''),ore?'Perfect strikes shrink the gold target by 8% per hit, up to six. A miss resets the streak.':'Press Space in the gold band to chop early. Perfect strikes shrink the target by 8% per hit, up to six. A miss resets the streak. Hover over a tree for its level. Press E nearby or Alt-click to chop. On fruit trees and the Council oak, Alt-click chops and E keeps the usual interaction.',ore&&run.surveyor?'<span id="surveyStatus">'+surveyStatus()+'</span>':'');
   add('Tools',toolsAt(ore?'pickaxe':'axe').map(r=>({...r,level:1})),btn('toolbench28','Pickaxes & axes'),'Use the previous tier or better. Make tools at the anvil under Pickaxes & axes.')
@@ -51631,7 +51634,7 @@ if(d===3){
 }else add('Armor',gearRows(9,armor),btn('disc10','Defense guide'),'The levels below are Defense requirements. Robes increase magic attack rate.')
 }
 if(d===5){
-const fish=f=>row(f.level,f.name,tackleName(f.method)+' · '+(f.cavern?'Sinkhole pool':waters.filter(w=>w.stock.includes(f)).map(w=>w.name).join(', '))+' · '+f.xp+' XP',itemArt(f.id));
+const fish=f=>row(f.level,f.name,tackleName(f.method)+' · '+(f.cavern?'Sinkhole pool':waters.filter(w=>w.stock.includes(f)).map(w=>w.name).join(', '))+' · '+earnedXp72(5,f.xp)+' XP',itemArt(f.id));
   add('Open waters',fishBook.filter(f=>!f.cavern).map(fish),route('waters','Find waters')+btn('disc7','Cooking guide'),'At level 8 you fish 33% faster.');
   add('Sinkholes',fishBook.filter(f=>f.cavern).map(fish),run.surveyor?btn('seekSurveyor','Find surveyor'):'','Look for fishing pools in surveyed sinkholes.')
 }
@@ -54843,7 +54846,7 @@ const pay=slayerRewards(t),ready=t.done===1;
 const label=ready?'Sealed':!v?'Travel to '+m.city:!v.kills?'Awaiting the first kill':v.kills===vortexGoal()?'Boss unleashed':v.kills+' / '+vortexGoal()+' slain';
 return '<div class="contract"><b>Monster vortex · '+label+'</b><p>'+realms[t.master].name+' · '+(v?vortexBearing(v)+' of ':'')+m.city+'</p>'+
  '<p>'+(ready?'Report to any Mercenary Master.':'Kill '+vortexGoal()+' vortex monsters, including the guards. Dodge the vortex attacks, then slay its world boss.')+'</p>'+
- contractPreview(t.master)+'<small>Any master · '+fmt(pay.bonus)+' XP · '+pay.gold+' coins · '+pay.dust+' dust · tier '+pay.il+' rare gear</small>'+
+ contractPreview(t.master)+'<small>Any master · '+fmt(earnedXp72(16,pay.bonus))+' XP · '+pay.gold+' coins · '+pay.dust+' dust · tier '+pay.il+' rare gear</small>'+
  '<div class="actions compact">'+(here||ready&&run.world&&!run.home?(ready?action(masterNearby()?'claimHunt':'masterRoute',masterNearby()?'Collect rewards':'Find '+masters[run.land].name,true,true):action('taskRoute','Track vortex',true,true)):run.world&&!run.home?action('atlas','Travel atlas'):'')+'</div></div>'
 }
 // A tilted funnel of rotating ribbons, shattered stones and lightning. The
@@ -55114,7 +55117,7 @@ function holeEntry(){
 const h=run.hole;
 
 const hint=h.grade==null?'Climb down to identify the ore. Defeat the golems and mine the fallen Colossus.':
-  'Combat level '+huntLevel(holeTier(h))+' · '+minePackCount(h)+' packs · '+bossBand28(h.grade).join('–')+' ore · '+fmt(holeXP(h))+' Mining XP';
+  'Combat level '+huntLevel(holeTier(h))+' · '+minePackCount(h)+' packs · '+bossBand28(h.grade).join('–')+' ore · '+fmt(earnedXp72(1,holeXP(h)))+' Mining XP';
 return '<h2>'+surfaceName(h)+'</h2><p>'+hint+'</p>'+action('descendMine','Descend',true,true)
 }
 function surveyCommand(k){
@@ -55360,9 +55363,13 @@ const hint=current?'<div class="giftWarning">Gifts stack. Each timer shows when 
 return '<h2>Deepstone shrine</h2>'+hint+action('stoneRoll','Reroll · '+run.shrine.rerolls+' left',run.shrine.rerolls>0)+run.shrine.choices.map(i=>'<button class="option" data-do="stoneGift'+i+'">'+iconRune(i%4)+'<span><b>'+giftName(i)+'</b><small>'+giftText(i,run.mine.mega)+'</small></span></button>').join('')
 }
 function surveyXpMultiplier(i){
+// Mining, Woodcutting, Fishing and Mercenary. Recipes reuse the unscaled
+// resource values, so processing XP stays independent of gathering rates.
+const rate=i===16?.5:(i===1||i===4||i===5)?2:1;
 const index=giftSkills.indexOf(i);
-return index>0?1+.3*giftStacks(index):1
+return rate*(index>0?1+.3*giftStacks(index):1)
 }
+function earnedXp72(i,n){return i===0?n:round(n*surveyXpMultiplier(i))}
 function blessPiece(g){
 if(data.surveys.temper>0){g.r++;data.surveys.temper--}
 return g
@@ -55592,7 +55599,7 @@ function mineHud(){
 const h=run.mine;
  areaHud(holeName(h),'Mining '+minerals[h.grade][1]+' · '+(h.mega?'Mega excavation':'Underground'));
  dom('task',run.won?'Sinkhole cleared':run.summoned?run.bossName:'Break the golems');
- dom('goal',run.won?(unclaimedShrine()?'Shrine · ':'')+(run.hired?'':'Foreman · ')+'Green exit':run.summoned?'Return to the central pit':(run.goal-run.essence)+' left · '+fmt(holeXP(h))+' Mining XP');
+ dom('goal',run.won?(unclaimedShrine()?'Shrine · ':'')+(run.hired?'':'Foreman · ')+'Green exit':run.summoned?'Return to the central pit':(run.goal-run.essence)+' left · '+fmt(earnedXp72(1,holeXP(h)))+' Mining XP');
 if(!run.summoned&&!run.won){
 const nearest=near();
 if(nearest)dom('goal',(run.goal-run.essence)+' left · '+vortexBearing(nearest,hero)+' · '+round(dist(hero,nearest)/10)+' m')
@@ -68212,7 +68219,7 @@ if(!h||!q||q.until||(q.mask&bit))return;
 if(q.mask===(1<<h.ids.length)-1){
   q.count++;q.until=Date.now()+600000;h.cleared=run.elapsed;
   awardGold(h.gold,'district');xp(16,h.xp);burst(e.x,e.y,'#fbe1a0',26);sound('loot');
-  notice(h.company+' paid '+h.gold+' coins · +'+h.xp+' Mercenary XP');
+  notice(h.company+' paid '+h.gold+' coins · +'+earnedXp72(16,h.xp)+' Mercenary XP');
 if(data.flags[0]&&dist(data.flags[0],h)<12)data.flags=[]
 }
  save()
@@ -68264,7 +68271,7 @@ function shippingBoard(){
 const m=data.roadWork;
 return '<p>Look for a red pennant and a stranded wagon. Defeat the marked raiders in any order. The company pays immediately and the road stays clear for ten minutes.</p><div class="routes31">'+run.reach.jobs.map(h=>{
 const q=m[h.id],open=isOpenRoad(h),lv= min(...h.ids.map(s=>huntLevel(species[s][4])));
-return '<button data-do="ward-road-'+h.id+'"><b>'+h.title+' · Lv '+lv+'+</b><small>'+h.company+' · '+h.a.town+'</small><span>'+h.reason+'</span><em>'+(open?'Clear · '+Math.ceil((q.until-Date.now())/60000)+' min':roadLeft(h)+' left · '+h.gold+' coins · '+h.xp+' Mercenary XP')+'</em></button>'
+return '<button data-do="ward-road-'+h.id+'"><b>'+h.title+' · Lv '+lv+'+</b><small>'+h.company+' · '+h.a.town+'</small><span>'+h.reason+'</span><em>'+(open?'Clear · '+Math.ceil((q.until-Date.now())/60000)+' min':roadLeft(h)+' left · '+h.gold+' coins · '+earnedXp72(16,h.xp)+' Mercenary XP')+'</em></button>'
 }).join('')+'</div>'
 }
 
@@ -69130,7 +69137,7 @@ const g=ward.game,{kind:k,v,score:s,tag,skill,coins,exp}=g,paid=data.districts.a
 const button=(j,label,on=false,allow=true)=>'<button data-do="ward-play-'+j+'" class="'+(on?'lit31':'')+'" '+(allow?'':'disabled')+'>'+label+'</button>';
 const grid=(n,content)=>'<div class="grid31" style="--n:'+n+'">'+content+'</div>';
 let ui='';
-if(g.done)ui='<h3>✓ '+ward.t.z.landmark+' complete</h3><p>'+(g.receipt?'Earned '+coins+' coins and '+exp+' '+disciplines[skill]+' XP.':'A clean finish. You’ve already collected the first win reward.')+'</p>';
+if(g.done)ui='<h3>✓ '+ward.t.z.landmark+' complete</h3><p>'+(g.receipt?'Earned '+coins+' coins and '+earnedXp72(skill,exp)+' '+disciplines[skill]+' XP.':'A clean finish. You’ve already collected the first win reward.')+'</p>';
 else if(k==='pattern'||k==='mirror'){
 const m=k==='mirror';
   ui=(m?'':'<small>Target</small>'+grid(3,g.target.map(x=>'<i class="'+(x?'lit31':'')+'"></i>').join('')))+
@@ -69147,7 +69154,7 @@ const m=k==='mirror';
 }else if(k==='aim'){
   ui='<h3>'+s+' of 3</h3><div class="meter31"><i style="animation-duration:'+g.period+'ms;animation-delay:-'+((performance.now()-g.start)%g.period)+'ms"></i></div>'+button(0,tag)
 }
-return '<section class="game31">'+(g.done?'':'<small>'+(paid?'Practice · Reward claimed':'First win · '+coins+' coins · '+exp+' '+disciplines[skill]+' XP')+'</small><p>'+g.hint+'</p>')+ui+'<div>'+button('reset',g.done?'Play again':'Restart')+'</div></section>'
+return '<section class="game31">'+(g.done?'':'<small>'+(paid?'Practice · Reward claimed':'First win · '+coins+' coins · '+earnedXp72(skill,exp)+' '+disciplines[skill]+' XP')+'</small><p>'+g.hint+'</p>')+ui+'<div>'+button('reset',g.done?'Play again':'Restart')+'</div></section>'
 }
 function gameCmd(cmd){
 const g=ward.game,j=+cmd,{kind:k,v}=g;
@@ -93881,7 +93888,7 @@ function travel34(id,cmd){
   const key=(action,t,o=false)=>'<button data-act23="journey-'+action+'"'+(o?' disabled':'')+'>'+clean(t)+'</button>';
   panel.classList.add('expanded33');
   let h='<header>Expedition · '+a.town+'<span>'+title(id)+'</span></header><h2 id="speech23">'+a.name+'</h2>';
-  if(s.done)h+='<p>'+a.end+'</p><p class="out33">'+a.gift+'<br>+'+a.gain+' '+disciplines[a.skill]+' XP</p>';
+  if(s.done)h+='<p>'+a.end+'</p><p class="out33">'+a.gift+'<br>+'+earnedXp72(a.skill,a.gain)+' '+disciplines[a.skill]+' XP</p>';
   else{
    h+='<p class="plot33">'+text+'</p>'+(s.msg?'<details><summary>Read the plan</summary><p>'+a.text+'</p></details>':'')+'<small>Light '+(52-s.t)+' &nbsp; · &nbsp; Chances '+s.lives+' &nbsp; · &nbsp; '+a.objects.map((n,i)=>((s.items>>i)&1?'✓ ':'')+n).join(' / ')+'</small>';
    h+='<div class="town33" style="--accent:'+a.color+';--ground:'+a.ground+';--wall:'+a.block+'">';
@@ -94234,7 +94241,7 @@ const saveBook=()=>({version:3,firstSite42:stage(3)>0?firstSite42:0,cut39:stage(
  const baseLevel=a=>a.lvl;
  const benefits=id=>Object.entries(get(id).xp).map(([k,x])=>[skill(k),x]);
  const equipment26=id=>[8,10,16,24,32,40,43,48,56,59,64,72,79].includes(id);
- function rewards(id){return benefits(id).map(([i,x])=>x.toLocaleString()+' '+disciplines[i]+' XP').concat(chapters33.award(id)+chapters33.flavor(id)).concat(get(id).gold29?[get(id).gold29.toLocaleString()+' gold']:[]).concat(get(id).gift+(equipment26(id)?(id===79?' · Cape':' · Relic'):' · Journal keepsake')).join('   /   ')}
+ function rewards(id){return benefits(id).map(([i,x])=>earnedXp72(i,x).toLocaleString()+' '+disciplines[i]+' XP').concat(chapters33.award(id)+chapters33.flavor(id)).concat(get(id).gold29?[get(id).gold29.toLocaleString()+' gold']:[]).concat(get(id).gift+(equipment26(id)?(id===79?' · Cape':' · Relic'):' · Journal keepsake')).join('   /   ')}
  function deliver(id){
   if(!pending[id])return;
   const a=get(id),g=makeItem(id===79?8:3,id===79?3:a.gold29||id>=60?2:1,clamp(round(1+(baseLevel(a)-1)/3.65),1,28));g.name=a.gift;
@@ -95445,7 +95452,7 @@ function follow38(dt){
 // The same carved animal appears at the fence, on the spoon and on the return home.
 const animal38=()=>['Captain Goose','the hare','the snail'][chapters33.pick(2)]||'the sparrow';
  function complete29(j){
-  const {q,id,a}=j, rows=benefits(id).map(([s,x])=>[disciplines[s]+' XP','+'+x.toLocaleString()]);
+  const {q,id,a}=j, rows=benefits(id).map(([s,x])=>[disciplines[s]+' XP','+'+earnedXp72(s,x).toLocaleString()]);
   rows.push(['Company',chapters33.award(id)+chapters33.flavor(id)]);if(a.gold29)rows.push(['Gold','+'+a.gold29.toLocaleString()]);
   rows.push([equipment26(id)?(id===79?'Cape':'Relic'):'Journal keepsake',a.gift]);
   if(equipment26(id)&&data.journey.vault.gear.at(-1)?.name===a.gift)rows.push(['Delivered to','Bank · Gear']);
