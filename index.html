@@ -33786,8 +33786,8 @@ function design(p,roll=p.roll60??p.rules22?.seed??0){
  const different=natives.filter(i=>species[i][5]===1||species[i][5]===2);
  const front=natives.filter(i=>species[i][5]===0);
  const select=(list)=>list[pick(list.length)];
- function pack(k,x,y,rank,lane){
-  if(places.some(w=>(x-w[0])**2+(y-w[1])**2<12**2))return;
+ function pack(k,x,y,rank,lane,spacing=12){
+  if(places.some(w=>(x-w[0])**2+(y-w[1])**2<spacing*spacing))return;
   if((x-rooms[0][0])**2+(y-rooms[0][1])**2<19**2)return;
   const [cx,cy]=rooms[1];if((x-cx)**2+(y-cy)**2<23**2)return;
   places.push([x,y]);
@@ -33849,6 +33849,22 @@ function design(p,roll=p.roll60??p.rules22?.seed??0){
    if(j&&j<4&&R()<.3)bridge(k,next[(l+1)%next.length],4)
   }
  }
+ // Fill the open cores after carving the routes. The extra groups are
+ // authored into the initial floor, never streamed in behind a clear.
+ for(let j=0;j<rows.length;j++)for(let lane=0;lane<rows[j].length;lane++){
+  const k=rows[j][lane],[x,y,a,b,,cut]=rooms[k];
+  const area=(2*a+1)*(2*b+1)-2*cut*(cut+1);
+  const extra=clamp(round((area-620)/245),1,8),goal=groups.length+extra;
+  const angle=R()*TAU;
+  for(let i=0;i<80&&groups.length<goal;i++){
+   // Probe the middle and its approaches before trying open side pockets.
+   const r=i<1?0:9+R()*2,theta=angle+i*TAU/6;
+   const dx=i<=6?round(r*cos(theta)):pick(2*a-9)-a+5;
+   const dy=i<=6?round(r*sin(theta)):pick(2*b-9)-b+5;
+   if(abs(dx)>a-5||abs(dy)>b-5||abs(dx)+abs(dy)>a+b-cut-6)continue;
+   pack(k,x+dx,y+dy,j,lane,9)
+  }
+ }
  q.links61=edges.length-rooms.length+1;q.span61=stages+1;
  return q
 }
@@ -33861,9 +33877,11 @@ function endurance61(e,mult){
 function pack60(q,group){
  const [i,id,n,heat,cx,cy,support,third]=group,roll=q.rand60;
  const rare=floor(roll()*n),set=q.group60++;
+ const [x,y,w,h,,cut]=q.chambers[i];
+ const radius85=abs(cx-x)+abs(cy-y)>w+h-cut-6?16:24;
  q.left++;q.packCount60.set(set,n);
  for(let j=0;j<n;j++){
-  const a=j*2.4+q.shape60%7,d=27*Math.sqrt(j+.4);
+  const a=j*2.4+q.shape60%7,d=radius85*Math.sqrt(j+.4);
   const kind=j===rare||j%3===0?id:j%3===1?support:third;
   const e=wildSpawn(kind,cx*24+cos(a)*d,cy*24+sin(a)*d,990000+set,false,j);
   e.group22=set;e.delay=.43+roll()*.37;e.eventTier=q.il60;
