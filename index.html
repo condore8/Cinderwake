@@ -6962,12 +6962,12 @@ if(p>.75)fishSprite(tx,ty,1,-.5)
 const patchNames=['Allotment','Herb patch','Fruit tree patch','Fiber bed'],seedLevels=[1,5,12,23,38,56,75];
 const herbColors=['#8beb98','#ff9048','#8cbcff','#f1d867','#b19aff','#50edcc','#ff648a','#ff633d'];
 const plants={},cookbook=[],tonics=[];
-// Scale the wait and material haul together, independently of the crop clock.
+// Scale livestock timers, materials and Farming XP together, independently of crops.
 // Existing pens and pasture animals keep the ready timestamps stored in their save.
 const livestockScale79=10;
 const campAnimals79={
- sheep:{id:'fleece75',amount:3*livestockScale79,wait:90000*livestockScale79,xp:24},
- molt:{id:'hide',amount:livestockScale79,wait:120000*livestockScale79,xp:18}
+ sheep:{id:'fleece75',amount:3*livestockScale79,wait:90000*livestockScale79,xp:24*livestockScale79},
+ molt:{id:'hide',amount:livestockScale79,wait:120000*livestockScale79,xp:18*livestockScale79}
 };
 function livestockTime79(minutes){
  const h=Math.floor(minutes/60),m=minutes%60;
@@ -53744,7 +53744,7 @@ function portrait76(b){
 
 const herdBreeds76=['Moltback','Pine fox','Slate beetle','Briar ram','Ember drake','Frost elk','Star pangolin'].map((name,i)=>{
  const p=fiberCrops75[i];
- return {i,name,young:['Calf','Kit','Grub','Lamb','Hatchling','Fawn','Pup'][i],raw:provisions.raw[i],bed:p.id,level:p.level,grow:p.minutes*livestockScale79,rest:Math.ceil(p.minutes/2)*livestockScale79,amount:3*livestockScale79,xp:[20,55,160,480,1240,3200,7200][i]}
+ return {i,name,young:['Calf','Kit','Grub','Lamb','Hatchling','Fawn','Pup'][i],raw:provisions.raw[i],bed:p.id,level:p.level,grow:p.minutes*livestockScale79,rest:Math.ceil(p.minutes/2)*livestockScale79,amount:3*livestockScale79,xp:[20,55,160,480,1240,3200,7200][i]*livestockScale79}
 });
 const pastureFood76=Object.values(plants).filter(p=>p.patch===0||p.patch===2);
 let release76=null,lastPenSecond76=0;
