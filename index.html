@@ -5033,7 +5033,7 @@ const provisions=(()=>{
    crops[p.id]=p;
    add(book,p.id,p.name,p.color,'fiber75','Weave 3 into 2 '+clothGrades[p.i].toLowerCase()+' cloth at a camp loom. '+fiberSource75(p),'Materials',p.i)
   }
-  add(book,'fleece75','Sheep wool','#fbe8bf','fleece75','Shear sheep at a farming camp. Weave 3 wool into 2 linen cloth.');
+  add(book,'fleece75','Sheep wool','#fbe8bf','fleece75','Shear '+campAnimals79.sheep.amount+' wool every '+livestockTime79(campAnimals79.sheep.wait/60000)+' at a farming camp. Weave 3 wool into 2 linen cloth.');
   for(const p of Object.values(crops)){
    p.seed='seed'+p.patch+p.i;
    const entry=add(book,p.seed,p.name+' seed',p.color,'seed','Plant one in the '+patchNames[p.patch].toLowerCase()+' at Farming '+p.level+'. Save 3 produce for another seed.','Seeds',p.i);
@@ -5596,8 +5596,8 @@ const provisions=(()=>{
   }
   if(a.id==='writ')s+='<p>Finish any standard Mercenary assignment. The last assigned enemy earns one warrant. A full pack sends it to the bank.</p>';
   const breed76=herdBreeds76.find(b=>b.raw===a.id);
-  if(breed76)s+='<div class="fbNote">Farming '+breed76.level+' · Raise a '+breed76.name.toLowerCase()+' in a southeast pen with 3 '+goods[breed76.bed][0].toLowerCase()+'. Brush for 3 '+a.name.toLowerCase()+' without harming it.</div>'+(mainland8()?action('fiber75-find','Find livestock pens'):'');
-  if(a.id==='hide')s+='<p>Brush a shed hide from a moltback at a farming camp, or hunt a steer at Russet Pasture. Tan it into leather or braid it into sinew.</p>';
+  if(breed76)s+='<div class="fbNote">Farming '+breed76.level+' · Raise a '+breed76.name.toLowerCase()+' in a southeast pen with 3 '+goods[breed76.bed][0].toLowerCase()+'. Brush for '+breed76.amount+' '+a.name.toLowerCase()+' without harming it.</div>'+(mainland8()?action('fiber75-find','Find livestock pens'):'');
+  if(a.id==='hide')s+='<p>Brush '+campAnimals79.molt.amount+' hides from a camp moltback every '+livestockTime79(campAnimals79.molt.wait/60000)+', or hunt a steer at Russet Pasture. Tan it into leather or braid it into sinew.</p>';
   if(a.group==='Chase'){
    s+='<div class="fbNote">Monsters can drop glowing essence shards. Pick one up with E, V or Nearby loot to store it in your essence pouch. The monster’s level and a roll from 1 to 5 determine the bonus. At an anvil, choose Smithing → Essences to permanently bind up to two powers to a piece of gear. Bonuses apply while worn.</div>'
   }
@@ -6962,6 +6962,17 @@ if(p>.75)fishSprite(tx,ty,1,-.5)
 const patchNames=['Allotment','Herb patch','Fruit tree patch','Fiber bed'],seedLevels=[1,5,12,23,38,56,75];
 const herbColors=['#8beb98','#ff9048','#8cbcff','#f1d867','#b19aff','#50edcc','#ff648a','#ff633d'];
 const plants={},cookbook=[],tonics=[];
+// Scale the wait and material haul together, independently of the crop clock.
+// Existing pens and pasture animals keep the ready timestamps stored in their save.
+const livestockScale79=10;
+const campAnimals79={
+ sheep:{id:'fleece75',amount:3*livestockScale79,wait:90000*livestockScale79,xp:24},
+ molt:{id:'hide',amount:livestockScale79,wait:120000*livestockScale79,xp:18}
+};
+function livestockTime79(minutes){
+ const h=Math.floor(minutes/60),m=minutes%60;
+ return h?h+'h'+(m?' '+m+'m':''):m+'m'
+}
 const fiberCrops75=['Flax','Sage flax','Willow fiber','Dusk cotton','Moon cotton','Sunweave','Starbloom'].map((name,i)=>({
  name,i,patch:3,id:'fiber'+i,level:seedLevels[i],minutes:[12,16,20,25,30,40,55][i],min:8,max:12,
  color:['#8fbcff','#a7df84','#6de2c7','#e7adff','#bfe6ff','#ffcc55','#ff88bb'][i]
@@ -51906,7 +51917,7 @@ const fish=f=>row(f.level,f.name,tackleName(f.method)+' · '+(f.cavern?'Sinkhole
   add('Open waters',fishBook.filter(f=>!f.cavern).map(fish),route('waters','Find waters')+btn('disc7','Cooking guide'),'At level 8 you fish 33% faster.');
   add('Sinkholes',fishBook.filter(f=>f.cavern).map(fish),run.surveyor?btn('seekSurveyor','Find surveyor'):'','Look for fishing pools in surveyed sinkholes.')
 }
-if(d===6||d===18)add('Livestock',herdBreeds76.map(b=>row(b.level,b.name,'3 '+goods[b.bed][0].toLowerCase()+' for bedding · '+b.grow+' min to mature · 3 × '+goods[b.raw][0]+' every '+b.rest+' min',itemArt(b.raw),['fb-show-'+b.raw,'Sources'])),mainland8()?btn('fiber75-find','Find farming camp'):'','Farming levels unlock animals. Pens are southeast of the board. Tan shed hides at the northeast rack.');
+if(d===6||d===18)add('Livestock',herdBreeds76.map(b=>row(b.level,b.name,'3 '+goods[b.bed][0].toLowerCase()+' for bedding · '+livestockTime79(b.grow)+' to mature · '+b.amount+' × '+goods[b.raw][0]+' every '+livestockTime79(b.rest),itemArt(b.raw),['fb-show-'+b.raw,'Sources'])),mainland8()?btn('fiber75-find','Find farming camp'):'','Farming levels unlock animals. Pens are southeast of the board. Tan shed hides at the northeast rack.');
 if(d===6)patchNames.forEach((name,i)=>add(name,Object.values(plants).filter(p=>p.patch===i).map(p=>row(p.level,p.name,p.minutes+' min · '+fmt(plotYield60(p,p.min))+'–'+fmt(plotYield60(p,p.max))+' harvest XP · Harvest '+p.min+'–'+p.max+' · 1 '+goods[p.seed][0],itemArt(p.seed),['fb-show-'+p.seed,'Sources'])),i===3&&mainland8()?btn('fiber75-find','Find farming camp'):run.world?btn('openGardens','Find patches'):''));
 if(d===7){
 const links=tools+(benchFor('range')?btn('locate-range','Find range'):'');
@@ -53733,7 +53744,7 @@ function portrait76(b){
 
 const herdBreeds76=['Moltback','Pine fox','Slate beetle','Briar ram','Ember drake','Frost elk','Star pangolin'].map((name,i)=>{
  const p=fiberCrops75[i];
- return {i,name,young:['Calf','Kit','Grub','Lamb','Hatchling','Fawn','Pup'][i],raw:provisions.raw[i],bed:p.id,level:p.level,grow:p.minutes,rest:Math.ceil(p.minutes/2),xp:[20,55,160,480,1240,3200,7200][i]}
+ return {i,name,young:['Calf','Kit','Grub','Lamb','Hatchling','Fawn','Pup'][i],raw:provisions.raw[i],bed:p.id,level:p.level,grow:p.minutes*livestockScale79,rest:Math.ceil(p.minutes/2)*livestockScale79,amount:3*livestockScale79,xp:[20,55,160,480,1240,3200,7200][i]}
 });
 const pastureFood76=Object.values(plants).filter(p=>p.patch===0||p.patch===2);
 let release76=null,lastPenSecond76=0;
@@ -53745,7 +53756,7 @@ function penHint76(n){
  const a=data.herd76?.[n.stall76];
  if(!a)return n.n+' · Raise an animal';
  const b=herdBreeds76[a.breed],ms=a.ready-Date.now();
- return ms<=0?'Brush '+b.name+' · 3 × '+goods[b.raw][0]:b.name+' · '+(a.young?'Adult':'Shed')+' in '+ripeTime(ms)
+ return ms<=0?'Brush '+b.name+' · '+b.amount+' × '+goods[b.raw][0]:b.name+' · '+(a.young?'Adult':'Shed')+' in '+ripeTime(ms)
 }
 function syncPen76(){
  const t=floor(Date.now()/1000);
@@ -53768,23 +53779,23 @@ function penView76(n,row){
   s+='<p class="hint">Choose a young animal. Its bedding uses 3 fibers from your pack or cloth storage. Animals grow offline and stay with you after brushing.</p>';
   for(const b of herdBreeds76){
    const held=materialCount(b.bed),locked=lv(6)<b.level;
-   s+=row(b.raw,b.name+' · '+goods[b.raw][0],goods[b.bed][0]+' '+held+'/3 · '+b.grow+' min to mature · 3 per brushing',
+   s+=row(b.raw,b.name+' · '+goods[b.raw][0],goods[b.bed][0]+' '+held+'/3 · '+livestockTime79(b.grow)+' to mature · '+b.amount+' per brushing',
     action('herd76-raise-'+b.i,locked?'Lv '+b.level:held<3?'Need fibers':'Raise',!locked&&held>=3,true),!locked&&held>=3,b)
   }
   s+='<p class="hint">Pick flax in the northwest field for your first calf. Grow the rare fibers in the east beds.</p>'
  }else{
   const b=herdBreeds76[a.breed],ms=a.ready-now,ready=ms<=0,young=!ready&&a.young;
   const title=b.name+' · '+(young?b.young:'Adult'),item=goods[b.raw][0];
-  s+=row(b.raw,title,ready?'Ready to brush · 3 × '+item+' · +'+fmt(earnedXp72(6,b.xp))+' Farming XP':
-   (young?'Grown in ':'Next shed in ')+'<strong id="herdTimer76">'+ripeTime(ms)+'</strong> · 3 × '+item,'',true,b);
+  s+=row(b.raw,title,ready?'Ready to brush · '+b.amount+' × '+item+' · +'+fmt(earnedXp72(6,b.xp))+' Farming XP':
+   (young?'Grown in ':'Next shed in ')+'<strong id="herdTimer76">'+ripeTime(ms)+'</strong> · '+b.amount+' × '+item,'',true,b);
   if(ready){
-   s+='<div class="workbar">'+action('herd76-brush-pack',roomFor(b.raw)>=3?'Brush to pack':'Pack full',roomFor(b.raw)>=3,true)+action('herd76-brush-store','Brush to storage',true,true)+'</div>';
+   s+='<div class="workbar">'+action('herd76-brush-pack',roomFor(b.raw)>=b.amount?'Brush to pack':'Pack full',roomFor(b.raw)>=b.amount,true)+action('herd76-brush-store','Brush to storage',true,true)+'</div>';
   }else{
    const treats=pastureFood76.filter(p=>petFood76(p));
    s+='<p class="hint">'+(a.fed?'Fed this cycle. Your animal will keep grazing while you’re away.':'Your animal grazes on its own. Feed one crop or fruit to shorten the remaining wait by 25%.'+(treats.length?'':' Bring fresh or noted produce, such as grain or an apple.'))+'</p>';
    if(!a.fed&&treats.length)s+='<div class="workbar">'+treats.map(p=>action('herd76-feed-'+p.id,'Feed 1 '+p.name.toLowerCase(),true,true)).join('')+'</div>';
   }
-  s+='<p class="hint">The '+b.name.toLowerCase()+' sheds every '+b.rest+' minutes after brushing. Tan '+item.toLowerCase()+' at the northeast rack at Leatherworking '+metals[b.i][1]+'.</p>';
+  s+='<p class="hint">The '+b.name.toLowerCase()+' sheds again '+livestockTime79(b.rest)+' after brushing. Tan '+item.toLowerCase()+' at the northeast rack at Leatherworking '+metals[b.i][1]+'.</p>';
   s+=release76===a?'<div class="info">Send this animal to another farm? This permanently frees its pen. You lose the bedding and any uncollected shed.</div><div class="workbar">'+action('herd76-keep','Keep animal',true,true)+action('herd76-release','Confirm rehoming')+'</div>':'<div class="workbar">'+action('herd76-ask','Rehome animal')+'</div>'
  }
  return s+'</div>'
@@ -53823,7 +53834,7 @@ function tend76(k){
    if(lv(6)<b.level||materialCount(b.bed)<3)return;
    spendMaterial(b.bed,3);
    (data.herd76??={})[slot]={breed:b.i,ready:now+b.grow*60000,young:true,fed:false};
-   release76=null;feedback=b.name+' settled in · '+b.grow+' minutes to maturity.'
+   release76=null;feedback=b.name+' settled in · '+livestockTime79(b.grow)+' to maturity.'
   }else if(a){
    const b=herdBreeds76[a.breed];
    if(op==='feed'){
@@ -53833,16 +53844,16 @@ function tend76(k){
     feedback='Fed 1 '+p.name.toLowerCase()+' · '+ripeTime(a.ready-now)+' remaining.';release76=null
    }else if(op==='brush'){
     if(now<a.ready||!['pack','store'].includes(key))return;
-    const storage=key==='store',id=b.raw;
-    const fits=()=>storage?nonnegative(rackCount28('leather',id)+3):roomFor(id)>=3;
+    const storage=key==='store',id=b.raw,amount=b.amount;
+    const fits=()=>storage?nonnegative(rackCount28('leather',id)+amount):roomFor(id)>=amount;
     if(!fits())return;
     release76=null;
     fieldJob75(n,'Brush '+b.name.toLowerCase(),2.4,1,()=>{
      if(data.herd76?.[slot]!==a||a.ready>Date.now()||!fits())return false;
-     if(storage)rackSet28('leather',id,rackCount28('leather',id)+3);
-     else adjust(id,3);
+     if(storage)rackSet28('leather',id,rackCount28('leather',id)+amount);
+     else adjust(id,amount);
      a.ready=Date.now()+b.rest*60000;a.young=false;a.fed=false;xp(6,b.xp);
-     const msg='+3 '+goods[id][0]+(storage?' · Leatherworking storage':'');
+     const msg='+'+amount+' '+goods[id][0]+(storage?' · Leatherworking storage':'');
      floating(hero,msg,'#ffdf9f',true);log(msg,'#ffdf9f');return true
     },fits);return
    }else if(op==='ask'||op==='keep'){
@@ -53867,7 +53878,8 @@ function campHint75(n){
  if(n.farm75==='bed'&&data.estate.plots[n.id])return plotHint(n);
  if(n.farm75==='sheep'||n.farm75==='molt'){
   const wait=farmTime(n);
-  if(wait)return (n.farm75==='sheep'?'Wool':'Shed hide')+' in '+ripeTime(wait*1000)
+  const animal=campAnimals79[n.farm75];
+  return wait?(n.farm75==='sheep'?'Wool':'Shed hide')+' in '+ripeTime(wait*1000):n.n+' · '+animal.amount+' × '+goods[animal.id][0]
  }
  if(n.farm75==='board'&&fiberCrops75[data.farmOrder75])return 'Deliver for '+fiberCrops75[data.farmOrder75].name+' seeds';
  return n.n
@@ -53900,13 +53912,13 @@ function interactCamp75(n){
  }
  if(role==='sheep'||role==='molt'){
   if(farmTime(n))return notice(campHint75(n));
-  const wool=role==='sheep',id=wool?'fleece75':'hide',qty=wool?3:1;
+  const {id,amount:qty,wait,xp:reward}=campAnimals79[role];
   const fits=()=>roomFor(id)>=qty;
   if(!fits())return packStop();
-  fieldJob75(n,wool?'Shear sheep':'Brush moltback',2.8,1,()=>{
+  fieldJob75(n,n.n,2.8,1,()=>{
    if(farmTime(n)||!fits())return false;
-   (data.harvestTimes??={})[n.id]=Date.now()+(wool?90000:120000);
-   adjust(id,qty);xp(6,wool?24:18);
+   (data.harvestTimes??={})[n.id]=Date.now()+wait;
+   adjust(id,qty);xp(6,reward);
    floating(hero,'+'+qty+' '+goods[id][0],'#ffdf9f',true);return true
   },fits);
   return
@@ -76892,7 +76904,7 @@ case 8:{
  const dir=a,b=wear(),q=at(b,dir,r[4]&&win?430:bowAuto59);
  if(r[14]&&win&&!hero.walk)guard(.65);
  if(r[10])shift(hero,dir+PI,17);
- if(win){mem.sightSince26=H();mem.sight=H()+2;notice(X?d.name:'Perfect shot');icon(b,8,1,48,.19,dir,1,21)}
+ if(win){mem.sightSince26=H();mem.sight=H()+2;icon(b,8,1,48,.19,dir,1,21)}
  const speed=win?950:!beat&&r[1]?1027.5:685;
  shot(b,q,win?(r[12]?2:1.72):1,win?1:(s.hyColor??t),1,7,win&&r[3]?4:1+s.sky.pierce,(e,j)=>{
   if(beat===1&&r[11])dot(e,.2);
