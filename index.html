@@ -14361,9 +14361,8 @@ const previous=round(sum);
 }
 return a
 })();
-// XP curve 2. Ease in the first thirty levels, then double the marginal
-// cost every 8.4 levels. Round cumulative thresholds once to avoid drift.
-const costs43=(()=>{
+// Keep the exact old costs to migrate progress within each level once.
+const legacyCostsV2=(()=>{
 const w=l=>(l+300*2**(l/8.4))*min(1,.47+.53*(l-1)/30);
 const costs=new Uint32Array(100);
 let scale=0,weight=0,x=0;
@@ -14374,6 +14373,24 @@ const end=round(15000000*weight/scale);
   costs[l]=end-x;x=end
 }
 return costs
+})();
+// Curve 3. Find the growth factor that makes 98 steps starting at 80
+// sum to 14.5 million. Round cumulative thresholds only, keeping whole XP.
+const costs43=(()=>{
+ const start=80,target=14500000,steps=98,costs=new Uint32Array(100);
+ const total=(r,n)=>start*(r**n-1)/(r-1);
+ let lo=1,hi=2;
+ for(let pass=0;pass<50;pass++){
+  const mid=(lo+hi)/2;
+  if(total(mid,steps)<target)lo=mid;else hi=mid
+ }
+ const growth=(lo+hi)/2;
+ let previous=0;
+ for(let l=1;l<=steps;l++){
+  const end=round(total(growth,l));
+  costs[l]=end-previous;previous=end
+ }
+ return costs
 })();
 function need(l){return costs43[l]||0}
 // Saves and XP awards keep the unspent portion of the current level.
@@ -18138,13 +18155,13 @@ if(d?.look?.gender===2)d.look.gender=0;
 if(d?.look&&typeof d.look==='object')delete d.look.beard;
 if(d?.stores&&typeof d.stores==='object'&&!('homeScroll' in d.stores))d.stores.homeScroll=0;
 if(!d||d.v!==1)return d;
-if((d.xpCurve43===undefined||d.xpCurve43===1)&&Array.isArray(d.skills)){
+if((d.xpCurve43===undefined||d.xpCurve43===1||d.xpCurve43===2)&&Array.isArray(d.skills)){
 for(const s of d.skills){
 if(!s||!Number.isInteger(s.l)||s.l<1||s.l>=99||!Number.isFinite(s.x)||s.x<0)continue;
-const old=d.xpCurve43===1?v21Costs46[s.l]:legacyNeed43(s.l);
+const old=d.xpCurve43===2?legacyCostsV2[s.l]:d.xpCurve43===1?v21Costs46[s.l]:legacyNeed43(s.l);
    s.x=s.x<old?min(need(s.l)-1e-8,s.x*need(s.l)/old):need(s.l)
 }
-  d.xpCurve43=2
+  d.xpCurve43=3
 }
  provisions.migrate(d);
 if(!('south' in d))d.south=southSave();
@@ -22029,12 +22046,12 @@ if(s.site.build>=0){
 }
 }
 
-function fresh(){return {v:1,xpCurve43:2,kennel:newKennel(),splicePouch:[],essences:[],sky:starTree.freshSky(),look:baseLook(),south:southSave(),guild:newGuild(),sunMinutes:630,weatherDay:0,fletch:newFletch(),lap:newLap(),arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:3,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
+function fresh(){return {v:1,xpCurve43:3,kennel:newKennel(),splicePouch:[],essences:[],sky:starTree.freshSky(),look:baseLook(),south:southSave(),guild:newGuild(),sunMinutes:630,weatherDay:0,fletch:newFletch(),lap:newLap(),arts:newArts(),surveys:newSurveys(),land:0,plazaVersion:3,trade:newTrade(),gatherBags:newGatherBags(),traitVersion:1,slayer:newSlayer(),flags:[],equipmentVersion:2,...newGarden(),journey:newJourney(),stock:makeStock(),estate:newEstate(),gold:0,ore:0,dust:0,seal:0,skills:disciplines.map(()=>({l:1,x:0})),rune:-1,high:1,best:0,kills:0,clears:0,
  gems:Array(7).fill(0),training:newTraining(),gear:slots.map((s,i)=>baseSlot(i)),bag:[],seen:[],sound:true,calm:false,guide:true}}
 function validate(d){
 if(d?.depthWins60!=null&&(!Array.isArray(d.depthWins60)||d.depthWins60.length!==20||!d.depthWins60.every(t=>Number.isInteger(t)&&t>=0&&t<=4)))return false;
 if(!validFieldwork44(d?.fieldwork44))return false;
-if(d?.xpCurve43!==2||!validContracts42(d?.orders42))return false;
+if(d?.xpCurve43!==3||!validContracts42(d?.orders42))return false;
 if(!validMail25(d?.riftMail25))return false;
 if(d?.satchels25!==undefined&&(!nonnegative(d.satchels25)||d.satchels25>4))return false;
 if(!validKennel(d?.kennel)||!sanctuaryWilds.valid(d.kennel)||!Array.isArray(d.splicePouch)||d.splicePouch.length>500||!d.splicePouch.every(validStrand))return false;
