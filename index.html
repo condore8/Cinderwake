@@ -1264,6 +1264,7 @@ button.tradeCell:hover,button.tradeCell:focus-visible{background:radial-gradient
 .crop75 b{color:#ffe4ad;font:600 15px Georgia,serif}
 .crop75 small{display:block;font:13px/1.4 system-ui;color:#c4d2dd;margin-top:3px}
 .crop75 img{width:38px;height:38px;image-rendering:pixelated}
+.crop75 .animal76{width:54px;height:45px;margin:-6px 0 0 -7px;object-fit:contain}
 .cropActions75{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .cropActions75 button{font-size:14px;padding:7px 11px}
 @media(max-width:590px){.crop75{grid-template-columns:34px 1fr}.cropActions75{grid-column:2;justify-content:start}.crop75 b{font-size:14px}}
@@ -5594,6 +5595,8 @@ const provisions=(()=>{
     '<div class="actions compact">'+parcelLink()+action('fb-save-'+p.id,'Save 3 '+p.name+' → 1 seed',canSave(p))+(run.world?action('openGardens','Find beds'):'')+'</div>'
   }
   if(a.id==='writ')s+='<p>Finish any standard Mercenary assignment. The last assigned enemy earns one warrant. A full pack sends it to the bank.</p>';
+  const breed76=herdBreeds76.find(b=>b.raw===a.id);
+  if(breed76)s+='<div class="fbNote">Farming '+breed76.level+' · Raise a '+breed76.name.toLowerCase()+' in a southeast pen with 3 '+goods[breed76.bed][0].toLowerCase()+'. Brush for 3 '+a.name.toLowerCase()+' without harming it.</div>'+(mainland8()?action('fiber75-find','Find livestock pens'):'');
   if(a.id==='hide')s+='<p>Brush a shed hide from a moltback at a farming camp, or hunt a steer at Russet Pasture. Tan it into leather or braid it into sinew.</p>';
   if(a.group==='Chase'){
    s+='<div class="fbNote">Monsters can drop glowing essence shards. Pick one up with E, V or Nearby loot to store it in your essence pouch. The monster’s level and a roll from 1 to 5 determine the bonus. At an anvil, choose Smithing → Essences to permanently bind up to two powers to a piece of gear. Bonuses apply while worn.</div>'
@@ -6477,7 +6480,7 @@ function manufacture(r){
 if(!canMake(r))return false;
 const output=r.gear?0:r.n*recipeMultiplier(r);
 const meal=cookedMeal71(r);
-if(!cutFits27(r)&&!canOutput(r.cost,r.gear?{}:{[r.id]:output},!!r.gear,meal||r.skill===14&&loomRecipes75.includes(r)))return false;
+if(!cutFits27(r)&&!canOutput(r.cost,r.gear?{}:{[r.id]:output},!!r.gear,meal||r.skill===14&&loomRecipes75.includes(r)||r.campTan76===true))return false;
 if(meal)cookInPlace71(r,output);
 else for(const [id,n] of Object.entries(r.cost))spendMaterial(id,n);
 if(r.gear){const piece=blessPiece(rollGear({...r.gear},r.gear.kit));give(piece);credit42(piece,r.skill)}
@@ -8751,7 +8754,8 @@ let rack28='',rackSource28='',rackQty28=0,sendItems28=[];
 function isBar28(id){return /^b[0-6]$/.test(id)}
 function currentRack28(){
 if(!run?.world||!hero)return '';
-if(mainland8()&&run.station?.farm75&&atCamp75(run.station)&&['loom','store','board','bed'].includes(run.station.farm75))return 'cloth75';
+if(mainland8()&&run.station?.farm75&&atCamp75(run.station)&&['loom','store','board','bed','pen'].includes(run.station.farm75))return 'cloth75';
+if(run.station?.farm75==='tannery'&&atCamp75(run.station))return 'leather';
 if(run.station?.role65==='stove'&&mainland8()&&homeland.fishAccess65&&atBench(run.station))return 'fish65';
 if(benchContext==='furnace'&&(mode==='forge'&&craft===7||mode==='workshop'&&workshopDraft?.p===7||mode==='rack28'&&rack28==='gem')&&atBench(benchFor('furnace')))return 'gem';
 const room=hero.room?.workshop||(mainland8()?homeland.room?.e.tag:null);
@@ -22029,6 +22033,7 @@ if(!validMail25(d?.riftMail25))return false;
 if(d?.satchels25!==undefined&&(!nonnegative(d.satchels25)||d.satchels25>4))return false;
 if(!validKennel(d?.kennel)||!sanctuaryWilds.valid(d.kennel)||!Array.isArray(d.splicePouch)||d.splicePouch.length>500||!d.splicePouch.every(validStrand))return false;
 if(!validLook(d?.look)||!provisions.validPouch(d)||!validFieldNotes(d.fieldNotes)||!validPatterns(d.workPatterns)||!validWorkNotes(d.workNotes))return false;
+if(!validLivestock76(d.herd76))return false;
 if(d.farmOrder75!=null&&(!Number.isInteger(d.farmOrder75)||!fiberCrops75[d.farmOrder75]))return false;
 if(typeof d.seedParcel!=='boolean')return false;
 if(d?.stores&&typeof d.stores==='object'&&!('homeScroll' in d.stores))d.stores.homeScroll=0;
@@ -50978,6 +50983,7 @@ const huntBadge71=(()=>{
  return {sync,open}
 })();
 function hud(force=false){
+ if(mode==='farm75'&&run?.station?.farm75==='pen')syncPen76();
  huntBadge71.sync();
 if(run?.nursery){nurseryHUD();return}
 if(buildingHud)return hudPass(force);
@@ -51185,6 +51191,7 @@ if(m==='results'||!keepWorldAction())clearTarget();
  mode=m;confirmAction='';feedback='';$('tip').hidden=true;$('modal').hidden=false;renderMenu()
 }
 function closeMenu(){
+release76=null;
 if(run?.isle?.lesson46)endShoreLesson46(run.isle);
 if(run?.welcome44)run.welcome44=false;
 if(mode==='pause'&&$('panel').contains(document.activeElement))document.activeElement.blur();
@@ -51865,6 +51872,7 @@ const fish=f=>row(f.level,f.name,tackleName(f.method)+' · '+(f.cavern?'Sinkhole
   add('Open waters',fishBook.filter(f=>!f.cavern).map(fish),route('waters','Find waters')+btn('disc7','Cooking guide'),'At level 8 you fish 33% faster.');
   add('Sinkholes',fishBook.filter(f=>f.cavern).map(fish),run.surveyor?btn('seekSurveyor','Find surveyor'):'','Look for fishing pools in surveyed sinkholes.')
 }
+if(d===6||d===18)add('Livestock',herdBreeds76.map(b=>row(b.level,b.name,'3 '+goods[b.bed][0].toLowerCase()+' for bedding · '+b.grow+' min to mature · 3 × '+goods[b.raw][0]+' every '+b.rest+' min',itemArt(b.raw),['fb-show-'+b.raw,'Sources'])),mainland8()?btn('fiber75-find','Find farming camp'):'','Farming levels unlock animals. Pens are southeast of the board. Tan shed hides at the northeast rack.');
 if(d===6)patchNames.forEach((name,i)=>add(name,Object.values(plants).filter(p=>p.patch===i).map(p=>row(p.level,p.name,p.minutes+' min · '+fmt(plotYield60(p,p.min))+'–'+fmt(plotYield60(p,p.max))+' harvest XP · Harvest '+p.min+'–'+p.max+' · 1 '+goods[p.seed][0],itemArt(p.seed),['fb-show-'+p.seed,'Sources'])),i===3&&mainland8()?btn('fiber75-find','Find farming camp'):run.world?btn('openGardens','Find patches'):''));
 if(d===7){
 const links=tools+(benchFor('range')?btn('locate-range','Find range'):'');
@@ -52580,6 +52588,7 @@ const p=activePet28();if(p)kitManage(p,k.slice(6),Number(k.match(/[0-9]+$/)[0]))
 }
 if(k.startsWith('jc-'))return junker15.command(k.slice(3));
 if(k.startsWith('shelf-'))return shelfAction10(k);
+if(k.startsWith('herd76-'))return tend76(k);
 if(k.startsWith('fiber75-'))return farmCommand75(k);
 if(k.startsWith('supplies28-'))return supplyAct28(k);
 if(k.startsWith('relic28-'))return shrineAct28(k);
@@ -53569,10 +53578,254 @@ function cutView(){
 return '<h2>Gem cutting</h2>'+skillMeter(14)+'<p class="hint">Cut rough stones anywhere. Make earrings and pendants by hand or cast rings in the Crafting Hall or at a furnace.</p>'+action('bench7','Make jewelry')+lapLink()+batchButtons()+recipeList(cuts(),'cutGem')
 }
 // Fieldwork, contracts and loom orders all recheck their physical station.
+// Personal livestock grow on the same real-time clock as fiber beds.
+// A ready animal waits for brushing. Time offline never stacks extra yields.
+// Small, bounded sprite set for both renderers. No re-baking for feed timers.
+const herdSprites76=[],herdPortraits76=[];
+function animal76(i,young=false,graze=false){
+ const key=i*4+(young?2:0)+(graze?1:0);
+ if(herdSprites76[key])return herdSprites76[key];
+ const img=buffer(96,80,()=>{
+  c.translate(48,70);c.lineJoin='round';c.lineCap='round';
+  if(young)c.scale(.7,.7);
+  const ink='#2b1c27',cream='#fff2c7',hoof='#372631';
+  const [base,back,lit,edge]=[
+   ['#ad5a2f','#603332','#e4974a','#ffce75'],
+   ['#b64028','#702125','#ed692a','#ffc56a'],
+   ['#496386','#242e4c','#799db7','#c6f2e6'],
+   ['#71893b','#354530','#a6b449','#e3e596'],
+   ['#b83a2b','#602134','#ff7530','#ffc368'],
+   ['#6b93aa','#394564','#bbe3df','#fff4cb'],
+   ['#735399','#342e5e','#bb88db','#f9c3ff']
+  ][i];
+  const ring=(x,y,w,h,k,t=ink)=>{oval(x,y,w+1.4,h+1.5,t);oval(x,y,w,h,k)};
+  const high=i===5,low=i===2||i===6,fox=i===1,drake=i===4;
+  const y=low?-16:high?-28:fox?-18:-21;
+  oval(0,-1,29,6,'#1d14245e');
+  if(fox){
+   poly(ink,-10,-16,-25,-24,-35,-24,-43,-36,-44,-20,-39,-10,-28,-6,-17,-8);
+   poly(lit,-12,-16,-25,-22,-36,-21,-40,-20,-36,-12,-26,-8,-15,-11);
+   poly(cream,-30,-18,-37,-23,-42,-31,-42,-19,-38,-12,-33,-10)
+  }else if(low&&i===6||drake){
+   line(ink,9,-14,y,-25,-10,-36,-14,-40,-20);
+   line(base,6,-14,y,-25,-10,-36,-14,-40,-20);
+   for(let k=0;k<4;k++)diamond(-21-k*5,-14-abs(k-1)*2,4,lit);
+   if(drake)poly(edge,-44,-19,-41,-30,-36,-21)
+  }else if(i!==2){
+   line(ink,4,-17,y-5,-23,y,-25,y+10);oval(-25,y+11,4,5,high?cream:back)
+  }
+  for(const u of [-16,-8,8,15]){
+   if(i===2){
+    line(ink,4,u,y,u*1.5,y+7,u*1.8,-2);line(lit,2,u,y+1,u*1.5,y+7,u*1.8,-3)
+   }else{
+    const z=u===-8||u===8?-3:0;
+    box(u-3,y,7,z-y,ink);box(u-2,y,5,z-y-4,z?back:base);box(u-2,y,2,z-y-5,lit);
+    box(u-3,z-4,8,5,hoof);box(u-2,z-3,5,1,high?lit:base)
+   }
+  }
+  ring(-2,y,20,low?12:13,back);oval(-3,y-3,18,12,base);oval(-5,y-7,15,7,lit);
+  if(i===2){
+   ring(-5,y-4,21,14,back);oval(-5,y-7,19,11,base);
+   for(let j=0;j<3;j++){
+    const u=-21+j*11;
+    poly(ink,u,y-7,u+7,y-18,u+15,y-15,u+10,y+3,u+3,y+1);
+    poly(lit,u+1,y-7,u+7,y-17,u+13,y-14,u+9,y+1,u+4,y-1);
+    poly(base,u+4,y-6,u+11,y-14,u+8,y-1,u+4,y-2);
+    line(edge,2,u+2,y-7,u+7,y-16,u+11,y-15)
+   }
+  }else if(i===3){
+   for(let j=0;j<3;j++)for(let a=0;a<5;a++){
+    const x=-17+a*7+(j%2)*3,v=y-12+j*8+abs(a-2)*1.7;
+    oval(x,v,7,6,back);oval(x,v-2,6,5,j%2?base:lit);oval(x-1,v-4,3,2,edge)
+   }
+   for(let j=0;j<3;j++)diamond(-10+j*9,y-12+j%2*5,3,'#ff7881')
+  }else if(i===6||i===0){
+   for(let j=0;j< (i===6?3:2);j++)for(let a=0;a<4;a++){
+    const x=-20+a*8+j%2*4,t=y-13+j*6+abs(a-1)*1.6;
+    poly(back,x,t,x+5,t-4,x+11,t-1,x+7,t+7,x+1,t+9);
+    poly(j%2?base:lit,x,t,x+5,t-4,x+10,t-1,x+6,t+5,x+1,t+6);
+    line(edge,1.5,x+1,t,x+5,t-3,x+9,t-1)
+   }
+   if(i===6)for(let j=0;j<3;j++)diamond(-11+j*11,y-9+j%2*7,2,cream)
+  }else if(drake){
+   poly(ink,8,y+1,4,y-19,-13,y-32,-25,y-28,-17,y-22,-22,y-12,-12,y-13,-11,y-6,-4,y-7);
+   poly(base,6,y-3,2,y-18,-13,y-30,-19,y-28,-10,y-24,-17,y-14,-10,y-16,-9,y-8,-3,y-10);
+   line(edge,2,6,y-2,-5,y-20,-14,y-28);line(lit,2,-5,y-20,-16,y-15)
+  }else{
+   for(let j=0;j<5;j++)oval(-15+j*5,y-6+j%2*5,2,1.5,cream)
+  }
+  const sy=graze?-11:high?-42:low?-15:y-4,sx=graze?24:17;
+  if(high||graze){
+   line(ink,14,9,y,sx,sy);line(base,11,9,y,sx,sy);line(lit,4,12,y,sx+3,sy)
+  }
+  c.translate(sx,sy);
+  if(young)c.scale(1.16,1.16);
+  if(!low)poly(cream,-10,2,0,6,-6,15,-14,9);
+  for(let s of [-1,1]){
+   if(i===3){
+    ring(s*11,-4,8,9,'#cc8640');oval(s*11,-4,5,6,'#69402a');
+    line(cream,2,s*6,-10,s*12,-12,s*16,-8);oval(s*10,-4,3,3,'#dfa755')
+   }else if(high){
+    line(ink,5,s*5,-7,s*11,-14,s*16,-23);line(cream,3,s*5,-7,s*11,-14,s*16,-23);
+    if(!young){
+     line(cream,3,s*12,-15,s*10,-22);line(cream,3,s*13,-17,s*20,-19)
+    }
+    oval(s*12,-4,6,3,back);oval(s*12,-5,4,2,lit)
+   }else if(fox||drake){
+    poly(ink,s*2,-7,s*12,-20,s*12,1);
+    poly(lit,s*4,-7,s*11,-16,s*10,-2);
+    poly(back,s*6,-6,s*10,-12,s*9,-4)
+   }else if(i===0){
+    line(ink,6,s*6,-5,s*14,-8,s*16,-15);line(cream,4,s*6,-5,s*14,-8,s*16,-15)
+   }else if(i===2)line(ink,2,s*5,-7,s*10,-15,s*15,-15)
+  }
+  ring(0,0,low?10:12,10,i===3?back:base);oval(-1,-4,9,6,i===3?base:lit);
+  if(drake||high||i===6)diamond(0,-6,4,edge);
+  if(i===2){
+   for(let s of [-1,1])line(ink,3,s*5,5,s*7,11,s*3,12)
+  }else{
+   oval(1,6,fox?10:8,5,i===0?'#e9a678':cream);
+   oval(2,5,3,2,ink)
+  }
+  for(let s of [-1,1]){
+   oval(s*6,0,2.5,3.5,ink);box(s*6-1,-2,2,2,i===2||drake?'#ffea62':cream)
+  }
+ });
+ img.cwStatic=true;herdSprites76[key]=img;return img
+}
+function portrait76(b){
+ return herdPortraits76[b.i]??=('<img class="animal76" alt="" src="'+animal76(b.i).toDataURL()+'">')
+}
+
+const herdBreeds76=['Moltback','Pine fox','Slate beetle','Briar ram','Ember drake','Frost elk','Star pangolin'].map((name,i)=>{
+ const p=fiberCrops75[i];
+ return {i,name,young:['Calf','Kit','Grub','Lamb','Hatchling','Fawn','Pup'][i],raw:provisions.raw[i],bed:p.id,level:p.level,grow:p.minutes,rest:Math.ceil(p.minutes/2),xp:[20,55,160,480,1240,3200,7200][i]}
+});
+const pastureFood76=Object.values(plants).filter(p=>p.patch===0||p.patch===2);
+let release76=null,lastPenSecond76=0;
+function validLivestock76(herd){
+ return herd===undefined||!!herd&&typeof herd==='object'&&!Array.isArray(herd)&&Object.entries(herd).every(([k,a])=>
+  /^(?:[0-9]|1[01])$/.test(k)&&a&&Number.isInteger(a.breed)&&a.breed>=0&&a.breed<7&&nonnegative(a.ready)&&a.ready<8640000000000000&&typeof a.young==='boolean'&&typeof a.fed==='boolean')
+}
+function penHint76(n){
+ const a=data.herd76?.[n.stall76];
+ if(!a)return n.n+' · Raise an animal';
+ const b=herdBreeds76[a.breed],ms=a.ready-Date.now();
+ return ms<=0?'Brush '+b.name+' · 3 × '+goods[b.raw][0]:b.name+' · '+(a.young?'Adult':'Shed')+' in '+ripeTime(ms)
+}
+function syncPen76(){
+ const t=floor(Date.now()/1000);
+ if(t===lastPenSecond76)return;
+ lastPenSecond76=t;
+ const clock=$('herdTimer76'),a=data.herd76?.[run.station.stall76];
+ if(!clock||!a)return;
+ const left=a.ready-Date.now();
+ if(left<=0)renderMenu();else clock.textContent=ripeTime(left)
+}
+function petFood76(p){
+ if(carry(p.id))return p.id;
+ const k='note_'+p.id;
+ return goods[k]&&carry(k)?k:null
+}
+function penView76(n,row){
+ const a=data.herd76?.[n.stall76],now=Date.now();
+ let s='<h2>'+n.n+'</h2>'+skillMeter(6)+'<div class="fields75">';
+ if(!a){
+  s+='<p class="hint">Choose a young animal. Its bedding uses 3 fibers from your pack or cloth storage. Animals grow offline and stay with you after brushing.</p>';
+  for(const b of herdBreeds76){
+   const held=materialCount(b.bed),locked=lv(6)<b.level;
+   s+=row(b.raw,b.name+' · '+goods[b.raw][0],goods[b.bed][0]+' '+held+'/3 · '+b.grow+' min to mature · 3 per brushing',
+    action('herd76-raise-'+b.i,locked?'Lv '+b.level:held<3?'Need fibers':'Raise',!locked&&held>=3,true),!locked&&held>=3,b)
+  }
+  s+='<p class="hint">Pick flax in the northwest field for your first calf. Grow the rare fibers in the east beds.</p>'
+ }else{
+  const b=herdBreeds76[a.breed],ms=a.ready-now,ready=ms<=0,young=!ready&&a.young;
+  const title=b.name+' · '+(young?b.young:'Adult'),item=goods[b.raw][0];
+  s+=row(b.raw,title,ready?'Ready to brush · 3 × '+item+' · +'+fmt(earnedXp72(6,b.xp))+' Farming XP':
+   (young?'Grown in ':'Next shed in ')+'<strong id="herdTimer76">'+ripeTime(ms)+'</strong> · 3 × '+item,'',true,b);
+  if(ready){
+   s+='<div class="workbar">'+action('herd76-brush-pack',roomFor(b.raw)>=3?'Brush to pack':'Pack full',roomFor(b.raw)>=3,true)+action('herd76-brush-store','Brush to storage',true,true)+'</div>';
+  }else{
+   const treats=pastureFood76.filter(p=>petFood76(p));
+   s+='<p class="hint">'+(a.fed?'Fed this cycle. Your animal will keep grazing while you’re away.':'Your animal grazes on its own. Feed one crop or fruit to shorten the remaining wait by 25%.'+(treats.length?'':' Bring fresh or noted produce, such as grain or an apple.'))+'</p>';
+   if(!a.fed&&treats.length)s+='<div class="workbar">'+treats.map(p=>action('herd76-feed-'+p.id,'Feed 1 '+p.name.toLowerCase(),true,true)).join('')+'</div>';
+  }
+  s+='<p class="hint">The '+b.name.toLowerCase()+' sheds every '+b.rest+' minutes after brushing. Tan '+item.toLowerCase()+' at the northeast rack at Leatherworking '+metals[b.i][1]+'.</p>';
+  s+=release76===a?'<div class="info">Send this animal to another farm? This permanently frees its pen. You lose the bedding and any uncollected shed.</div><div class="workbar">'+action('herd76-keep','Keep animal',true,true)+action('herd76-release','Confirm rehoming')+'</div>':'<div class="workbar">'+action('herd76-ask','Rehome animal')+'</div>'
+ }
+ return s+'</div>'
+}
+function tanneryView76(row){
+ let held=0;
+ for(const id of [...provisions.raw,...provisions.leather])held+=rackSupply28(id);
+ let s='<h2>Camp tannery</h2>'+skillMeter(18)+'<div class="fields75"><div class="workbar">'+action('supplies28-open-leather','Leatherworking storage')+action('herd76-deposit','Deposit hides & leather',held>0,true)+'</div><p class="hint">Tan hides from your pack or shared storage. Finished leather goes into your pack.</p>'+batchButtons();
+ for(const b of herdBreeds76){
+  const r=provisions.tan(b.i),locked=lv(18)<r.level,count=min(batchLimit,materialCount(b.raw)),full=count&&outputSlots(r.cost,{[r.id]:1})<0;
+  s+=row(r.id,goods[r.id][0],goods[b.raw][0]+' · '+fmt(materialCount(b.raw))+' available · +'+fmt(earnedXp72(18,r.xp))+' XP',
+   action('herd76-tan-'+b.i,locked?'Lv '+r.level:full?'Pack full':'Tan'+(count>1?' × '+count:''),!locked&&count>0&&!full,true),!locked&&count>0&&!full)
+ }
+ return s+'</div>'
+}
+function tend76(k){
+ const [,op,key]=k.split('-'),n=run.station;
+ if(mode!=='farm75'||!atCamp75(n)||job)return;
+ if(n.farm75==='tannery'){
+  if(op==='deposit'){
+   let count=0;
+   for(const id of [...provisions.raw,...provisions.leather])count+=rackPut28('leather',id,Infinity);
+   if(!count)return;
+   feedback='Stored '+fmt(count)+' at Leatherworking.'
+  }else if(op==='tan'&&/^[0-6]$/.test(key)){
+   const r=provisions.tan(+key);r.campTan76=true;
+   const fits=()=>canMake(r)&&outputSlots(r.cost,{[r.id]:1})>=0;
+   if(!fits())return;
+   fieldJob75(n,'Tan '+goods[r.id][0].toLowerCase(),1.9,min(batchLimit,materialCount(provisions.raw[+key])),()=>manufacture(r),fits);return
+  }else return
+ }else if(n.farm75==='pen'){
+  const slot=n.stall76,a=data.herd76?.[slot],now=Date.now();
+  if(op==='raise'){
+   if(a||!/^[0-6]$/.test(key))return;
+   const b=herdBreeds76[+key];
+   if(lv(6)<b.level||materialCount(b.bed)<3)return;
+   spendMaterial(b.bed,3);
+   (data.herd76??={})[slot]={breed:b.i,ready:now+b.grow*60000,young:true,fed:false};
+   release76=null;feedback=b.name+' settled in · '+b.grow+' minutes to maturity.'
+  }else if(a){
+   const b=herdBreeds76[a.breed];
+   if(op==='feed'){
+    const p=pastureFood76.find(p=>p.id===key),id=p&&petFood76(p);
+    if(!id||a.fed||a.ready<=now)return;
+    adjust(id,-1);a.fed=true;a.ready-=floor((a.ready-now)/4);
+    feedback='Fed 1 '+p.name.toLowerCase()+' · '+ripeTime(a.ready-now)+' remaining.';release76=null
+   }else if(op==='brush'){
+    if(now<a.ready||!['pack','store'].includes(key))return;
+    const storage=key==='store',id=b.raw;
+    const fits=()=>storage?nonnegative(rackCount28('leather',id)+3):roomFor(id)>=3;
+    if(!fits())return;
+    release76=null;
+    fieldJob75(n,'Brush '+b.name.toLowerCase(),2.4,1,()=>{
+     if(data.herd76?.[slot]!==a||a.ready>Date.now()||!fits())return false;
+     if(storage)rackSet28('leather',id,rackCount28('leather',id)+3);
+     else adjust(id,3);
+     a.ready=Date.now()+b.rest*60000;a.young=false;a.fed=false;xp(6,b.xp);
+     const msg='+3 '+goods[id][0]+(storage?' · Leatherworking storage':'');
+     floating(hero,msg,'#ffdf9f',true);log(msg,'#ffdf9f');return true
+    },fits);return
+   }else if(op==='ask'||op==='keep'){
+    release76=op==='ask'?a:null;feedback='';renderMenu();return
+   }else if(op==='release'&&release76===a){
+    release76=null;delete data.herd76[slot];feedback=b.name+' rehomed. Your pen is free.'
+   }else return
+  }else return
+ }else return;
+ dirty=true;save();renderMenu()
+}
+
 function atCamp75(n){
  return !!(n?.farm75&&mainland8()&&hero.hp>0&&!run.complete&&homeland.farmAccess75===n&&dist(hero,n)<90)
 }
 function campHint75(n){
+ if(n.farm75==='pen')return penHint76(n);
  if(n.farm75==='field'){
   const p=fiberCrops75[n.k];
   return n.n+' · Farming '+p.level
@@ -53639,7 +53892,9 @@ function farmView75(){
  const n=run.station;
  if(!atCamp75(n))return '<h2>Farming camp</h2><p>Move closer to use this station.</p>';
  const role=n.farm75,loom=role==='loom',board=role==='board',active=fiberCrops75[data.farmOrder75];
- const row=(id,title,detail,buttons,selected=false)=>'<div class="crop75'+(selected?' picked75':'')+'">'+itemArt(id)+'<div><b>'+title+'</b><small>'+detail+'</small></div><div class="cropActions75">'+buttons+'</div></div>';
+ const row=(id,title,detail,buttons,selected=false,pet=null)=>'<div class="crop75'+(selected?' picked75':'')+'">'+(pet?portrait76(pet):itemArt(id))+'<div><b>'+title+'</b><small>'+detail+'</small></div><div class="cropActions75">'+buttons+'</div></div>';
+ if(role==='pen')return penView76(n,row);
+ if(role==='tannery')return tanneryView76(row);
  const lvls=(p,i=6)=>lv(i)>=p.level?'':'Lv '+p.level;
  const header='<h2>'+(loom?'Weaver’s loom':board?'Farming contracts':n.n)+'</h2>'+skillMeter(loom?14:6);
  let html='';
@@ -53660,7 +53915,7 @@ function farmView75(){
     active?action('fiber75-deliver-'+p.i,held>=amount&&!ready?'Pack full':'Deliver',ready&&!locked,true):action('fiber75-take-'+p.i,locked||'Accept',!locked,!locked&&ready),!!active)
    if(active)html+='<div class="workbar"><small>'+(src.i<4?'Pick '+src.name.toLowerCase()+' in the west fields.':'Grow '+src.name.toLowerCase()+' in the east beds.')+'</small>'+action('fiber75-cancel','Cancel order')+'</div>'
   }
-  html+='<p class="hint">Shear sheep for wool or brush the moltback for shed hide in the southeast pasture.</p>';
+  html+='<p class="hint">Raise livestock in the two southeast pens. Bring 3 flax for a calf. Brush adults for hides, then tan them at the northeast rack.</p>';
  }else{
   html+='<p class="hint">Each bed grows 8–12 fibers, even offline. Save 3 fibers for a seed or earn seeds at the contract board.</p>';
   for(const p of fiberCrops75){
@@ -88242,7 +88497,7 @@ function radarCamps14(g,hx,hy,extent){
 function campHint14(){
  if(room||flight||closeTo?.t==='gate14')return '';
  const croft=farmCamps75.here(hero.x,hero.y);
- if(croft)return closeTo?.farm75?'E · '+campHint75(closeTo):'West · Pick fibers     East · Plant & tend livestock     North · Loom';
+ if(croft)return closeTo?.farm75?'E · '+campHint75(closeTo):'West · Fibers     East · Crops & livestock     North · Loom & tannery';
  const pier=fishCamps65.at(hero.x,hero.y);
  if(pier)return closeTo?.role65?'E · '+closeTo.n:'Fish storage west · Cooking east';
  const grove= logging64.at(hero.x,hero.y);
@@ -89383,9 +89638,9 @@ const farmCamps75=(()=>{
   ['R',56157,3912,'Reedvale Pastures',2],['T',87072,35008,'Dawnsilk Fields',0]
  ]){
   const idx=catalog.length,n=byId[h].n+' · '+title,reg=biome8(x,y);
-  const info=(h==='E'?'Leave through the west gate and head southwest. ':'')+'Pick flax (1), Sage flax (5), Willow fiber (12) or Dusk cotton (23) in the west fields. Grow all seven crops in the east beds. The board pays seeds. Loom and cloth storage to the north.';
+  const info=(h==='E'?'Leave through the west gate and head southwest. ':'')+'Pick flax (1), Sage flax (5), Willow fiber (12) or Dusk cotton (23) in the west fields. Grow all seven crops in the east beds. Earn seeds at the board. Raise livestock in the southeast pens. Loom, cloth storage and tannery to the north.';
   const p={x,y,X:x,Y:y+49,h,n,title,reg,info,key:'farm75_'+idx,arrive21:44,kind:'Farming camp',survey21:true,farm75:true,objects:[],
-   lookup:(n+' '+reg+' farming crops loom flax fields cloth storage wool sheep moltback livestock hide fiber bed farming contracts seed linen silk '+fiberCrops75.map(t=>t.name).join(' ')+' '+info).toLowerCase()};
+   lookup:(n+' '+reg+' farming crops loom flax fields cloth storage wool sheep moltback livestock hides tanning tannery leather shed fiber bed farming contracts seed linen silk '+herdBreeds76.map(a=>a.name+' '+goods[a.raw][0]).join(' ')+' '+fiberCrops75.map(t=>t.name).join(' ')+' '+info).toLowerCase()};
   catalog.push(p);
   reserves21.register22(x,y,465,390,'farm75',x,y,515,450);
   function prop(role,u,v,n,w=0,d=0,k=0){
@@ -89397,11 +89652,16 @@ const farmCamps75=(()=>{
   prop('board',0,-9,'Farming contracts',29,15);
   for(let k=0;k<4;k++)prop('field',-342+(k%2)*151,4+floor(k/2)*190,'Pick '+fiberCrops75[k].name,0,0,k);
   for(let k=0;k<2;k++)Object.assign(prop('bed',183+150*k,4,'Fiber bed '+(k+1),0,0,k),{patch:3,kind:'farm'});
-  prop('sheep',181,207,'Shear sheep',18,16);
-  prop('molt',331,213,'Brush moltback',23,22);
+  prop('sheep',181,142,'Shear sheep',18,16);
+  prop('molt',331,146,'Brush moltback',23,22);
   for(const side of [-1,1]){
-   prop('clothes',side*323,-154,'',0,0,side);
+   if(side===1)prop('tannery',323,-154,'Tan hides & store leather',59,39);
+   else prop('clothes',side*323,-154,'',0,0,side);
    prop('post',side*67,337,'',6,9,side);
+  }
+  for(let k=0;k<2;k++){
+   const pen=prop('pen',181+k*150,266,'Livestock pen '+(k+1),0,0,k);
+   pen.stall76=idx*2+k
   }
   for(let i=floor((x-502)/B);i<=floor((x+502)/B);i++)
    for(let j=floor((y-432)/B);j<=floor((y+432)/B);j++)
@@ -89439,6 +89699,8 @@ const farmCamps75=(()=>{
     if(o.farm75==='field'||o.farm75==='bed'){
      g.fillStyle=o.patch?'#90613b':fiberCrops75[o.k].color;
      g.fillRect(o.x-56,o.y-42,112,84)
+    }else if(o.farm75==='pen'||o.farm75==='tannery'){
+     g.fillStyle=o.farm75==='pen'?'#cfa661':'#ad6144';g.fillRect(o.x-58,o.y-58,116,80)
     }else if(o.farm75==='loom'||o.farm75==='store'){
      g.fillStyle=o.farm75==='loom'?'#465486':'#844439';g.fillRect(o.x-80,o.y-92,160,92)
     }
@@ -89519,8 +89781,20 @@ function draw(e,x,y){
   img.cwStatic=true;art.set(key,img)
  }
  const alpha=c.globalAlpha;
- if(e.y>hero.y&&(e.y-hero.y)*Y<(r==='store'||r==='loom'?142:68)&&abs(e.x-hero.x)<(r==='clothes'?78:e.w+10)&&r!=='field'&&!bed)c.globalAlpha*=.5;
+ if(e.y>hero.y&&(e.y-hero.y)*Y<(r==='store'||r==='loom'?142:r==='tannery'?110:68)&&abs(e.x-hero.x)<(r==='clothes'?78:e.w+10)&&r!=='field'&&!bed)c.globalAlpha*=.5;
  stamp(img,x-112,y-158);c.globalAlpha=alpha;
+ if(r==='pen'){
+  const a=data.herd76?.[e.stall76];
+  if(a){
+   const ready=a.ready<=Date.now(),young=a.young&&!ready;
+   stamp(animal76(a.breed,young,floor(time*.73+e.stall76)%4===0),x-48,y-71);
+   if(ready){
+    const v=y-62+sin(time*3)*3;
+    line('#4c342a',5,x-6,v-6,x,v,x+6,v-6);line('#ffe79b',3,x-6,v-6,x,v,x+6,v-6)
+   }
+  }
+ }
+ if(r==='tannery')glow(x+53,y-57,38,'#ffbb4c',.46+.04*sin(time*5+x));
  if(r==='store'||r==='loom'||r==='post'){
   const u=r==='post'?0:r==='store'?69:-69;
   glow(x+u,y-(u?57:68),41,'#ffbb4c',.46+.04*sin(time*5+x))
@@ -89559,6 +89833,55 @@ function make(r,k,state,tone,pose){
    const x1=x+s*(w/2+1),x2=x1-s*5*(n-1);
    line(ink,7,x1,y+10,x2,y-n*9+8);line(light,4,x1,y+10,x2,y-n*9+8)
   }
+ }
+ if(r==='pen'){
+  oval(0,-7,65,36,'#4533246c');
+  for(let j=0;j<280;j++){
+   const a=R()*TAU,u=R()**.5,x=cos(a)*u*65,y=-13+sin(a)*u*32;
+   line(j%3?'#c78b3b8b':'#ffe18493',1.5,x,y,x+R()*12-6,y+R()*6-3)
+  }
+  for(let j=0;j<2;j++)wood(-63,-53+j*13,126,7);
+  for(let t of [-1,1]){
+   for(let j=0;j<2;j++){
+    const u=62*t,v=-53+j*13;
+    line(ink,6,u,v,u,9);line(light,3,u,v,u,8)
+   }
+   for(let z of [-62,-34,-8,16]){
+    wood(t*62-4,z-5,9,18);box(t*62-3,z-4,7,4,honey)
+   }
+   wood(t*46-16,10,32,7);wood(t*30-4,4,9,19)
+  }
+  wood(-59,-36,30,14);box(-56,-34,24,6,'#234755');box(-54,-34,20,3,'#68bdbc');
+  wood(36,-48,7,27);wood(26,-63,26,22);box(29,-60,20,16,shade);
+  oval(39,-51,4,3,cream);
+  for(let j=-1;j<=1;j++)oval(39+j*5,-55+abs(j)*2,1.7,2,honey);
+  for(let j=0;j<9;j++){
+   const u=R()*23+31;
+   line(j%2?light:honey,2,44,1,u,-14-R()*6)
+  }
+  wood(29,-7,29,11);box(31,-5,24,2,honey);
+  return
+ }
+ if(r==='tannery'){
+  oval(0,1,74,15,'#24152572');
+  for(let s of [-1,1]){wood(s*50-5,-91,11,96);wood(s*50-8,-12,17,16)}
+  wood(-57,-82,114,9);wood(-57,-15,114,8);
+  for(let s of [-1,1]){
+   for(let j=0;j<4;j++)line(honey,1.4,s*48,-72+j*17,s*(j===0||j===3?33:23),-66+j*15);
+   line(cream,2,s*12,-75,s*14,-60);
+   line(cream,2,s*14,-27,s*18,-12)
+  }
+  poly(ink,-35,-66,-17,-60,-11,-69,11,-69,17,-60,35,-66,36,-53,23,-44,24,-38,36,-26,31,-18,16,-23,6,-17,-10,-17,-16,-24,-32,-18,-36,-26,-24,-38,-23,-45,-35,-53);
+  poly('#c4743f',-32,-63,-16,-58,-10,-67,10,-67,16,-58,32,-63,34,-54,20,-44,22,-37,33,-26,29,-21,16,-25,6,-20,-9,-20,-15,-27,-29,-21,-33,-26,-21,-37,-20,-46,-32,-54);
+  poly('#ecaa5b',-26,-59,-14,-55,-8,-63,6,-62,12,-54,23,-56,12,-45,15,-37,24,-27,9,-32,-5,-23,-18,-30,-14,-43);
+  for(let i=0;i<22;i++)box(R()*30-15,-51+R()*19,2,1.5,'#b35931');
+  awning(0,-90,130,3);
+  for(let j=0;j<3;j++){const y=-6-j*9;box(-64,y,35,10,deep);box(-62,y+1,32,6,j===1?'#a75332':light);oval(-30,y+5,5,5,honey);oval(-30,y+5,3,3,deep)}
+  wood(26,-25,40,29);wood(24,-28,44,11);
+  for(let j=0;j<2;j++)box(31+j*24,-26,5,28,'#544348');
+  box(42,-20,8,10,honey);box(45,-17,3,4,ink);
+  lantern(53,-57);
+  return
  }
  if(r==='bed'||r==='field'){
   const bed=r==='bed';
@@ -97302,7 +97625,7 @@ function status(force){
  if(!K('gate22').hidden&&(run.complete||hero.hp<=0||room||mode))show(false);
  current=found(hero.x,hero.y);proximity();exploration22.scan(force);
  const farm17=!room&&hero.x>=146&&hero.x<=1115&&hero.y>=870&&hero.y<1988;
- const h=current,croft75=!room&&farmCamps75.here(hero.x,hero.y),pier65=!room&&fishCamps65.at(hero.x,hero.y),lodge64=!room&&logging64.at(hero.x,hero.y),place=croft75?croft75.title:pier65?pier65.title:lodge64?lodge64.title:farm17?'Honeyfields Farm':room?room.e.n:(h?h.n:biome8(hero.x,hero.y)),area=croft75?'Farming camp · Loom & cloth storage':pier65?'Fishing camp · Fish storage & cooking':lodge64?'Logging camp · Fletching storage':farm17?(hero.x<426?'Kitchen gardens':hero.y<1130?'Farmyard':hero.y<1485?'Poppy Yard':'Russet Pasture'):room?(room.royal?(room.royal.courts?provincialRoom(room.royal,level):courtRoom(room.royal,room.x+(hero.x-room.x)/room.royal.sx,hero.y))+' · Floor '+(level+1)+' of 3':room.e.ec?room.e.owner+' · Floor '+(level+1)+' of '+room.e.fl:level?'Upper floor':'Ground floor'):h?district(h,hero.x,hero.y):ways16.close(hero.x,hero.y,340)?.n||onRoute(hero.x,hero.y,cell7(hero.x,hero.y)?.road||[],162)?.n||'Wilderness';
+ const h=current,croft75=!room&&farmCamps75.here(hero.x,hero.y),pier65=!room&&fishCamps65.at(hero.x,hero.y),lodge64=!room&&logging64.at(hero.x,hero.y),place=croft75?croft75.title:pier65?pier65.title:lodge64?lodge64.title:farm17?'Honeyfields Farm':room?room.e.n:(h?h.n:biome8(hero.x,hero.y)),area=croft75?'Farming camp · Livestock, loom & tannery':pier65?'Fishing camp · Fish storage & cooking':lodge64?'Logging camp · Fletching storage':farm17?(hero.x<426?'Kitchen gardens':hero.y<1130?'Farmyard':hero.y<1485?'Poppy Yard':'Russet Pasture'):room?(room.royal?(room.royal.courts?provincialRoom(room.royal,level):courtRoom(room.royal,room.x+(hero.x-room.x)/room.royal.sx,hero.y))+' · Floor '+(level+1)+' of 3':room.e.ec?room.e.owner+' · Floor '+(level+1)+' of '+room.e.fl:level?'Upper floor':'Ground floor'):h?district(h,hero.x,hero.y):ways16.close(hero.x,hero.y,340)?.n||onRoute(hero.x,hero.y,cell7(hero.x,hero.y)?.road||[],162)?.n||'Wilderness';
  const s=place+'|'+area;
  if(shown!==s||force){K('surPlace').textContent=place;K('surWard').textContent=area;shown=s}
  trailStatus7(h);
@@ -98088,7 +98411,7 @@ function wire(){book22.wire();K('objective').append(K('surNav'));bindPins21();gu
  };
  K('navreset').onclick=()=>plan(local);K('maptype').onclick=()=>plan(local?null:choice?.id?choice:D.hubs[choice?.h]||current||D.hubs.E);
  K('navsearch').oninput=()=>{refresh();if(tab==='mines52'||tab==='wood64'||tab==='fish65'||tab==='farm75')paintMap()};K('clearpin').onclick=()=>{show(false);clear21()};
- K('navtabs').onclick=e=>{if(!e.target.dataset.tab)return;if(e.target.dataset.tab==='quests'){book22.open();return}tab=e.target.dataset.tab;K('navsearch').value='';refresh();K('detail').innerHTML=tab==='farm75'?'<small>Farming camps</small><h2>Fields &amp; looms</h2><p>Gold wheat marks each camp. Pick fibers through Dusk cotton, grow seven crops, shear sheep or take a seed contract. Select a camp to mark its board.</p>':tab==='fish65'?'<small>Fishing camps</small><h2>Fishing &amp; cooking</h2><p>Blue fish mark the landings. Search by species or select a dock to see its catches and mark a waypoint.</p>':tab==='wood64'?'<small>Woodcutting</small><h2>Logging camps</h2><p>Green pines mark protected camps. Trees here never run out. Select a camp to see tree levels and mark its Fletching storage.</p>':tab==='mines52'?'<small>Mining hubs</small><h2>Quarries &amp; forges</h2><p>Gold picks mark protected quarries. Copper picks mark old forges. Select a site for directions to its furnace and anvil.</p>':'';choice=null;selectedPin=chosenRoute=null;plan(null)};
+ K('navtabs').onclick=e=>{if(!e.target.dataset.tab)return;if(e.target.dataset.tab==='quests'){book22.open();return}tab=e.target.dataset.tab;K('navsearch').value='';refresh();K('detail').innerHTML=tab==='farm75'?'<small>Farming camps</small><h2>Fields &amp; livestock</h2><p>Gold wheat marks each camp. Grow fibers, earn seeds, raise livestock and tan hides. Use 3 flax to raise your first calf in a southeast pen. Select a camp to mark its board.</p>':tab==='fish65'?'<small>Fishing camps</small><h2>Fishing &amp; cooking</h2><p>Blue fish mark the landings. Search by species or select a dock to see its catches and mark a waypoint.</p>':tab==='wood64'?'<small>Woodcutting</small><h2>Logging camps</h2><p>Green pines mark protected camps. Trees here never run out. Select a camp to see tree levels and mark its Fletching storage.</p>':tab==='mines52'?'<small>Mining hubs</small><h2>Quarries &amp; forges</h2><p>Gold picks mark protected quarries. Copper picks mark old forges. Select a site for directions to its furnace and anvil.</p>':'';choice=null;selectedPin=chosenRoute=null;plan(null)};
  K('navigator').addEventListener('click',e=>{
   const a=e.target.closest('button')?.dataset;if(!a)return;
   if(a.leg12!=null){trail12(choice?.id,+a.leg12);return}
