@@ -45624,7 +45624,7 @@ function begin(x,y){
     count=0;packing=false;ox=x;oy=y;left=W;top=H;right=bottom=0
 }
 const denied=new WeakMap();
-function region(key,img,version){
+function region(key,img,version,prefetch=false){
 let v=cache.get(key);
 const w=img.width,h=img.height;
 if(w>dim||h>dim-144)return null;
@@ -45637,6 +45637,7 @@ if(!v){
 // town-sized image that was used by the previous layer or frame.
 let best=Infinity;
 for(const a of regions){
+if(prefetch&&(a.last>=frameId-6||a.sw!==w||a.sh!==h))continue;
 if(a.last===frameId||a.generation===generation||a.sw<w||a.sh<h||active.length&&a.last>=frameId-3)continue;
 const loss=a.sw*a.sh-w*h;
 if(loss>max(w*h,4096)&&a.last>=frameId-2)continue;
@@ -45645,7 +45646,7 @@ if(loss>max(w*h,4096)&&a.last>=frameId-2)continue;
 const score=loss+(a.last===frameId-1?dim*dim:a.pinned&&a.last>=frameId-240?dim*dim*.5:0);
 if(score<best||score===best&&a.last<v.last){best=score;v=a}
 }
-if(!v){denied.set(key,frameId);compact=true;return null}
+if(!v){if(!prefetch){denied.set(key,frameId);compact=true}return null}
 if(v.key){meter.evictions++;cache.delete(v.key)}
 }
      v.pinned=!!img.cwStatic||key===img&&version===1;v.key=key;v.w=w;v.h=h;v.version=null;cache.set(key,v)
@@ -45678,6 +45679,11 @@ const z=records;
     z[p++]=x;z[p++]=y;z[p++]=w;z[p++]=h;
     z[p++]=u;z[p++]=v;z[p++]=r;z[p++]=s;
     z[p++]=red;z[p++]=green;z[p++]=blue;z[p++]=a;z[p++]=dx;z[p]=dy
+}
+// Speculative loads may reuse cold ground slots, never displace a
+// recently drawn actor or trigger a repack when the atlas is full.
+function prepareGround87(img){
+ if(!cache.has(img))region(img,img,1,true)
 }
 function retain(img){
 if(!img)return false;
@@ -46547,7 +46553,7 @@ if(bound!==slot.sheet){flush();bound=slot.sheet}
 return {begin,retain,draw,flush}
 }
 const shelter=makeShelterBatch();
-return {gl,combust49,islandFlame47,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,facet36,lightStamp,basin,court14,palm14,waterInk14,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
+return {gl,combust49,islandFlame47,surface,maxSize,groundPicture,smallAtlas:dim<=4096,shelter,grassOver,exteriorWash,beginFlurry,endFlurry,hazeSpot,endWash,endRays,bakeResidents,actorTile,traderTile,queueEffects,cloudTarget,groves,warmTile:material,retain,prepareGround87,get ordered(){return sorting&&!rendererTrial.classic},ink:mark,beam,shoulder,contour,imageAt,sweepBand,atlasToken:{},cacheTag:{},freshFrame,resolveColour,tonemap,start,finish,plane,closePage,actorTiming,picture,patch,decal,scenery,halo,openLights,accent,closeLights,tile,sun,sunlightStrip,vaporLayer,ember,flushActors,tint,leafLayer,finishCover,openRoofs,roof,shadow,night,rain,ripples,begin,reset,stamp,pose,paintPose,loadPaint,facet36,lightStamp,basin,court14,palm14,waterInk14,waterRect,waterRing,scaledTree,occupant,liveSprite,cast,pixel,commit,sheet,pack,bake,blit,mark:()=>count,rollback:n=>{count=n}}
 }
 function reserveLanes(layout,passes,bytes){
 for(const group of layout.lanes)for(let i=0;i<passes;i++){
@@ -50531,7 +50537,7 @@ let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Switch with Y to w
  v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p><p>Head effects trigger on the first hit per shot. Percentages use weapon damage.</p>'+flCombatInfo():
  '<p style="color:'+sp[3]+'">'+sp[1]+' · '+sp[0]+'</p><p>'+sp[8]+'</p><p class="subtle">Only a direct cast consumes one copy. All other abilities work with zero copies. Make '+sp[1]+' in Spellcraft'+(t.element>=8?' → Fuse with':'')+'. A staff must be equipped.</p>';
 const keyRows='<p><b>'+schoolName29(v)+' '+combatLevel29(v)+'</b> · '+openSockets29()+' of 5 rune slots per skill</p>'+controls.bar29.skills.map((code,i)=>'<div class="tech">'+artIcon29(code)+'<span><b>'+name29(code)+'</b><small>'+skillAccess29(code)+'</small></span><kbd>'+cap29(controls.bar29.keys[i])+'</kbd></div>').join('');
-return '<div class="entry58"><span>◆ '+starTree.spec().name+' · '+starTree.remaining()+'</span>'+action('abilities5','Combat Abilities')+action('editBar29','Key bindings')+action('sky','Skill Tree & skill links · O',true,true)+'</div>'+('<p><b>'+styles[v]+' · '+(data.gear[0].empty?'Unarmed':nameOf(data.gear[0]))+'</b> &nbsp; Equip a weapon in your pack (I) to change style.</p>')+trainingControls40()+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+choices+(v===1?flAmmoChoices():'')+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
+return '<div class="entry58"><span>◆ '+starTree.spec().name+' · '+starTree.remaining()+'</span>'+action('abilities5','Combat Abilities')+action('editBar29','Key bindings')+action('sky','Skill Tree & skill links · O',true,true)+'</div>'+('<p><b>'+styles[v]+' · '+(data.gear[0].empty?'Unarmed':nameOf(data.gear[0]))+' · Combat level '+battleLevel(true)+'</b> &nbsp; Equip a weapon in your pack (I) to change style.</p>')+trainingControls40()+'<div class="columns"><section><h3>'+title+'</h3><div class="scrollBox">'+choices+(v===1?flAmmoChoices():'')+'</div></section><section>'+skillMeter(skill)+'<div class="info">'+details+keyRows+'</div>'+
  (styleFailure()?'<div class="negative">'+styleFailure()+'</div>':'')+'<div class="actions compact">'+action('bench'+(4+v),['Smith gear','Fletch','Craft spells'][v])+(v===1?action('bench8','Leatherworking'):v===2?action('bench9','Staves & robes'):'')+action('gear','Equipment')+'</div></section></div><p class="hint">Z · Equipped gear &nbsp; ◆ &nbsp; Y · Cycle focus, arrows or spell</p>'
 }
 function benchView(){
@@ -53376,7 +53382,7 @@ if(pocket==='pack'){
 }else if(pocket==='bags'){
   key.read(data.gatherBags);key.read(data.stock.furnace);key.read(data.stock.anvil);key.read(crew)
 }else if(pocket==='styles40'){
-  key.add(t.style);key.add(distribution40());key.add(data.gear[0].name);
+  key.add(t.style);key.add(distribution40());key.add(data.gear[0].name);key.add(battleLevel(true));
   key.read(data.skills[10]);key.read(data.skills[t.style===1?11:t.style===2?13:8]);
 if(!t.style)key.read(data.skills[9])
 }else if(pocket==='skill'){key.read(data.skills);key.add(currentFocus())}
@@ -53405,7 +53411,7 @@ if(tabButtons!==tabMarkup){dom('tabKeys',tabButtons);tabMarkup=tabButtons}
 let keys='';
 if(pocket){
   keys=dockKey('close',pocket==='skill'?249:255+extra,pocket==='skill'?24:8,33,32,'Close','Press Esc to close.');
-if(pocket==='styles40')keys+=stanceKeys40();
+if(pocket==='styles40')keys+='<span class="bagReader">Combat level '+battleLevel(true)+'</span>'+stanceKeys40();
 else if(pocket==='bags'){
 if(crew.count>1){
     keys+=dockKey('prevCrew',192,50,28,29,'Previous shipment','View the previous load.')+
@@ -53634,7 +53640,8 @@ const active=rows[pick40].slice(3).includes(i);
   box(x+3,353,w-6,5,'#354452');
   box(x+3,353,round((w-6)*skillFraction(s)),5,active?dockMint:dockGold)
 }
- dockText('Hitpoints XP is earned separately.',150,383,14,'#c5d3dc','center',260,font);
+ dockText('Combat level '+battleLevel(true),150,376,18,dockGold,'center',260,'Georgia',true);
+ dockText('Hitpoints XP is earned separately.',150,395,13,'#c5d3dc','center',260,font);
 if(mainland8()){
   dockSlot(14,409,133,34,'#72cbbc',true);
   dockText('Armor hunts',80,426,16,dockMint,'center',124,'Georgia',true)
@@ -83800,36 +83807,71 @@ function blockRoof8(e,design,court){
   }
 
  }
- // Ahead of the visible rectangle, compute relief and the biome wash only.
- // No gameplay state or GPU data crosses threads. Main thread fallback is identical.
+ // Only deterministic terrain art crosses the worker boundary. Keep the
+ // color-only path on platforms without worker canvas support.
  let worker18,failed18=false;
- const ready18=new Map(),pending18=new Set();
+ const ready18=new Map(),pending18=new Set(),covers87=new Map();
+ function drawCover87(m,a){
+  if(!self.cover87){
+   const base=new OffscreenCanvas(170,122),surface=new OffscreenCanvas(666,474);
+   self.cover87={base,surface,paint:base.getContext('2d'),ctx:surface.getContext('2d')}
+  }
+  const {base,surface,paint,ctx}=self.cover87;
+  c=ctx;
+  paint.putImageData(new ImageData(a,170,122),0,0);
+  c.imageSmoothingEnabled=true;c.drawImage(base,-8,-8,680,488);c.imageSmoothingEnabled=false;
+  groundCover8(m,m.top);
+  return surface.transferToImageBitmap()
+ }
+ function makeColor87({data:m}){
+  if(m.init){landValues=m.init;return}
+  const a=new Uint8ClampedArray(170*122*4);
+  color18(a,m.x,m.top,m.relief?relief18(...m.relief):null,m.weave,m.left,m.up);
+  if(!self.fallback87&&typeof OffscreenCanvas==='function'){
+   try{const image=drawCover87(m,a);postMessage([m.key,a,image],[a.buffer,image]);return}
+   catch{self.fallback87=true}
+  }
+  postMessage([m.key,a],[a.buffer])
+ }
  function precolor18(o){
   if(failed18||ready18.has(o.key)||pending18.has(o.key)||pending18.size>=12||surfaces.has(o.key)||surfaces.has('EC'+o.key)||surfaces.has('RG'+o.key))return;
   try{
    if(!worker18){
-    const code='const {abs,sin,cos,floor,min,max,sqrt,round}=Math,clamp=(x,a,b)=>min(b,max(a,x)),Y='+Y+';let landValues;'+
+    const code='const {abs,sin,cos,floor,min,max,sqrt,round}=Math,clamp=(x,a,b)=>min(b,max(a,x)),Y='+Y+';let landValues,c;'+
       'const reliefCache8={height:new Float32Array(176*151),grade:new Float32Array(176*151),ink:new Float32Array(176*151),shade:new Float32Array(176*151),line:new Float32Array(7)};'+
-      [landNoise,grade,altitude8,relief18,color18].join('\n')+
-      ';onmessage=({data:m})=>{if(m.init){landValues=m.init;return}const a=new Uint8ClampedArray(170*122*4);color18(a,m.x,m.top,m.relief?relief18(...m.relief):null,m.weave,m.left,m.up);postMessage([m.key,a],[a.buffer])}';
+      'const S='+S+',mx='+mx+',my='+my+',hash='+hash+',earth8='+JSON.stringify(earth8)+';'+
+      'function nativeInk(){return null}function markShape(){}function path(a){c.beginPath();c.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1])}'+
+      [landNoise,grade,altitude8,relief18,color18,seeded,zone,weights8,selectCover8,box,line,groundCover8,drawCover87,makeColor87].join('\n')+
+      ';onmessage=makeColor87';
     const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
     try{worker18=new Worker(url)}finally{URL.revokeObjectURL(url)}
     worker18.onerror=()=>{failed18=true;pending18.clear();worker18.terminate()};
-    worker18.onmessage=({data:[key,pixels]})=>{
+    worker18.onmessage=({data:[key,pixels,cover]})=>{
      pending18.delete(key);
      if(ready18.size>=96)ready18.delete(ready18.keys().next().value);
-     ready18.set(key,pixels);ahead18()
+     ready18.set(key,pixels);ahead18();
+     if(!cover)return;
+     if(surfaces.has(key)||surfaces.has('EC'+key)||surfaces.has('RG'+key)){cover.close();return}
+     if(covers87.size>=12){
+      const first=covers87.keys().next().value;
+      covers87.get(first).close();covers87.delete(first)
+     }
+     covers87.set(key,cover)
     };
     worker18.postMessage({init:landValues})
    }
    const top=round(o.y*Y),left=floor((o.x-6)/96)*96,up=floor((top-6)/96)*96,weave=[];
    for(let j=0;j<8;j++)for(let i=0;i<10;i++)weave.push(swatch8(left+i*96,(up+j*96)/Y));
    pending18.add(o.key);
-   worker18.postMessage({x:o.x,key:o.key,top,left,up,weave,relief:reliefTile8(o,top,true)})
+   worker18.postMessage({x:o.x,y:o.y,key:o.key,top,left,up,weave,relief:reliefTile8(o,top,true)})
   }catch(err){failed18=true;pending18.clear();worker18?.terminate()}
  }
-
  function groundTint(o,bi){
+  const cover=covers87.get(o.key);
+  if(cover){
+   covers87.delete(o.key);
+   try{c.drawImage(cover,0,0);return}finally{cover.close()}
+  }
   if(!pasture){
    pasture=document.createElement('canvas');pasture.width=170;pasture.height=122;
    paint=pasture.getContext('2d');pixels=paint.createImageData(170,122)
@@ -85307,7 +85349,7 @@ function blockRoof8(e,design,court){
   return false
  }
  function nearBank(x,y){const b=bin(x,y);return !!(b?.water?.some(r=>distLine(x,y,r)<235**2)||b?.bar?.some(r=>distLine(x,y,r)<89**2))}
- return {cartography,regionalChart,island21,surveyPost,pond20,precolor18,hasColor18:k=>ready18.has(k),preserve16,biome8,weights8,highlands7,enterView,provinces,get life(){return life},regionMap,regionPlan,regionalGround,safe,geo,mills,booths,grassPatch,groundTint,nearBank,travels,quays,openMarket,area,stations,districts,special,moveFeet,town,ward,barrier,collect,ground,ripples,front,animate,inside,roomCan,roomPeople,chart,planCity,prepareActors,sunlight,builds,stops}
+ return {cartography,regionalChart,island21,surveyPost,pond20,precolor18,hasColor18:k=>failed18||ready18.has(k),preserve16,biome8,weights8,highlands7,enterView,provinces,get life(){return life},regionMap,regionPlan,regionalGround,safe,geo,mills,booths,grassPatch,groundTint,nearBank,travels,quays,openMarket,area,stations,districts,special,moveFeet,town,ward,barrier,collect,ground,ripples,front,animate,inside,roomCan,roomPeople,chart,planCity,prepareActors,sunlight,builds,stops}
 })();
 
 function sector(h,i,j){
@@ -90734,21 +90776,55 @@ function rural(i,j){
  logging64.stage(cell,i,j);farmCamps75.stage(cell,i,j);chunks.set(key,cell);return cell
 }
 let queued18=false,idle18=false;
-function idleSurface18(deadline){
- idle18=false;
- if(!mainland8()||deadline.timeRemaining()<6||room||!hero)return;
- let pick,score=Infinity;
+let lastX87=NaN,lastY87=NaN,lastW87=0,lastH87=0,pending87=true;
+const tried87=new WeakSet();
+// Prepare just one edge tile or one atlas slot per draw. Camera movement
+// selects the leading edge. Reversing course reuses the same immutable art.
+function streamAhead87(gpu,ox,oy){
+ if(room||!mainland8()||run.complete)return;
+ const dx=ox-lastX87,dy=oy-lastY87;
+ if(!pending87&&!dx&&!dy&&lastW87===W&&lastH87===H)return;
+ lastX87=ox;lastY87=oy;lastW87=W;lastH87=H;
+ let best=null,image=null,score=Infinity;
  for(const o of grounds){
-  if(surfaces.has(o.key)||surfaces.has('RG'+o.key)||surfaces.has('EC'+o.key)||!ec.hasColor18(o.key))continue;
-  const gap=Math.max(abs(o.x+333-cam.x)-333-W*.5,abs(o.y+333-cam.y)-333-H*.5/Y);
-  if(gap<0||gap>score)continue;
-  pick=o;score=gap
+  const x=o.x+ox,y=o.y*Y+oy;
+  const gapX=max(-667-x,x-W-1),gapY=max(-476-y,y-H-2);
+  const gap=max(gapX,gapY);
+  if(gap<0||gap>170)continue;
+  const distance=gap+(gapX>=0&&(x<0?dx<0:dx>0)?220:0)+(gapY>=0&&(y<0?dy<0:dy>0)?220:0);
+  if(distance>=score)continue;
+  const tile=surfaces.get('RG'+o.key)||surfaces.get('EC'+o.key)||surfaces.get(o.key);
+  if(tile){
+   if(!gpu||gap>60||tried87.has(tile)||gapX>=0&&!(x<0?dx>0:dx<0)||gapY>=0&&!(y<0?dy>0:dy<0))continue
+  }else if(!ec.hasColor18(o.key))continue;
+  score=distance;best=o;image=tile
  }
- if(pick){surf(pick);ahead18()}
+ pending87=!!best;
+ if(!best)return;
+ if(!image){surf(best);return}
+ tried87.add(image);gpu.prepareGround87(image)
 }
+// With spare time, finish more distant terrain outside the render loop.
+// Always allow the nearer edge to progress on browsers with no idle time.
 function ahead18(){
+ pending87=true;
  if(!idle18&&window.requestIdleCallback){idle18=true;requestIdleCallback(idleSurface18)}
 }
+function idleSurface18(deadline){
+ idle18=false;
+ if(!mainland8()||run.complete||room||!hero||deadline.timeRemaining()<3)return;
+ const ox=round(W/2-cam.x),oy=round(H*.535-cam.y*Y);
+ let best=null,score=Infinity;
+ for(const o of grounds){
+  if(surfaces.has(o.key)||surfaces.has('RG'+o.key)||surfaces.has('EC'+o.key)||!ec.hasColor18(o.key))continue;
+  const x=o.x+ox,y=o.y*Y+oy;
+  const gap=max(-667-x,x-W-1,-476-y,y-H-2);
+  if(gap<0||gap>=score)continue;
+  score=gap;best=o
+ }
+ if(best){surf(best);ahead18()}
+}
+
 function prepare18(){
  queued18=false;if(!mainland8()||run.complete)return;
  for(const o of grounds)ec.precolor18(o);ahead18();
@@ -91812,6 +91888,7 @@ function draw(){
  const sc=frameScene,ox=detailArgs.ox,oy=detailArgs.oy;
  stream();ec.moveFeet();if(frameLog.active)frameLog.mark(0);
  for(let o of grounds)if(o.x+ox>-667&&o.x+ox<W+1&&o.y*Y+oy>-476&&o.y*Y+oy<H+2)stamp(surf(o),round(o.x),round(o.y*Y))
+ streamAhead87(sc?.ordered?sc:null,ox,oy);
  if(abs(hero.x-X(707))<W&&abs(hero.y-Z(474))<H*2){
   stamp(ec.island21(),X(707)-227,round(Z(474)*Y)-117)
  }
@@ -91839,7 +91916,7 @@ if(run.south&&cam.x<W+1290&&cam.x> -W&&cam.y>800-H/Y&&cam.y<2500+H/Y){
  if(petVisible()){actors.push(petBody);order8.push(petBody)}
  if(realm.live){const start=actors.length;realm.place(actors,ox,oy);for(let i=start;i<actors.length;i++)order8.push(actors[i])}
  let h=hero,x=round(h.x+sx)-ox,y=round(h.y*Y+sy)-oy;
- if(frameLog.active){frameLog.population(actors.length,0);frameLog.mark(2)}
+ if(frameLog.active){frameLog.population(actors.length,visible.length);frameLog.mark(2)}
  const sky=worldLight.current(actors,ox,oy);
  if(sc){sc.closePage();sc.plane();sc.bakeResidents(actors)}
  if(sky)worldLight.ground(sky,actors);if(frameLog.active)frameLog.mark(3);
@@ -98562,7 +98639,7 @@ function refresh(){
  const sites=reserves21.catalog.concat(forges52,logging64.catalog,farmCamps75.catalog).sort((a,b)=>dist(hero,a)-dist(hero,b));
  const visits=[...exploration22.known.values()].sort((a,b)=>hypot(hero.x-a.X,hero.y-a.Y)-hypot(hero.x-b.X,hero.y-b.Y));
  resultItems=tab==='farm75'?sites.filter(p=>p.farm75&&(!query||p.lookup.includes(query))):tab==='fish65'?sites.filter(p=>p.pier65&&(!query||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):tab==='wood64'?sites.filter(p=>p.logging64&&(!query||p.lookup.includes(query))):tab==='mines52'?sites.filter(p=>(p.smith||p.smith52)&&(!query||p.n.toLowerCase().includes(query)||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):query?[...settles,...quests,...sites,...visits,...records.filter(p=>!p.id&&!p.legacy&&!wild.includes(p))].filter(p=>p.n.toLowerCase().includes(query)||p.lookup?.includes(query)||p.reg?.toLowerCase().includes(query)||p.spots&&('q'+p.i===query||'q'+String(p.i).padStart(2,'0')===query)):tab==='places'?settles:tab==='quests'?quests:tab==='sites21'?sites.filter(p=>!p.smith52):visits;
- K('results').innerHTML=resultItems.slice(0,350).map(row).join('')||(tab==='wild'&&!query?'<p>Approach landmarks to add them to your map. A stone arch marks a dungeon entrance.</p>':'<p>No matches.</p>');K('results').scrollTop=0;
+ K('results').innerHTML=resultItems.slice(0,350).map(row).join('')||(tab==='wild'&&!query?'<p>Approach landmarks to discover them. Select a place to mark it on your map.</p>':'<p>No matches.</p>');K('results').scrollTop=0;
  for(let b of K('navtabs').children)b.classList.toggle('on',b.dataset.tab===tab)
 }
 const roadBook12=[["E","H",0,1,113],["H","A",0,1,91],["A","K",2,0,110],["K","E",1,2,122],["E","C",1,0,121],["E","S",3,2,110],["C","R",3,2,104],["C","I",2,3,97],["C","F",1,0,106],["I","F",1,2,112],["R","F",1,3,110],["F","X",1,3,112],["T","O",3,2,108],["S","H",0,3,100]];
@@ -98993,21 +99070,18 @@ function drawCharter9(g,sx,sy,scale,font,circ){
   labels.push({x,y,p});circ(x,y,tab==='sites21'?4:3,p.beds?'#ffb250':'#7af0f2');
   if(zoom>6)label(p.n.split(' · ').pop(),x,y+13,11,p.beds?'#ffce8a':'#a6f9fc')
  }
- for(const supply60 of [frontier8.dens60(),exploration22.known.values()])for(const p of supply60){
-  if(p.den&&p.source22)continue;
+ // Minor landmarks stay in search and the discoveries list. The selected
+ // waypoint and quest markers are rendered separately in paintMap.
+ for(const p of frontier8.dens60()){
+  if(!p.den||p.source22||farmingMap75||fishingMap65||loggingMap64||mining52||zoom<.65)continue;
   const x=sx(p.X),y=sy(p.Y);
-  if(farmingMap75||fishingMap65||loggingMap64||mining52||!view(x,y)||zoom<(p.den?.65:p.source22[0]==='r'?5:3))continue;
+  if(!view(x,y))continue;
   labels.push({x,y,p});
   g.save();g.translate(x,y);g.lineWidth=1.5;g.strokeStyle='#251c24';
-  if(p.den){
-   g.fillStyle='#f6c08b';g.beginPath();g.arc(0,0,8,Math.PI,TAU);g.lineTo(8,6);g.lineTo(-8,6);g.closePath();g.fill();g.stroke();
-   g.fillStyle='#301e31';g.beginPath();g.arc(0,0,4.5,Math.PI,TAU);g.lineTo(4.5,6);g.lineTo(-4.5,6);g.fill()
-  }else{
-   g.fillStyle='#e7d5a4';g.fillRect(-4,-1,8,6);g.strokeRect(-4,-1,8,6);
-   g.beginPath();g.moveTo(-6,0);g.lineTo(0,-6);g.lineTo(6,0);g.closePath();g.fillStyle='#ce764b';g.fill();g.stroke()
-  }
+  g.fillStyle='#f6c08b';g.beginPath();g.arc(0,0,8,Math.PI,TAU);g.lineTo(8,6);g.lineTo(-8,6);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#301e31';g.beginPath();g.arc(0,0,4.5,Math.PI,TAU);g.lineTo(4.5,6);g.lineTo(-4.5,6);g.fill();
   g.restore();
-  if(zoom>(p.den?3:6))label(p.den?p.n+' · Lv '+p.level:p.n,x,y+15,12,p.den?'#ffe2b6':'#f4ffdd')
+  if(zoom>3)label(p.n+' · Lv '+p.level,x,y+15,12,'#ffe2b6')
  }
  const pins52=[];
  for(const group of [farmCamps75.catalog,logging64.catalog,reserves21.catalog,forges52])for(const p of group){
