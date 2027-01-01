@@ -7,7 +7,7 @@ window.inHomeland=true;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Cinderwake • Until She Gets Here | Multiplayer</title>
-<!-- Pages build. Keep the music files beside index.html. Updates without new music only replace index.html. -->
+<!-- Pages build. Keep the game art, town scripts and music beside index.html. -->
 
 
 
@@ -3747,7 +3747,96 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 #pop9.lit9{opacity:1}.swing9{position:relative;height:14px;margin:6px 0;background:#293f46}.swing9>*{position:absolute;inset-block:0;background:#d2a54c}.swing9 b{background:white;width:3px;box-shadow:0 0 6px white}.line9{margin-top:8px;font-size:13px}#mesh87{background:repeating-linear-gradient(45deg,#574938 0 3px,#30291f 3px 6px);color:white;padding:15px;touch-action:none;cursor:ew-resize}.scoreCW{width:100%;font-size:13px;text-align:left}
 @media(max-width:760px){#panel.arPanel{padding:12px}.arPair,.arField{grid-template-columns:100%}.arStats{grid-template-columns:repeat(3,1fr)}#panel.arPanel section{padding:10px}.arCode{grid-template-columns:repeat(4,1fr)}#panel.arPanel button{font-size:14px;padding:7px 9px}}
 
-</style></head>
+</style><style>.gem15{display:inline-block;position:relative;flex:none;width:var(--size);height:var(--size);overflow:hidden;vertical-align:middle;pointer-events:none;mix-blend-mode:screen}
+.gem15:before,.banner15:before,#panel.arPanel .wheel15 .target15:before,.id15:before{content:"";position:absolute;pointer-events:none;aspect-ratio:1;width:100%;left:0;top:0;background-size:100% auto;background-repeat:no-repeat;z-index:-1}
+.gem15:before{z-index:0;width:750%;top:50%;left:50%;transform:translate(calc(-1 * var(--cx)),calc(-1 * var(--cy)))}
+.banner15,#panel.arPanel .wheel15 .target15,.id15{isolation:isolate;position:relative;overflow:hidden}
+.banner15{border-radius:8px;min-height:130px;display:flex;gap:14px;align-items:center;padding:16px 18px;margin:12px 0;box-shadow:inset 0 0 0 1px #d7b36b55;--y15:11%}
+.banner15:before,#panel.arPanel .wheel15 .target15:before,.id15:before{top:50%;transform:translateY(calc(-1 * var(--y15,87%)))}
+.banner15:after,#panel.arPanel .wheel15 .target15:after,.id15:after{content:"";background:linear-gradient(90deg,#090e15f7,#0a101bd4 40%,#090e1520 87%);position:absolute;inset:0;z-index:-1}
+.banner15.art151{--y15:31.5%}.banner15.art152{--y15:87%}.banner15 strong{display:block;font:22px var(--serif);margin-bottom:4px}.banner15 span:not(.gem15){color:#e3cfad;font-size:13px}.banner15 img img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 2px 6px black)}
+.id15:after{background:linear-gradient(90deg,#080e18f0,#0c111be6 65%,#0a121c77)}
+.forgeGrid15{display:grid;grid-template-columns:minmax(222px,.73fr) minmax(490px,1.68fr) minmax(342px,1.09fr);gap:14px;align-items:start;margin-bottom:15px}
+.forgeGrid15>*,.worldBar15{min-width:0;background:linear-gradient(140deg,#1e2229,#14181e 75%);border:1px solid #373d45;border-radius:12px;padding:15px;box-shadow:0 6px 16px #0002}
+.forgeGrid15>*{scroll-margin:78px}.inventory15,.card15{padding:14px}
+.switch15,.foot15,.strip15,.id15,.base15,.row15,.how15{display:flex;align-items:center;gap:6px}
+.switch15{margin:10px 0 5px}.switch15 button{flex:1;min-height:33px;padding:4px 7px;font-size:13px}.switch15 button.on,#panel.arPanel .inventory15 .pick15.picked15{background:#3a3021;color:#ffda97;border-color:#ac824b}
+.strip15{justify-content:space-between;gap:8px}.strip15>.between{flex-direction:column;align-items:flex-start;gap:2px}.strip15>.between b{font:19px var(--serif)}.strip15 .switch15{margin:0}.strip15 button{flex:auto;white-space:nowrap}
+.foot15{flex-wrap:wrap;margin-top:10px}.foot15>button{flex:auto}
+#tray15{display:grid;gap:5px;max-height:min(590px,60vh);overflow:auto;padding:1px 5px 1px 1px;scrollbar-color:#756345 #14171e;scrollbar-width:thin;margin-top:12px}
+#panel.arPanel .inventory15 .pick15{justify-content:flex-start;text-align:left;padding:7px;width:100%;font-size:13px;background:#171b21;border-color:#383e49;gap:10px}#panel.arPanel .inventory15 .pick15 img{width:40px;height:44px;object-fit:contain;pointer-events:none}#panel.arPanel .inventory15 .pick15 small,#panel.arPanel .inventory15 .pick15 b{display:block}#panel.arPanel .inventory15 .pick15 small:first-of-type{color:var(--q)!important}
+.craft15{background:linear-gradient(155deg,#1f252d,#13171d 70%);border-color:#514837}
+.how15{color:#c9cdd4;font-size:13px;margin:11px 0}.wheel15{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,74px);gap:7px}
+#panel.arPanel .wheel15 .stone15{background:radial-gradient(ellipse at 50% -12%,color-mix(in srgb,var(--gem) 10%,#11151b),#10141a 78%);position:relative;flex-direction:column;gap:3px;justify-content:center;padding:4px;color:#eee8dc;font-size:12px;line-height:1.1;border:1px solid #424753;box-shadow:inset 0 0 12px #02040950;cursor:grab}
+#panel.arPanel .wheel15 .stone15 small{position:absolute;top:4px;right:6px;font-size:11px!important;font-weight:600!important;color:#ddd7c9!important}
+#panel.arPanel .wheel15 .stone15 .gem15{filter:drop-shadow(0 0 4px #08080b)}
+#panel.arPanel .wheel15 .stone15.chosen15,#panel.arPanel .wheel15 .stone15:hover{box-shadow:inset 0 0 17px color-mix(in srgb,var(--gem) 16%,transparent);background-color:#29251e;border-color:var(--gem);color:var(--gem)}
+#panel.arPanel .wheel15 .stone15.blocked15:not(.chosen15) .gem15,#panel.arPanel .wheel15 .stone15.dry15:not(.chosen15) .gem15{filter:saturate(.28);opacity:.55}#panel.arPanel .wheel15 .stone15.dry15 small{color:#ffae90!important}
+#panel.arPanel .wheel15 .target15{--y15:11%;grid-area:2/2/5/4;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;border-radius:10px;border:1px solid #9e784d;background:#141821;padding:8px;text-align:center}
+#panel.arPanel .wheel15 .target15:before{width:345%;left:-175%}#panel.arPanel .wheel15 .target15:after{background:linear-gradient(0deg,#080b12 1%,#090c13cc 23%,#14171b49 65%,#0d0f16bf 97%)}
+#panel.arPanel .wheel15 .target15>small{background:#0a0d14db;border-radius:12px;padding:2px 12px}#panel.arPanel .wheel15 .target15 strong{color:#fff2d7;font:21px/1.1 var(--serif);text-shadow:1px 1px 4px #000}
+.medal15{display:grid;place-items:center;border-radius:50%;width:95px;height:95px;background:radial-gradient(circle,#252e38c9,#11141af7);border:1px solid #edc075bd;box-shadow:0 0 0 4px #18151d,0 0 0 5px #bd8a4cbb,0 0 26px #ffa76682}
+.medal15 img{width:83px;height:83px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 5px #070911)}
+.apply15{width:92%;background:linear-gradient(#f4d394,#dbae61);border:1px solid #ffd481;color:#23180b;border-radius:5px;font-weight:700;padding:7px 3px}
+#panel.arPanel .wheel15 .target15[aria-disabled=true] .apply15{background:#23242b;color:#d6c8b8;border-color:#50463a}#panel.arPanel .wheel15 .target15.confirm15 .apply15{background:#f19d75}#panel.arPanel .wheel15 .target15.over15,#panel.arPanel .wheel15 .target15:hover{outline:2px solid #f2c879;outline-offset:1px}.empty15{border-style:dashed}.empty15:after{background:#10141ccc}
+.explain15{display:flex;align-items:flex-start;padding:12px 10px;gap:10px;background:#0f1319;margin-top:10px;border:1px solid #3e4145;border-radius:8px}
+.explain15>div{flex:1;min-width:0}.explain15 .between,.cat15 header,.base15{display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between}
+#panel.arPanel .explain15 p{margin:5px 0;color:#d7dbe2;line-height:1.36}.targets15,.warn11,.status15{font-size:13px}.targets15{color:#dac9a9}.approval15{display:flex;gap:8px;align-items:center;color:#ffbd92;margin-top:7px}.status15{color:#9adfc8;margin-top:9px;overflow-wrap:anywhere}
+.id15{margin:-14px -14px 9px;gap:10px;border-radius:11px 11px 0 0;padding:14px;border-bottom:1px solid #a5834e77}.id15 img{width:50px;height:54px;object-fit:contain}.id15 button{margin-left:auto;font-size:22px;padding:6px}.card15>.wideCW{margin-top:10px}.placeholder15{text-align:center;padding:45px 16px}
+#tip88{position:fixed;width:min(266px,calc(100vw - 16px));z-index:99999;background:#10141bfa;color:#d9dfe9;border:1px solid var(--ink);border-radius:8px;box-shadow:0 12px 26px #000a;padding:13px;pointer-events:none;font-size:13px;line-height:1.45}
+#tip88>b{display:block;color:var(--ink);margin-bottom:8px;font-size:14px}#tip88 small{display:block;color:#bbbec8;padding-top:7px}.ruler88{margin:9px 3px;height:4px;background:#42464c;border-radius:5px;position:relative}.ruler88 i{position:absolute;top:-3px;height:10px;width:5px;transform:translateX(-50%);border-radius:5px;background:var(--ink)}
+@media(max-width:1150px){.forgeGrid15{grid-template-columns:minmax(438px,1.45fr) minmax(316px,1fr)}.inventory15{grid-column:1/-1;display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:4px 12px;padding:10px 14px}.inventory15>.switch15{margin:0}.inventory15>.foot15{grid-area:2/2;margin:0}.inventory15>.foot15 button{width:auto}.inventory15>#tray15{grid-column:1/-1;display:flex;margin-top:3px;overflow:auto}#panel.arPanel .inventory15 .pick15{min-width:183px;width:183px}.strip15{flex-wrap:wrap}.strip15>.between{flex-direction:row;gap:10px}.wheel15{gap:5px}.forgeGrid15>*{padding:11px}.id15{margin:-11px -11px 9px}}
+@media(max-width:825px){.forgeGrid15{grid-template-columns:1fr}.inventory15{grid-template-columns:1fr}.inventory15>.foot15{display:none}.wheel15{grid-template-rows:repeat(5,68px)}.inventory15>.between{display:none}#panel.arPanel .wheel15 .stone15{font-size:11px}#panel.arPanel .wheel15 .stone15 .gem15{--size:32px!important}#panel.arPanel .wheel15 .stone15 small{right:1px!important;top:1px!important;font-size:10px!important}.medal15{width:70px;height:70px}.medal15 img{width:60px;height:60px}#panel.arPanel .wheel15 .target15{gap:6px;padding:4px}#panel.arPanel .wheel15 .target15 strong{font-size:17px}#panel.arPanel .wheel15 .target15 .apply15{font-size:12px}.explain15>.gem15{display:none}.modes14{gap:4px}.modes14>button{padding:8px!important;font-size:12px!important}.modes14>button small{display:none}.banner15:before{width:175%;left:-50%}.banner15{min-height:100px}.banner15 img{width:48px;height:48px}.banner15 strong{font-size:17px}}
+#panel.arPanel{--serif:Georgia,serif}
+#game #panel.arPanel.atelier88{width:min(1430px,97vw);padding:16px 18px;max-height:95vh}
+.gem15:before,.banner15:before,.target15:before,.id15:before{background-image:url('./cw-stations-88.png')}
+#panel.arPanel .wheel15 button,#panel.arPanel .inventory15 button.pick15{display:flex;align-items:center;margin:0;min-width:0;min-height:0;font-family:"Segoe UI",sans-serif}
+#panel.arPanel .wheel15 .stone15,#panel.arPanel .inventory15 .pick15{border-radius:7px}
+#panel.arPanel .inventory15 .pick15{font-size:13px;min-height:55px;line-height:1.35}
+#panel.arPanel .inventory15 h3,#panel.arPanel .id15 h3{margin:0}
+#panel.arPanel .how15{margin:0 0 10px}
+#panel.arPanel .wheel15 .target15{font-size:14px}
+#panel.arPanel .wheel15 .target15:after{background:linear-gradient(0deg,#080b12ef,#14171b44 65%,#0d0f16aa)}
+#panel.arPanel .wheel15 .target15:before{background-image:url('./cw-stations-88.png')}
+#panel.arPanel .inventory15 .pick15>*:first-child,.id15>*:first-child,.medal15>*,.banner15>svg{flex:none;object-fit:contain;pointer-events:none}
+#panel.arPanel .inventory15 .pick15>*:first-child{width:40px;height:44px}
+.id15>*:first-child{width:50px;height:54px}.medal15>*{width:88%;height:88%}
+.banner15>svg,.banner15>.glyph{width:78px;height:78px}
+#panel.arPanel .craft15 details,#panel.arPanel .rollGuide15{padding:7px 2px;font-size:13px;color:#dfd2bc}
+#panel.arPanel summary{cursor:pointer;color:#e8bc76}
+.rollGuide15>div{overflow:auto;max-height:320px;padding-top:6px}
+.rollGuide15 table{border-collapse:collapse;white-space:nowrap;font-size:12px;text-align:left}
+.rollGuide15 th,.rollGuide15 td{padding:6px;border-bottom:1px solid #b7c5d224}
+.rollGuide15 th{position:sticky;top:0;background:#111a25}
+#panel.arPanel .warn11{color:#ffac8d}
+.group88{--tone:#89caff;background:#0e1721ed;border:1px solid color-mix(in srgb,var(--tone) 24%,#161b1e);border-left:3px solid var(--tone);margin:7px 0;text-align:left;border-radius:5px;color:#e5e7e7;font:13px/1.35 "Segoe UI",sans-serif;overflow:hidden}
+.group88.suffix88{--tone:#cfa3fa}.group88.motifs88{--tone:#77dbb1}.group88.sockets88{--tone:#acbcd2}.group88.finish88{--tone:#ffca78}
+.cap88{display:flex;justify-content:space-between;align-items:center;background:color-mix(in srgb,var(--tone) 10%,#101a25);color:var(--tone);letter-spacing:.08em;text-transform:uppercase;font:600 11px/1.35 "Segoe UI",sans-serif;padding:5px 9px}
+.group88 small,.group88>small,.arRoll .group88 small{font:12px/1.35 "Segoe UI",sans-serif;color:#adbccc;display:block;margin:0}
+.group88>small,.etched88{padding:4px 9px}
+.stat88{display:flex;align-items:center;gap:7px;margin:2px;border:1px solid transparent;padding:2px 6px;border-radius:4px}
+.active88{border-color:#c3954e;background:#30271c}.changed88{box-shadow:inset 3px 0 #77dbb1}
+.tier88{flex:none;font:bold 12px/1.3 "Segoe UI",sans-serif;color:var(--ink);border:1px solid var(--ink);border-radius:4px;background:#0d1018;min-width:31px;padding:3px;text-align:center;cursor:help}
+.tier88:focus,.tier88:hover{outline:1px solid var(--ink);outline-offset:2px}
+.stat88>div,#panel.arPanel .stat88 button{flex:1;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;text-align:left;font:13px/1.4 "Segoe UI",sans-serif;color:#ece6df;margin:0;padding:3px;min-height:24px;box-shadow:none;border:0;background:none;overflow-wrap:anywhere}
+.stat88 b{color:#ffe5b5}.stat88 small{grid-column:1/-1}
+#panel.arPanel .stat88 button:hover{background:#fff2cd15}
+.short88 .group88{margin:3px 0}.short88 .stat88,.short88 .cap88{padding:1px 5px;margin:0}.short88 .tier88{padding:1px 3px}.short88 .stat88>div{font-size:12px;padding:0;min-height:19px}
+#tip88{font:14px/1.35 "Segoe UI",sans-serif}
+#panel .bench88{border-block:1px solid #93734b5c;padding:5px 0}#panel .bench88 button{padding-block:4px}
+.scene88,.job88,.place88{display:flex;gap:16px;align-items:center}.scene88{background:radial-gradient(45% 155% at 82% 95%,color-mix(in srgb,var(--ink) 28%,transparent),transparent 99%),linear-gradient(110deg,#101c26,#0b141d);border:1px solid #967a535c;border-radius:7px;isolation:isolate;padding:5px 25px;margin-bottom:14px}
+.scene88>div,.job88>div,.place88>div{flex:1}.scene88 strong{color:var(--ink);font:27px Georgia,serif;display:block;margin:6px 0}
+.scene88 small,.order88>small{letter-spacing:.1em;text-transform:uppercase;font-size:11px;color:#e3bc86}
+.portrait88{background-image:url('./cw-ruins-88.png');background-repeat:no-repeat;background-size:400% 300%;background-position:var(--rx) var(--ry);display:inline-block;width:184px;aspect-ratio:1.125;flex:none;filter:drop-shadow(0 5px 6px #0005)}
+.place88 .portrait88{width:69px}.place88,.job88{border-bottom:1px solid #e3cba923;padding:7px 0}.place88 small,.place88 b{display:block}.place88 small{color:#a8babf}
+#panel.arPanel .job88 p{margin:4px 0}.job88:last-of-type{margin-bottom:10px}.job88 small{color:#f1ce89}
+#panel.arPanel .scene88 p{margin:5px 0}.scene88 details{font-size:13px}
+@media(max-width:1200px){.forgeGrid15{gap:8px;grid-template-columns:minmax(425px,1.4fr) minmax(310px,1fr)}.inventory15{grid-column:1/-1;padding:8px}.inventory15>#tray15{display:flex;overflow:auto;margin-top:3px}.inventory15>#tray15 .pick15{min-width:190px}.inventory15>button{display:none}}
+@media(max-width:845px){.forgeGrid15{grid-template-columns:minmax(0,1fr)}#game #panel.arPanel.atelier88{padding:10px}.scene88{gap:8px;padding:10px}.scene88 strong{font-size:21px}.scene88 .portrait88{width:30%}.place88,.job88{gap:7px}.place88 .portrait88{width:52px}}
+@media(max-width:520px){.scene88{flex-wrap:wrap-reverse}.scene88>div{min-width:150px}.scene88 .portrait88{width:85px}.job88>.gem15{display:none}#panel.arPanel .wheel15 .stone15{font-size:10px;padding:2px;letter-spacing:0;overflow-wrap:anywhere}#panel.arPanel .wheel15 .target15{gap:4px}#panel.arPanel .target15 strong{font-size:15px}}
+#game #panel.arPanel:not(.atelier88){width:min(1110px,96vw)}
+</style>
+</head>
 <body><button id="reserve33" hidden>H · Call the reserve</button><section id="gate33" role="dialog" aria-modal="true" aria-labelledby="gateName33" hidden><div role="document"><h2 id="gateName33"></h2><p id="gateWord33"></p><button id="listen33">Remember</button></div></section><style>
 #expedition8,#navigator{position:fixed;inset:0;z-index:26;font:14px Georgia,serif;color:#f8e8c5;pointer-events:none;--gold:#edc782;--sea:#11232b}
 #expedition8 button,#navigator button,#navigator input{border:1px solid #b68a53;border-radius:4px;background:#12262eef;color:#f6e7ca;padding:9px 14px;cursor:pointer;font:600 13px Georgia;pointer-events:auto}
@@ -4098,7 +4187,7 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 <section id="pins21" aria-label="Manage waypoints" hidden></section></div>
 <div id="navright"><div id="navhead"><b>The Homeland</b><button id="navback">Return  ×</button></div>
 <input id="navsearch" type="search" placeholder="Find a place, resident or Q01–80" aria-label="Search this world">
-<div id="navtabs"><button data-tab="places">Cities</button><button data-tab="wild">Wilds</button><button data-tab="sites21">Gather</button><button data-tab="quests">Quests</button><button data-tab="mines52" title="Quarries with furnaces and anvils">Mines</button><button data-tab="wood64" title="Logging camps with Fletching storage">Logging</button><button data-tab="farm75" title="Farming camps, looms and seed contracts">Farming</button><button data-tab="fish65" title="Fishing camps with cooking and storage">Fishing</button></div>
+<div id="navtabs"><button data-tab="places">Cities</button><button data-tab="wild">Wilds</button><button data-tab="sites21" title="Gathering, dig sites and expedition captain">Gather</button><button data-tab="quests">Quests</button><button data-tab="mines52" title="Quarries with furnaces and anvils">Mines</button><button data-tab="wood64" title="Logging camps with Fletching storage">Logging</button><button data-tab="farm75" title="Farming camps, looms and seed contracts">Farming</button><button data-tab="fish65" title="Fishing camps with cooking and storage">Fishing</button></div>
 <div id="detail"></div><div id="results"></div>
 <small>Offline · <a href="#" id="surEnd" style="color:#ffe3af">Back to game</a></small></div></section>
 <div id="boot" role="status" aria-live="polite">
@@ -7884,7 +7973,10 @@ function gearTraits(g,compact=false){
 if(!g.traits)return g.essences?.length?'<b class="positive">'+provisions.effect(g)+'</b>':'';
 const note=affectsRate(g)?' · '+kitEffects[g.kit]:g.s===8?' · No rate penalty':'';
 const title=motifTrait(g)+(g.transfers||[]).map(t=>'<b class="positive">◆ '+strandText(t)+'</b><br>').join('')+(g.hunt!=null||g.essences?.length?'<b class="positive">'+provisions.effect(g)+'</b><br>':'')+workTrait(g)+(g.guild?guildTrait(g):g.stave?flTrait(g):g.design?lapTrait(g):artTrait(g))+'<b style="color:'+kitTints[g.kit]+'">'+kitTitles[g.kit]+note+'</b>';
-if(archive87.real(g))return title+archive87.describe87(g,compact);
+if(archive87.real(g)){
+ const finish=workTrait(g)+(g.guild?guildTrait(g):g.stave?flTrait(g):g.design?lapTrait(g):artTrait(g));
+ return '<b style="color:'+kitTints[g.kit]+'">'+kitTitles[g.kit]+note+'</b>'+archive87.describe87(g,compact)+(finish?'<div class="group88 finish88"><div class="cap88">Craft finish</div>'+finish+'</div>':'')
+}
 if(compact)return archive87.describe87(g,compact)+title+'<br>'+g.traits.map(t=>finishTrait(g,t)).join('<br>');
 return archive87.describe87(g,compact)+'<div class="traitList">'+title+g.traits.map((t,i)=>'<div><span>'+(i===g.bound?'✧ ':'')+finishTrait(g,t)+'</span>'+(t[0]<5?'<small>'+traitDetail(g,t)+'</small>':'')+'</div>').join('')+'</div>'
 }
@@ -7903,7 +7995,7 @@ return atBench(benchFor('anvil'))&&materialCount(c.id)>=c.amount&&data.dust>=c.d
 }
 function attuneOptions(g,i){return traitPool(g.kit).filter(id=>!g.traits.some((v,j)=>i!==j&&v[0]===id))}
 function attuneView(g){
-if(archive87.real(g))return action('ar-anvil','Attune & modify · Artisan’s journal')
+if(archive87.real(g))return action('ar-anvil','Materials & attunement · Anvil')
 if(!g.traits)return '';
 const i=g.bound??min(attuneSlot,g.traits.length-1),c=attuneCost(g),t=g.traits[i];
 const head='<div class="attune"><h3>Attune at the anvil</h3>';
@@ -7930,7 +8022,7 @@ const cost=attuneCost(g);
 const before28=structuredClone(g);g.bound=i;g.offer=rollAttunement(g,id);accounts.record('attune',before28,i,g.offer,cost.id);
   sound('forge');save()
 }
-if(k.startsWith('resolve')&&g.offer){
+if(k.startsWith('resolve')&&g.offer&&atBench(benchFor('anvil'))){
   accounts.record('resolve',structuredClone(g),!!id);if(id)g.traits[g.bound]=g.offer;
   delete g.offer;hero.hp=min(hero.hp,stats().hp);save()
 }
@@ -11302,7 +11394,7 @@ function workRing(r){return r.skill===14&&(r.gear.s===9||r.gear.s===10)}
 function finishWorkshop(d){
 if(mode!=='workshop'||d!==workshopDraft||d.book||d.result||run.complete||hero.hp<=0)return;
 const {p,i,t,a,b}=d,r=styledRecipe(d,workRecipes(p,t)[i]);
-if(!r||!canMake(r)||workRing(r)&&!canCastJewelry())return;
+if(!r||!archive87.canProduce88(p,r)||!canMake(r)||workRing(r)&&!canCastJewelry())return;
 const xpmt=d.quick?null:benchPattern(d,r).inspect(d.seq);
 if(xpmt&&(!xpmt.ready||!grandReady(d))||r.needsPattern)return;
 const n=r.gear?0:r.n*recipeMultiplier(r);
@@ -14888,7 +14980,7 @@ return 'Turn the '+['outer','middle','inner'][i]+' ring until its star reaches t
 function guildComplete(d){
 const k=guildKey(d);
 if(!k||!guildReady(d)||guildResult||run.complete||hero.hp<=0)return;
-const plan=guildPlan(k);if(!canMake(plan))return;
+const plan=guildPlan(k);if(!archive87.canProduce88(guildPage[d.kind],plan)||!canMake(plan))return;
 if(!canOutput(plan.cost,plan.gear?{}:{[plan.id]:plan.n},!!plan.gear))return;
 const book=data.guild.book,first=!book[k];
 for(const [id,n] of Object.entries(plan.cost))spendMaterial(id,n);
@@ -24742,7 +24834,7 @@ const usedSockets=g=>(g.strands?.length||0)+(g.hunts?.length||0);
 function strandAt(g,i){
  if(g?.frozen11||g?.frac11===i)return null;
  if(!g||g.rows.length<=1||!g.rows[i]||i===g.lock||g.offer||g.rows[i][2]===2)return null;
- const [id,v,side,k]=g.rows[i];return {t:g.t,from:g.j,line:[id,boosted(g,id,v),side,k]}
+ const [id,v,side,k]=g.rows[i];return {t:g.t,from:g.j,temper88:g.r||0,line:[id,boosted(g,id,v),side,k]}
 }
 function harvest(g,i){
  const s=strandAt(g,i);if(!s)return null;
@@ -25199,7 +25291,7 @@ function genesis11(g,s){
 function why11(g,s,k,line=0,sock=0){
  if(k===14)return g.imprint11?'':'Save an imprint first.'
  if(g.frozen11)return 'Corruption locked this item.'
- if(g.offer)return 'Resolve the pending attunement in Equipment first.'
+ if(g.offer)return 'Review your attunement offer at an anvil first.'
  if(g.fixed&&[0,2,3,5,6].includes(k))return 'Requires a piece with regular prefixes and suffixes.'
  if(k===13&&g.prism11)return 'This item already has six extra moves.'
  if(k===11&&g.imprint11)return 'An imprint is already stored.'
@@ -25300,13 +25392,13 @@ const readyRush9=()=>level8()>=10
 const rushing9=()=>Date.now()<(x8().rush9||0)-48000
 function dig8(x){
  const y=x.tool
- return '<div class="field9"><div class="config9">'+S8('site','Excavation site',siteList8(0),x.site)+S8('tool','Mattock',tools8.slice(0,min(x.owned,maxSite8())+1),y)+'<div class="bag9">'+ic('gear',18)+'<b id="load9"></b><small>soil pouch</small></div></div>'+
+ return '<div class="field9"><div class="config9">'+'<b>'+digs8[x.site][0]+' · Lv '+levels8[x.site]+'</b>'+S8('tool','Mattock',tools8.slice(0,min(x.owned,maxSite8())+1),y)+'<div class="bag9">'+ic('gear',18)+'<b id="load9"></b><small>soil pouch</small></div></div>'+
  '<div class="game9"><canvas id="ground9" width="1640" height="820" tabindex="0" aria-label="Excavation field. Select an earth deposit to walk to it, or move with WASD and interact with E."></canvas><div id="pop9" role="status"></div></div>'+
  '<div class="timing9"><div class="line9"><b id="action9"></b><span id="streak9"></span></div><div class="swing9" id="bar9"><i id="zone9"></i><b id="tip9"></b></div>'+
  '<div class="commands9">'+B8('Pick','Dig nearby · E')+B8('Time','Strike · Space','primary')+B8('ToSifter','Go to sifter')+B8('Rush','Rush · R')+B8('Halt','Stop')+'</div></div>'+
  '<p class="hint8">Click a soil patch to walk over and dig. Press Space on gold for a precise strike. Follow the moving glint for extra soil, then take your pouch to the wooden sifter. WASD moves and E interacts.</p>'+
  '<div id="door9"></div><div id="upgrade9"></div>'+
- '<details class="details8"><summary>Site specialities and drop odds</summary>'+P8(digs8[x.site][2].map(i=>m8(i*6).name).join(' · '))+odds8()+'</details>'+
+ '<details class="details8"><summary>Site specialities and drop odds</summary>'+intel88(x.site)+odds8()+'</details>'+
  '</div>'
 }
 function msg9(s){
@@ -25381,7 +25473,7 @@ function siftField9(manual){
  if(!active9()||field9.act!==4||!bag9())return
  const s=field9,x=x8(),t=x.site,n=min(manual?10:1,bag9()),before=sum8(x.frags),art=sum8(x.artifacts),coins=x.rare.coins||0
  x.soil[t]-=n;x.latest=null
- sift8(t,n,rng8())
+ sift8(t,n,rng8());credit88('sift',t,n)
  if(manual)add8(x.rare,'coins')
  const newCoins=(x.rare.coins||0)-coins,found=sum8(x.frags)-before,artifacts=sum8(x.artifacts)-art
  const summary=[found?name8(x.latest)+(found>1?' · '+found+' fragments':' fragment'):'',newCoins?'+'+newCoins+' coins':'',artifacts?'Sealed artifact':''].filter(Boolean).join(' · ')
@@ -25407,7 +25499,7 @@ function harvest9(s){
  s.misses=0;s.mined++
  const count=min(bagCap9-bag9(),1+Number(rich)+(rushing9()?(l>=75?3:l>=40?2:1):0))
  if(count<=0){stop9(s);sync9();return}
- f.remaining[i]--;x.dig++;drop11('dig',t+1);add8(x.soil,t,count);s.total+=count
+ f.remaining[i]--;x.dig++;drop11('dig',t+1);add8(x.soil,t,count);s.total+=count;credit88('dig',t,count)
  let note=(s.precise?'Perfect!  ':'')+'+'+count+' soil'
  event8((rich?'Rich soil':'Excavation')+' · '+count+' soil',count*(14+8*t))
  if((rich&&f.hidden)||r()<(rich?.03:.007)){
@@ -25548,16 +25640,10 @@ function land9(t){
  const x=(i*43)%845-8,y=13+r()*52,k=tree===7?7:r()<.27?4:tree
  sprite(k,8,x,y,.96+r()*.9)
  }
- for(let j=0;j<3;j++){
- const x=505+j*51,y=68+Math.sin(j*8)*10,high=[6,3,5][j]
- ell(x+20,y+2,45,10,'#15201764')
- for(let i=0;i<high;i++){
- const h=y-10*i,w=i===0||i===high-1?21:15
- c.fillStyle='#44423e';c.fillRect(x-w,h-12,w*2,12)
- c.fillStyle=i%2?'#92896f':'#aaa189';c.fillRect(x-w,h-11,w*1.55,10)
- c.fillStyle='#e1cc9d';c.fillRect(x-w,h-11,w*1.55,1)
- line(x+4,h-10,x-3,h-2,'#6f6457')
- }
+ if(ruins88.naturalWidth){
+  const sy=[0,337,663][floor(t/4)],sh=[331,322,333][floor(t/4)]
+  ell(543,102,72,11,'#11101b60')
+  c.drawImage(ruins88,(t%4)*384+2,sy,380,sh,468,110-sh*.39,148,sh*.39)
  }
  for(const x of [19,65,784,826]){
  for(let i=0;i<5;i++)sprite(i%3===0&&tree!==7?4:tree,8,x+14*r(),93+i*74+r()*21,1.2+r()*.7)
@@ -25703,7 +25789,7 @@ function hud9(s){
 }
 
 function odds8(){
- return P8('Base chance of any Mythical fragment per soil, enemy and boss. Tools improve sifting odds. Every area can drop every motif.')+
+ return P8('Base chance of a Mythical fragment per roll. Tombs multiply the first roll by 1.65. Mattocks improve soil odds.')+
  '<div class="resultWrap"><table class="scoreCW"><tr><th>Level / site</th><th>Soil</th><th>Enemy</th><th>Boss</th></tr>'+digs8.map((d,t)=>'<tr><td>'+levels8[t]+' · '+d[0]+'</td>'+[dirt8,mob8,boss8].map(o=>'<td>1/'+nfmt(o[t])+'</td>').join('')+'</tr>').join('')+'</table></div>'
 }
 
@@ -25724,6 +25810,7 @@ function checkBook(j){
  if(j===undefined)return true
  const x=j?.r8
  if(!x||!int87(x.sel,motifs8.length-1)||!int87(x.rng,Number.MAX_SAFE_INTEGER)||!int87(x.dig,Number.MAX_SAFE_INTEGER)||!int87(x.sift,Number.MAX_SAFE_INTEGER))return false
+ if(!correct88(x.assignment88))return false
  if(x.hunt&&(!int87(x.hunt.t,10)||!int87(x.hunt.id,motifs8.length-1)||!int87(x.hunt.target,motifs8.length-1)||!int87(x.hunt.n,Number.MAX_SAFE_INTEGER)))return false
  if(x.tried&&!Object.values(x.tried).every(d=>Array.isArray(d)&&d.length<=8&&d.every(v=>int87(v,7))))return false
  return !!x&&int87(j.seed,2147483647)&&['progress','frags','uses'].every(k=>mapOK(x[k],motifs8.length))&&Object.entries(x.progress).every(([i,n])=>n<=m8(i).n)&&mapOK(x.mats,14)&&['soil','artifacts','keys'].every(k=>mapOK(x[k],11))&&int87(x.site,10)&&int87(x.owned,9)&&int87(x.tool,x.owned)&&Array.isArray(x.priority)&&x.priority.every(isMyth13)&&Array.isArray(x.strands)&&x.strands.every(s=>rowOK(s.line))&&Array.isArray(x.trophies)&&x.trophies.every(i=>int87(i,motifs8.length-1))&&Array.isArray(x.feed)&&x.feed.every(s=>typeof s==='string')
@@ -25763,7 +25850,7 @@ function craft(g){
  if(!a.legacy){
   const r=rng8()
   if(r()<.028)fragment8(rollId8(r,grade8(r,a.t,150000),a.j===0?[14,15,16,17]:[0,1,2,3,6]))
-  log(quality[a.q]+' '+g.name+' · '+shapeOf(a).join(' + ')+' · '+free8(a)+' moves · Y to experiment',qc[a.q])
+  log(quality[a.q]+' '+g.name+' · '+shapeOf(a).join(' + ')+' · '+free8(a)+' moves · Y at a station',qc[a.q])
  }
 }
 const fits=(m,a)=>m.atk13?fitsOff13(atkDef13[m.atk13],a.j,a.style):by10[m.id]?fits10(by10[m.id],a.j,a.style):true
@@ -25779,24 +25866,263 @@ function wild(g){
 }
 const fmt=v=>Number(v.toFixed(3)),rowName=l=>statsLab[l[0]]+' +'+fmt(l[1])+unitFor(l[0])
 const combatIds=a=>[...(a.legend7?[126]:[]),...(a.etched10||[])]
-function describe87(g,compact=false){
+const actions15=['Reforge','Reroll values','Remove line','Add line','Raise tier','Seal prefixes','Seal suffixes','Fracture','Release lock','Clear socket','Reroll one','Imprint','Corrupt','Add moves']
+const placement15=[0,1,10,4,3,-1,-1,5,2,-1,-1,6,9,-1,-1,7,8,11,12,13]
+const tints15=['#ff9768','#f1d9a9','#83d5ed','#7ef2cb','#ffbc6b','#c8a4ff','#94bcff','#ff92a1','#86e7ce','#83d5ff','#c5a9ff','#ffcc72','#f882c4','#96f4e3']
+function gem15(i,size=36){
+ const ys=i<8?49.65:65.3
+ return '<span class="gem15" style="--size:'+size+'px;--cx:'+((i%8+.5)*12.5)+'%;--cy:'+ys+'%" aria-hidden="true"></span>'
+}
+function banner15(scene,title,detail,icon=''){
+ return '<div class="banner15 art15'+scene+'">'+icon+'<div><strong>'+title+'</strong><span>'+detail+'</span></div></div>'
+}
+function rollGuide15(g,s,k){
+ if(![0,1,3,4,10,12,15,16].includes(k))return ''
+ const ids=k<15?editable11(g,k):[]
+ const show=(id,t)=>{
+  const lv=rollTable(g.t,g.j,id).levels[t-1],adj=n=>boosted(g,id,n)
+  return spanOf({lo:adj(lv.lo),hi:adj(lv.hi)},id)
+ }
+ const table=(title,pool,tiers)=>{
+  if(!pool.length)return ''
+  const w=pool.reduce((a,id)=>a+statWeight(id,[]),0)
+  return '<h4>'+title+'</h4><div><table><thead><tr><th>Property</th>'+(k===12?'':'<th>First draw</th>')+tiers.map(t=>'<th style="color:'+tierPaint[t-1]+'">T'+t+(k!==12?' · '+tierOdds[t-1]+'%':'')+'</th>').join('')+'</tr></thead><tbody>'+
+  pool.map(id=>'<tr><td>'+fieldName(id)+'</td>'+(k===12?'':'<td>'+(100*statWeight(id,[])/w).toFixed(1)+'%</td>')+tiers.map(t=>'<td>'+show(id,t)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ }
+ let body=''
+ if(k===15)body=P8('Both sides draw without replacement. Percentages show the first draw on each side.')+[0,1].map(side=>table(side?'Suffixes':'Prefixes',optionsFor(g.j,s,side,g.model),[1,2,3,4,5])).join('')
+ else if(k===16)body=P8('Attunement keeps the selected position. Keep the current roll or accept the new one. The price is paid either way.')+table('Eligible properties',eligibleRolls(g,line),[1,2,3,4,5])
+ else if(k===0||k===3){
+  const sides=k===3?genesis11(g,s):[0,1].filter(v=>ids.some(i=>g.rows[i][2]===v))
+  body=P8(k===3?(sides.length===2?'Each open side has a 50% chance. ':'')+'One property rolls on the chosen side.':'Each side draws without replacement. Odds below apply to the first draw on that side. Each new property rolls its own tier.')+
+   sides.map(side=>table((side?'Suffixes':'Prefixes')+' · '+(k===3?1:ids.filter(i=>g.rows[i][2]===side).length)+' to roll',pool11(g,s,side,k===0?ids:[]),[1,2,3,4,5])).join('')
+ }else if(k===12){
+  body=table('Possible mutations · 50% total',[8,9,10,30,11,12,13,14],[5])+P8('Each of the eight bonuses has a 6.25% chance. On damage, one eligible line falls to its T1 minimum. A lock prevents all further changes until you restore a saved imprint.')
+ }else{
+  const lines=k===10?[line]:ids
+  body=(k===4?P8('Each eligible line has a 1 in '+lines.length+' chance to advance.'):P8('Only the value changes. These ranges include any temper bonus.'))+
+   lines.map(i=>{
+    const [id,v,,tier]=g.rows[i],to=k===4?tier+1:tier
+    return '<div class="between"><span>'+fieldName(id)+' · '+shown(boosted(g,id,v),id)+'</span><b style="color:'+tierPaint[to-1]+'">T'+to+' · '+show(id,to)+'</b></div>'
+   }).join('')
+ }
+ return '<details class="rollGuide15"><summary>'+(k===0||k===3||k>=15?'Possible properties, odds & ranges':k===12?'View mutation rolls':k===4?'Next tier ranges':'Reroll ranges')+'</summary>'+body+'</details>'
+}
+
+// A workbench displays the character's own objects. Recheck the station and the
+// selected object at commit time. Never debit a replacement item or the bank.
+const pages88={4:'anvil',5:'fletcher',7:'gem',8:'leather',9:'arcane'}
+const stationNames88={anvil:'Smithing',fletcher:'Fletching',leather:'Leatherworking',arcane:'Arcanism',gem:'Jewelry',furnace:'Furnace'}
+let previous88=null,empty88=false,drag88=null,pinned88=null,choice88=null,benchTab88='tools'
+function station88(){
+ if(!run||!hero||run.complete||hero.hp<=0||run.isle||run.coach18?.moving)return ''
+ const n=run.station
+ if(mainland8()){
+  const t=homeland.tool88()
+  if(t&&stationNames88[t])return t
+  if(n?.previewTool||homeland.room)return ''
+ }
+ if(n&&stationNames88[n.kind]&&atBench(n))return n.kind
+ for(const k of Object.keys(stationNames88))if(atBench(benchFor(k)))return k
+ return ''
+}
+function canProduce88(page,r,quiet=false){
+ if(!r?.gear||run.isle)return true
+ const k=station88(),required=pages88[page]
+ if(!required||required===k||page===7&&k==='furnace'&&workRing(r))return true
+ if(quiet)return false
+ const msg='Visit '+({anvil:'an anvil',gem:'a gem bench',arcane:'an Arcanism table',leather:'a leatherworking bench',fletcher:'a fletching bench'})[required]+' to make this piece.'
+ notice(msg);if(mode){feedback=msg;feedback87=msg}
+ return false
+}
+function canModify88(){
+ const k=station88()
+ return k&&k!=='furnace'?k:''
+}
+function toolbar88(){
+ const k=canModify88()
+ if(!k)return ''
+ return '<div class="arGear bench88">'+action('ar-tools',gem15(0,30)+' Materials',true,true)+action('ar-items',gem15(15,30)+' Inscribe motifs')+(k==='anvil'?action('ar-upgrades',gem15(14,30)+' Attune & splice'):'')+action('ar-book','Research · Y')+'</div>'
+}
+function choose88(g){
+ empty88=!g;selection87=g||null;plan=[];line=socket=0;ask=feedback87='';previous88=null
+ if(g&&!g.roll87)init(g,true)
+}
+function benchEvent88(op,i){
+ if(!['select','material','native','empty','recipes','stop','upgrade'].includes(op))return false
+ if(!canModify88()){closeMenu();return true}
+ ask=feedback87=''
+ if(op==='recipes'){
+  const k=station88();if(k){benchContext=k;menu('forge',-1,Number(Object.keys(pages88).find(id=>pages88[id]===k)))}
+  return true
+ }
+ if(op==='select'){const g=activeItems()[i];if(g)choose88(g)}
+ if(op==='empty')choose88(null)
+ if(op==='material'&&stones11[i]){
+  stone=i;tab87='tools'
+  const a=itemFocus()?.roll87
+  if(a&&i===10&&!editable11(a,i).includes(line))line=editable11(a,i)[0]??0
+ }
+ if(op==='native'&&itemFocus()?.roll87?.rows[i])line=i
+ if(op==='upgrade'&&station88()==='anvil'){
+  const g=itemFocus()
+  if(g&&data.gear.includes(g))forging=data.gear.indexOf(g)
+  benchContext='anvil';menu('forge',-1,0);return true
+ }
+ render();return true
+}
+const spanOf=(r,id)=>fmt(r.lo)+'–'+fmt(r.hi)+unitFor(id),fieldName=id=>statsLab[id],shown=(v,id)=>'+'+fmt(v)+unitFor(id)
+function badge88(g,l,source,interactive){
+ const [id,v,,rank]=l,a=g.roll87,base=rollTable(source?.t??a.t,source?.from??a.j,id).levels[rank-1]
+ if(!base)return ''
+ let {lo,hi}=base,note=''
+ if(source?.balance12)[lo,hi]=patternRange12(a.t,source.ref8)
+ else if(source?.atk13){lo=amount13(lo);hi=amount13(hi)}
+ else if(source?.pct!=null){lo=bonusAmount(id,lo,0,source.pct);hi=bonusAmount(id,hi,0,source.pct)}
+ else if(source?.from!=null){
+  lo=boosted({r:source.temper88},id,lo);hi=boosted({r:source.temper88},id,hi)
+  note='Donor tier · stored at extraction'
+ }else if(!source&&id<7&&g.r)note='With temper · '+spanOf({lo:boosted(g,id,lo),hi:boosted(g,id,hi)},id)
+ const info=[statsLab[id],lo===hi?shown(lo,id)+' fixed':spanOf({lo,hi},id),shown(v,id),note,hi===lo?100:clamp(round((v-lo)*100/(hi-lo)),0,100)]
+ return '<span class="tier88" style="--ink:'+tierPaint[rank-1]+'" '+(interactive?'tabindex="0" role="button" ':'')+'data-tip88="'+escape87(JSON.stringify(info))+'" aria-label="'+escape87('T'+rank+' '+info[0]+' · range '+info[1]+' · rolled '+info[2])+'">T'+rank+'</span>'
+}
+function hide88(){
+ const tip=$('tip88');if(tip)tip.hidden=true
+ pinned88=null
+}
+function tip88(b){
+ if(!b?.isConnected)return
+ let el=$('tip88')
+ if(!el){el=document.createElement('div');el.id='tip88';el.setAttribute('role','tooltip');document.body.append(el)}
+ const [name,range,current,note,pos]=JSON.parse(b.dataset.tip88)
+ el.innerHTML='<b>'+b.textContent+' · '+name+'</b>'+attr('Roll range',range)+'<div class="ruler88"><i style="left:'+pos+'%"></i></div>'+attr('Current roll',current)+(note?'<small>'+note+'</small>':'')
+ el.style.setProperty('--ink',b.style.getPropertyValue('--ink'));el.hidden=false
+ const r=b.getBoundingClientRect()
+ el.style.left=clamp(r.left-12,6,innerWidth-el.offsetWidth-6)+'px'
+ el.style.top=clamp(r.top>el.offsetHeight+16?r.top-el.offsetHeight-8:r.bottom+8,6,innerHeight-el.offsetHeight-6)+'px'
+}
+document.addEventListener('pointerover',e=>{if(!pinned88&&e.target.dataset?.tip88&&e.pointerType!=='touch')tip88(e.target)})
+document.addEventListener('pointerout',e=>{if(!pinned88&&e.target.dataset?.tip88)hide88()})
+document.addEventListener('focusin',e=>{if(e.target.dataset?.tip88)tip88(e.target)})
+document.addEventListener('focusout',e=>{if(e.target.dataset?.tip88)hide88()})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')hide88()
+ if(e.target.dataset?.tip88&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();tip88(e.target)}
+},true)
+document.addEventListener('click',e=>{
+ if(!e.target.dataset?.tip88||!e.target.hasAttribute('tabindex')){if(pinned88)hide88();return}
+ e.preventDefault();e.stopImmediatePropagation()
+ if(pinned88===e.target)return hide88()
+ tip88(e.target);pinned88=e.target
+},true)
+document.addEventListener('scroll',()=>{if($('tip88')&&!$('tip88').hidden)hide88()},true)
+window.addEventListener('resize',hide88)
+function describe87(g,compact=false,edit=false){
  const a=g?.roll87
  if(!a)return ''
- function text(l,native=false){
- const [id,base,side,k]=l,v=native?boosted(g,id,base):base
- return '<div class="arLine"><span style="color:'+tierPaint[k-1]+'">T'+k+'</span> '+statsLab[id]+' <b>+'+(id>=54?band14(id,v).map(fmt).join('–'):fmt(v)+unitFor(id))+'</b></div>'
+ const old=edit&&previous88?.g===g?previous88.a:null
+ const group=(cls,name,n,content)=>'<div class="group88 '+cls+'"><div class="cap88"><b>'+name+'</b><span>'+n+'</span></div>'+content+'</div>'
+ function row(l,i,src,caption=''){
+  const [id,v,side,k]=l,value=src?v:boosted(g,id,v),tags=src?[caption]:[a.frac11===i?'Fractured':'',a.lock===i?'Attuned':'',a.seal11===side?'Sealed':'']
+  const prev=old&&!src?(old.rows.length>a.rows.length?old.rows.find(r=>r[0]===id):old.rows[i]):null
+  const change=old&&!src&&(!prev||l.some((v,j)=>prev[j]!==v))
+  const txt=statsLab[id],detail=id>=54?'Hit range '+band14(id,value).map(fmt).join('–'):''
+  let delta=''
+  if(change){
+   const diff=prev&&id===prev[0]?clean(value-boosted(g,id,prev[1])):0
+   delta=prev?'<small><s>T'+prev[3]+' · '+statsLab[prev[0]]+' '+shown(boosted(g,prev[0],prev[1]),prev[0])+'</s> '+(diff?'<em style="color:'+(diff>0?'#94efc6':'#ff9986')+'">'+(diff>0?'+':'')+fmt(diff)+unitFor(id)+'</em>':'')+'</small>':'<small>New modifier</small>'
+  }
+  const note=[...tags,detail].filter(Boolean).join(' · ')
+  const body='<span>'+txt+'</span><b>'+shown(value,id)+'</b>'+(note?'<small>'+note+'</small>':'')+delta
+  return '<div class="stat88 '+(change?'changed88 ':'')+(!src&&edit&&line===i?'active88':'')+'">'+badge88(g,l,src,edit)+(edit&&!src?B('native-'+i,body):'<div>'+body+'</div>')+'</div>'
  }
- let h=''
- if(!a.legacy)for(let i=0;i<2;i++){
- const ls=a.rows.filter(l=>l[2]===i)
- h+='<div class="arCaption">'+['Prefixes','Suffixes'][i]+' · '+ls.length+'/3</div>'+ls.map(l=>text(l,true)).join('')
+ let out=''
+ if(!a.legacy)for(let side=0;side<2;side++){
+  const n=a.rows.filter(r=>r[2]===side).length
+  let content=a.rows.map((l,i)=>l[2]===side?row(l,i):'').join('')
+  if(old&&old.rows.length>a.rows.length)for(const l of old.rows)if(l[2]===side&&!a.rows.some(r=>r[0]===l[0]))content+='<small>Removed · '+rowName(l)+'</small>'
+  out+=group(side?'suffix88':'prefix88',side?'Suffixes':'Prefixes',n+' / 3',content||'<small>Open</small>')
  }
- if(a.strands?.length)h+='<div class="arCaption">Spliced</div>'+a.strands.map(q=>text(q.line)).join('')
- if(a.mutation11)h+='<div class="arCaption">Mutation</div>'+text(a.mutation11)
- h+='<div class="arCaption">Motifs · '+free8(a)+' moves left</div>'+combatIds(a).map(i=>'<div style="color:'+qc[m8(i).k]+'">'+m8(i).name+(compact?'':' · '+by10[i].text)+'</div>').join('')+(a.research||[]).map(m=>text(m.line)).join('')
- const notes=[a.prism11?'Prism +6':'',a.frozen11?'Locked by corruption':a.corrupt11||'',a.seal11!=null?['Prefixes sealed','Suffixes sealed'][a.seal11]:'',a.imprint11?'Imprint saved':'',a.lock>=0?'Attuned #'+(1+a.lock):'',a.frac11!=null?'Fracture #'+(1+a.frac11):''].filter(Boolean)
- return '<div class="arRoll">'+h+(notes.length?'<small>'+notes.join(' · ')+'</small>':'')+'</div>'
+ const notes=[g.r?'Temper +'+g.r:'',a.prism11?'Prism +6':'',a.frozen11?'Locked by corruption':a.corrupt11||'',a.seal11!=null?['Prefixes sealed','Suffixes sealed'][a.seal11]:'',a.imprint11?'Imprint saved':''].filter(Boolean)
+ const m=(!a.legacy?motifTrait(g):'')+combatIds(a).map(i=>'<div class="etched88" style="color:'+qc[m8(i).k]+'">'+m8(i).name+(compact?'':' · '+by10[i].text)+'</div>').join('')+(a.research||[]).map(v=>row(v.line,-1,v,m8(v.ref8).name)).join('')
+ out+=group('motifs88','Motifs',free8(a)+' moves left',m||'<small>None inscribed</small>')
+ const st=(a.strands||[]).map(s=>row(s.line,-1,s,'Spliced strand')).join('')
+ if(st||edit||!a.legacy&&(g.transfers?.length||g.hunt!=null||g.essences?.length))out+=group('sockets88','Sockets',(usedSockets(a)+(g.transfers?.length||0)+(g.essences?.length||0)+Number(g.hunt!=null))+' / 2',st+(edit||!a.legacy?external88(g):''))
+ if(notes.length||a.mutation11)out+=group('finish88','Upgrades & effects','',(notes.length?'<small>'+notes.join(' · ')+'</small>':'')+(a.mutation11?row(a.mutation11,-1,{},'Mutation'):''))
+ return '<div class="arRoll '+(compact?'short88':'')+'">'+out+'</div>'
 }
+function external88(g){
+ return (g.transfers||[]).map(t=>'<small>'+strandText(t)+'</small>').join('')+(g.hunt!=null||g.essences?.length?'<small>'+provisions.effect(g)+'</small>':'')
+}
+function materialWheel88(g){
+ const a=g?.roll87,x=x8(),m=stones11[stone]
+ const sockets=g?[...(a.strands||[]).map(v=>rowName(v.line)),...(g.essences||[]).map(v=>provisions.prizes[v.hunt][0]),...(g.transfers||[]).map(v=>strandText(v))]:[]
+ socket=clamp(socket,0,max(0,sockets.length-1))
+ const reason=i=>!a?'Choose gear to start.':a.offer?'Resolve the current offer at the anvil.':a.legacy&&i!==13?'This item retains its original traits. It can still take motifs.':i===9?!sockets.length?'No bound strand or essence.':a.frozen11?'Locked by corruption.':'':why11(a,a.style,i,line,socket)
+ const why=reason(stone),allow=!why&&x.mats[stone]>0
+ const stones=placement15.map((i,j)=>{
+  if(i<0)return ''
+  const mat=stones11[i],n=x.mats[i]||0,err=reason(i)
+  return '<button type="button" data-arch="material-'+i+'" class="stone15 '+(i===stone?'chosen15 ':'')+(!n?'dry15 ':'')+(err?'blocked15':'')+'" style="grid-area:'+(1+floor(j/4))+' / '+(j%4+1)+';--gem:'+tints15[i]+'" draggable="'+!!(n&&a&&!err)+'" title="'+escape87(mat[0]+' · '+mat[2]+' '+err)+'" aria-pressed="'+(i===stone)+'">'+gem15(i,41)+'<span>'+actions15[i]+'</span><small>×'+n+'</small></button>'
+ }).join('')
+ const center=!g?'<div class="target15 empty15" data-drop88>'+gem15(14,70)+'<b>Place gear here</b><small>Choose or drag a piece from your gear.</small></div>':
+ '<button type="button" data-arch="stone" data-drop88 class="target15 '+(ask==='stone'?'confirm15':'')+'" aria-disabled="'+!allow+'"><small>'+slotNames[a.j]+' · '+(a.legacy?'Original':quality[a.q])+'</small><span class="medal15">'+gearArt(g)+'</span><strong>'+escape87(g.name)+'</strong><span class="apply15">'+(!allow?why?'Unavailable':'Out of stock':ask==='stone'?'Confirm · '+m[4]:m[4])+'</span></button>'
+ let target=''
+ if(!why){
+  if(stone===9)target=select('socket','Socket to destroy',sockets.map((v,i)=>[i,v]),socket)
+  else if(stone===10)target='Selected · '+rowName(a.rows[line])
+  else if([0,1,2,4,7,12].includes(stone))target='Eligible · '+editable11(a,stone).map(i=>statsLab[a.rows[i][0]]).join(', ')
+  else if(stone===3)target='Open side · '+genesis11(a,a.style).map(i=>i?'Suffix':'Prefix').join(' or ')
+  if(a.seal11!=null&&sealUsers11.includes(stone))target+=' · Consumes active seal'
+ }
+ return '<div class="how15">Select a material, then click the item. Confirm to spend one.</div><div class="wheel15">'+stones+center+'</div><div class="explain15">'+gem15(stone,49)+'<div><div class="between"><b style="color:'+tints15[stone]+'">'+m[0]+'</b><small>'+rarity11[m[1]]+' · '+(x.mats[stone]||0)+' held</small></div>'+P8(m[2])+
+ (why?'<div class="warn11">'+why+'</div>':'<div class="targets15">'+target+'</div>'+rollGuide15({...a,r:g.r},a.style,stone))+
+ (ask==='stone'?B('stop','Cancel'):'')+
+ '<details><summary>Where to find it</summary>'+P8('One independent chance per action. Field rates shown for '+digs8[x.site][0]+'.')+
+ [['dig','Dig',x.site+1],['sift','Sift',x.site+1],['craft','Craft',a?.t+1||1],['tombBoss','Tomb boss',x.site+1],['secret','Hidden boss',x.site+1]].map(([id,l,t])=>attr(l+' · T'+t,rollText11(stone,id,t))).join('')+
+ (stone===1||stone===10?P8('Guaranteed for completing a '+(stone===1?'survey':'boss assignment')+' from Tamsin.'):'')+'</details></div></div>'+
+ (a?.imprint11?actionBtn('restore','Restore imprint · lose later changes',!a.offer):'')+(a?.offer&&station88()==='anvil'?B('nav-upgrades','Review attunement offer'):'')
+}
+function assembly88(g){
+ const a=g.roll87
+ const pick=select('line','Native modifier',a.rows.map((l,i)=>[i,'T'+l[3]+' · '+rowName(l)]),line)
+ return banner15(0,'Anvil','Attune, temper and splice.',gearArt(g))+(a.rows.length?pick:'')+upgrades88(a,a.style,g)+B('upgrade',data.gear.includes(g)?'Open tempering':'Equip to temper this item',data.gear.includes(g))
+}
+function tray88(list,g){
+ return '<aside class="inventory15"><h3>Choose gear</h3><small>Equipped & backpack · '+list.length+'</small><div id="tray15">'+list.map((v,i)=>'<button type="button" data-arch="select-'+i+'" draggable="true" class="pick15 '+(v===g?'picked15':'')+'" style="--q:'+(real(v)?qc[v.roll87.q]:'#dab88c')+'">'+gearArt(v)+'<span><b>'+escape87(v.name)+'</b><small>'+(data.gear.includes(v)?'Worn':'Pack '+(data.bag.indexOf(v)+1))+' · '+(real(v)?quality[v.roll87.q]:'Original')+'</small></span></button>').join('')+'</div>'+(!list.length?P8('Make a piece or bring gear in your pack. Starter gear and fixed relics are excluded.'):'')+B('recipes','Station recipes')+'</aside>'
+}
+function items(){
+ const list=activeItems()
+ const g=selection87=empty88?null:itemFocus()||list[0]||null
+ if(g&&!g.roll87)init(g,true)
+ const a=g?.roll87
+ line=clamp(line,0,max(0,(a?.rows.length||0)-1))
+ const center=tab87==='tools'?materialWheel88(g):!a?P8('Select gear to begin.'):tab87==='upgrades'?assembly88(g):tab87==='study'?studyView(g):banner15(1,'Inscription desk','Plan motifs without changing native rolls.',gearArt(g))+motifChoices(a)
+ const card=!g?P8('Current modifiers and changes appear here.'):'<div class="id15">'+gearArt(g)+'<div><small>'+(a.legacy?'Original':quality[a.q])+' · '+slotNames[a.j]+'</small><h3>'+escape87(g.name)+'</h3></div>'+B('empty','×')+'</div>'+P8(describe(g))+(a.legacy?'<div class="group88 finish88"><div class="cap88">Original traits</div>'+gearTraits({...g,roll87:null})+'</div>':'')+
+ '<small>Choose a row to target it. Hover or tap a tier for its range.</small>'+describe87(g,false,true)+
+ (!a.legacy&&(g.work||g.design||g.guild||g.stave||g.pattern)?'<div class="group88 finish88"><div class="cap88">Craft finish</div>'+workTrait(g)+(g.guild?guildTrait(g):g.stave?flTrait(g):g.design?lapTrait(g):artTrait(g))+'</div>':'')+
+ B('nav-study','Study item')
+ return '<div class="forgeGrid15">'+tray88(list,g)+'<div class="craft15">'+center+'</div><aside class="card15">'+card+'</aside></div>'
+}
+document.addEventListener('dragstart',e=>{
+ const b=e.target.closest?.('[data-arch][draggable=true]')
+ if(!b||mode!=='archive87')return
+ const [op,i]=b.dataset.arch.split('-')
+ drag88={op,i:+i,g:op==='select'?activeItems()[+i]:itemFocus()}
+ e.dataTransfer.setData('text/plain',b.innerText);e.dataTransfer.effectAllowed='copy'
+},true)
+document.addEventListener('dragover',e=>{
+ if(drag88&&e.target.closest?.('[data-drop88]')){e.preventDefault();e.dataTransfer.dropEffect='copy'}
+})
+document.addEventListener('dragend',()=>drag88=null)
+document.addEventListener('drop',e=>{
+ if(!drag88||!e.target.closest?.('[data-drop88]')||mode!=='archive87'||!canModify88())return
+ e.preventDefault()
+ const {op,i,g}=drag88;drag88=null
+ if(op==='select'&&activeItems().includes(g))handle('select-'+activeItems().indexOf(g))
+ if(op==='material'&&g&&itemFocus()===g){handle('material-'+i);if(document.querySelector('[data-drop88]')?.getAttribute('aria-disabled')==='true')return;handle('stone')}
+})
+
 function buildRolls(worn,t){
  const a={points:Array(7).fill(0),off:Array(20).fill(0),raw:[0,0,0,0,0],extra:Array(8).fill(0),sig:Array(14).fill(0),keys:[],links:[],map:{},speed:0,damage:0,double:0,armor:0}
  for(const g of worn){
@@ -25889,9 +26215,15 @@ function train(skill){
 }
 function defeat(e){
  if(e.minion||e.dummy||run.isle||run.practiceRift||run.practiceField||run.delve19?.story23?.practice68)return
- const x=x8(),rift=inRift(),delve=run.delve19,boss=e.type===3||e.king!=null||e.sovereign!=null||e===delve?.enemy||e.southMob==='roost'&&!!run.father,champ=e.type===2||!!e.rank||e.captain
+ const x=x8(),rift=inRift(),delve=run.delve19;let boss=e.type===3||e.king!=null||e.sovereign!=null||e===delve?.enemy||e.southMob==='roost'&&!!run.father,champ=e.type===2||!!e.rank||e.captain
  const level=clamp(round(rift?run.tier:delve?.level||eggLevel(e)||1),1,100)
- const t=min(10,floor(level/10)),r=Math.random,hunt=x.hunt,raid=!!(hunt&&(delve||rift)&&t>=hunt.t)
+ const site=delve?.p?.expedition88,a=x.assignment88
+ const t=site??min(10,floor(level/10)),r=Math.random
+ const assigned=site!=null&&a?.site===site&&a.kind==='boss'&&!done88(a)
+ const target=assigned?a.id:site!=null?x.sel:0
+ const hunt=site==null?x.hunt:{t:site,id:target,target:target<126?floor(target/6):target===126?21:m8(target).atk13?target-m8(target).k:target,n:0,hidden:delve.p.hidden88}
+ const raid=!!(hunt&&(delve||rift)&&t>=hunt.t)
+ if(site!=null)boss=e===delve.enemy
  drop11(raid?(boss?hunt.hidden?'secret':'tombBoss':champ?'champ':'tomb'):rift?(boss?'riftBoss':champ?'riftElite':'rift'):boss?'boss':champ?'elite':'mob',raid?t+1:level)
  const k=grade8(r,t,boss?boss8[t]:mob8[t],raid?1.65:1)
  if(k===5||r()<(boss?1:raid?.16:champ?.085:.035))fragment8(rollId8(r,k,digs8[raid?hunt.t:t][raid?3:2],raid?hunt.target:-1))
@@ -25899,7 +26231,7 @@ function defeat(e){
  if(raid){
   hunt.n++
   if(boss){for(let i=0;i<(hunt.hidden?6:2);i++)fragment8(rollId8(r,grade8(r,t,boss8[t]),digs8[hunt.t][3],hunt.target))
-  event8(digs8[hunt.t][1]+' · Expedition complete',450+t*125);delete x.hunt}
+  event8(digs8[hunt.t][1]+' · Tomb cleared',450+t*125);if(site==null)delete x.hunt;else if(assigned)credit88('boss',site,1)}
  }
 }
 
@@ -25946,39 +26278,22 @@ function motifChoices(a){
  B('add',reason||'Add to plan',!reason&&!bad,true)+B('track','Research this motif'):P8('No learned motifs fit yet. Study a fragment or an item to get started.')+B('nav-find','Inspect finds')+B('nav-book','Browse motifs'))+
  plan.map((id,i)=>'<div class="arLine">'+motifLabel(id)+B('remove-'+i,'Remove')+'</div>').join('')+(plan.length?(tab87==='new'?actionBtn('forge','Make one with '+plan.length+' motif'+(plan.length===1?'':'s'),!bad):actionBtn('inscribe','Inscribe '+plan.length+' · permanent',!bad))+P8(bad):'')
 }
-function materials(a,s,g){
+function upgrades88(a,s,g){
  const x=x8()
  line=clamp(line,0,max(0,a.rows.length-1))
  const sockets=[...(a.strands||[]).map(v=>rowName(v.line)),...(g.essences||[]).map(v=>provisions.prizes[v.hunt][0]),...(g.transfers||[]).map(v=>strandText(v))]
  socket=clamp(socket,0,max(0,sockets.length-1))
  const why=a.legacy&&stone!==13?'Original gear keeps its legacy lines.':stone===9?(!sockets.length?'No bound strand or essence.':a.frozen11?'Locked by corruption.':''):why11(a,s,stone,line,socket)
  const cs=attuneCost(g),near=atBench(benchFor('anvil'))
- const att=a.legacy?P8('Use the original anvil controls for legacy traits.'):a.offer?P8('Offer · '+rowName(a.offer)+' · T'+a.offer[3])+B('yes','Accept roll')+B('no','Keep current'):P8('The first paid roll binds one position. Reroll it into any stat or tier. Each attempt costs '+cs.marks+' marks, '+cs.dust+' dust, '+cs.amount+' '+goods[cs.id][0]+'.')+B('attune',!near?'Visit an anvil':a.lock>=0&&a.lock!==line?'Select position '+(a.lock+1):'Attune selected line',!a.frozen11&&a.frac11!==line&&(a.lock<0||a.lock===line)&&canAttune(g),true)
+ const att=a.legacy?P8('Use the original anvil controls for legacy traits.'):a.offer?P8('Current · '+rowName(a.rows[a.lock])+'<br>Offer · '+badge88(g,a.offer,null,true)+' '+rowName(a.offer))+B('yes','Accept roll')+B('no','Keep current'):P8('The first paid roll binds one position. Reroll it into any stat or tier. Each attempt costs '+cs.marks+' marks, '+cs.dust+' dust, '+cs.amount+' '+goods[cs.id][0]+'.')+B('attune',!near?'Visit an anvil':a.lock>=0&&a.lock!==line?'Select position '+(a.lock+1):'Attune selected line',!a.frozen11&&a.frac11!==line&&(a.lock<0||a.lock===line)&&canAttune(g),true)
  const st=x.strands
  strand=clamp(strand,0,max(0,st.length-1))
  const openSlots=2-sockets.length-(g.hunt!=null?1:0)
- return '<h3>Modify gear</h3>'+(a.rows.length?select('line','Native modifier',a.rows.map((l,i)=>[i,(i+1)+'. T'+l[3]+' · '+rowName(l)]),line):'')+
- select('stone','Materials in satchel',stones11.map((r,i)=>[i,(x.mats[i]||0)+' × '+r[0]]),stone)+
- '<p style="color:'+ink11[stones11[stone][1]]+'">'+stones11[stone][2]+'</p>'+
- (stone===9&&sockets.length?select('socket','Socket',sockets.map((k,i)=>[i,k]),socket):'')+
- actionBtn('stone',stones11[stone][4],!why&&!!x.mats[stone]&&!a.offer)+(why?P8(why):'')+(a.imprint11?actionBtn('restore','Restore imprint',!a.offer):'')+
- '<h3>Attunement</h3>'+att+
+ return  '<h3>Attunement</h3>'+att+(!a.legacy&&!a.offer?attr('Marks',data.slayer.marks+' / '+cs.marks)+attr('Dust',data.dust+' / '+cs.dust)+attr(goods[cs.id][0],materialCount(cs.id)+' / '+cs.amount)+rollGuide15({...a,r:g.r},s,16):'')+
  '<h3>Splicing <em>'+openSlots+' sockets free</em></h3><p>At an anvil with 60 Smithing, move one modifier to gear of the same or higher material. Unlock the donor first. Essence binding shares these sockets.</p>'+
  actionBtn('extract','Extract selected line',!g.lock&&!a.legacy&&!!strandAt(a,line)&&st.length<500&&lv(2)>=60&&near&&!protected11(a,line))+
  (st.length?select('strand','Stored strand',st.map((v,i)=>[i,metals[v.t][0]+' · '+rowName(v.line)]),strand)+actionBtn('insert','Bind strand',openSlots>0&&canFit(a,st[strand])&&lv(2)>=60&&near):'')+
  '<p>Tempering and hunt essence binding remain at the anvil.</p>'
-}
-function items(){
- const list=activeItems()
- if(!list.length)return '<section><h3>Experiment on gear</h3><p>Craft a weapon, armor or jewelry, then bring it here in your pack or equip it. Your starter item and fixed relics are excluded.</p>'+B('nav-dig','Start excavating')+'</section>'
- const g=selection87=itemFocus()||list[0]
- if(!g.roll87)init(g,true)
- const a=g.roll87
- const picker=select('gear','Equipped & backpack',list.map((v,i)=>[i,(data.gear.includes(v)?'Worn':'Pack '+(data.bag.indexOf(v)+1))+' · '+label(v)]),list.indexOf(g))
- const card='<section>'+picker+'<h3 style="color:'+(real(g)?qc[a.q]:'#dec893')+'">'+label(g)+'</h3>'+(!a.legacy?'':gearTraits({...g,roll87:null}))+describe87(g)+
- (a.legacy?P8('Your original traits stay intact. You can fill unused moves normally.'):'')+
- '<p>'+B('nav-items','Experiment',true,tab87==='items')+B('nav-tools','Materials & anvil',true,tab87==='tools')+B('nav-study','Study item')+'</p></section>'
- return '<div class="arPair">'+card+'<section>'+(tab87==='tools'?materials(a,a.style,g):tab87==='study'?studyView(g):motifChoices(a))+'</section></div>'
 }
 function studyView(g){
  const ls=ids8(g.roll87)
@@ -25991,9 +26306,9 @@ function studyView(g){
 function finds(){
  const x=x8(),ids=Object.keys(x.frags).filter(i=>x.frags[i]>0).map(Number)
  return '<div class="arPair"><section><h3>Fragments <em>'+sum8(x.frags)+'</em></h3><p>Study fragments to uncover moves. Duplicate Mythicals restore a charge once you know the pattern.</p>'+
- (ids.length?ids.map(i=>'<div class="arLine">'+motifLabel(i)+' ×'+x.frags[i]+B('read-'+i,'Study')+'</div>').join(''):P8('Excavate and sift soil, train other trades or hunt enemies for fragments.')+B('nav-dig','Excavate'))+
+ (ids.length?ids.map(i=>'<div class="arLine">'+motifLabel(i)+' ×'+x.frags[i]+B('read-'+i,'Study')+'</div>').join(''):P8('Excavate and sift soil, train other trades or hunt enemies for fragments.')+B('nav-routes','Find a dig site'))+
  '<h3>Sealed artifacts</h3>'+Object.keys(x.artifacts).filter(i=>x.artifacts[i]).map(i=>B('unseal-'+i,digs8[i][0]+' ×'+x.artifacts[i])).join('')+
- '<h3>Recovered specimens <em>'+x.trophies.length+'</em></h3><p>Study a specimen for its marked property. For usable gear, choose Study item from Experiment.</p>'+x.trophies.map((i,n)=>'<div class="arLine">'+motifLabel(i)+B('spec-'+n,'Study')+'</div>').join('')+'</section><section><h3>Field notes</h3>'+side8(x)+'</section></div>'
+ '<h3>Recovered specimens <em>'+x.trophies.length+'</em></h3><p>Study a specimen for its marked property. To study gear, visit a workstation, select the piece and choose Study item.</p>'+x.trophies.map((i,n)=>'<div class="arLine">'+motifLabel(i)+B('spec-'+n,'Study')+'</div>').join('')+'</section><section><h3>Field notes</h3>'+side8(x)+'</section></div>'
 }
 function codex(){
  const x=x8(),m=m8(focus),n=prog8(focus),learned=master8(focus),clue=code8(focus).slice(0,n)
@@ -26003,18 +26318,180 @@ function codex(){
  '<div class="arList">'+ls.map(v=>B('pick-'+v.id,motifLabel(v.id)+' <em>'+prog8(v.id)+'/'+v.n+'</em>',true,v.id===focus)).join('')+'</div></section><section><h3 style="color:'+qc[m.k]+'">'+motifLabel(focus)+'</h3>'+P8(effect(m))+
  P8(cost12(m)+' moves to inscribe · '+n+'/'+m.n+' moves known'+(m.k===5?' · '+(x.uses[focus]||0)+' charges':''))+
  '<div class="arCode">'+Array.from({length:m.n},(_,i)=>'<span class="'+(i<n?'known':i<n+draft.length?'trial':'')+'">'+(i<n?glyph8[+clue[i]]:glyph8[draft[i-n]]||'·')+'</span>').join('')+'</div>'+
- (learned?P8('Solved. Choose compatible gear to inscribe this motif.')+B('use','Choose gear'):P8('Study this property to reveal up to '+m.cap+' moves. Try the remaining moves in order. After studying, correct opening moves stay in your journal.')+
+ (learned?P8('Solved. Choose compatible gear to inscribe this motif.')+B('use',canModify88()?'Choose gear':'Inscribe at a gear station',!!canModify88()):P8('Study this property to reveal up to '+m.cap+' moves. Try the remaining moves in order. After studying, correct opening moves stay in your journal.')+
  glyph8.map((v,i)=>B('move-'+i,v,n+draft.length<m.n&&(draft.length||!x.tried?.[focus]?.includes(i)))).join('')+'<p>'+B('undo','Undo',!!draft.length)+B('test','Test sequence',draft.length===m.n-n,true)+'</p>')+
- (x.frags[focus]&&(n<m.cap||learned&&m.k===5)?B('read-'+focus,'Study fragment ×'+x.frags[focus]):'')+B('target','Target in expeditions')+'</section></div>'
+ (x.frags[focus]&&(n<m.cap||learned&&m.k===5)?B('read-'+focus,'Study fragment ×'+x.frags[focus]):'')+B('target',arrived88===0?'Select for Tamsin':'Target in expeditions')+'</section></div>'
 }
-function trip(){
- const x=x8(),h=x.hunt,t=x.site
- return '<div class="arPair"><section><h3>Research expeditions</h3>'+P8('Track a property through a dungeon or rift. Eligible enemies have better odds. Defeat the boss for extra fragments. A hidden tomb key adds four more boss rolls.')+
- S8('site','Site',siteList8(1),t)+P8('Minimum dungeon level or rift tier '+max(1,t*10)+' · '+digs8[t][3].map(i=>m8(i*6).name).join(', '))+
- '<h3>'+motifLabel(focus)+'</h3>'+P8(effect(m8(focus)))+B('nav-book','Change target')+B('start','Track expedition',!h,true)+(x.keys[t]?B('gxSecret','Use hidden tomb key',!h):'')+'</section><section><h3>Active expedition</h3>'+
- (h?P8(digs8[h.t][1]+' · '+motifLabel(h.id)+' · '+h.n+' kills · minimum '+max(1,h.t*10)+(h.hidden?' · hidden tomb':''))+B('end','Abandon expedition')+B('back','Return to game'):P8('Choose a site, track your target, then enter a dungeon or rift.'))+
- P8('Mythical fragment odds before bonuses · 1 in '+mob8[t].toLocaleString()+' per monster · 1 in '+boss8[t].toLocaleString()+' per boss.')+'</section></div>'
+const ruins88=new Image()
+ruins88.src='./cw-ruins-88.png'
+const places88=[['Embercross',-210,1000],['Embercross',-282,1290],['Kilnmeet',-30725,-14319],['Saltwick',-15809,25709],['Alderhook',-55963,-1919],['Rimewatch',47525,-36190],['Kilnmeet',-21515,-14344],['Farstep',68303,-14478],['Reedcourt',50715,9870],['Harth',25060,-9430],['Stillpoint',87180,-35546],['Talar',88045,37020]].map(([town,X,Y],i)=>({town,X,Y,x:X,y:Y,key:'ruin88_'+i,arrive21:62,ruin88:i,reg:town,
+ kind:i?'Dig site · Research '+levels8[i-1]:'Expedition captain',
+ info:i?digs8[i-1][1]+' · '+town+' '+(i===1?'south':i===6?'east':'west')+' gate. Press E at the ruin to excavate or enter the tomb.':'Look for the gold diamond west of the cart outside the south gate. Press E to accept or turn in an assignment.',
+ lookup:('excavate excavation research ruins expedition '+town+' '+(i?digs8[i-1][1]:'captain tamsin')).toLowerCase(),n:i?digs8[i-1][0]:'Captain Tamsin',ink:i?digs8[i-1][6]:'#ffdb82'}))
+// Expedition markers use the same positions for rendering, E, the map, and dungeon return.
+const floors88=[11,26,28,24,16,7,13,38,33,37,39]
+const guardians88=['The Eternal Archer','The Furnace Hart','Keeper of the Drowned Bell','The Last Abbot','The Pale Antler','The Cinder Drake','The Storm Lancer','The Hollow Sun','The Bannerless Knight','Meris of the Broken Hour','The Last Archivist']
+const regions88=['Ember Vale','Black Stair','Salt Coast','Hookwood','Ice Shelf','Black Stair','Crooked March','The Confluence','Western Watch','Silent Plateau','Salt Desert']
+let offer88=0,arrived88=-1
+function nearby88(x,y,r=78){
+ for(let i=0;i<places88.length;i++){
+  const p=places88[i],dx=x-p.X
+  if(dx>=-r&&dx<=r&&dx*dx+(p.Y-y)**2<=r*r)return i
+ }
+ return -1
 }
+function reach88(){
+ if(!mainland8()||run.complete||run.coach18?.moving||run.inside||hero.room||homeland.room||homeland.flying||hero.hp<=0)return -1
+ return nearby88(hero.x,hero.y)
+}
+function prompt88(){
+ const i=reach88()
+ return i<0?'':i===0?'E · Captain Tamsin · Expeditions':'E · '+places88[i].n+' · Research '+levels8[i-1]
+}
+function use88(){
+ const i=reach88()
+ if(i<0)return false
+ if(job)cancelWork()
+ if(i&&i>maxSite8()+1){notice(places88[i].n+' requires Research '+levels8[i-1]);return true}
+ const x=x8()
+ arrived88=i;offer88=min(maxSite8(),x.assignment88?.site??x.site)
+ if(i)x.site=i-1
+ open(i?'site':'captain');return true
+}
+function reached88(){
+ return arrived88>=0&&reach88()===arrived88
+}
+function mark88(i){
+ if(!mainland8()||!places88[i]){feedback87='Return to the mainland to mark the route.';render();return}
+ homeland.waypoint20({...places88[i],arrive21:48})
+}
+const done88=a=>a&&(a.kind==='boss'?a.boss===1:a.sift>=5)
+const correct88=a=>a==null||!!a&&int87(a.site,10)&&['boss','soil'].includes(a.kind)&&int87(a.dug,5)&&int87(a.sift,a.dug)&&int87(a.boss,1)&&int87(a.id,motifs8.length-1)
+const reward88=(kind,t)=>[kind==='boss'?10:1,kind==='soil'&&t>=5?2:1,(kind==='boss'?300:120)*(t+1)]
+function payment88(kind,t){
+ const [id,n,amount]=reward88(kind,t)
+ return gem15(id,26)+' '+n+' × '+stones11[id][0]+(level8()<99?' · '+amount+' Research XP':'')
+}
+function objective88(a){
+ return !a?'No assignment':done88(a)?'Return to Captain Tamsin for your reward.':a.kind==='boss'?'Defeat the boss of '+digs8[a.site][1]+'.':'Soil dug '+a.dug+'/5 · Sifted '+a.sift+'/5'
+}
+function credit88(step,t,n){
+ const a=x8().assignment88
+ if(!a||a.site!==t||done88(a)||(a.kind==='boss')!==(step==='boss'))return
+ if(step==='dig')a.dug=min(5,a.dug+n)
+ if(step==='sift')a.sift=min(a.dug,a.sift+n)
+ if(step==='boss')a.boss=1
+ if($('objective88'))$('objective88').textContent=objective88(a)
+ if(done88(a)){
+  event8('Assignment ready · Return to Tamsin outside Embercross’s south gate')
+  notice('Assignment complete · Return to Tamsin · Y for directions')
+  save()
+ }
+}
+function order88(captain=false){
+ const x=x8(),a=x.assignment88,h=x.hunt
+ if(a)return '<section class="order88"><small>'+(done88(a)?'READY TO REPORT':'EXPEDITION ASSIGNMENT')+'</small><h3>'+digs8[a.site][0]+'</h3><b id="objective88">'+objective88(a)+'</b>'+P8((a.kind==='boss'?'Target · '+motifLabel(a.id)+'<br>':'')+'Payment · '+payment88(a.kind,a.site))+
+ (captain&&done88(a)?B('claim','Collect payment',true,true):B('mark-'+(done88(a)?0:a.site+1),done88(a)?'Mark Tamsin':'Mark destination',true,true))+
+ (captain&&!done88(a)?actionBtn('abandon','Abandon job'):'')+'</section>'
+ if(h)return '<section><h3>Tracked hunt · '+digs8[h.t][1]+'</h3>'+P8(motifLabel(h.id)+' · '+h.n+' kills · Complete your existing hunt in a level '+max(1,h.t*10)+'+ dungeon or rift.')+actionBtn('end','Abandon hunt')+'</section>'
+ return captain?'':'<section><h3>Captain Tamsin</h3>'+P8('Speak to Tamsin west of the cart outside Embercross’s south gate. Press E at her gold marker for an assignment.')+B('mark-0','Mark captain',true,true)+'</section>'
+}
+const history88=[
+ 'Someone still tends the lamps beneath this hill. Old arrowheads lie among the roots.',
+ 'The last casting hardened in its mould. A chain slips one link each time the furnace breathes.',
+ 'The bell rope ends at the waterline. When the tide comes in, the watch changes below.',
+ 'A cherry tree has split the cloister. Wind turns the pages of a prayer book under its branches.',
+ 'Names cut into the ice lead down to a burial vault. The last few letters are still sharp.',
+ 'The stone ran like wax the night the keep burned. Heat still escapes through the seams.',
+ 'A lightning strike tore the pediment in two. Violet crystals have grown along the fracture.',
+ 'The moon over the arch casts its shadow upwards. There is no echo on the stairs.',
+ 'A heavy crown lies where it fell. Only the two stone lions stand guard over the treasury.',
+ 'The brass rings have kept turning for longer than anyone has kept a calendar.',
+ 'Rain has washed the mortar from these shelves. Every book on them is dry.'
+]
+function portrait88(i){
+ return '<span class="portrait88" aria-hidden="true" style="--rx:'+((i%4)*100/3)+'%;--ry:'+floor(i/4)*50+'%"></span>'
+}
+function intel88(t){
+ const d=digs8[t],names=ids=>ids.map(i=>m8(i*6).name).join(' · '),chance=(n,p=1)=>(100*p/n).toFixed(5).replace(/0+$/,'').replace(/\.$/,'')+'%'
+ return '<details><summary>Favored finds & Mythical fragment odds</summary>'+
+ P8('Soil · '+names(d[2])+'<br>Tomb · '+names(d[3]))+
+ attr('Per soil · '+tools8[x8().tool]+' mattock',chance(dirt8[t],1+toolBonus8[x8().tool]/100))+
+ attr('Per tomb enemy',chance(mob8[t],1.65))+attr('Tomb boss · first roll',chance(boss8[t],1.65))+
+ attr('Each bonus roll · 2 regular / 6 hidden',chance(boss8[t]))+
+ P8('These are chances for any Mythical fragment. Targeting a motif affects which fragment drops at a matching grade.')+'</details>'
+}
+function scene88(t,camp=false){
+ const d=digs8[t]
+ return '<div class="scene88" style="--ink:'+d[6]+'"><div><small>'+(camp?'Captain Tamsin · ':'')+places88[t+1].town+' · Research '+levels8[t]+'</small><strong>'+d[0]+'</strong>'+P8(history88[t])+intel88(t)+'</div>'+portrait88(t)+'</div>'
+}
+
+function routes88(){
+ const x=x8()
+ return '<div class="arPair"><section><h3>Field locations</h3>'+P8('Mark a route and travel there. Press E by a stone entrance to excavate or enter its tomb.')+
+ digs8.map(([n],i)=>'<div class="place88">'+portrait88(i)+'<div><b style="color:'+digs8[i][6]+'">'+n+'</b><small>'+places88[i+1].town+' · '+(i===0?'South':i===5?'East':'West')+' gate</small></div>'+B('mark-'+(i+1),(i>maxSite8()?'Requires ':'Mark · ')+'Lv '+levels8[i],i<=maxSite8())+'</div>').join('')+
+ '</section><div>'+order88()+B('mark-0','Embercross south gate')+'<section><h3>Research target</h3>'+P8(motifLabel(focus)+' · Selected for your next boss assignment.')+B('nav-book','Change target')+'</section></div></div>'
+}
+function captain88(){
+ const x=x8(),t=offer88
+ const entry=(kind,title,copy)=>'<div class="job88">'+gem15(kind==='boss'?10:1,44)+'<div><b>'+title+'</b>'+P8(copy)+'<small>'+payment88(kind,t)+'</small></div>'+B('accept-'+kind,'Accept',true,true)+'</div>'
+ return (x.assignment88||x.hunt?scene88(x.assignment88?.site??x.hunt.t,true)+order88(true):'<section><h3>Choose a field assignment</h3>'+P8('“I need a soil survey or a clear path through the tomb. Come back to me when you’re done.”')+
+ S8('offer88','Site',siteList8(0),t)+scene88(t,true)+
+ entry('soil','Survey the ruins','Gather five scoops of fresh soil here and sift them at the ruins.')+
+ entry('boss','Clear '+digs8[t][1],'Defeat the tomb boss. Targeted drops favor '+motifLabel(focus)+'.')+
+ B('nav-book','Choose a different motif target')+'</section>')
+}
+function site88(){
+ const x=x8(),t=x.site,d=digs8[t],n=x.keys[t]||0
+ return scene88(t)+
+ '<div class="arPair"><section><h3>Excavation</h3>'+P8('Dig at the soil patches, then carry your pouch to the sifter. Look for a moving glint and hidden tomb keys.')+
+ P8('Finds include '+d[2].map(i=>m8(i*6).name).join(', ')+'.')+B('excavate',gem15(14,30)+' Excavate · '+(x.soil[t]||0)+' soil',true,true)+'</section><section><h3>'+d[1]+'</h3>'+
+ P8('Defeat '+guardians88[t]+' for three fragment rolls. Spend a hidden key on entry for four extra rolls on victory.')+
+ B('tomb','Enter tomb',true,true)+(n?B('hidden','Use hidden key · '+n):'')+'</section></div>'+order88()
+}
+function openTomb88(hidden){
+ const t=x8().site,p=places88[t+1]
+ if(!reached88()||arrived88!==t+1||t>maxSite8()||hidden&&!x8().keys[t])return
+ delve19.open({...p,n:digs8[t][1],level:levels8[t],guardian88:guardians88[t],bio:regions88[t],den:true,key:'expedition88-'+t,kind:'Tomb',expedition88:t,floor88:floors88[t],hidden88:hidden})
+}
+function allowTomb88(p){
+ const t=p.expedition88
+ if(t==null)return true
+ if(t>maxSite8()||reach88()!==t+1)return false
+ if(p.hidden88){const x=x8();if(!x.keys[t])return false;x.keys[t]--;save()}
+ return true
+}
+function fieldAction88(op,arg,confirmed){
+ const x=x8(),a=x.assignment88
+ if(op==='mark'){mark88(+arg);return true}
+ if(['tomb','hidden','gxSecret','excavate'].includes(op)){
+  if(!reached88()||arrived88!==x.site+1||x.site>maxSite8())return true
+  if(op==='excavate')open('dig')
+  else openTomb88(op!=='tomb')
+  return true
+ }
+ if(!['accept','abandon','claim','end'].includes(op))return false
+ if(op==='end'){
+  if(x.hunt&&confirmed){delete x.hunt;save()}else ask='end'
+  render();return true
+ }
+ if(!reached88()||arrived88!==0||tab87!=='captain')return true
+ if(op==='accept'&&!a&&!x.hunt&&offer88<=maxSite8()&&['boss','soil'].includes(arg)){
+  x.assignment88={kind:arg,site:offer88,id:focus,dug:0,sift:0,boss:0};x.sel=focus;x.site=offer88
+  event8('Tamsin · '+digs8[offer88][0]+' · '+objective88(x.assignment88));save();mark88(offer88+1);return true
+ }
+ if(op==='abandon'&&a&&!done88(a)){
+  if(confirmed){delete x.assignment88;save();feedback87='Assignment abandoned.'}else ask='abandon'
+ }
+ if(op==='claim'&&done88(a)){
+  const [id,n,amount]=reward88(a.kind,a.site)
+  delete x.assignment88;add8(x.mats,id,n)
+  feedback87='Received '+n+' × '+stones11[id][0]+' in your materials satchel.'
+  event8(feedback87,amount);sound('loot');save()
+ }
+ render();return true
+}
+
 function defenses(){
  const s=stats(),a=s.archive87
  return '<section><h3>Defenses & weapon</h3>'+status(s)+P8('All elemental resistance covers Fire, Frost and Storm. Shadow rolls separately. Each resistance shows the raw value and cap.')+
@@ -26029,7 +26506,7 @@ function defenses(){
 let pending87=null
 function newPlan(page,t,index){
  const r=recipesFor(page,t)[index]
- if(!r?.gear||!canMake(r)||!recipeCapacity(r))return
+ if(!r?.gear||!canProduce88(page,r))return
  const g=r.gear,s=style({...g,kit:g.kit??(page===8?1:page===9?2:0)})
  pending87={page,r,base:{j:slotFor(g),t,style:s,rows:[],moveBudget:8+2*t,model:2,q:0}}
  group='known'
@@ -26037,9 +26514,9 @@ function newPlan(page,t,index){
 }
 function preview87(){
  const {page,r,base}=pending87
- return '<div class="arPair"><section><h3>'+escape87(r.gear.name)+'</h3><p>Make one · '+base.moveBudget+' moves</p>'+
+ return banner15(0,escape87(r.gear.name),'Craft at this station · '+base.moveBudget+' moves',gearArt(r.gear))+'<div class="arPair"><section><h3>Required materials</h3><p>Make one · '+base.moveBudget+' moves</p>'+
  Object.entries(r.cost).map(([id,n])=>attr(goods[id][0],n+' / '+materialCount(id)+' held')).join('')+
- P8('This piece rolls 1–3 prefixes and 1–3 suffixes when it is made. Motifs use their own space. You can add more later with Y.')+B('cancel','Back to recipes')+'</section><section>'+motifChoices(base)+'</section></div>'
+ P8('Each side independently rolls one slot (55%), two (35%) or three (10%). Every property rolls its own tier.')+rollGuide15(base,base.style,15)+P8('This piece rolls 1–3 prefixes and 1–3 suffixes when it is made. Motifs use their own space. You can add more later at any gear station.')+B('cancel','Back to recipes')+'</section><section>'+motifChoices(base)+'</section></div>'
 }
 function applyPlan(a,ids,preview=false){
  const piece=copy(a),r=preview?seeded(91):rng8(),charges={},x=x8()
@@ -26061,18 +26538,36 @@ function finishPlan(g,ids){
 }
 
 function render(){
- const x=x8(),panel=$('panel')
- panel.className='arPanel'
+ hide88()
+ const x=x8(),panel=$('panel'),k=canModify88(),casting=tab87==='new'&&station88()==='furnace'&&pending87?.page===7,at=arrived88>=0&&reached88(),field=['captain','site','dig'].includes(tab87)
+ if(field&&(!at||arrived88!==(tab87==='captain'?0:x.site+1))){closeMenu();return}
+ if(['tools','items','new','upgrades','study'].includes(tab87)&&!k&&!casting){tab87='book';ask='';feedback87='Visit an anvil, fletcher, gem bench, leatherworking or Arcanism table to work on your gear.'}
+ const bench=['tools','items','new','upgrades','study'].includes(tab87)
+ const y=$('tray15')?.scrollTop||0
+ panel.className='arPanel'+(bench?' atelier88':'')
  const xpNow=data.skills[17],progress=level8()===99?'Max level':nfmt(xpNow.x)+' / '+nfmt(need(level8()))+' XP'
- panel.innerHTML='<div class="arTop"><div><small>RESEARCH · LEVEL '+level8()+' &nbsp; / &nbsp; '+progress+'</small><h2>Artisan’s journal</h2></div>'+B('back','Close ×')+'</div>'+
- '<div class="arTabs">'+[['items','Experiment'],['tools','Materials'],['book','Motifs'],['find','Finds · '+(sum8(x.frags)+sum8(x.artifacts)+x.trophies.length)],['dig','Excavate'],['trip','Expeditions'],['stats','Defenses']].map(([id,n])=>B('nav-'+id,n,true,id===tab87||id==='items'&&tab87==='study')).join('')+'</div>'+
+ const title=tab87==='dig'?digs8[x.site][0]:tab87==='captain'?'Captain Tamsin':tab87==='site'?'Excavation & tomb':bench?stationNames88[casting?'furnace':k]+' workshop':'Artisan’s journal'
+ const nav=[]
+ if(k)nav.push(['tools','Materials'],['items','Inscribe motifs'],...(k==='anvil'?[['upgrades','Anvil']]:[]))
+ if(at)nav.push(arrived88?['site','Entrance']:['captain','Captain Tamsin'])
+ nav.push(['book','Motifs'],['find','Finds · '+(sum8(x.frags)+sum8(x.artifacts)+x.trophies.length)],['routes','Field map'],['stats','Defenses'])
+ const dig=tab87==='dig'
+ panel.innerHTML='<div class="arTop"><div><small>RESEARCH · LEVEL '+level8()+' &nbsp; / &nbsp; '+progress+'</small><h2>'+title+'</h2></div><div>'+(k?B('recipes','Station recipes'):'')+B('back','Close ×')+'</div></div>'+
+ '<div class="arTabs">'+nav.map(([id,n])=>B('nav-'+id,n,true,id===tab87)).join('')+'</div>'+
  (feedback87?'<p id="arMessage" role="status">'+escape87(feedback87)+'</p>':'')+
- (tab87==='dig'?'<div class="arField"><section>'+dig8(x)+'</section><section><h3>Soil sifter</h3><div id="sifter9"></div><div id="notes9"></div></section></div>':({new:preview87,book:codex,trip,stats:defenses,find:finds}[tab87]||items)())
- if(tab87==='dig'){loadSheet();mount9()}else field9=null
+ (dig?'<div class="arField"><section>'+dig8(x)+'</section><section>'+(x.assignment88&&x.site===x.assignment88.site?'<b id="objective88">'+objective88(x.assignment88)+'</b>':'')+'<h3>Soil sifter</h3><div id="sifter9"></div><div id="notes9"></div></section></div>':({new:preview87,book:codex,site:site88,captain:captain88,routes:routes88,stats:defenses,find:finds}[tab87]||items)())
+ if($('tray15'))$('tray15').scrollTop=y
+ if(dig){loadSheet();mount9()}else field9=null
 }
-function open(tab='items',g){
+function open(tab,g){
  if(!run||!hero||run.complete||hero.hp<=0||!data.look.created||run.nursery)return
- book();selection87=g||itemFocus();tab87=tab;ask='';draft=[];plan=[];feedback87='';line=0
+ const x=x8()
+ const k=canModify88()
+ if(!['captain','site','dig'].includes(tab))arrived88=-1
+ if(['captain','site','dig'].includes(tab)&&!reached88())return
+ if(tab==='trip')tab='routes'
+ choose88(k&&activeItems().includes(g)?g:null);empty88=false
+ tab87=tab||(k?'tools':'book');draft=[];stone=1;focus=x.sel
  menu('archive87')
 }
 function learn(id,bonus=false){
@@ -26116,6 +26611,17 @@ function handle(k){
  if(run.complete||hero.hp<=0)return
  const confirmed=ask===k
  ask='';feedback87=''
+ if(fieldAction88(op,arg,confirmed))return
+ if(benchEvent88(op,i))return
+ if(['inscribe','stone','restore','extract','insert','attune','yes','no','add','remove','forge','study'].includes(op)){
+  if(!(canModify88()||tab87==='new'&&pending87?.page===7&&station88()==='furnace')||['extract','insert','attune','yes','no'].includes(op)&&station88()!=='anvil'){notice('Move closer to the required workstation.');closeMenu();return}
+  if(tab87!=='new'&&(!g||!a))return
+  if(confirmed&&choice88!==g){feedback87='Pick the item again.';return render()}
+ }
+ if(op==='stone'&&(!x.mats[stone]||document.querySelector('[data-drop88]')?.getAttribute('aria-disabled')==='true'))return
+ if(op==='nav'&&(['dig','trip','new'].includes(arg)||arg==='upgrades'&&station88()!=='anvil'))return
+ if(op==='nav'&&['site','captain'].includes(arg)&&(!reached88()||arg!==(arrived88===0?'captain':'site')))return
+ if(op==='use'&&!canModify88()){feedback87='Bring the piece to a crafting station to inscribe this motif.';return render()}
  if(op==='cancel'&&tab87==='new')return menu('forge',-1,pending87.page)
  if(op==='back'){closeMenu();return}
  if(op==='nav'){tab87=arg;draft=[];plan=[]}
@@ -26125,10 +26631,10 @@ function handle(k){
  else if(op==='test')solve()
  else if(op==='undo')draft.pop()
  else if(op==='track'){tab87='book';draft=[]}
- else if(op==='target')tab87='trip'
+ else if(op==='target'){x.sel=focus;tab87=arrived88===0&&reached88()?'captain':'routes';save()}
  else if(op==='use'){
  const v=activeItems().find(o=>{const p=o.roll87||{j:slotFor(o),t:tier(o),style:style(o)};return fits(m8(focus),p)&&(p.rows?free8(p):8+2*p.t)>=cost12(m8(focus))})
- if(v){selection87=v;tab87='items';group='known';plan=[]}else feedback87='No compatible gear with enough moves in your pack or equipment.'
+ if(v){choose88(v);tab87='items';group='known';plan=[]}else feedback87='No compatible gear with enough moves in your pack or equipment.'
  }
  else if(op==='read'&&x.frags[i]){
  if(prog8(i)<m8(i).cap||master8(i)&&m8(i).k===5){x.frags[i]--;learn(i)}
@@ -26139,21 +26645,16 @@ function handle(k){
  x.artifacts[i]--;sift8(i,3,rng8(),true);drop11('artifact',i+1);feedback87='Artifact opened · three fragment draws'
  }
  else if(op==='gxUpgrade'&&x.owned<min(9,maxSite8())&&x.sift>=15*(1+x.owned)){x.tool=++x.owned;feedback87=tools8[x.tool]+' mattock unlocked'}
- else if((op==='start'||op==='gxSecret')&&!x.hunt){
- if(op==='gxSecret'){if(!x.keys[x.site])return;x.keys[x.site]--}
- x.hunt={t:x.site,target:focus<126?floor(focus/6):focus===126?21:m8(focus).atk13?focus-m8(focus).k:focus,id:focus,n:0,hidden:op==='gxSecret'}
- tab87='trip';feedback87='Expedition tracked · enter a dungeon or rift'
- }else if(op==='end')delete x.hunt
  else if(op.startsWith('gx')){fieldClick9(op.slice(2));return}
  else if(op==='first'&&isMyth13(arg)){x.priority=[arg,...x.priority.filter(k=>k!==arg)];liveSheet=null}
  else if(tab87==='new'&&pending87){
  if(op==='add')plan.push(focus)
  if(op==='remove')plan.splice(i,1)
  if(op==='forge'&&plan.length){
- if(!confirmed){ask=k;feedback87='Make one item. Random affixes roll first, then the listed motifs use moves and charges.'}
+ if(!confirmed){ask=k;choice88=g;feedback87='Make one item. Random affixes roll first, then the listed motifs use moves and charges.'}
  else{
  const {page,r,base}=pending87
- if(!canMake(r)||!recipeCapacity(r))feedback87='Check your materials and pack space.'
+ if(!canProduce88(page,r)||!canMake(r)||!recipeCapacity(r))feedback87='Check your materials and pack space.'
  else if(!applyPlan(base,plan,true))feedback87='Review your motif choices and charges.'
  else{queuePiece(page,{...r,mot87:plan.slice()});return}
  }
@@ -26164,7 +26665,7 @@ function handle(k){
  if(op==='add'){plan.push(focus)}
  else if(op==='remove')plan.splice(i,1)
  else if(['inscribe','stone','restore','study','extract','insert'].includes(op)&&!confirmed){
- ask=k;feedback87='Check the selection, then confirm. '+(op==='study'?'This destroys the item.':op==='inscribe'?'This permanently spends moves and any required charges.':'This changes the original piece.')
+ ask=k;choice88=g;feedback87=op==='stone'?'Spend 1 '+stones11[stone][0]+' on '+g.name+'? Confirm on the item.':'Check the selection, then confirm. '+(op==='study'?'This destroys the item.':op==='inscribe'?'This permanently spends moves and any required charges.':'This changes the original piece.')
  }else if(op==='inscribe'&&plan.length){
  if(applyPlan(a,plan)){
  feedback87='Inscribed '+plan.map(i=>m8(i).name).join(', ')+' · '+free8(a)+' moves left'
@@ -26173,7 +26674,7 @@ function handle(k){
  }else if(op==='study'&&!g.lock&&!g.offer&&!a.offer&&!a.frozen11&&data.bag.includes(g)&&ids8(a).includes(focus)){
  data.bag.splice(data.bag.indexOf(g),1);packLayout();selection=0;selection87=null;learn(focus,true);drop11('salvage',a.t+1)
  }else if((op==='restore'||op==='stone')&&!a.offer){
- const id=op==='restore'?14:stone
+ const prev=copy(a),id=op==='restore'?14:stone
  if(id===14||x.mats[id]>0&&(!a.legacy||id===13)){
  let result
  if(id===9&&!a.frozen11&&socket>=(a.strands?.length||0)){
@@ -26186,12 +26687,12 @@ function handle(k){
  if(result.ok&&id===14&&((tmp.strands?.length||0)+(g.essences?.length||0)+(g.transfers?.length||0)+(g.hunt!=null?1:0)>2))result={ok:false,msg:'Clear a socket first.'}
  if(result.ok){for(const key of Object.keys(a))delete a[key];Object.assign(a,tmp)}
  }
- if(result.ok){if(id!==14)x.mats[id]--;line=result.idx??0;plan=[];sound('forge');if(id===13)tab87='items'}
+ if(result.ok){previous88={g,a:prev};if(id!==14)x.mats[id]--;line=result.idx??0;plan=[];sound('forge');if(id===13)tab87='items';else if(id!==14)result.msg+=' · −1 '+stones11[id][0]}
  feedback87=result.msg
  }
  }else if(op==='attune'&&!a.legacy&&!a.offer&&canAttune(g)&&rollOffer(a,line,rng8())){
  const c=attuneCost(g);spendMaterial(c.id,c.amount);data.dust-=c.dust;data.slayer.marks-=c.marks
- }else if(op==='yes'||op==='no')resolveOffer(a,op==='yes')
+ }else if(op==='yes'||op==='no'){if(op==='yes')previous88={g,a:copy(a)};resolveOffer(a,op==='yes')}
  else if(op==='extract'&&!g.lock&&!a.legacy&&lv(2)>=60&&atBench(benchFor('anvil'))&&x.strands.length<500&&!protected11(a,line)){
  const temp=copy(a);temp.r=g.r;const v=harvest(temp,line)
  if(v){delete temp.r;Object.assign(a,temp);x.strands.push(v);feedback87='Strand stored · '+rowName(v.line)}
@@ -26213,11 +26714,12 @@ document.addEventListener('change',e=>{
  if(!k||mode!=='archive87')return
  e.stopImmediatePropagation()
  const v=e.target.value,i=+v,x=x8()
- if(k==='gear'){selection87=activeItems()[i];plan=[];line=0}
+ ask='';choice88=null
+ if(k==='gear')choose88(activeItems()[i])
  if(k==='focus'){focus=i;draft=[]}
  if(k==='filter')filter=v
  if(k==='group')group=v
- if(k==='site'&&i<=maxSite8())x.site=i
+ if(k==='offer88'&&tab87==='captain'&&int87(i,maxSite8()))offer88=i
  if(k==='tool'&&i<=x.owned)x.tool=i
  if(k==='line')line=i
  if(k==='stone')stone=i
@@ -26234,11 +26736,12 @@ document.addEventListener('keydown',e=>{
  if(e.code!=='KeyY'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!started||!data.look.created||!run||run.complete||run.isle?.lesson46||listen29>=0||listenMenu8)return
  if(mode&&mode!=='archive87')return
  e.stopImmediatePropagation();e.preventDefault()
- if(mode==='archive87')closeMenu();else open()
+ if(mode==='archive87')closeMenu();else {const k=canModify88();if(k&&mainland8()&&homeland.tool88()===k&&run.station?.kind!==k)homeland.prepare88(k);open()}
 },true)
 let last=0
 function animate(now){
  if(!active9())return
+ if(!reached88()||x8().site+1!==arrived88){closeMenu();return}
  advance9(now,clamp((now-last)/1000,0,.06));last=now
 }
 function highlight(g){return g.roll87.q===5||m8(g.roll87.found)?.k===5}
@@ -26246,7 +26749,7 @@ function groundTitle(g,fallback){
  const a=g.roll87
  return !real(g)||g.trophy!=null?fallback:quality[a.q]+(a.found==null?'':' · '+motifLabel(a.found))
 }
-return {highlight,groundTitle,newPlan,finishPlan,people:()=>{loadSheet();return fieldSheet9},checkBook,valid,craft,wild,real,describe87,buildRolls,applyStats,train,defeat,open,status,render,animate,drop11,book,quality:g=>quality[g.roll87.q],color:g=>qc[g.roll87.q],strike13,hitProfile14,cwFactor,cwQueue,cwDue,cwAvoid}
+return {exit88(){hide88();field9=null;arrived88=-1;previous88=choice88=drag88=null},portrait88,ruins88,places88,levels8,complete88:()=>done88(data.archive87?.r8?.assignment88),allowTomb88,nearby88,prompt88,use88,toolbar88,canProduce88,highlight,groundTitle,newPlan,finishPlan,people:()=>{loadSheet();return fieldSheet9},checkBook,valid,craft,wild,real,describe87,buildRolls,applyStats,train,defeat,open,status,render,animate,drop11,book,quality:g=>quality[g.roll87.q],color:g=>qc[g.roll87.q],strike13,hitProfile14,cwFactor,cwQueue,cwDue,cwAvoid}
 
 
 })();
@@ -35617,8 +36120,8 @@ const seed=(Math.imul(round(p.X),364129)^Math.imul(round(p.Y),971057)^0x34d8b)>>
 const [stone,hue,seal,west,east,name,spell,cast]=themes[p.bio]||themes['Ember Vale'];
 const tag=p.kind==='Dragon den'?5:p.kind==='Mine'?4:p.kind==='Rift'?3:/Deep|Pit|Kiln|Fault|Coal|Cut|Iron|Lift|Mine|Quarry/i.test(p.n)?4:/Cellar|Warren|Hollow|Root|Door|Wood|Grove/i.test(p.n)?0:
   ['Hookwood','Great Rain Wood','Ember Vale','Cider Downs'].includes(p.bio)?0:['Drowned Roofs','Salt Coast','Fenwater','The Confluence'].includes(p.bio)?1:['Ice Shelf','Black Stair','Sable Cliffs','Red Spine'].includes(p.bio)?2:3;
-const ix=site60(p.X,p.Y),row=!p.story23&&sites60[ix];
-return {p,ix,seed,stone,hue,seal,west,east,tag,cast,level:row?row[2]:p.level,lord:row?row[4]:name,spell:row?row[5]:spell,tip:row?row[6]:'',boss:row?row[8]:0}
+const ix=p.floor88??site60(p.X,p.Y),row=!p.story23&&sites60[ix];
+return {p,ix,seed,stone,hue,seal,west,east,tag,cast,level:p.expedition88!=null?p.level:row?row[2]:p.level,lord:p.guardian88||(row?row[4]:name),spell:row?row[5]:spell,tip:row?row[6]:'',boss:row?row[8]:0}
 }
 // A floor is a network of large encounter spaces. A lane can split, merge into
 // a wider clearing, or join the next lane. The two end platforms stay clear.
@@ -36131,12 +36634,12 @@ if(rng()*100>=denRate41(q.rules22.tier))return null;
 return makeItem(denSlot41(q),2,level60(q),-1,style)
 }
 function open(p){
-if(!p?.den||site60(p.X,p.Y)==null||!mainland8()||!hero||hero.hp<=0||run.complete||run.coach18?.moving||offer22)return;
+if(!p?.den||p.expedition88==null&&site60(p.X,p.Y)==null||!mainland8()||!hero||hero.hp<=0||run.complete||run.coach18?.moving||offer22)return;
 if(job)cancelWork();if(mode)closeMenu();
 const plan=describe60(p),key=p.key||p.X+'_'+p.Y;
 if(!deals22.has(key))deals22.set(key,affix22.deal(plan.seed^(Math.random()*4294967296)));
   offer22={p,key,plan,rolls:deals22.get(key),tier:0};
-  $('gateArea22').textContent=p.bio+' · Suggested Lv '+p.level+' · Open to all levels';
+  $('gateArea22').textContent=p.expedition88!=null?p.bio+' · Research '+p.level+' · Suggested combat Lv '+p.level+(p.hidden88?' · Costs one key on entry':''):p.bio+' · Suggested Lv '+p.level+' · Open to all levels';
   gate.querySelector('article').scrollTop=0;
   $('gateTitle22').textContent=p.n;
   $('gateChoices22').innerHTML=offer22.rolls.map((a,i)=>'<button data-tier22="'+i+'">'+a.name+'<span>'+a.mods.length+' affix'+(i?'es':'')+'  ·  +'+a.bonus+'%</span></button>').join('');
@@ -36151,7 +36654,7 @@ const [name,tip,n]=affix22.pool[id];
 return '<div><strong>'+name+'</strong><span>'+tip+'</span><b>+'+n+'%</b></div>'
 }).join('')+'</div><em>One crowned rare in every pack</em><p>Rares have 65% more life, hit 10% harder and roll '+r.extra+' extra affix'+(r.extra===1?'':'es')+'. Their extra affixes create hazards and volleys. Dodge the colored marks. Rare loot gains 50% plus affix bonuses.</p><div class="payout22"><strong>+'+r.bonus+'% gold &amp; species drop chance</strong><span>Armor chance · '+denRate41(i)+'%</span></div>';
 const den=offer22.plan,il=level60(den),slot=denSlot41(den);
-  $('gatePanel22').insertAdjacentHTML('beforeend','<p style="color:#ffde9a">'+den.lord+' · '+den.spell+'<br>'+den.tip+'<br>Boss loot · '+slotNames[slot]+' · Item level '+il+' · Wear at Defense '+metals[worn31({il})][1]+'<br>One roll for your combat style.'+(denFind42(den)?'<br>Regional ingredient · '+denFind42(den).part+(data.depthWins60?.[den.ix]?' · 35%':' · First clear guaranteed, then 35%'):'')+'</p>');
+  $('gatePanel22').insertAdjacentHTML('beforeend','<p style="color:#ffde9a">'+den.lord+' · '+den.spell+'<br>'+den.tip+'<br>Boss loot · '+slotNames[slot]+' · Item level '+il+' · Wear at Defense '+metals[worn31({il})][1]+'<br>One roll for your combat style.'+(den.p.expedition88==null&&denFind42(den)?'<br>Regional ingredient · '+denFind42(den).part+(data.depthWins60?.[den.ix]?' · 35%':' · First clear guaranteed, then 35%'):'')+'</p>');
   $('gateStart22').textContent='Enter '+r.name+'   ›'
 }
 function close22(){offer22=null;homeland.show22(false)}
@@ -36159,7 +36662,8 @@ function enter22(){
 if(!offer22)return;
 const {p,key,rolls,tier}=offer22;close22();
 if(!mainland8()||!hero||hero.hp<=0||run.complete||run.coach18?.moving||hero.room||run.inside||hypot(hero.x-p.X,hero.y-p.Y)>252)return;
-  begin(1,false,'delve19',false,null,{...p,plan61:nextFloor83(key),roll60:floor(Math.random()*4294967296),rules22:rolls[tier]});
+  if(!archive87.allowTomb88(p))return;
+begin(1,false,'delve19',false,null,{...p,plan61:nextFloor83(key),roll60:floor(Math.random()*4294967296),rules22:rolls[tier]});
 if(run.delve19){deals22.delete(key);activate();notice(p.n+' · Find '+run.delve19.lord+'. Your map fills in as you explore.')}
 }
 function key22(e){
@@ -36300,13 +36804,13 @@ if(e===q.enemy){
    awardGold(round((135+q.level*11)*(1+q.rules22.bonus/100)));
 const prize=denPrize41(q,data.training.style);
 if(prize)dropGear(e,prize,true);
-const ledger=data.depthWins60??=[];
+if(q.p.expedition88==null){const ledger=data.depthWins60??=[];
    while(ledger.length<sites60.length)ledger.push(0);
    const first=!ledger[q.ix];
    ledger[q.ix]=max(ledger[q.ix],1+q.rules22.tier);
 const local=denFind42(q);
 if(local&&first){if(roomFor(local.partId))lootGood(local.partId,1);else stash(local.partId,1);log('First clear · '+q.p.n+' · '+local.part)}
-else if(local&&Math.random()<.35)spill(local.partId,1,e);
+else if(local&&Math.random()<.35)spill(local.partId,1,e);}
    clearHunt(e);notice(q.lord+' defeated. Collect your loot and take the portal back outside.');save();homeland.snapshot8(true);return
 }
   groupDown60(q,e)
@@ -52143,6 +52647,7 @@ const distance=s=>hypot(best.x-species[s][2],best.y-species[s][3]);
 // Protection is passive. A creature you strike keeps its own pursuit until
 // death, teleport, or the screen-distance limit, even in town or during work.
 function protectedFromWildlife(){
+if(mainland8()&&archive87.nearby88(hero.x,hero.y,105)>=0)return true;
 if(hero.room||run.inside||mainland8()&&homeland.mineBoundary22(hero.x,hero.y,14))return true;
 if(!inSafeZone(hero))return false;
 for(let i=0;i<active.length;i++)if(active[i].awake&&active[i].hp>0)return false;
@@ -52981,7 +53486,7 @@ const on=v===1?(loaded5()?data.fletch.slot===-1&&i===t.ammo:i===0):i===(v?t.elem
 const desc=v===0?['Unlock blades and rune slots','Hit harder with melee attacks','Wear armor and resist damage'][i]:v===1?'Ranged '+l+' · +'+row+' damage · '+heads5[i]:(i>=8?'Fusion · ':'')+row[0]+' · Magic '+l;
 return '<button class="entry '+(on?'chosen':'')+'" data-do="focus'+i+'" '+(lock?'disabled':'')+'>'+art+'<span class="flex"><b>'+name+'</b><small>'+desc+'</small>'+(v?chargeText(id):'')+'</span><small class="end">'+(lock?(lv(skill)<l?'Locked':'Empty'):v===1&&!i?'∞':v?fmt(carry(id))+' left':on?'Active':'')+'</small></button>'
 }).join('');
-let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Switch with Y to work toward a different upgrade.</p><p class="subtle">Greatswords have +22 reach and take 45% longer to swing. Both hands are required. Strength adds 3.25% melee damage per level. Defense unlocks armor and shields.</p>':
+let details=v===0?'<p>Damage trains '+meleeFocus[t.stance]+'. Select a training focus to work toward a different upgrade.</p><p class="subtle">Greatswords have +22 reach and take 45% longer to swing. Both hands are required. Strength adds 3.25% melee damage per level. Defense unlocks armor and shields.</p>':
  v===1?'<p>'+(data.gear[0].s===4?nameOf(data.gear[0]):'No bow')+' · '+styleSummary()+'</p><p>Head effects trigger on the first hit per shot. Percentages use weapon damage.</p>'+flCombatInfo():
  '<p style="color:'+sp[3]+'">'+sp[1]+' · '+sp[0]+'</p><p>'+sp[8]+'</p><p class="subtle">Only a direct cast consumes one copy. All other abilities work with zero copies. Make '+sp[1]+' in Spellcraft'+(t.element>=8?' → Fuse with':'')+'. A staff must be equipped.</p>';
 const keyRows='<p><b>'+schoolName29(v)+' '+combatLevel29(v)+'</b> · '+openSockets29()+' of 5 rune slots per skill</p>'+controls.bar29.skills.map((code,i)=>'<div class="tech">'+artIcon29(code)+'<span><b>'+name29(code)+'</b><small>'+skillAccess29(code)+'</small></span><kbd>'+cap29(controls.bar29.keys[i])+'</kbd></div>').join('');
@@ -53001,8 +53506,8 @@ if(craft===6)list='<button class="entry '+(i===8?'chosen':'')+'" data-do="tier8"
 const pieces=orderedRecipes22(recipesFor(craft,i)).map(([r,j])=>{
 if(benchContext==='furnace'&&j>1)return '';
 const price=Object.entries(r.cost).map(([k,n])=>'<span class="'+(materialCount(k)>=n?'positive':'negative')+'">'+goods[k][0]+' '+materialCount(k)+' / '+n+'</span>').join(' + ');
-const g=r.gear,cap=recipeCapacity(r);
-return '<button class="entry" '+(cap?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?(qualities[g.q]?qualities[g.q]+' base · ':'')+describe(g)+' · '+(jewels?slots[g.s]:'Equip at '+requiredLevel(g))+' · +'+fmt(earnedXp72(r.skill,r.xp))+' XP':'+'+fmt(earnedXp72(r.skill,r.xp))+' XP')+'</small></span><small class="end">'+(lv(skill)<r.level?'Lv '+r.level:cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Make')+'</small></button>'+(g&&!run.isle?'<div class="arGear">'+action('arnew-'+j,'Experiment · '+g.name,!!cap)+'</div>':'')
+const g=r.gear,cap=recipeCapacity(r),here=archive87.canProduce88(craft,r,true);
+return '<button class="entry" '+(here&&cap?'':'disabled')+' data-do="produce'+j+'">'+(g?gearArt(g):itemArt(r.id))+'<span class="flex"><b>'+(g?g.name:r.practice?'Practice • '+r.n+' shards':r.n+' × '+goods[r.id][0])+'</b><small>'+price+'</small><small>'+(g?(qualities[g.q]?qualities[g.q]+' base · ':'')+describe(g)+' · '+(jewels?slots[g.s]:'Equip at '+requiredLevel(g))+' · +'+fmt(earnedXp72(r.skill,r.xp))+' XP':'+'+fmt(earnedXp72(r.skill,r.xp))+' XP')+'</small></span><small class="end">'+(!here?({4:'Visit an anvil',5:'Visit a fletcher',7:'Visit a gem bench',8:'Visit a leather bench',9:'Visit Arcanism'})[craft]:lv(skill)<r.level?'Lv '+r.level:cap?'Make'+batchLabel(cap):canMake(r)?'Pack full':'Make')+'</small></button>'+(g&&here&&g.s!==3&&!run.isle?'<div class="arGear">'+action('arnew-'+j,'Preview rolls & plan motifs · '+g.name)+'</div>':'')
 }).join('');
 const hint=benchContext==='furnace'?'Choose a gem and a ring. Each cast uses a matching bar and a cut gem.':leather?'Tan the matching hide at the top of each tier. Use the item guide to find its hunting grounds.':robes?'Weave cloth with the tier ingredient at the bottom of each list. Robes need matching cloth. Only staves require logs.':jewels?'Cast rings at the furnace. Make pendants and earrings by hand. Use one '+metals[i][0].toLowerCase()+' bar and one '+gems[i][0].toLowerCase()+'. Look for gems on tier '+gems[i][2]+(i===6?'+':'–'+(gems[i+1][2]-1))+' monsters or mine '+(i?minerals[i+1][0].toLowerCase():'copper or tin')+'. Gem odds are 1 in '+round(1/gemChance.kill)+' per kill and 1 in '+round(1/gemChance.ore)+' per ore. Practice on a spare bar without a gem.':smith?'Smith at the anvil · 2.8s per item. Uses loose bars, then notes, then stored bars. Armor and shields need Defense. Blades need Attack.':wood?'Make wooden arrows from any log. Smith metal heads, then add them to 20 arrows here.':'Each batch powers five casts. The matching Magic level unlocks the spell in Combat.';
 const sub=!benchContext&&(craft===6||robes)?'<div class="actions compact">'+action('bench6','Spells',robes,!robes)+action('bench9','Staves & robes',!robes,robes)+'</div>':'';
@@ -54135,6 +54640,7 @@ if(m==='results'||!keepWorldAction())clearTarget();
 }
 function closeMenu(){
 if(mode==='stones83')homeland.travel83.dispose();
+if(mode==='archive87')archive87.exit88();
 release76=null;
 if(run?.isle?.lesson46)endShoreLesson46(run.isle);
 if(run?.welcome44)run.welcome44=false;
@@ -54247,7 +54753,7 @@ if(mode in tabNames&&!(mode==='forge'&&benchContext))head+=`<div class="tabs">${
 let body=({farm75:farmView75,junker15:junker15.view,routing28:sendView28,rack28:rackView28,relic28:shrineView28,guide25:guide25,catalog22:catalogView,records22:records22,traceBook:traceBook,court:courtView,trainer:trainerView,splice:strandView,capital:capitalView,workshop:workshopView,fieldbook:provisions.view,replaceTrip:replaceReview,travel:travelReview,lootFilter:lootFilterView,south:southView,guild:guildView,guildBook:guildBookView,guildLesson:guildLessonView,bowyer:flWorkshopView,flJournal:flJournalView,flLore:flLoreView,gemwork:gemworkView,gemnotes:lapBookView,gemlore:lapLibraryView,experiment:experimentView,library:libraryView,notebook:notebookView,mineDesk:surveyViewMine,mouth:holeEntry,stoneAltar:altarView,metalStore:smithStorageView,prospect:prospectView,toolbelt:toolbeltView,freight:freightView,citizen:citizenView,waters:fishingGuide,fishing:fishingView,slayer:slayerView,resources:worldMapView,atlas:atlasView,dens:densView,apothecary:apothecaryView,cutting:cutView,plant:plantView,gardens:gardenView,combat:combatView,pack:packView,vault:vaultView,deed:deedView,build:buildView,journal:journalView,challenge:challengeView,pause:pauseView,gear:equipment,petKit26:petKitView26,skill:skillsView,forge:forgeView,results:resultsView,portal:portalView,cook:cookView,map:mapView,shrine:shrineView})[mode]();
 const teller=workingShop();
 if(teller&&mode===teller.kind&&mode!=='vault')body=merchantCard(teller,!!teller.store)+body;
- panel.innerHTML=(mode==='fishing'?'':head)+(['forge','experiment','workshop','bowyer','gemwork','guild','splice','traceBook'].includes(mode)&&!run.isle?.lesson46?'<div class="arGear">'+action('ar-items','Experiment on gear · Y',true,true)+action('ar-tools','Materials & attunement')+action('ar-book','Motifs')+'</div>':'')+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide&&mode!=='guide25'?`<div class="actions">${action('back',mode==='junker15'?'Back to smithy':journal10?'Back to archives':mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='catalog22'||mode==='records22'||mode==='traceBook'?'Return':run.complete?'Back to results':run.home?'Return to estate':run.isle?'Return to island':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
+ panel.innerHTML=(mode==='fishing'?'':head)+(['forge','experiment','workshop','bowyer','gemwork','guild','splice','traceBook'].includes(mode)&&!run.isle?.lesson46?archive87.toolbar88():'')+body+(feedback&&!(mode==='forge'&&craft===3)?`<div class="noticeText">${feedback}</div>`:'')+(wide&&mode!=='guide25'?`<div class="actions">${action('back',mode==='junker15'?'Back to smithy':journal10?'Back to archives':mode==='forge'&&guideOrigin?'Back to guide':mode==='guildLesson'?'Back to library':mode==='guild'||mode==='guildBook'?'Back to recipes':mode==='catalog22'||mode==='records22'||mode==='traceBook'?'Return':run.complete?'Back to results':run.home?'Return to estate':run.isle?'Return to island':run.world?'Return to world':run.instance?'Return to fight':'Return to rift')}</div>`:'');
 if(mode==='vault')filterVault27(true);
 if(mode==='catalog22')bindCatalog();if(mode==='records22')bindRecords();
 if(mode==='build')bindPlotter();
@@ -54494,7 +55000,7 @@ let focus=g?`<div class="info">
  <h3 style="color:${gearColor(g)}">${nameOf(g)}</h3><div class="subtle">Item level ${g.il} · ${describe(g)} · ${qualityName(g)}</div>${power(g)}
  <p class="desc">Replaces ${gearCaption(equippedFor(g))} (${describe(equippedFor(g))})</p>${gearTraits(equippedFor(g))}
  ${confirmAction==='salvage'?`<p>Destroy this item for ${salvageText(g)}?</p><div class="actions">${action('yes','Salvage item')+action('cancel','Cancel')}</div>`:`<div class="actions">${action('equip',shieldBlocked(g)?'Both hands in use':wearable(g)?'Equip':'Needs '+requiredLevel(g),wearable(g)&&!shieldBlocked(g),true)+action('lock',g.lock?'Unlock':'Lock')+action('salvage','Salvage',!g.lock)}</div>`}</div>`:'';
-return '<div class="arGear">'+action('ar-items','Experiment · Y',true,true)+action('ar-stats','Defenses & weapon')+action('ar-book','Motif research')+'</div>'+archive87.status(s)+statRow([['Damage',num(s.dmg)],['Max life',s.hp],['Critical chance',num(s.crit)+'%'],['Move speed',num(s.speed)],['Attacks/s',num(1/s.cd)],['Crit damage',num(s.critical*100)+'%'],['Regen/s',num(s.regen)],['Armor',s.armorRating]])+
+return '<div class="arGear">'+action('ar-book','Journal · Y',true,true)+action('ar-stats','Defenses & weapon')+action('ar-routes','Field map')+'</div>'+archive87.status(s)+statRow([['Damage',num(s.dmg)],['Max life',s.hp],['Critical chance',num(s.crit)+'%'],['Move speed',num(s.speed)],['Attacks/s',num(1/s.cd)],['Crit damage',num(s.critical*100)+'%'],['Regen/s',num(s.regen)],['Armor',s.armorRating]])+
  `<div class="columns"><section><div class="kitJump26"><h3>Equipped</h3>${action('petKit26','Pet equipment · '+caps8.petKit26)}</div><div class="protection15"><b>${s.armorRating} Armor</b><span>${armorPercent15(s)}% physical reduction</span><small>${physicalPercent15(s)}% with other passive defenses · Spells bypass Armor</small></div>${shrineLink28()}${loadoutGrid()}
  <p class="subtle">Bound rune · ${data.rune<0?'None':runes[data.rune][0]}<br>Select gear to inspect, temper or remove it. Craft jewelry from bars and gems under Forge → Crafting.</p>
  <div class="actions">${run.world?action('locate-anvil','Find Junker · Salvage gear'):''}</div>
@@ -54937,7 +55443,7 @@ const reading=discipline>=0;
 const total=data.skills.reduce((a,s)=>a+s.l,0);
 const title=reading?'<button class="sgLink" data-do="sg-all">‹ All skills</button><span class="sgCaption">Skill guide</span>':'<h2>Skills</h2><span class="sgTotal">Total level &nbsp; <b>'+total+'</b></span>';
 const nav=reading?'':'<div class="tabs">'+Object.entries(tabNames).map(([k,v])=>'<button type="button" class="tab '+(k==='skill'?'on':'')+'" data-do="'+k+'">'+v+'</button>').join('')+'</div>';
- panel.innerHTML='<header class="sgHeader">'+title+'<button data-do="sg-close" aria-label="Close skills" class="close">×</button></header>'+nav+(reading&&discipline!==17?'':'<div class="arGear">'+action('ar-book','Research · Motifs',true,true)+action('ar-dig','Excavate')+action('ar-trip','Expeditions')+'</div>')+skillsView()+
+ panel.innerHTML='<header class="sgHeader">'+title+'<button data-do="sg-close" aria-label="Close skills" class="close">×</button></header>'+nav+(reading&&discipline!==17?'':'<div class="arGear">'+action('ar-book','Research · Motifs',true,true)+action('ar-routes','Field map')+'</div>')+skillsView()+
  (reading?'':'<div class="sgHint"><button class="sgLink" data-do="sky">'+caps8.sky+' · Skill Tree &amp; constellations</button></div>');
  panel.scrollTop=0
 }
@@ -55002,7 +55508,7 @@ if(guideTab25===0){
  cover='Equip a weapon';intro='Use Styles to choose which skills earn XP. Dash with Space to dodge.';
  cta=primary('gear','Equipment')+action('combat','Loadout');
  content=card('combat','Melee','Stay close. Hold attack to chain swings.',action('bench4','Smith gear'))+
-  card('journal','Ranged','Aim at your target. Bows fire free wooden arrows. Press Y to change ammo.',action('work-open-5','Fletching'))+
+  card('journal','Ranged','Aim at your target. Bows fire free wooden arrows. Select better ammunition in Combat.',action('work-open-5','Fletching'))+
   card('sky','Magic','Equip a staff. Start with Arc Bolt, then try a prepared spell.',action('work-open-9','Staves & robes')+action('work-open-6','Spellcraft'))+
   card('skill','Improve your build',points?points+' skill '+(points===1?'point':'points')+' available. Pick a star and choose Accept.':'Choose abilities for your action bar.',action('sky',caps8.sky+' · Skill Tree')+action('abilities5',caps8.abilities5+' · Abilities'))
 }else if(guideTab25===2){
@@ -55526,7 +56032,7 @@ return `<h2>Choose a blessing</h2><p class="hint">Each shrine grants one gift fo
  ${blessings.map(([t,d],i)=>!run.shrine.choices.includes(i)?'':`<button class="option" data-do="boon${i}">${iconRune(i%4)}<span><b>${t}</b><small>${d}</small></span></button>`).join('')}`
 }
 function act(k){
-if(k.startsWith('arnew-')&&mode==='forge'&&!run.isle)return archive87.newPlan(craft,benchIndex[craft],Number(k.slice(6)));if(k.startsWith('ar-'))return archive87.open(k==='ar-anvil'?'tools':k.slice(3),k==='ar-anvil'?data.gear[forging]:mode==='gear'?(wornIndex>=0?data.gear[wornIndex]:data.bag[selection]):run.lastGear);
+if(k.startsWith('arnew-')&&mode==='forge'&&!run.isle)return archive87.newPlan(craft,benchIndex[craft],Number(k.slice(6)));if(k.startsWith('ar-'))return archive87.open(k==='ar-anvil'?'upgrades':k.slice(3),k==='ar-anvil'?data.gear[forging]:mode==='gear'?(wornIndex>=0?data.gear[wornIndex]:data.bag[selection]):run.lastGear);
 if(k==='ammo86'&&mode==='gear')return openAmmo86();
 if(k==='quests22'&&mainland8()){homeland.book22.open();return}
 if(k==='guestBook15'){
@@ -55640,6 +56146,7 @@ if(k.startsWith('inspect')&&data.gear[n]&&!data.gear[n].empty){forging=n;craft=0
 if(k==='lock'&&held)held.lock=!held.lock;
 if(k==='equip'&&held)equipFromPack(selection);
 if(k==='roll'){
+if(!atBench(benchFor('anvil'))){notice('Visit an anvil to reroll this bonus.');return}
 let g=data.gear[forging];if(g.affix>=0&&data.dust>=2){
 const before28=structuredClone(g);data.dust-=2;g.affix=(g.affix+1+floor(range(0,affixes.length-1)))%affixes.length;
  accounts.record('roll',before28,g.affix,boost28(3));xp(3,45,true);sound('forge');feedback='New bonus applied. +'+earnedXp72(3,45)+' Arcanism XP.'
@@ -56519,9 +57026,9 @@ if(!amount){packStop();return}
  startOrder(kind,r.gear?.name||goods[r.id][0],seconds,amount,()=>manufacture(r),pose,kind==='anvil'||cookedMeal71(r)?()=>canMake(r)&&outputSlots(r.cost,r.gear?{}:{[r.id]:r.n*recipeMultiplier(r)},!!r.gear)>=0:cutFits27(r)?()=>cutFits27(r):null)
 }
 function queuePiece(page,r){
-if(!r)return;
+if(!r||!archive87.canProduce88(page,r))return;
 const ring=page===7&&[9,10].includes(r.gear?.s);
- queueRecipe(r,page===4?'anvil':ring?(atBench(benchFor('gem'))?'gem':'furnace'):'',page===4||ring?'hammer':'cut',page===4?(r.gear?forgeSeconds86:1.65):ring?2.5:benchSeconds86)
+ queueRecipe(r,page===4?'anvil':ring?(atBench(benchFor('gem'))?'gem':'furnace'):r.gear&&!run.isle?({5:'fletcher',8:'leather',9:'arcane',7:'gem'})[page]:'',page===4||ring?'hammer':'cut',page===4?(r.gear?forgeSeconds86:1.65):ring?2.5:benchSeconds86)
 }
 function cuts(){
 return gems.map(([name],i)=>({skill:14,level:metals[i][1],id:'gem'+i,cost:{['uncut'+i]:1},n:1,xp:round(gemXP[i]/4)}))
@@ -56538,7 +57045,7 @@ function apothecaryView(){
 return '<h2>Apothecary</h2>'+skillMeter(15)+'<p class="hint">Brew in your pack. Provocation lasts five minutes. Other potions last ten. Different effects combine.</p>'+batchButtons()+recipeList(tonics,'tonic')+dryList60()
 }
 function cutView(){
-return '<h2>Gem cutting</h2>'+skillMeter(14)+'<p class="hint">Cut rough stones anywhere. Make earrings and pendants by hand or cast rings in the Crafting Hall or at a furnace.</p>'+action('bench7','Make jewelry')+lapLink()+batchButtons()+recipeList(cuts(),'cutGem')
+return '<h2>Gem cutting</h2>'+skillMeter(14)+'<p class="hint">Cut rough stones anywhere. Make jewelry at a gem bench. You can also cast rings at a furnace.</p>'+action('bench7','Make jewelry')+lapLink()+batchButtons()+recipeList(cuts(),'cutGem')
 }
 // Fieldwork, contracts and loom orders all recheck their physical station.
 // Personal livestock grow on the same real-time clock as fiber beds.
@@ -60102,7 +60609,7 @@ return {station,ring,stone,dust,recipe,ok:station&&canMake(recipe)&&d.stage===1&
 function lapComplete(){
 if(mode!=='gemwork'||lapResult||!lapDraftOK(lapWork))return;
 const d=lapWork,{recipe,ok}=lapSupply(d);
-if(!ok)return;
+if(!ok||!archive87.canProduce88(7,{gear:{s:9+d.part},skill:14}))return;
 if(!canOutput(recipe.cost,{},true))return;
 const code=lapCode(d),v=lapOutcome(d),a=data.lap;
 for(const [id,n] of Object.entries(recipe.cost))spendMaterial(id,n);
@@ -60458,7 +60965,7 @@ return {plan,v,n:bow?1:recipe.n*q*(1+giftStacks(14)),id:bow?'':v?.ammo.id||recip
 function flMake(){
 const d=flWork;
 if(mode!=='bowyer'||flResult||!flValidPlan(d,d.kind))return;
-const {ok,plan,v,id,n:base}=flCost(d);if(!ok)return;let n=base;
+const {ok,plan,v,id,n:base}=flCost(d);if(!ok||!archive87.canProduce88(5,plan))return;let n=base;
 const code=flKey(d),f=data.fletch,bow=d.kind==='B',first=!!v&&!f.book[code];
 if(!canOutput(plan.cost,bow?{}:{[id]:n},bow))return;
 for(const [key,cost] of Object.entries(plan.cost))spendMaterial(key,cost);
@@ -74322,13 +74829,16 @@ const fmtStat=v=>v==null?'—':(v<0?'−':'')+abs(v)+u;
     '<span>'+fmtStat(b[k])+'</span>'+(worn?'':unknown?'<b class="even">?</b>':gearDiff(traitPercent(y-x),u,sign))
 }
  html+='</div>';
+if(!preview&&g.roll87)html+=archive87.describe87(g,true);
+if(full&&old?.roll87&&!old.empty)html+='<div class="gpTotal">Equipped · '+peekName(old)+'</div>'+archive87.describe87(old,true);
 const special=gearPowers(g),prior=full?gearPowers(old):'';
 if(itemArmor(g))html+='<div class="gpSub">Armor reduces physical hits. Plate offers the most protection, then leather, then robes.</div>';
 if(special)html+='<div class="gpSpecial">'+special+'</div>';
 if(prior&&prior!==special)html+='<div class="gpSub">Equipped · '+prior+'</div>';
 if(shieldBlocked(g))html+='<div class="gpWarn">Unequip your two-handed weapon to use this shield.</div>';
 if(stows)html+='<div class="gpWarn">Also removes '+nameOf(data.gear[OFFHAND_SLOT])+'.</div>';
-if(preview)html+='<div class="gpSub">Base stats only · Extra traits roll when '+(source==='shop'?'purchased':'crafted')+'.</div>';
+if(source==='recipe'&&g.s!==3)html+='<div class="gpSub">Crafting rolls 1–3 prefixes and 1–3 suffixes. Motifs use a separate move budget.</div>';
+else if(preview)html+='<div class="gpSub">Base stats only · Extra traits roll when '+(source==='shop'?'purchased':'crafted')+'.</div>';
 else if(full&&!shieldBlocked(g))html+=gearProjection(g);
 const hints={loot:'Click to take',bank:'Withdraw',deposit:'Deposit',sell:'Sell',shop:'Buy',recipe:'Craft',dock:wearable(g)&&!shieldBlocked(g)?'Click to equip':'Right-click for actions',worn:'Click to remove'};
 let detail=hints[source]||'';
@@ -89271,7 +89781,7 @@ function can(x,y,shot=false,overTrees=false,pad=0,leaving=null){
   if(room.royal)return royalCan(room,level,x,y);
   return ec.roomCan(room,x,y)
  }
- if(ec.barrier(x,y,shot)||!shot&&wet(x,y))return false;
+ if(ec.barrier(x,y,shot)||!shot&&wet(x,y)||book22.ruinWall88(x,y,pad))return false;
  for(const a of otherSolids11)if(blocked(x,y,a,shot,overTrees,pad))return false;
  {
   const row=solidLook11.get(floor(x/160)*8192+floor(y/160));
@@ -94500,13 +95010,14 @@ if(run.south&&cam.x<W+1290&&cam.x> -W&&cam.y>800-H/Y&&cam.y<2500+H/Y){
  }
  if(frameLog.active){frameLog.mark(4);frameLog.checkpoint()}
 
- for(let i=receivers52;i<actors.length;i++)order8.push(actors[i]);
+ book22.visible88(order8);for(let i=receivers52;i<actors.length;i++)order8.push(actors[i]);
  order8.sort((a,b)=>a.y-b.y);
  const xx=x,yy=y;
  detailArgs.x=x;detailArgs.y=y;detailArgs.room=null;
  if(scene){scene.bake(0,0);actorPass.begin(scene,ox,oy,actorDetail,visible)}
  combatArt.prepare(visible,scene,ox,oy,null);
  function body8(e){
+  if(e.ruin88){if(scene)actorPass.interleave11();book22.ruinArt88(e);return}
   if(scene)actorPass.enqueue(e,x,y);
   else if(e._pose){combatArt.body(e,matrix);combatArt.endCanvas(matrix)}
   else actorDetail(e)
@@ -96865,7 +97376,7 @@ const posts38=[
  [76,3,'shrine','Winter pilgrim','aid','Last Cairn','That stone stays face down. Sit with me a while.'],
  [77,2,'aid','Clinic orderly','aid','White cloth clinic','The flag stays up until the last bandage comes off.',20,98],
  [78,4,'meal','Line cook','cook','Perimeter kitchen','Cook enough for one more. Someone might still turn up.'],
- [80,1,'village','Teacher Linn','vault','Apple post','Kit sorted the sacks. Letters for people who have moved away go by the window.',71,71]
+ [80,0,'village','Teacher Linn','vault','Apple post','Kit sorted the sacks. Letters for people who have moved away go by the window.',-40,311]
 ];
 const trade38={market:'Trade',aid:'Restore life & fury',vault:'Bank',arcane:'Arcanism',fletcher:'Fletching',gem:'Cut gems',leather:'Leatherworking',cook:'Cook',anvil:'Smithing',furnace:'Smelt'};
 const recipes38={
@@ -96939,7 +97450,7 @@ function stage38(scenery,cast,key,here){
   decor(id,p,0,-36,'site_'+shape);
   if(shape==='village'||shape==='yard'){
    decor(id,p,-75,-41,'site_house');decor(id,p,80,-41,shape==='village'?'site_house':'cart');
-   decor(id,p,-58,15,'flowers');decor(id,p,66,9,'bread')
+   decor(id,p,-58,15,'flowers');decor(id,p,66,9,id===80?'letter':'bread')
   }
   if(shape==='road'||shape==='meal'){decor(id,p,-62,-15,'cart');decor(id,p,52,-5,shape==='meal'?'bread':'letter')}
   if(shape==='bridge')decor(id,p,58,-15,'flag');
@@ -99242,7 +99753,8 @@ const saveBook=()=>({version:3,firstSite42:stage(3)>0?firstSite42:0,cut39:stage(
   if(id===1)return [null,'mare','ruts','spill',null,'bench','pannier29','sack29'][n];
   if(id===2)return [null,null,null,'tracks','nest','thread'][n];
   if(id===3)return [null,'scrap','vise','chalk','banner','chalk'][n];
-  if(id===80&&n===5)return 'bowls';
+  if(id===80&&n===1&&isDone(80))return null;
+if(id===80&&n===5)return 'bowls';
   if(kind==='X')return 'tracks';
   if(kind==='B'||kind==='F')return /gate|press|lift|winch|brace|capstan|line|tower/i.test(p.n)?'winch':/cart|wagon|carriage|horse|traces/i.test(p.n)?'cart':/net|harbour|rope|channel|ford|tide/i.test(p.n)?'sail':/fire|pitch|flame/i.test(p.n)?'torch':/wall|stairs|catwalk|shelter|barricade|breach/i.test(p.n)?'truss':/nest|stile|orchard/i.test(p.n)?'hay':'banner';
   const s=p.n;
@@ -99400,6 +99912,57 @@ const saveBook=()=>({version:3,firstSite42:stage(3)>0?firstSite42:0,cut39:stage(
   const a=get(q.i),i=stage(q.i);
   return [...new Set([0,...a.route.slice(0,Math.max(0,i+1))])]
  }
+ const ruins88=archive87.ruins88
+ const markers88=archive87.places88.map((p,i)=>({p,i,ruin88:true,y:p.Y-22}))
+ const stoneCells88=new Map()
+ for(const {p,i} of markers88){
+  if(!i)continue
+  for(let u=floor((p.X-105)/256);u<=floor((p.X+105)/256);u++)
+   for(let v=floor((p.Y-125)/256);v<=floor((p.Y+12)/256);v++)stoneCells88.set(u*8192+v,p)
+ }
+ function ruinWall88(x,y,pad){
+  const p=stoneCells88.get(floor(x/256)*8192+floor(y/256))
+  if(!p)return false
+  const dx=abs(x-p.X),dy=y-p.Y
+  return dx<69+pad&&dy< -14+pad&&dy> -95-pad&&dx+abs(dy+53)<89+pad
+ }
+ let captain88
+ function visible88(out){
+  if(room)return
+  for(let i=0;i<markers88.length;i++){
+   const o=markers88[i],p=o.p
+   if(inView(p.X,p.Y*Y,230,245,90))out.push(o)
+  }
+ }
+ function ruinArt88(o){
+  const {p,i}=o,x=p.X,y=p.Y*Y,idx=i?i-1:11,col=idx%4,row=floor(idx/4)
+  const sx=col*384+2,sy=[0,337,663][row],sh=[331,322,333][row],sw=380
+  const w=i?[192,209,198,218,205,218,211,194,217,213,218][idx]:125,h=round(sh*w/sw)
+  const px=i?x:x-70,py=i?y+7:y-8
+  oval(px,py-16,w*.44,19,'#1a131954')
+  if(ruins88.naturalWidth&&ruins88.complete){
+   if(!nativeInk()?.imageAt(ruins88,px-w/2,py-h,1,0,w,h,sx,sy,sw,sh))c.drawImage(ruins88,sx,sy,sw,sh,px-w/2,py-h,w,h)
+  }
+  const bob=data.calm?0:sin(time*2.4)*2.7
+  if(!i){
+   const a=captain88??=citizen('Captain Tamsin',x,p.Y)
+   a.face=hero.x<x?-1:1;drawCitizen(a,false,frameScene?null:packCamera)
+   const top=y-74+bob,finish=archive87.complete88()
+   diamond(x,top,17,'#271e27');diamond(x,top,14,finish?'#96ffe2':'#ffe198');diamond(x,top,11,finish?'#15604d':'#9b5230')
+   box(x-2,top-7,4,9,'#fff4af');box(x-2,top+4,4,3,'#fff4af')
+  }else{
+   const open=lv(17)>=archive87.levels8[idx],tone=open?p.ink:'#948992',my=y-h-5+bob
+   diamond(x,my,11,'#241a20');diamond(x,my,8,tone);diamond(x,my,4,open?'#fff3ce':'#3e3442')
+   if(open){
+    lit(x,y-32,36,tone,.22)
+    if(!data.calm)for(let n=0;n<5;n++){
+     const f=(time*.32+n*.21)%1
+     diamond(x+sin(5*n+f*2)*26,y-9-50*f,1.6*sin(f*Math.PI),tone)
+    }
+   }
+  }
+ }
+
  function ground27(){
   if(room)return;trailGround29();
   visit27(cell=>{
@@ -100089,7 +100652,7 @@ const animal38=()=>['Captain Goose','the hare','the snail'][chapters33.pick(2)]|
    if(b&&panel.contains(b)&&!b.disabled)act(b.dataset.act23)
   }
  }
- return {chapters33,cover32,perimeter31,guideStep73,rescueNearby29,route29,ground27,guidance29,withdraw27,defeated27,open,wire,load,interact,prompt,key,win,tick,resume,drawWorld,brief,visible:()=>!pages.hidden,hide:()=>{pages.hidden=true;search.blur();panel.hidden=true;panel.classList.remove('field38','victory29','expanded33','mechanism34');scene=null},save:saveBook}
+ return {ruinArt88,visible88,ruinWall88,chapters33,cover32,perimeter31,guideStep73,rescueNearby29,route29,ground27,guidance29,withdraw27,defeated27,open,wire,load,interact,prompt,key,win,tick,resume,drawWorld,brief,visible:()=>!pages.hidden,hide:()=>{pages.hidden=true;search.blur();panel.hidden=true;panel.classList.remove('field38','victory29','expanded33','mechanism34');scene=null},save:saveBook}
 })();
 
 // Only consumed at login. Death and recall still use the bound inn, and a
@@ -100914,7 +101477,7 @@ function hud8(){
  }
 
  book22.brief();
- const n=resource8(),txt=run.coach18?.moving?'':book22.prompt()||coach18.hint()||(flight?'WASD · Shift boost · F land':n?'E · '+stationName(n)+(n.rich?' · Rich':''):room||closeTo?K('surPrompt').textContent:'');
+ const n=resource8(),txt=run.coach18?.moving?'':(!flight&&archive87.prompt88())||book22.prompt()||coach18.hint()||(flight?'WASD · Shift boost · F land':n?'E · '+stationName(n)+(n.rich?' · Rich':''):room||closeTo?K('surPrompt').textContent:'');
  setHidden(K('prompt'),!!job||!txt);
  if(txt&&!job)K('prompt').textContent=txt;
  if(run.vortex)vortexTracker();
@@ -100923,13 +101486,14 @@ function hud8(){
 function preferUse29(){
  if(mode||flight)return false;
  proximity();
- return !!(book22.prompt()||coach18.here()||closeTo||resource8()||room&&(stationHere()||stairs()||counter15()||room.royal))
+ return !!(archive87.prompt88()||book22.prompt()||coach18.here()||closeTo||resource8()||room&&(stationHere()||stairs()||counter15()||room.royal))
 }
 function interact8(){
  if(mode||flight)return;
  proximity();
  if(closeTo?.act8==='enter'){frontier8.use(closeTo);return}
- if(book22.interact())return;
+ if(archive87.use88())return;
+if(book22.interact())return;
  if(coach18.here()){coach18.interact();return}
  const n=resource8();
  if(n){interact(n);return}
@@ -101096,6 +101660,12 @@ function minimap(){
   g.fillStyle=awake?'#ff5d36':'#cf683e';g.fill()
  }
  if(!room){reserves21.radar(g,hx,hy,extent);logging64.radar(g,hx,hy,extent);farmCamps75.radar(g,hx,hy,extent)}radarCamps14(g,hx,hy,extent);coach18.radar(g,hx,hy,extent);
+ if(!room)for(const p of archive87.places88){
+  if(abs(hx-p.X)>extent||abs(hy-p.Y)>extent)continue;
+  const d=5.2/z,a=p.X,b=p.Y;
+  g.beginPath();g.moveTo(a-d,b);g.lineTo(a,b-d);g.lineTo(a+d,b);g.lineTo(a,b+d);g.closePath();
+  g.fillStyle=!p.ruin88||lv(17)>=archive87.levels8[p.ruin88-1]?p.ink:'#9b9590';g.fill();g.strokeStyle='#281f28';g.lineWidth=1.5/z;g.stroke()
+ }
  places70.paint(g,backdrop13.services,hx,hy,z,w);
  trailPin7(g);
  if(mark&&!room){
@@ -101117,7 +101687,7 @@ function row(p,id){
 }
 function refresh(){
  const query=K('navsearch').value.trim().toLowerCase().replace('embercrest','embercross');
- const sites=reserves21.catalog.concat(forges52,logging64.catalog,farmCamps75.catalog).sort((a,b)=>dist(hero,a)-dist(hero,b));
+ const sites=reserves21.catalog.concat(forges52,logging64.catalog,farmCamps75.catalog,archive87.places88).sort((a,b)=>dist(hero,a)-dist(hero,b));
  const visits=[...exploration22.known.values()].sort((a,b)=>hypot(hero.x-a.X,hero.y-a.Y)-hypot(hero.x-b.X,hero.y-b.Y));
  resultItems=tab==='farm75'?sites.filter(p=>p.farm75&&(!query||p.lookup.includes(query))):tab==='fish65'?sites.filter(p=>p.pier65&&(!query||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):tab==='wood64'?sites.filter(p=>p.logging64&&(!query||p.lookup.includes(query))):tab==='mines52'?sites.filter(p=>(p.smith||p.smith52)&&(!query||p.n.toLowerCase().includes(query)||p.lookup.includes(query)||p.reg?.toLowerCase().includes(query))):query?[...settles,...quests,...sites,...visits,...records.filter(p=>!p.id&&!p.legacy&&!wild.includes(p))].filter(p=>p.n.toLowerCase().includes(query)||p.lookup?.includes(query)||p.reg?.toLowerCase().includes(query)||p.spots&&('q'+p.i===query||'q'+String(p.i).padStart(2,'0')===query)):tab==='places'?settles:tab==='quests'?quests:tab==='sites21'?sites.filter(p=>!p.smith52):visits;
  K('results').innerHTML=resultItems.slice(0,350).map(row).join('')||(tab==='wild'&&!query?'<p>Approach landmarks to discover them. Select a place to mark it on your map.</p>':'<p>No matches.</p>');K('results').scrollTop=0;
@@ -101369,6 +101939,7 @@ function pick(p){
   html='<button data-q="'+p.i+'">Quest journal</button><small>Q'+p.i+' · '+byId[p.h].n+' · '+p.t+' min</small><h2>'+clean(p.n)+'</h2><p>'+clean(p.o)+'</p><p>'+clean(p.g)+'</p>'+book22.route29(p).map((i,j)=>'<button class="row" data-stop="'+i+'">'+(j+1)+'  '+clean(p.spots[i].n)+'<span>Mark</span></button>').join('')+'<p>The route expands as you uncover new leads.</p>';
  }else{
   html='<small>'+clean(p.kind)+(p.reg?' · '+clean(p.reg):'')+'</small><h2>'+clean(p.n)+'</h2><button class="go" data-go="'+p.key+'">Mark waypoint</button>';
+  if(p.ruin88!=null)html+='<div style="text-align:center">'+archive87.portrait88(p.ruin88?p.ruin88-1:11)+'</div>';
   if(p.way83)html+='<p>'+(travel83.has(p.way83)?'Unlocked · Teleport here from another waystone.':p.wild?'Approach this shrine to unlock it.':'Visit this town to unlock its waystone.')+'</p>';
   const a=byId[p.h]||p.id&&p;
   if(a)html+='<button data-plan="'+a.key+'">Street plan</button>';
@@ -101610,6 +102181,12 @@ function paintMap(){
   g.save();g.translate(sx(0),sy(0));g.scale(scale,scale);radar7(g,h.X,h.Y,h.r+950);g.restore();
   if(h.id==='E')ec.planCity(g,sx,sy,scale,font,circ);else ec.regionPlan(g,h.profile,sx,sy,scale,font,circ)
  }
+ if(h||scale>.024)for(const p of archive87.places88){
+  const x=sx(p.X),y=sy(p.Y),i=p.ruin88;
+  if(x<0||y<0||x>w||y>b)continue;
+  circ(x,y,7,'#161d27');font(i?'◆':'!',x,y,12,!i||lv(17)>=archive87.levels8[i-1]?p.ink:'#afa5a0');
+  labels.unshift({p,x,y})
+ }
  if(h||scale>.018)for(const p of travel83.points){
   if(h&&p.way83!==h.id)continue;
   const u=sx(p.x),v=sy(p.y);
@@ -101836,12 +102413,12 @@ function wire(){book22.wire();K('objective').append(K('surNav'));bindPins21();gu
  };
  K('navreset').onclick=()=>plan(local);K('maptype').onclick=()=>plan(local?null:choice?.id?choice:D.hubs[choice?.h]||current||D.hubs.E);
  K('navsearch').oninput=()=>{refresh();if(tab==='mines52'||tab==='wood64'||tab==='fish65'||tab==='farm75')paintMap()};K('clearpin').onclick=()=>{show(false);clear21()};
- K('navtabs').onclick=e=>{if(!e.target.dataset.tab)return;if(e.target.dataset.tab==='quests'){book22.open();return}tab=e.target.dataset.tab;K('navsearch').value='';refresh();K('detail').innerHTML=tab==='farm75'?'<small>Farming camps</small><h2>Fields &amp; livestock</h2><p>Gold wheat marks each camp. Grow fibers, earn seeds, raise livestock and tan hides. Use 3 flax to raise your first calf in a southeast pen. Select a camp to mark its board.</p>':tab==='fish65'?'<small>Fishing camps</small><h2>Fishing &amp; cooking</h2><p>Blue fish mark the landings. Search by species or select a dock to see its catches and mark a waypoint.</p>':tab==='wood64'?'<small>Woodcutting</small><h2>Logging camps</h2><p>Green pines mark protected camps. Trees here never run out. Select a camp to see tree levels and mark its Fletching storage.</p>':tab==='mines52'?'<small>Mining hubs</small><h2>Quarries &amp; forges</h2><p>Gold picks mark protected quarries. Copper picks mark old forges. Select a site for directions to its furnace and anvil.</p>':'';choice=null;selectedPin=chosenRoute=null;plan(null)};
+ K('navtabs').onclick=e=>{if(!e.target.dataset.tab)return;if(e.target.dataset.tab==='quests'){book22.open();return}tab=e.target.dataset.tab;K('navsearch').value='';refresh();K('detail').innerHTML=tab==='sites21'?'<small>Fieldwork</small><h2>Gathering &amp; ruins</h2><p>Search for ruins to show only dig sites and Captain Tamsin. Select one to mark a route.</p>':tab==='farm75'?'<small>Farming camps</small><h2>Fields &amp; livestock</h2><p>Gold wheat marks each camp. Grow fibers, earn seeds, raise livestock and tan hides. Use 3 flax to raise your first calf in a southeast pen. Select a camp to mark its board.</p>':tab==='fish65'?'<small>Fishing camps</small><h2>Fishing &amp; cooking</h2><p>Blue fish mark the landings. Search by species or select a dock to see its catches and mark a waypoint.</p>':tab==='wood64'?'<small>Woodcutting</small><h2>Logging camps</h2><p>Green pines mark protected camps. Trees here never run out. Select a camp to see tree levels and mark its Fletching storage.</p>':tab==='mines52'?'<small>Mining hubs</small><h2>Quarries &amp; forges</h2><p>Gold picks mark protected quarries. Copper picks mark old forges. Select a site for directions to its furnace and anvil.</p>':'';choice=null;selectedPin=chosenRoute=null;plan(null)};
  K('navigator').addEventListener('click',e=>{
   const a=e.target.closest('button')?.dataset;if(!a)return;
   if(a.leg12!=null){trail12(choice?.id,+a.leg12);return}
   if(a.ref!=null){const p=resultItems[+a.ref];if(p?.spots)book22.open(p);else pick(p)}
-  if(a.stop!=null)waypoint20({...choice.spots[+a.stop],quest23:choice.i});if(a.go!=null)waypoint20(a.go.startsWith('stone83_')?travel83.points.find(p=>p.key===a.go):a.go.startsWith('known22_')?exploration22.waypoints.get(a.go):a.go.startsWith('forge52_')?forges52[+a.go.slice(8)]:a.go.startsWith('farm75_')?farmCamps75.catalog[+a.go.slice(7)]:a.go.startsWith('camp64_')?logging64.catalog[+a.go.slice(7)]:a.go.startsWith('site21_')?reserves21.catalog[+a.go.slice(7)]:records[+a.go]);
+  if(a.stop!=null)waypoint20({...choice.spots[+a.stop],quest23:choice.i});if(a.go!=null)waypoint20(a.go.startsWith('ruin88_')?archive87.places88[+a.go.slice(7)]:a.go.startsWith('stone83_')?travel83.points.find(p=>p.key===a.go):a.go.startsWith('known22_')?exploration22.waypoints.get(a.go):a.go.startsWith('forge52_')?forges52[+a.go.slice(8)]:a.go.startsWith('farm75_')?farmCamps75.catalog[+a.go.slice(7)]:a.go.startsWith('camp64_')?logging64.catalog[+a.go.slice(7)]:a.go.startsWith('site21_')?reserves21.catalog[+a.go.slice(7)]:records[+a.go]);
 
   if(a.q)book22.open(quests[+a.q-1]);if(a.plan!=null)plan(records[+a.plan])
  });
@@ -101883,7 +102460,7 @@ function handle(e){
  if(k==='Space'&&hero.dashCd<=0){hero.dash=.23;hero.dashCd=1.1;e.preventDefault()}
  keys[k]=true
 }
-return {dead62(e,delay){const id=spawnIds8.get(e);if(id!=null)dead8.set(id,run.elapsed+max(1,delay));},travel83,findFarm75:farmCamps75.find,get farmAccess75(){return !room&&!flight&&closeTo?.farm75?closeTo:null},get fishAccess65(){return !room&&!flight&&(closeTo?.role65==='store'||closeTo?.role65==='stove')&&dist(hero,closeTo)<90},get timberRack64(){return !room&&!flight&&closeTo?.prop64==='locker'&&dist(hero,closeTo)<90},dens60:frontier8.dens60,biome8,depthTile19,weights8,show22:show,interiorBeacons22,book22,exploration22,onRoad31:localRoad7,mineBoundary22:reserves21.cutAt22,coach18,ec,pin41:i=>wildlifePins17[i],markSpecies17,camps14,track14,mapStart15,bearing8,shelter14,road12:(x,y)=>localRoad7(x,y,102)||onSpan7(x,y,45),origin8:()=>return8,restore8:pos=>{return8=pos},gatherGuide43,gatherSites44,waypoint20,guideTarget20,openExtra8,north8,fieldSite8,storm8,taskSite8,guideOpen8,guideClose8,routes,home8,resource8,fields:routes8,syncWild8,fell8,beginTest,enter8,snapshot8,backup8,innLabel8,import8,remember8,preferUse29,interact8,slide,door15,route15,steer15,town8,frontierSites8,frontierPacks8,frontierLevel8,wet,map8,hud8,draw,tick:tickMap,can,to,get current(){return current},get near(){return closeTo},get room(){return room},get active(){return !!hero&&started},status,openAtlas,service,interactHere,records,quests,settles,vis,stream,setPosition,show,plan,step:()=>speed(),street:cityBlock,get flying(){return flight},within,paintMap,pick,location:()=>[hero.x,hero.y],measure:()=>lastResult}
+return {prepare88:k=>service(k),tool88:()=>stationHere()?.tag,dead62(e,delay){const id=spawnIds8.get(e);if(id!=null)dead8.set(id,run.elapsed+max(1,delay));},travel83,findFarm75:farmCamps75.find,get farmAccess75(){return !room&&!flight&&closeTo?.farm75?closeTo:null},get fishAccess65(){return !room&&!flight&&(closeTo?.role65==='store'||closeTo?.role65==='stove')&&dist(hero,closeTo)<90},get timberRack64(){return !room&&!flight&&closeTo?.prop64==='locker'&&dist(hero,closeTo)<90},dens60:frontier8.dens60,biome8,depthTile19,weights8,show22:show,interiorBeacons22,book22,exploration22,onRoad31:localRoad7,mineBoundary22:reserves21.cutAt22,coach18,ec,pin41:i=>wildlifePins17[i],markSpecies17,camps14,track14,mapStart15,bearing8,shelter14,road12:(x,y)=>localRoad7(x,y,102)||onSpan7(x,y,45),origin8:()=>return8,restore8:pos=>{return8=pos},gatherGuide43,gatherSites44,waypoint20,guideTarget20,openExtra8,north8,fieldSite8,storm8,taskSite8,guideOpen8,guideClose8,routes,home8,resource8,fields:routes8,syncWild8,fell8,beginTest,enter8,snapshot8,backup8,innLabel8,import8,remember8,preferUse29,interact8,slide,door15,route15,steer15,town8,frontierSites8,frontierPacks8,frontierLevel8,wet,map8,hud8,draw,tick:tickMap,can,to,get current(){return current},get near(){return closeTo},get room(){return room},get active(){return !!hero&&started},status,openAtlas,service,interactHere,records,quests,settles,vis,stream,setPosition,show,plan,step:()=>speed(),street:cityBlock,get flying(){return flight},within,paintMap,pick,location:()=>[hero.x,hero.y],measure:()=>lastResult}
 }
 
 const homeland=window.inHomeland?buildHomeland():null;
