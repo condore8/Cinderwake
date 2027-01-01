@@ -3715,6 +3715,23 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 #surTools canvas{width:152px;height:152px;border-radius:50%;border:2px solid #b68a53;background:#183632;pointer-events:auto;cursor:pointer;box-shadow:0 0 0 4px #17222c,0 0 0 5px #af844f}
 #surPrompt,#surNav,#surToast{left:50%;transform:translateX(-50%);text-align:center;padding:10px 20px;white-space:pre-wrap;bottom:20px;width:max-content;max-width:91vw}#surToast{line-height:1.45;max-width:min(730px,86vw);bottom:70px;color:#ffe29e}#surNav{top:20px;bottom:auto;color:#ffe29e}#surToast:empty,#surNav:empty{display:none}
 #navigator{pointer-events:auto;z-index:30;background:#0c2029;display:grid;grid-template-columns:minmax(0,1fr) min(31vw,400px)}
+#mates85{position:absolute;inset:0;overflow:hidden;isolation:isolate;pointer-events:none;user-select:none}
+#mates85 .pin85,#mates85 .ally85,#mates85 .link85{position:absolute;top:0;left:0}
+#mates85 .pin85{
+ z-index:1;width:13px;height:13px;margin:-6.5px;border:1.5px solid #cfeaff;border-radius:2px;
+ background:linear-gradient(130deg,#62beff 0 46%,#217dff 47% 100%);
+ box-shadow:0 0 0 2px #071a32,0 0 6px 2px #2087ffb8
+}
+#mates85 .ally85{
+ z-index:3;display:flex;align-items:center;gap:6px;white-space:nowrap;
+ padding:2px 8px 2px 6px;background:linear-gradient(#143d6d,#0c213d);border:1px solid #74b9ff;
+ border-radius:4px;box-shadow:0 1px 4px #020d1a;color:#e7f4ff;
+ font:bold 12px/16px 'Segoe UI',sans-serif;text-shadow:0 1px 2px #001531
+}
+#mates85 .ally85:before{content:'';width:7px;height:7px;border:1px solid #bbe0ff;background:#2985ff;transform:rotate(45deg)}
+#mates85 .link85{height:2px;transform-origin:left center;background:#7cbfff;box-shadow:0 0 1px 1px #061737}
+#mates85 .self85{position:absolute;z-index:2;top:0;left:0;width:10px;height:10px;margin:-5px;border-radius:50%;background:#83fcff;box-shadow:0 0 0 1.4px #11252e}
+
 #navleft{position:relative;overflow:hidden;background:#0f2933}#navleft canvas{width:100%;height:100%;touch-action:none;cursor:grab}
 #zoomtools{position:absolute;bottom:12px;display:flex;gap:5px;left:12px;flex-wrap:wrap}
 #navright{display:flex;flex-direction:column;gap:10px;padding:18px;border-left:1px solid #947042;background:#102028;min-height:0}#navhead{display:flex;align-items:center;justify-content:space-between}
@@ -3780,6 +3797,14 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
 <div id="surBox"><small><span id="surClock"></span>   ·   Homeland</small><b id="surPlace">Embercross</b><span id="surWard">Market Square</span></div>
 <div id="surTools"><canvas width="224" height="224" id="surRadar"></canvas><button id="surAtlas">M  ·  World atlas</button><button id="surLocal">Shift G · City plan</button><button id="surSun">T  ·  Time of day</button><button id="surFly" aria-pressed="false">Shift F · Fly</button><button id="surCraft">Makers’ Court</button></div>
 <style>
+#objective [data-do="father-next85"]{
+ display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:auto;cursor:pointer;
+ margin:9px 0 7px auto;padding:7px 14px;color:#fff1be;font:bold clamp(13px,.91em,17px)/1.2 Georgia;
+ background:linear-gradient(#205355,#102d34);border:1px solid #ecc577;border-radius:3px;
+ box-shadow:inset 0 0 0 2px #082129,inset 0 0 0 3px #cbb7755e,0 2px 5px #0009;text-shadow:0 1px 2px #081220
+}
+#objective [data-do="father-next85"] span{color:#ffdc88;font:23px/.75 Georgia}
+#objective [data-do="father-next85"]:is(:hover,:focus-visible){background:linear-gradient(#307372,#163e42);color:#fff;border-color:#fff3b4}
 #objective #surNav{transform:none;position:static;text-align:right;font:inherit;font-size:.78em;white-space:normal;max-width:min(325px,33vw);width:auto;padding:3px 0;margin:0;background:none;border:0;box-shadow:none;color:#9ee8dc;pointer-events:none}
 #game:has(#expedition8[hidden]) #surNav,#objective #surNav:empty{display:none}
 #expedition8 #surToast{display:none}
@@ -4027,7 +4052,7 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
  </div></div>
 </section>
 
-<img hidden id="painted22" alt="" src="./cw-painted22-bc48b24e93.png"><div id="navleft"><canvas id="surMap"></canvas><div id="zoomtools"><button id="navplus">＋</button><button id="navminus">−</button><button id="navreset">Fit map</button><button id="find22">Find me</button><button id="maptype">City plan</button><button id="manage21">Waypoints</button><button id="clearpin">Clear pin</button></div>
+<img hidden id="painted22" alt="" src="./cw-painted22-bc48b24e93.png"><div id="navleft"><canvas id="surMap"></canvas><div id="mates85" aria-label="Party members"></div><div id="zoomtools"><button id="navplus">＋</button><button id="navminus">−</button><button id="navreset">Fit map</button><button id="find22">Find me</button><button id="maptype">City plan</button><button id="manage21">Waypoints</button><button id="clearpin">Clear pin</button></div>
 <section id="pins21" aria-label="Manage waypoints" hidden></section></div>
 <div id="navright"><div id="navhead"><b>The Homeland</b><button id="navback">Return  ×</button></div>
 <input id="navsearch" type="search" placeholder="Find a place, resident or Q01–80" aria-label="Search this world">
@@ -8011,7 +8036,7 @@ if(job||busyFighting())return;
    quarry=!!target;
 if(!target&&!hero.room&&!job&&!pin){target=run.roadGuide;road=true}
 }
-}else target=run.returnGate||run.delve19?.trail60||run.guideBoss;
+}else target=run.returnGate||run.guideBoss;
 if(!target||target.hp<=0||target.spent)return;
 if(road&&target.roadStep){
 const [x,y,h]=southAnchors.wheel;
@@ -28612,7 +28637,7 @@ const {x,y}=spot(i);
 const x0=full?0:max(0,center+floor((mid.x-w*.5/s)/grid)-1),x1=full?N-1:min(N-1,center+Math.ceil((mid.x+w*.5/s)/grid)+1);
 const y0=full?0:max(0,center+floor((mid.y-h*.5/s)/grid)-1),y1=full?N-1:min(N-1,center+Math.ceil((mid.y+h*.5/s)/grid)+1);
 for(let row=y0;row<=y1;row++)for(let i=row*N+x0;i<=row*N+x1;i++){
-if(solid[i]&&!run.waterCells?.[i]||f&&!f.seen[i]&&!(full&&(f.known[i]||run.delve19&&!run.delve19.story23)))continue;
+if(solid[i]&&!run.waterCells?.[i]||f&&!f.seen[i]&&!(full&&f.known[i]))continue;
 const x=(i-row*N-center)*grid,y=(row-center)*grid;
  box((x-12)*s,(y-12)*s,grid*s+1,grid*s+1,f&&!f.seen[i]?(run.delve19&&!run.delve19.story23?'#344558':'#162330'):run.waterCells?.[i]?'#216480':solid[i-1]||solid[i+1]||solid[i-N]||solid[i+N]?'#4e6476':'#243545')
 }
@@ -28638,7 +28663,7 @@ const x=e.x*s,y=e.y*s;
 }
 if(run.delve19&&!run.delve19.story23&&!run.won){
  const e=run.delve19.enemy;
- if(full||inside(e)){
+ if(inside(e)){
   const x=e.x*s,y=e.y*s;
   diamond(x,y,10,'#100f1c');diamond(x,y,8,'#ffc35b');diamond(x,y,4,'#7a2a1a')
  }
@@ -33916,22 +33941,9 @@ function groupDown60(q,e){
  q.packCount60.set(e.group22,n);if(!n)q.left--
 }
 function progress60(q){
- const b=q.enemy,fighting=!run.won&&b.awake,target=run.returnGate||b;
- if(run.won||fighting)q.trail60=null;
- else if(!q.trail60||run.elapsed>=(q.nav60||0)){
-  q.nav60=run.elapsed+.24;
-  let k=cell(b.x,b.y),ref=k;
-  if(flowStart===cell(hero.x,hero.y)&&flow[k]>=0){
-   for(let j=0;j<solid.length&&k!==flowStart&&flow[k]>=0&&flow[k]!==k;j++){
-    const x=(k%N-center)*grid,y=(floor(k/N)-center)*grid;
-    if((hero.x-x)**2+(hero.y-y)**2<170*170)break;
-    ref=k;k=flow[k]
-   }
-   q.trail60=spot(ref)
-  }
- }
+ const b=q.enemy,fighting=!run.won&&b.awake;
  dom('task',run.won?'Dungeon cleared':fighting?q.spell+' · '+['I','II','III'][q.round60]:(q.packs.length-q.left)+' / '+q.packs.length+' packs cleared');
- dom('goal',fighting?(q.expose60>0?'Exposed · Strike now':q.warn60):(run.won?'Return outside':'Guardian')+' · '+vortexBearing(q.trail60||target,hero));
+ dom('goal',fighting?(q.expose60>0?'Exposed · Strike now':q.warn60):run.won?'Return outside · '+vortexBearing(run.returnGate,hero):'Find '+q.lord);
  areaHud(q.p.n,q.rules22.name+' · Lv '+q.level+' · +'+q.rules22.bonus+'% loot')
 }
 // Each site has its own surface, masonry, rim light and wall fixtures.
@@ -34316,7 +34328,7 @@ if(!offer22)return;
 const {p,key,rolls,tier}=offer22;close22();
 if(!mainland8()||!hero||hero.hp<=0||run.complete||run.coach18?.moving||hero.room||run.inside||hypot(hero.x-p.X,hero.y-p.Y)>252)return;
   begin(1,false,'delve19',false,null,{...p,plan61:nextFloor83(key),roll60:floor(Math.random()*4294967296),rules22:rolls[tier]});
-if(run.delve19){deals22.delete(key);activate();notice(p.n+' · Find '+run.delve19.lord+'. Open the map to see every route.')}
+if(run.delve19){deals22.delete(key);activate();notice(p.n+' · Find '+run.delve19.lord+'. Your map fills in as you explore.')}
 }
 function key22(e){
 if(!offer22)return false;
@@ -35238,7 +35250,7 @@ const o=effects[i];if(o.kind==='pyre'||o.kind==='echo'||o.kind==='star')o.t=0
 }
  retainLive(effects,combatPools.effects);
 if(run.delve19){burst(p.x,p.y,run.hue,46,100);return}
-if(run.father){burst(p.x,p.y,'#ffda84',40,108);notice('Henhouse cleared · Gather loot or take the portal');return}
+if(run.father){burst(p.x,p.y,'#ffda84',40,108);notice('Henhouse cleared · Start another fight or take the portal');return}
 if(run.mine){
   fillSinkhole(run.returnGate);burst(p.x,p.y,'#67ffea',45,100);return
 }
@@ -51475,7 +51487,7 @@ const n=nearby(),show=n&&!job&&(!run.isle.brief||run.isle.lesson===3||run.isle.s
 }
 const n=nearby();setHidden($('prompt'),!n||!!job||!!((n.kind==='ore'||run.mine)&&busyFighting()));
 if(n&&!job){setHidden($('guide'),true);dom('prompt',(trained(n)?'<kbd>E</kbd> ':'')+((run.delve19?'Return outside '+run.delve19.p.n:run.race?southName(n):'')||caveHint(n)||(n.kind==='miner'?(run.hired?'Talk to foreman':'Prospect with foreman'):n.kind==='exit'?(run.instance?'Return to '+bosses[run.lair].place+' entrance':'Return to town'):n.kind==='ore'?resourceHint(n):run.boons.length?'All blessings active':'Choose a blessing')))}
- run.guideBoss=boss&&inSight(boss)&&riftView39.sees(boss)?boss:null;
+ run.guideBoss=(!run.delve19||run.delve19.story23)&&boss&&inSight(boss)&&riftView39.sees(boss)?boss:null;
  drawMap($('radar'));
 if(run.view39&&mode==='map'&&$('large'))drawMap($('large'),true);
  lootHud()
@@ -52963,7 +52975,7 @@ return '<div class="specimen"><img alt="" src="'+icons[id]+'"><div><b style="col
 }
 function mapView(){if(run.isle)return '<h2>'+(run.isle.mine?'Copperdeep Mine':'Tutorial Island')+'</h2><canvas id="large" width="560" height="400"></canvas><p class="hint">Gold marks your next stop. Your position is white.</p>';
 if(run.father)return '<h2>The Grand Henhouse</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Father Turducken · '+(run.won?'Exit open':'Sealed arena')+'</p>';
-if(run.delve19){const q=run.delve19;if(q.story23)return '<h2>'+q.p.n+'</h2><p>'+q.lord+' · '+q.sentries.size+' left</p><p>'+(run.won?'Leave through the portal.':q.story23.practice68?'Rematch · Leave by the south exit at any time.':'Win this encounter to advance. You may leave through the southern exit and retry.')+'</p>';return '<h2>'+q.p.n+' · '+'Plan '+(q.plan61+1)+'</h2><p>'+q.rules22.name+' · +'+q.rules22.bonus+'% gold and species drops · '+affix22.names(q.rules22.mods)+'</p><canvas id="large" width="530" height="530"></canvas><p class="hint">'+(run.won?'Guardian defeated. Collect your loot and take the return portal.':q.lord+' · '+q.tip+' Gold marks the guardian. The entrance remains open.')+'</p>'}
+if(run.delve19){const q=run.delve19;if(q.story23)return '<h2>'+q.p.n+'</h2><p>'+q.lord+' · '+q.sentries.size+' left</p><p>'+(run.won?'Leave through the portal.':q.story23.practice68?'Rematch · Leave by the south exit at any time.':'Win this encounter to advance. You may leave through the southern exit and retry.')+'</p>';return '<h2>'+q.p.n+' · '+'Plan '+(q.plan61+1)+'</h2><p>'+q.rules22.name+' · +'+q.rules22.bonus+'% gold and species drops · '+affix22.names(q.rules22.mods)+'</p><canvas id="large" width="530" height="530"></canvas><p class="hint">'+(run.won?'Guardian defeated. Collect your loot and take the return portal.':q.lord+' · '+q.tip+' Your map shows explored paths. The entrance remains open.')+'</p>'}
 if(run.race)return '<h2>The Millrace</h2><canvas id="large" width="530" height="530"></canvas><p class="hint">Gold · Mechanisms &nbsp; Red · Enemies<br>West · Gnawers &nbsp; East · Valves &nbsp; North · The bell</p>'+action('back','Close');
 if(run.world)return run.home?buildView():surveyView();
 const title=run.mine?holeName(run.mine):run.instance?bosses[run.lair].place:riftShapes[run.layout];
@@ -53022,11 +53034,12 @@ if(k.startsWith('strand-'))return strandAct(k.slice(7));
 if(k.startsWith('pet-'))return trainerAct(k.slice(4));
 if(k.startsWith('plotter-'))return plotterAct(k.slice(8));
 if(k==='disc19')return menu('trainer');
-if(run.father&&(mode==='results'&&run.complete||mode==='pause'&&run.won)){
-if(k==='father-again'){
-const t=nextTrial29(),restore=lairFloor29();
-   begin(1,false,'father',false,null,t);restore(hero.x,hero.y);activate();return
+if(k==='father-next85'){
+ if(run.father&&!mode&&run.won&&!run.complete&&run.trial29.alive===0&&hero.hp>0)continueFather85();
+ return
 }
+if(run.father&&(mode==='results'&&run.complete||mode==='pause'&&run.won)){
+if(k==='father-again'){continueFather85();return}
 if(k==='father-exit'){leaveFather38();return}
 }
 if(k.startsWith('fb-kit-')&&mode==='skill'){provisions.show('sinew');provisions.command(k);return}
@@ -64922,7 +64935,12 @@ if(b){
   bossLabel(b.name+' · '+roman(1+r.attacks[r.flock.indexOf(b)].phase));bar('#boss .hp',b.hp,b.max);
   dom('task',t.alive+' / '+t.count+' remaining · E'+t.rank);dom('goal',r.pattern)
 }else if(run.won){
-  dom('task','Henhouse cleared · E'+t.rank);dom('goal','V to gather · E at the exit · Esc to continue')
+  if(!t.clearHud85){
+   const next=nextTrial29();
+   const label=(next.rank===t.rank?'Repeat':'Start')+' Enrage '+next.rank+(next.count>1?' × '+next.count:'');
+   t.clearHud85='<button type="button" data-do="father-next85">'+label+' <span aria-hidden="true">›</span></button>V to gather · E at the exit'
+  }
+  dom('task','Henhouse cleared · E'+t.rank);dom('goal',t.clearHud85)
 }
 }
 function fatherActions38(){
@@ -64930,6 +64948,11 @@ return '<div class="actions">'+action('father-again',trialLabel29(),true,true)+a
 }
 function fatherResults(){
 return '<h2>Father Turducken</h2><p>The flock claims another challenger. Dash through the gaps between the volleys.</p><p>Victories · '+data.south.fatherWins+'</p>'+fatherActions38()
+}
+function continueFather85(){
+ const next=nextTrial29(),restore=lairFloor29();
+ begin(1,false,'father',false,null,next);
+ restore(hero.x,hero.y);activate()
 }
 function leaveFather38(){
 const restore=lairFloor29();
@@ -68826,7 +68849,7 @@ if(!mini){
 for(const f of data.flags){const pos=proj(f);flagGlyph(pos.x,pos.y,0)}
 if(pin){const pos=proj(pin);oval(pos.x,pos.y,9,9,'#ffe77e',2)}
 }
-if(realm.live)realm.markers(k,mid,w,h,true,u,v);
+if(realm.live)realm.markers(k,mid,w,h,!mini,u,v);
 const player=proj(r.cave?.a.mouth||hero);
  oval(player.x,player.y,mini?4:5,mini?4:5,'#142335');oval(player.x,player.y,mini?2:3,mini?2:3,'#fffde4');
 if(!mini){
@@ -72770,6 +72793,7 @@ function offline(c){if(c===channel)stop('Connection lost. Reconnect to continue.
 function tick(){
 if(!live)return;
 const c=channel,at=clock(),n=others.size;if(party){sendField(at);flushVisuals27(at)}
+if(view85&&view85.rev!==rev)syncAtlas85();
 if(mode&&mapRevision!==rev&&at-lastMap>350){
 if($('survey'))renderSurvey();
 else if(mode==='map'&&$('large'))drawMap($('large'),true);
@@ -72935,22 +72959,126 @@ const team=!!mate(p.id);p.tag.classList.toggle('ally',team);p.label=(team?'◆ '
 }
   rev++
 }
-function markers(scale,mid,w,h,full,u=0,v=0){
-const z=zone();if(!live||!z)return;
-for(let pass=0;pass<2;pass++)for(const p of others.values()){
-if(p.zone!==z||Number(!!mate(p.id))!==pass||!pass&&run.view39&&!riftView39.seesAt(p.tx,p.ty))continue;
-const dx=(p.tx-mid.x)*scale,dy=(p.ty-mid.y)*scale;
-let x=p.tx*scale+u,y=p.ty*scale+v;
-if(!full){
-const r=min(w,h)*.46,d=hypot(dx,dy);
-if(d>r){if(!pass)continue;x-=(1-r/d)*dx;y-=(1-r/d)*dy}
-}else if(abs(dx)>w/2+8||abs(dy)>h/2+8)continue;
-if(pass){
-    diamond(x,y,6.5,'#07171e');diamond(x,y,5,'#63ff8b');diamond(x,y,2,'#f2ffcd');
-if(full){c.font='bold 12px system-ui';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#081520';c.fillStyle='#a8ffb7';c.strokeText(p.name,x,y-9);c.fillText(p.name,x,y-9)}
-}else{oval(x,y,4,4,'#06152b');oval(x,y,2.85,2.85,'#59bdff');oval(x-.5,y-.5,1,1,'#d2f7ff')}
+// Both radar paths use the last network destination. The interpolated sprite
+// position freezes when a player moves off the game camera.
+const radarAllies85=new Float32Array(8);
+function markers(scale,mid,w,h,full,u=0,v=0,g=c){
+ if(!live||!others.size)return;
+ const here=zone();if(!here)return;
+ const radius=min(w,h)*.46,ox=mid.x*scale+u,oy=mid.y*scale+v;
+ let placed=0;
+ g.save();
+ for(let pass=full?1:0;pass<2;pass++){
+  if(pass&&!party)break;
+  const source=pass?roster:others.values();
+  for(const row of source){
+   const p=pass?others.get(row.tag):row;
+   if(!p||pass&&!row.online)continue;
+   if(p.zone!==here||p.id===who||!Number.isFinite(p.tx+p.ty))continue;
+   if(!pass&&(party&&mate(p.id)||run.view39&&!riftView39.seesAt(p.tx,p.ty)))continue;
+   let dx=(p.tx-mid.x)*scale,dy=(p.ty-mid.y)*scale;
+   if(full){
+    if(abs(dx)>w/2+8||abs(dy)>h/2+8)continue
+   }else{
+    const d=hypot(dx,dy);
+    if(!pass&&d>radius)continue;
+    // Preserve the local arrow. Distant allies stay on the bearing to their location.
+    const r=clamp(d,pass?15:12,radius);
+    if(d!==r){if(d){dx*=r/d;dy*=r/d}else dy=-r}
+    if(pass){
+     for(let j=0,tries=0;j<placed&&tries<8;j+=2){
+      if((dx-radarAllies85[j])**2+(dy-radarAllies85[j+1])**2>=13*13)continue;
+      const a=Math.atan2(dy,dx)+14/r;dx=Math.cos(a)*r;dy=Math.sin(a)*r;tries++;j=-2
+     }
+     if(placed<radarAllies85.length){radarAllies85[placed++]=dx;radarAllies85[placed++]=dy}
+    }
+   }
+   const x=dx+ox,y=dy+oy;
+   g.beginPath();
+   if(pass){
+    g.moveTo(x,y-6.5);g.lineTo(x+6.5,y);g.lineTo(x,y+6.5);g.lineTo(x-6.5,y);g.closePath();
+    g.strokeStyle='#061731';g.lineWidth=3.6;g.stroke();
+    g.fillStyle='#2584ff';g.fill();g.strokeStyle='#b6deff';g.lineWidth=1.2;g.stroke();
+    if(full){
+     g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#081520';g.fillStyle='#9dd4ff';
+     g.strokeText(p.name,x,y-11);g.fillText(p.name,x,y-11)
+    }
+   }else{
+    g.arc(x,y,4.4,0,TAU);g.fillStyle='#fff';g.fill();g.lineWidth=1.6;g.strokeStyle='#122132';g.stroke()
+   }
+  }
+ }
+ g.restore()
 }
+
+// Project only the party onto the open atlas. Moving a marker does not
+// repaint the world, rebuild its POI list, or change the map's click targets.
+let view85=null;
+function atlas85(layer,sx,sy,w,h){
+ if(!layer){
+  if(view85)view85.layer.replaceChildren();
+  view85=null;return
+ }
+ if(!view85)view85={layer,slots:[]};
+ Object.assign(view85,{sx,sy,w,h});syncAtlas85()
 }
+function syncAtlas85(){
+ const view=view85;if(!view)return;
+ const {layer,slots,sx,sy,w,h}=view,here=live&&party&&zone();
+ view.rev=rev;
+ let n=0;
+ if(here)for(const member of roster){
+  if(member.tag===who||member.handle===self||!member.online)continue;
+  const p=others.get(member.tag);if(!p||p.zone!==here||!Number.isFinite(p.tx+p.ty))continue;
+  const x=round(sx(p.tx)),y=round(sy(p.ty));
+  if(x<0||y<0||x>w||y>h)continue;
+  let slot=slots[n];
+  if(!slot){
+   const link=make('i','',layer),pin=make('i','',layer),tag=make('span','',layer);
+   link.className='link85';pin.className='pin85';tag.className='ally85';
+   slot=slots[n]={link,pin,tag}
+  }
+  const name=member.name||p.name;
+  if(slot.name!==name){
+   text(slot.tag,name);slot.name=name;slot.x=null;slot.half=slot.tag.offsetWidth/2
+  }
+  // Keep names distinct even when the whole party stands on one tile.
+  slot.px=x;slot.py=y;n++
+ }
+ if(n){
+  const px=round(sx(hero.x)),py=round(sy(hero.y));
+  if(!view.me){view.me=make('i','',layer);view.me.className='self85'}
+  const place='translate('+px+'px,'+py+'px)';
+  if(view.place!==place)view.me.style.transform=view.place=place
+ }else if(view.me){view.me.remove();view.me=null;view.place=null}
+ for(let k=0;k<n;k++){
+  const slot=slots[k],x=slot.px,y=slot.py,half=slot.half,cx=clamp(x,half+3,w-half-3);
+  let cy=y;
+  for(let i=0;i<12;i++){
+   cy=y+(i%2?1:-1)*(30+26*(i>>1));
+   if(cy<13||cy>h-13)continue;
+   let free=true;
+   for(let j=0;j<n;j++){
+    const o=slots[j];
+    if(abs(o.px-cx)<half+12&&abs(o.py-cy)<24||
+       j<k&&abs(o.cx-cx)<half+o.half+5&&abs(o.cy-cy)<25){free=false;break}
+   }
+   if(free&&(abs(sx(hero.x)-cx)>half+8||abs(sy(hero.y)-cy)>20))break
+  }
+  cy=clamp(cy,13,h-13);
+  if(x!==slot.x||y!==slot.y||cx!==slot.cx||cy!==slot.cy){
+   slot.x=x;slot.y=y;slot.cx=cx;slot.cy=cy;
+   slot.pin.style.transform='translate('+x+'px,'+y+'px) rotate(45deg)';
+   slot.tag.style.transform='translate('+(cx-half)+'px,'+(cy-11)+'px)';
+   slot.link.style.width=hypot(cx-x,cy-y)+'px';
+   slot.link.style.transform='translate('+x+'px,'+(y-1)+'px) rotate('+Math.atan2(cy-y,cx-x)+'rad)'
+  }
+ }
+ while(slots.length>n){
+  const slot=slots.pop();slot.pin.remove();slot.tag.remove();slot.link.remove()
+ }
+}
+
 function clearField(){
   lastSentZone='';fieldScan=0;
   targets.clear();wounds.clear();lastZone='';lastRun=null;lastField=0;
@@ -72958,7 +73086,7 @@ function clearField(){
 function clearTeam(){
   clearVisuals27();wipePrivate();
   clearTimeout(launching);launching=0;dismissInvite();clearField();party='';gate=null;roster=[];dockChat28();paintFrames();text(get('partyTab'),'Party');
-  text(get('partyNote'),'');lastPulse=0;lastV='';
+  text(get('partyNote'),'');lastPulse=0;lastV='';if(view85)syncAtlas85();
 }
 function receiveParty(m){
 if(m.type==='party.chat'){
@@ -73199,18 +73327,7 @@ if(m.won===true&&Array.isArray(m.boss)&&!run.won){clearHunt({x:m.boss[0],y:m.bos
 }
 }
 
-function marks62(g,hx,hy,z,w){
- const here=zone();if(!here||!live)return;
- g.save();
- for(const p of others.values()){
-  if(p.zone!==here||!Number.isFinite(p.x+p.y)||hypot(p.x-hx,p.y-hy)*z>w-5)continue;
-  const friend=mate(p.id);
-  g.beginPath();g.arc(p.x,p.y,(friend?4:3)/z,0,TAU);
-  g.fillStyle=friend?'#70ff9d':'#81e4ff';g.fill();g.lineWidth=1.3/z;g.strokeStyle='#15283b';g.stroke()
- }
- g.restore()
-}
-return {marks62,strike,fxList,stepFX,get sharing27(){return visualLive27},queueBolt27,queueArt27,queueEffect27,art27,advanceArt27,mount,caption,cloudStatus,showPanel(){mount();if(root){activate();toggle(get('panel').hidden)}},place,hide,claim,now,book,markers,launch,shareDamage,shadowMob,get rev(){return rev},get party(){return party},get gate(){return gate},get live(){return live}}
+return {atlas85,strike,fxList,stepFX,get sharing27(){return visualLive27},queueBolt27,queueArt27,queueEffect27,art27,advanceArt27,mount,caption,cloudStatus,showPanel(){mount();if(root){activate();toggle(get('panel').hidden)}},place,hide,claim,now,book,markers,launch,shareDamage,shadowMob,get rev(){return rev},get party(){return party},get gate(){return gate},get live(){return live}}
 })();
 
 // Apply the same tree modifiers to ongoing and upfront costs. The level
@@ -98332,7 +98449,6 @@ function minimap(){
  }
  if(!room){reserves21.radar(g,hx,hy,extent);logging64.radar(g,hx,hy,extent);farmCamps75.radar(g,hx,hy,extent)}radarCamps14(g,hx,hy,extent);coach18.radar(g,hx,hy,extent);
  places70.paint(g,backdrop13.services,hx,hy,z,w);
- if(realm.live)realm.marks62(g,hx,hy,z,w);
  trailPin7(g);
  if(mark&&!room){
   const dx=mark.X-hx,dy=mark.Y-hy,d=Math.hypot(dx,dy),f=Math.min(1,(w-13)/(Math.max(d,1)*z));
@@ -98342,7 +98458,9 @@ function minimap(){
    g.translate(d*f*z,0);g.beginPath();g.moveTo(6,0);g.lineTo(0,5);g.lineTo(-6,0);g.lineTo(0,-5);g.closePath();g.fillStyle='#fff0a5';g.fill();g.strokeStyle='#462d13';g.stroke();g.restore()
   }
  }
- g.setTransform(1,0,0,1,0,0);g.fillStyle='#fef3d7';g.beginPath();g.arc(w,w,7,0,7);g.fill();g.strokeStyle='#683918';g.lineWidth=2;g.stroke()
+ g.setTransform(1,0,0,1,0,0);
+ if(realm.live)realm.markers(z,hero,w*2,w*2,false,w-hx*z,w-hy*z,g);
+ g.fillStyle='#fef3d7';g.beginPath();g.arc(w,w,7,0,7);g.fill();g.strokeStyle='#683918';g.lineWidth=2;g.stroke()
 }
 let focus=null,selectedPin=null,local=null,resultItems=[],labels=[],mapMode=0;
 function clean(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
@@ -98632,6 +98750,7 @@ function show(v,gate=false,story=false){
  K('navigator').classList.toggle('choosing22',gate);K('gate22').hidden=!gate;
  if(!gate)delve19.dismiss22();
  book22.hide();list21.hidden=true;pausedMap=v;keys={};K('navigator').hidden=!v;K('expedition8').hidden=v;
+ if(!v||gate||story)realm.atlas85(null);
  if(gate||story)return;
  if(v){refresh();if(!choice)pick(current||D.hubs.E);paintMap()}
  else K('navsearch').blur()
@@ -98861,7 +98980,8 @@ function paintMap(){
  }else if(selectedPin){
   const pin64=(selectedPin.farm75||selectedPin.logging64||selectedPin.pier65)&&!local&&labels.find(a=>a.p===selectedPin);
   let x=pin64?pin64.x:sx(selectedPin.X),y=pin64?pin64.y:sy(selectedPin.Y);g.beginPath();g.arc(x,y,pin64?16:11,0,7);g.strokeStyle='#ffdf7e';g.lineWidth=2;g.stroke();if(!selectedPin.id&&!local&&!pin64)font(selectedPin.n,x,y-19)}
- circ(sx(hero.x),sy(hero.y),6,'#83fcff')
+ circ(sx(hero.x),sy(hero.y),6,'#83fcff');
+ realm.atlas85(K('mates85'),sx,sy,w,b)
 }
 function changeZoom(s,x,y){
  const r=K('surMap').getBoundingClientRect(),next=zoomMap*s<1.001?1:clamp(zoomMap*s,1,local?20:180),a=next/zoomMap;
